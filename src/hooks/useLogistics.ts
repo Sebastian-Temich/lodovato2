@@ -1,0 +1,698 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { geocodeAddress } from '@/lib/geocode';
+
+const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
+
+// ── Truck location for logged-in logistics user ──
+export function useLogisticsTruckId() {
+  return useQuery({
+    queryKey: ['logistics-truck-id'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+      const { data } = await supabase
+        .from('pos_locations')
+        .select('id')
+        .eq('type', 'truck')
+        .eq('leader_id', user.id)
+        .maybeSingle();
+      return data?.id ?? null;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+// ── Freezer summary (read-only) ──
+export interface FreezerRow {
+  flavor_id: string;
+  flavor_name: string;
+  flavor_color: string;
+  flavor_category: string;
+  total_full_qty: number;
+  total_leftover_qty: number;
+}
+
+export function useLogisticsFreezer() {
+  return useQuery({
+    queryKey: ['freezer_summary'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('freezer_summary')
+        .select('*')
+        .order('flavor_name');
+      if (error) throw error;
+      return data as FreezerRow[];
+    },
+    staleTime: 30_000,
+  });
+}
+
+// ── B2B orders with status accepted ──
+export interface AcceptedOrderItem {
+  id: string;
+  flavor_id: string;
+  flavor_name: string;
+  quantity: number;
+}
+
+export interface ShortageOrderItem {
+  id: string;
+  shortage_type: string; // 'classic' | 'category' | 'dry'
+  reference_key: string; // 'cream' | 'Owocowe' | dry_product_id
+  quantity: number;
+}
+
+export interface AcceptedOrder {
+  id: string;
+  client_id: string;
+  client_name: string;
+  delivery_date: string | null;
+  status: string;
+  notes: string | null;
+  source: 'b2b' | 'pos';
+  location_id?: string;
+  items: AcceptedOrderItem[];
+  shortageItems?: ShortageOrderItem[];
+}
+
+export function useAcceptedOrders() {
+  return useQuery({
+    queryKey: ['logistics-accepted-orders'],
+    queryFn: async () => {
+      const { data: orders, error } = await supabase
+        .from('b2b_orders')
+        .select('id, client_id, delivery_date, status, notes')
+        .in('status', ['submitted', 'accepted'])
+        .is('archived_at', null)
+        .order('delivery_date', { ascending: true });
+      if (error) throw error;
+      if (!orders || orders.length === 0) return [];
+
+      const orderIds = orders.map(o => o.id);
+      const clientIds = [...new Set(orders.map(o => o.client_id))];
+
+      const [{ data: items }, { data: profiles }] = await Promise.all([
+        supabase.from('b2b_order_items').select('id, order_id, flavor_id, quantity, flavors(name)').in('order_id', orderIds),
+        supabase.from('profiles').select('user_id, name').in('user_id', clientIds),
+      ]);
+
+      const profileMap = new Map((profiles || []).map(p => [p.user_id, p.name]));
+
+      return orders.map((o): AcceptedOrder => ({
+        id: o.id,
+        client_id: o.client_id,
+        client_name: profileMap.get(o.client_id) || 'Nieznany',
+        delivery_date: o.delivery_date,
+        status: o.status,
+        notes: o.notes,
+        source: 'b2b',
+        items: (items || [])
+          .filter(i => i.order_id === o.id)
+          .map(i => ({
+            id: i.id,
+            flavor_id: i.flavor_id,
+            flavor_name: (i as any).flavors?.name || '?',
+            quantity: i.quantity,
+          })),
+      }));
+    },
+    staleTime: 30_000,
+  });
+}
+
+// ── Update order status ──
+export function useUpdateOrderStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, status, source = 'b2b' }: { orderId: string; status: string; source?: 'b2b' | 'pos' }) => {
+      if (source === 'pos') {
+        const { error } = await supabase
+          .from('pos_requests')
+          .update({ status })
+          .eq('id', orderId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('b2b_orders')
+          .update({ status, updated_at: new Date().toISOString() })
+          .eq('id', orderId);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-pos-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
+    },
+  });
+}
+
+// ── POS orders ──
+export function usePOSOrders() {
+  return useQuery({
+    queryKey: ['logistics-pos-orders'],
+    queryFn: async () => {
+      const { data: requests, error } = await supabase
+        .from('pos_requests')
+        .select('id, location_id, created_by, created_at, status, notes')
+        .in('status', ['submitted', 'accepted'])
+        .is('archived_at', null)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      if (!requests || requests.length === 0) return [];
+
+      const requestIds = requests.map(r => r.id);
+      const locationIds = [...new Set(requests.map(r => r.location_id))];
+
+      const [{ data: shortageItems }, { data: locations }] = await Promise.all([
+        supabase.from('pos_request_shortage_items').select('id, request_id, shortage_type, reference_key, quantity').in('request_id', requestIds),
+        supabase.from('pos_locations').select('id, name, address').in('id', locationIds),
+      ]);
+
+      const locationMap = new Map((locations || []).map(l => [l.id, l]));
+
+      return requests.map((r): AcceptedOrder => {
+        const loc = locationMap.get(r.location_id);
+        return {
+          id: r.id,
+          client_id: r.created_by,
+          client_name: loc?.name || 'Punkt POS',
+          delivery_date: null,
+          status: r.status,
+          notes: r.notes,
+          source: 'pos',
+          location_id: r.location_id,
+          items: [], // POS orders use shortageItems instead
+          shortageItems: (shortageItems || [])
+            .filter(i => i.request_id === r.id)
+            .map(i => ({
+              id: i.id,
+              shortage_type: i.shortage_type,
+              reference_key: i.reference_key,
+              quantity: i.quantity,
+            })),
+        };
+      });
+    },
+    staleTime: 30_000,
+  });
+}
+
+// ── Dispatch order items to vehicle (mroźnia → truck) ──
+export function useDispatchToVehicle() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      orderId,
+      truckLocationId,
+      items,
+      isB2B = true,
+    }: {
+      orderId: string;
+      truckLocationId: string;
+      items: { batchId: string; quantity: number; flavorName: string; batchType?: string }[];
+      isB2B?: boolean;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // BUG-017: Use safe_dispatch_move RPC for atomic stock check
+      // BUG-019: Use 'dispatch' type instead of 'transfer'
+      // BUG-020: Pass batch_type from item data
+      for (const item of items) {
+        const { error: moveErr } = await supabase.rpc('safe_dispatch_move', {
+          _batch_id: item.batchId,
+          _from_location: MROZNIA_ID,
+          _to_location: truckLocationId,
+          _quantity: item.quantity,
+          _type: 'dispatch',
+          _batch_type: item.batchType || 'full',
+          _notes: `Załadunek ${isB2B ? 'B2B' : 'POS'} #${orderId.slice(0, 8)}`,
+          _created_by: user.id,
+        });
+        if (moveErr) throw moveErr;
+      }
+
+      // Update B2B order status only for actual B2B orders
+      if (isB2B) {
+        const { error: statusErr } = await supabase
+          .from('b2b_orders')
+          .update({ status: 'in_route', updated_at: new Date().toISOString() })
+          .eq('id', orderId);
+        if (statusErr) throw statusErr;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['freezer_summary'] });
+    },
+  });
+}
+
+// ── Truck stock ──
+export interface TruckStockRow {
+  batch_id: string;
+  flavor_id: string;
+  flavor_name: string;
+  flavor_color: string;
+  batch_number: string;
+  batch_type: string;
+  current_qty: number;
+}
+
+export function useLogisticsTruckStock(truckId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['logistics-truck-stock', truckId],
+    queryFn: async () => {
+      if (!truckId) return [];
+      const { data, error } = await (supabase as any)
+        .from('current_stock')
+        .select('*')
+        .eq('location_id', truckId)
+        .eq('batch_status', 'active')
+        .gt('current_qty', 0)
+        .order('flavor_name');
+      if (error) throw error;
+      return (data || []).map((r: any): TruckStockRow => ({
+        batch_id: r.batch_id,
+        flavor_id: r.flavor_id,
+        flavor_name: r.flavor_name ?? '?',
+        flavor_color: r.flavor_color ?? '#ccc',
+        batch_number: r.batch_number ?? '',
+        batch_type: r.batch_type ?? 'full',
+        current_qty: Number(r.current_qty ?? 0),
+      }));
+    },
+    enabled: !!truckId,
+    staleTime: 30_000,
+  });
+}
+
+// ── Deliveries today ──
+export interface LogisticsDelivery {
+  id: string;
+  name: string;
+  address: string;
+  status: string;
+  delivery_date: string;
+  location_id: string | null;
+  delivered_at: string | null;
+  items: { id: string; flavor_id: string; flavor_name: string; quantity: number; batch_id: string | null }[];
+}
+
+export function useLogisticsDeliveries() {
+  return useQuery({
+    queryKey: ['logistics-deliveries'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+      const today = new Date().toISOString().split('T')[0];
+
+      const { data: points, error } = await supabase
+        .from('delivery_points')
+        .select('*')
+        .eq('driver_id', user.id)
+        .eq('delivery_date', today)
+        .order('created_at');
+      if (error) throw error;
+      if (!points?.length) return [];
+
+      const { data: items } = await supabase
+        .from('delivery_items')
+        .select('*, flavors(name)')
+        .in('delivery_point_id', points.map(p => p.id));
+
+      return points.map((p): LogisticsDelivery => ({
+        id: p.id,
+        name: p.name,
+        address: p.address,
+        status: p.status,
+        delivery_date: p.delivery_date,
+        location_id: p.location_id,
+        delivered_at: p.delivered_at,
+        items: (items || [])
+          .filter(i => i.delivery_point_id === p.id)
+          .map(i => ({
+            id: i.id,
+            flavor_id: i.flavor_id,
+            flavor_name: (i as any).flavors?.name ?? '?',
+            quantity: i.quantity,
+            batch_id: i.batch_id,
+          })),
+      }));
+    },
+    refetchInterval: 30_000,
+  });
+}
+
+// ── Confirm delivery ──
+export function useConfirmLogisticsDelivery() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      pointId,
+      status,
+      truckLocationId,
+      targetLocationId,
+      items,
+      signatureData,
+    }: {
+      pointId: string;
+      status: 'delivered' | 'partial' | 'failed';
+      truckLocationId: string;
+      targetLocationId: string | null;
+      items: { batchId: string; quantity: number }[];
+      signatureData: string | null;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // Update delivery point
+      const { error: upErr } = await supabase
+        .from('delivery_points')
+        .update({
+          status,
+          delivered_at: status !== 'failed' ? new Date().toISOString() : null,
+          signature_data: signatureData,
+        })
+        .eq('id', pointId);
+      if (upErr) throw upErr;
+
+      // BUG-016: Create moves truck → destination directly (not to NULL)
+      // BUG-019: Use 'delivery' type
+      if (status !== 'failed' && items.length > 0 && targetLocationId) {
+        const moves = items
+          .filter(i => i.quantity > 0 && i.batchId)
+          .map(i => ({
+            batch_id: i.batchId,
+            from_location: truckLocationId,
+            to_location: targetLocationId,
+            quantity: i.quantity,
+            type: 'delivery' as const,
+            created_by: user.id,
+            notes: `Dostawa do ${pointId.slice(0, 8)}`,
+          }));
+        if (moves.length > 0) {
+          const { error } = await supabase.from('inventory_moves').insert(moves);
+          if (error) throw error;
+        }
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+    },
+  });
+}
+
+// ── Return from truck ──
+export function useLogisticsReturn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      batchId,
+      truckLocationId,
+      quantity,
+      notes,
+    }: {
+      batchId: string;
+      truckLocationId: string;
+      quantity: number;
+      notes: string;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+      const { error } = await (supabase as any).from('inventory_moves').insert({
+        batch_id: batchId,
+        from_location: truckLocationId,
+        to_location: MROZNIA_ID,
+        quantity,
+        type: 'return',
+        notes,
+        created_by: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+      qc.invalidateQueries({ queryKey: ['freezer_summary'] });
+    },
+  });
+}
+
+// ── Loss from truck ──
+export function useLogisticsLoss() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      batchId,
+      truckLocationId,
+      quantity,
+      notes,
+    }: {
+      batchId: string;
+      truckLocationId: string;
+      quantity: number;
+      notes: string;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+      const { error } = await (supabase as any).from('inventory_moves').insert({
+        batch_id: batchId,
+        from_location: truckLocationId,
+        quantity,
+        type: 'loss',
+        notes,
+        created_by: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+    },
+  });
+}
+
+// ── Freezer stock by batch (for dispatch picking) ──
+export function useFreezerStockByBatch() {
+  return useQuery({
+    queryKey: ['freezer-stock-by-batch'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('current_stock')
+        .select('*')
+        .eq('location_id', MROZNIA_ID)
+        .eq('batch_status', 'active')
+        .gt('current_qty', 0)
+        .order('production_date', { ascending: true });
+      if (error) throw error;
+      return (data || []) as {
+        batch_id: string;
+        flavor_id: string;
+        flavor_name: string;
+        flavor_color: string;
+        batch_number: string;
+        current_qty: number;
+        batch_type: string;
+      }[];
+    },
+    staleTime: 30_000,
+  });
+}
+
+// ── Assign loaded order to a driver ──
+export function useAssignToDriver() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      order,
+      driverId,
+      truckLocationId,
+    }: {
+      order: AcceptedOrder;
+      driverId: string;
+      truckLocationId: string;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // Find the target location (for B2B: client's b2b location, for POS: request's location)
+      let targetLocationId: string | null = null;
+      let address = 'Brak adresu';
+
+      if (order.source === 'b2b') {
+        const { data: loc } = await supabase
+          .from('pos_locations')
+          .select('id, address')
+          .eq('leader_id', order.client_id)
+          .eq('type', 'b2b')
+          .maybeSingle();
+        targetLocationId = loc?.id ?? null;
+        address = loc?.address ?? 'Brak adresu';
+      } else {
+        // POS — get location from the request
+        const { data: req } = await supabase
+          .from('pos_requests')
+          .select('location_id')
+          .eq('id', order.id)
+          .maybeSingle();
+        if (req?.location_id) {
+          const { data: loc } = await supabase
+            .from('pos_locations')
+            .select('id, address')
+            .eq('id', req.location_id)
+            .maybeSingle();
+          targetLocationId = loc?.id ?? null;
+          address = loc?.address ?? 'Brak adresu';
+        }
+      }
+
+      // Geocode address
+      const coords = await geocodeAddress(address);
+
+      // Find driver's truck
+      const { data: driverTruck } = await supabase
+        .from('pos_locations')
+        .select('id')
+        .eq('type', 'truck')
+        .eq('leader_id', driverId)
+        .maybeSingle();
+
+      const driverTruckId = driverTruck?.id;
+
+      // BUG-021 fix: Track moved batches to avoid re-querying current_stock
+      const movedBatches: { batchId: string; flavorId: string; flavorName: string; qty: number }[] = [];
+      if (driverTruckId && driverTruckId !== truckLocationId) {
+        for (const item of order.items) {
+          const { data: batches } = await (supabase as any)
+            .from('current_stock')
+            .select('*')
+            .eq('location_id', truckLocationId)
+            .eq('flavor_id', item.flavor_id)
+            .eq('batch_status', 'active')
+            .gt('current_qty', 0)
+            .order('production_date', { ascending: true });
+
+          let remaining = item.quantity;
+          for (const batch of (batches || [])) {
+            if (remaining <= 0) break;
+            const qty = Math.min(remaining, Number(batch.current_qty));
+            await supabase.from('inventory_moves').insert({
+              batch_id: batch.batch_id,
+              from_location: truckLocationId,
+              to_location: driverTruckId,
+              quantity: qty,
+              type: 'transfer' as const,
+              created_by: user.id,
+              notes: `Transfer logistyk → kierowca (${order.client_name})`,
+            });
+            movedBatches.push({ batchId: batch.batch_id, flavorId: item.flavor_id, flavorName: item.flavor_name, qty });
+            remaining -= qty;
+          }
+        }
+      }
+
+      // Create transfer order (BUG-026: include order_id for precise matching)
+      const { data: transferOrder, error: toErr } = await supabase
+        .from('transfer_orders')
+        .insert({
+          recipient_id: targetLocationId,
+          recipient_name: order.client_name,
+          recipient_type: order.source,
+          created_by: user.id,
+          order_id: order.id,
+        } as any)
+        .select()
+        .single();
+      if (toErr) throw toErr;
+
+      // Create delivery_point
+      const { data: dp, error: dpErr } = await (supabase as any)
+        .from('delivery_points')
+        .insert({
+          driver_id: driverId,
+          name: order.client_name,
+          address,
+          location_id: targetLocationId,
+          delivery_date: new Date().toISOString().split('T')[0],
+          transfer_order_id: transferOrder.id,
+          lat: coords?.lat ?? null,
+          lng: coords?.lng ?? null,
+        })
+        .select()
+        .single();
+      if (dpErr) throw dpErr;
+
+      // BUG-021 fix: Use moved batches data if available, otherwise query current_stock
+      const truck = driverTruckId || truckLocationId;
+      if (movedBatches.length > 0) {
+        // We already know exactly what batches are on the driver's truck
+        for (const mb of movedBatches) {
+          await supabase.from('delivery_items').insert({
+            delivery_point_id: dp.id,
+            flavor_id: mb.flavorId,
+            batch_id: mb.batchId,
+            quantity: mb.qty,
+          });
+          await supabase.from('transfer_order_items').insert({
+            transfer_order_id: transferOrder.id,
+            batch_id: mb.batchId,
+            flavor_name: mb.flavorName,
+            quantity: mb.qty,
+          });
+        }
+      } else {
+        // Same truck — query current_stock
+        for (const item of order.items) {
+          const { data: batches } = await (supabase as any)
+            .from('current_stock')
+            .select('*')
+            .eq('location_id', truck)
+            .eq('flavor_id', item.flavor_id)
+            .eq('batch_status', 'active')
+            .gt('current_qty', 0)
+            .order('production_date', { ascending: true });
+
+          let remaining = item.quantity;
+          for (const batch of (batches || [])) {
+            if (remaining <= 0) break;
+            const qty = Math.min(remaining, Number(batch.current_qty));
+            await supabase.from('delivery_items').insert({
+              delivery_point_id: dp.id,
+              flavor_id: item.flavor_id,
+              batch_id: batch.batch_id,
+              quantity: qty,
+            });
+            await supabase.from('transfer_order_items').insert({
+              transfer_order_id: transferOrder.id,
+              batch_id: batch.batch_id,
+              flavor_name: item.flavor_name,
+              quantity: qty,
+            });
+            remaining -= qty;
+          }
+        }
+      }
+
+      // Update order status to in_route
+      if (order.source === 'b2b') {
+        await supabase.from('b2b_orders').update({ status: 'in_route', updated_at: new Date().toISOString() }).eq('id', order.id);
+      } else {
+        await supabase.from('pos_requests').update({ status: 'in_route' }).eq('id', order.id);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-pos-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+      qc.invalidateQueries({ queryKey: ['driver-deliveries'] });
+    },
+  });
+}

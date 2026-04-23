@@ -1,0 +1,506 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import type { FlavorProduct, Alert, POSLocation, LocationStock, LocationType } from '@/types/admin';
+import { ACTIVE_POS_STATUSES } from '@/lib/recordLifecycle';
+
+// ── Slug helper ──
+const POLISH_MAP: Record<string, string> = {
+  ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n',
+  ó: 'o', ś: 's', ź: 'z', ż: 'z',
+  Ą: 'a', Ć: 'c', Ę: 'e', Ł: 'l', Ń: 'n',
+  Ó: 'o', Ś: 's', Ź: 'z', Ż: 'z',
+};
+
+function toSlug(name: string): string {
+  return name
+    .split('')
+    .map((ch) => POLISH_MAP[ch] ?? ch)
+    .join('')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+// ── Flavors ──
+
+export function useAdminFlavors() {
+  return useQuery({
+    queryKey: ['admin-flavors'],
+    queryFn: async (): Promise<FlavorProduct[]> => {
+      const { data, error } = await supabase
+        .from('flavors')
+        .select('*')
+        .order('name');
+      if (error) throw error;
+      return (data ?? []).map((f) => ({
+        id: f.id,
+        name: f.name,
+        category: f.category,
+        color: f.color,
+        isActive: f.is_active,
+        isB2BAvailable: f.is_b2b_available,
+        price: Number(f.price),
+        defaultNetWeight: f.default_net_weight != null ? Number(f.default_net_weight) : null,
+        isReturnablePackaging: f.is_returnable_packaging,
+      }));
+    },
+  });
+}
+
+function invalidateAllFlavorQueries(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ['admin-flavors'] });
+  qc.invalidateQueries({ queryKey: ['b2b-products'] });
+  qc.invalidateQueries({ queryKey: ['b2b-availability'] });
+  qc.invalidateQueries({ queryKey: ['flavors'] });
+  qc.invalidateQueries({ queryKey: ['flavors-active'] });
+  qc.invalidateQueries({ queryKey: ['freezer_summary'] });
+  qc.invalidateQueries({ queryKey: ['admin-freezer-data'] });
+}
+
+export function useAddFlavor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (product: Omit<FlavorProduct, 'id'>) => {
+      const { error } = await supabase.from('flavors').insert({
+        name: product.name,
+        category: product.category,
+        color: product.color,
+        price: product.price,
+        is_active: product.isActive,
+        is_b2b_available: product.isB2BAvailable,
+        slug: toSlug(product.name),
+        default_net_weight: product.defaultNetWeight ?? null,
+        is_returnable_packaging: product.isReturnablePackaging,
+      });
+      if (error) {
+        if ((error as any).code === '23505') {
+          throw new Error('Smak o tej nazwie już istnieje');
+        }
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      invalidateAllFlavorQueries(qc);
+    },
+  });
+}
+
+export function useToggleFlavorActive() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, currentValue }: { id: string; currentValue: boolean }) => {
+      const { error } = await supabase
+        .from('flavors')
+        .update({ is_active: !currentValue })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidateAllFlavorQueries(qc);
+    },
+  });
+}
+
+export function useToggleFlavorB2B() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, currentValue }: { id: string; currentValue: boolean }) => {
+      const { error } = await supabase
+        .from('flavors')
+        .update({ is_b2b_available: !currentValue })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidateAllFlavorQueries(qc);
+    },
+  });
+}
+
+export function useUpdateFlavorName() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, newName }: { id: string; newName: string }) => {
+      const { error } = await supabase
+        .from('flavors')
+        .update({ name: newName, slug: toSlug(newName) })
+        .eq('id', id);
+      if (error) {
+        if ((error as any).code === '23505') {
+          throw new Error('Smak o tej nazwie już istnieje');
+        }
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      invalidateAllFlavorQueries(qc);
+    },
+  });
+}
+
+export function useDeleteFlavor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('flavors')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidateAllFlavorQueries(qc);
+    },
+  });
+}
+
+// ── Alerts ──
+
+export function useAdminAlerts() {
+  return useQuery({
+    queryKey: ['admin-alerts'],
+    queryFn: async (): Promise<Alert[]> => {
+      const { data, error } = await supabase
+        .from('alerts')
+        .select('*')
+        .eq('is_resolved', false)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((a) => ({
+        id: a.id,
+        type: a.type as Alert['type'],
+        message: a.message,
+        location: a.location,
+        timestamp: new Date(a.created_at),
+      }));
+    },
+  });
+}
+
+export function useResolveAlert() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('alerts')
+        .update({ is_resolved: true })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-alerts'] });
+      qc.invalidateQueries({ queryKey: ['admin-kpis'] });
+    },
+  });
+}
+
+// ── Locations ──
+
+export function useAdminLocations() {
+  return useQuery({
+    queryKey: ['admin-locations'],
+    queryFn: async (): Promise<POSLocation[]> => {
+      // Fetch locations
+      const { data: locs, error: locErr } = await supabase
+        .from('pos_locations')
+        .select('id, name, address, leader_id, type')
+        .order('name');
+      if (locErr) throw locErr;
+
+      // Fetch profiles for leader names
+      const leaderIds = (locs ?? []).map((l) => l.leader_id).filter(Boolean) as string[];
+      let profilesMap: Record<string, string> = {};
+      if (leaderIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('user_id, name')
+          .in('user_id', leaderIds);
+        profilesMap = Object.fromEntries(
+          (profiles ?? []).map((p) => [p.user_id, p.name])
+        );
+      }
+
+      // Fetch stock totals per location from effective stock view (POS = last inventory, others = ledger)
+      const { data: stocksRaw } = await (supabase as any)
+        .from('location_effective_stock')
+        .select('location_id, current_qty');
+      const stocks = (stocksRaw ?? []) as Array<{ location_id: string | null; current_qty: number | null }>;
+      const stockByLocation: Record<string, number> = {};
+      stocks.forEach((s) => {
+        if (s.location_id && s.current_qty) {
+          stockByLocation[s.location_id] = (stockByLocation[s.location_id] || 0) + Number(s.current_qty);
+        }
+      });
+
+      return (locs ?? []).map((l) => ({
+        id: l.id,
+        name: l.name,
+        address: l.address,
+        leader: l.leader_id ? profilesMap[l.leader_id] ?? '—' : '—',
+        currentStock: stockByLocation[l.id] || 0,
+        type: (l.type || 'pos') as LocationType,
+      }));
+    },
+  });
+}
+
+export function useAddLocation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (loc: { name: string; address: string; type: LocationType; leaderId?: string }) => {
+      const insertData: { name: string; address: string; type: string; leader_id?: string } = {
+        name: loc.name,
+        address: loc.address,
+        type: loc.type,
+      };
+      if (loc.leaderId) {
+        insertData.leader_id = loc.leaderId;
+      }
+      const { error } = await supabase.from('pos_locations').insert(insertData);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-locations'] });
+      qc.invalidateQueries({ queryKey: ['admin-location-details'] });
+      qc.invalidateQueries({ queryKey: ['admin-kpis'] });
+      qc.invalidateQueries({ queryKey: ['admin-pos-orders'] });
+      qc.invalidateQueries({ queryKey: ['admin-pos-overview'] });
+    },
+  });
+}
+
+export function useDeleteLocation() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (locationId: string) => {
+      const { data: location, error: locationError } = await supabase
+        .from('pos_locations')
+        .select('id, name, leader_id, type')
+        .eq('id', locationId)
+        .maybeSingle();
+
+      if (locationError) throw locationError;
+      if (!location) throw new Error('Nie znaleziono lokalizacji do usunięcia.');
+
+      const [
+        posRequests,
+        posInventories,
+        deliveryPoints,
+        movesFrom,
+        movesTo,
+        transferOrders,
+        dryReports,
+        dailyReports,
+        shortageReports,
+        b2bOrders,
+      ] = await Promise.all([
+        supabase.from('pos_requests').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        supabase.from('pos_inventories').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        supabase.from('delivery_points').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        supabase.from('inventory_moves').select('id', { count: 'exact', head: true }).eq('from_location', locationId),
+        supabase.from('inventory_moves').select('id', { count: 'exact', head: true }).eq('to_location', locationId),
+        supabase.from('transfer_orders').select('id', { count: 'exact', head: true }).eq('recipient_id', locationId),
+        supabase.from('dry_stock_reports').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        supabase.from('pos_daily_reports').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        supabase.from('pos_shortage_reports').select('id', { count: 'exact', head: true }).eq('location_id', locationId),
+        location.leader_id && (location.type === 'b2b' || location.type === 'b2b_virtual')
+          ? supabase.from('b2b_orders').select('id', { count: 'exact', head: true }).eq('client_id', location.leader_id)
+          : Promise.resolve({ count: 0, error: null } as { count: number | null; error: null }),
+      ]);
+
+      const dependencyErrors = [
+        posRequests.error,
+        posInventories.error,
+        deliveryPoints.error,
+        movesFrom.error,
+        movesTo.error,
+        transferOrders.error,
+        dryReports.error,
+        dailyReports.error,
+        shortageReports.error,
+        b2bOrders.error,
+      ].filter(Boolean);
+
+      if (dependencyErrors.length > 0) {
+        throw dependencyErrors[0];
+      }
+
+      const blockers = [
+        { label: 'zapotrzebowania POS', count: posRequests.count ?? 0 },
+        { label: 'inwentaryzacje POS', count: posInventories.count ?? 0 },
+        { label: 'punkty dostaw', count: deliveryPoints.count ?? 0 },
+        { label: 'ruchy magazynowe wydania', count: movesFrom.count ?? 0 },
+        { label: 'ruchy magazynowe przyjęcia', count: movesTo.count ?? 0 },
+        { label: 'zlecenia transferowe', count: transferOrders.count ?? 0 },
+        { label: 'raporty magazynu suchego', count: dryReports.count ?? 0 },
+        { label: 'raporty dzienne POS', count: dailyReports.count ?? 0 },
+        { label: 'raporty braków POS', count: shortageReports.count ?? 0 },
+        { label: 'zamówienia B2B', count: b2bOrders.count ?? 0 },
+      ].filter((entry) => entry.count > 0);
+
+      if (blockers.length > 0) {
+        throw new Error(
+          `Nie można usunąć lokalizacji, ponieważ ma historię operacyjną: ${blockers
+            .map((entry) => `${entry.label} (${entry.count})`)
+            .join(', ')}.`
+        );
+      }
+
+      const cleanupSteps = [
+        supabase.from('point_employees').delete().eq('location_id', locationId),
+        supabase.from('location_stocks').delete().eq('location_id', locationId),
+        supabase.from('pos_classic_optimal_levels').delete().eq('pos_id', locationId),
+        supabase.from('pos_dry_optimal_levels').delete().eq('pos_id', locationId),
+        supabase.from('pos_ice_optimal_levels').delete().eq('pos_id', locationId),
+      ];
+
+      const cleanupResults = await Promise.all(cleanupSteps);
+      const cleanupError = cleanupResults.find((result) => result.error)?.error;
+      if (cleanupError) throw cleanupError;
+
+      const { error: deleteError } = await supabase
+        .from('pos_locations')
+        .delete()
+        .eq('id', locationId);
+
+      if (deleteError) throw deleteError;
+
+      return location.name;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-locations'] });
+      qc.invalidateQueries({ queryKey: ['admin-location-details'] });
+      qc.invalidateQueries({ queryKey: ['admin-kpis'] });
+      qc.invalidateQueries({ queryKey: ['admin-pos-orders'] });
+      qc.invalidateQueries({ queryKey: ['admin-pos-overview'] });
+    },
+  });
+}
+
+
+// ── Global Stock Matrix ──
+
+export function useGlobalStockMatrix() {
+  return useQuery({
+    queryKey: ['admin-stock-matrix'],
+    queryFn: async () => {
+      // Fetch locations for names
+      const { data: locs } = await supabase
+        .from('pos_locations')
+        .select('id, name')
+        .order('name');
+
+      // Fetch all stock data from effective view
+      const { data: stocksRaw } = await (supabase as any)
+        .from('location_effective_stock')
+        .select('location_id, flavor_id, current_qty');
+      const stocks = (stocksRaw ?? []) as Array<{ location_id: string | null; flavor_id: string | null; current_qty: number | null }>;
+
+      const locationStocks: LocationStock[] = (locs ?? []).map((l) => {
+        const stocksForLoc: Record<string, number> = {};
+        stocks.forEach((s) => {
+          if (s.location_id === l.id && s.flavor_id && s.current_qty) {
+            stocksForLoc[s.flavor_id] = (stocksForLoc[s.flavor_id] || 0) + Number(s.current_qty);
+          }
+        });
+        return {
+          locationId: l.id,
+          locationName: l.name,
+          stocks: stocksForLoc,
+        };
+      });
+
+      return locationStocks;
+    },
+  });
+}
+
+// ── KPI helpers ──
+
+export function useAdminKPIs() {
+  return useQuery({
+    queryKey: ['admin-kpis'],
+    queryFn: async () => {
+      // Total stock from effective view
+      const { data: stocksRaw } = await (supabase as any)
+        .from('location_effective_stock')
+        .select('current_qty, flavor_id');
+      const stocks = (stocksRaw ?? []) as Array<{ current_qty: number | null; flavor_id: string | null }>;
+
+      // Flavor prices
+      const { data: flavors } = await supabase
+        .from('flavors')
+        .select('id, price');
+
+      const priceMap: Record<string, number> = {};
+      (flavors ?? []).forEach((f) => {
+        priceMap[f.id] = Number(f.price);
+      });
+
+      let totalStock = 0;
+      let warehouseValue = 0;
+      stocks.forEach((s) => {
+        const qty = Number(s.current_qty) || 0;
+        totalStock += qty;
+        if (s.flavor_id) {
+          warehouseValue += qty * (priceMap[s.flavor_id] || 0);
+        }
+      });
+
+      // Alerts count
+      const { count: alertsCount } = await supabase
+        .from('alerts')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_resolved', false);
+
+      // Freezer summary
+      const { data: freezerData } = await supabase
+        .from('freezer_summary')
+        .select('total_full_qty, total_leftover_qty');
+      let freezerFull = 0, freezerLeftover = 0;
+      (freezerData ?? []).forEach(f => {
+        freezerFull += Number(f.total_full_qty) || 0;
+        freezerLeftover += Number(f.total_leftover_qty) || 0;
+      });
+
+      // B2B orders by status
+      const { count: b2bSubmitted } = await supabase
+        .from('b2b_orders').select('id', { count: 'exact', head: true }).eq('status', 'submitted');
+      const { count: b2bAccepted } = await supabase
+        .from('b2b_orders').select('id', { count: 'exact', head: true }).eq('status', 'accepted');
+      const { count: b2bInRoute } = await supabase
+        .from('b2b_orders').select('id', { count: 'exact', head: true }).eq('status', 'in_route');
+
+      // POS active requests
+      const { count: posActive } = await supabase
+        .from('pos_requests')
+        .select('id', { count: 'exact', head: true })
+        .is('archived_at', null)
+        .in('status', [...ACTIVE_POS_STATUSES]);
+
+      // Deliveries in route
+      const { count: deliveriesInRoute } = await supabase
+        .from('delivery_points').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+
+      // Dry shortages
+      const { data: dryItems } = await supabase
+        .from('dry_stock_report_items').select('shortage_qty');
+      const dryShortages = (dryItems ?? []).filter(i => i.shortage_qty > 0).length;
+
+      return {
+        totalStock,
+        warehouseValue,
+        alertsCount: alertsCount || 0,
+        freezerFull,
+        freezerLeftover,
+        b2bSubmitted: b2bSubmitted || 0,
+        b2bAccepted: b2bAccepted || 0,
+        b2bInRoute: b2bInRoute || 0,
+        posActive: posActive || 0,
+        deliveriesInRoute: deliveriesInRoute || 0,
+        dryShortages,
+      };
+    },
+  });
+}

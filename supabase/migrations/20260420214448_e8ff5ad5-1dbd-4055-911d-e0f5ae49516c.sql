@@ -1,0 +1,1 @@
+DELETE FROM public.flavors WHERE LOWER(name) = 'e2e-test-smak';

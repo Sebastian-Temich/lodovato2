@@ -1,0 +1,180 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import type { DeliveryPoint, DeliveryItem, TruckStockItem } from '@/types/driver';
+
+// Fetch today's delivery points for the logged-in driver
+export function useDriverDeliveries() {
+  return useQuery({
+    queryKey: ['driver-deliveries'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      const today = new Date().toISOString().split('T')[0];
+
+      const { data: points, error } = await supabase
+        .from('delivery_points')
+        .select('*')
+        .eq('driver_id', user.id)
+        .eq('delivery_date', today)
+        .order('created_at');
+
+      if (error) throw error;
+      if (!points || points.length === 0) return [];
+
+      // Fetch items for all points
+      const pointIds = points.map((p) => p.id);
+      const { data: items, error: itemsError } = await supabase
+        .from('delivery_items')
+        .select('*, flavors(name, color)')
+        .in('delivery_point_id', pointIds);
+
+      if (itemsError) throw itemsError;
+
+      // Map to our types
+      return points.map((p): DeliveryPoint => ({
+        id: p.id,
+        name: p.name,
+        address: p.address,
+        status: p.status as 'pending' | 'delivered',
+        deliveredAt: p.delivered_at
+          ? new Date(p.delivered_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+          : null,
+        deliveryDate: p.delivery_date,
+        locationId: p.location_id,
+        lat: (p as any).lat ?? null,
+        lng: (p as any).lng ?? null,
+        items: (items || [])
+          .filter((i) => i.delivery_point_id === p.id)
+          .map((i): DeliveryItem => ({
+            id: i.id,
+            flavorId: i.flavor_id,
+            flavorName: (i.flavors as any)?.name ?? '?',
+            color: (i.flavors as any)?.color ?? '#ccc',
+            quantity: i.quantity,
+            batchId: (i as any).batch_id ?? null,
+          })),
+      }));
+    },
+    refetchInterval: 30_000,
+  });
+}
+
+// Fetch truck stock for the logged-in driver
+export function useTruckStock() {
+  return useQuery({
+    queryKey: ['truck-stock'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // Find truck location for this driver
+      const { data: truck, error: truckErr } = await supabase
+        .from('pos_locations')
+        .select('id')
+        .eq('type', 'truck')
+        .eq('leader_id', user.id)
+        .maybeSingle();
+
+      if (truckErr) throw truckErr;
+      if (!truck) return [];
+
+      const { data: stock, error: stockErr } = await supabase
+        .from('current_stock')
+        .select('*')
+        .eq('location_id', truck.id)
+        .gt('current_qty', 0);
+
+      if (stockErr) throw stockErr;
+
+      // Aggregate per flavor
+      const map = new Map<string, TruckStockItem>();
+      for (const row of stock || []) {
+        const key = row.flavor_id!;
+        const existing = map.get(key);
+        if (existing) {
+          existing.totalQuantity += Number(row.current_qty ?? 0);
+        } else {
+          map.set(key, {
+            flavorId: key,
+            flavorName: row.flavor_name ?? '?',
+            flavorColor: row.flavor_color ?? '#ccc',
+            totalQuantity: Number(row.current_qty ?? 0),
+          });
+        }
+      }
+      return Array.from(map.values());
+    },
+    refetchInterval: 30_000,
+  });
+}
+
+// Get truck location id for driver
+async function getTruckLocationId(userId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from('pos_locations')
+    .select('id')
+    .eq('type', 'truck')
+    .eq('leader_id', userId)
+    .maybeSingle();
+  return data?.id ?? null;
+}
+
+interface ConfirmDeliveryArgs {
+  pointId: string;
+  items: DeliveryItem[];
+  signatureData: string | null;
+  targetLocationId: string | null;
+}
+
+export function useConfirmDelivery() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ pointId, items, signatureData, targetLocationId }: ConfirmDeliveryArgs) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      const truckLocationId = await getTruckLocationId(user.id);
+
+      // 1. Update delivery point status
+      const { error: updateErr } = await supabase
+        .from('delivery_points')
+        .update({
+          status: 'delivered',
+          delivered_at: new Date().toISOString(),
+          signature_data: signatureData,
+        })
+        .eq('id', pointId);
+
+      if (updateErr) throw updateErr;
+
+      // BUG-016: Create moves truck → destination directly (not NULL)
+      // BUG-019: Use 'delivery' type
+      if (truckLocationId && targetLocationId) {
+        const moves = items
+          .filter((item) => item.quantity > 0 && item.batchId)
+          .map((item) => ({
+            batch_id: item.batchId!,
+            type: 'delivery' as const,
+            quantity: item.quantity,
+            from_location: truckLocationId,
+            to_location: targetLocationId,
+            created_by: user.id,
+            notes: `Dostawa do ${pointId.slice(0, 8)}`,
+          }));
+
+        if (moves.length > 0) {
+          const { error: moveErr } = await supabase
+            .from('inventory_moves')
+            .insert(moves);
+          if (moveErr) throw moveErr;
+        }
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['driver-deliveries'] });
+      queryClient.invalidateQueries({ queryKey: ['truck-stock'] });
+    },
+  });
+}

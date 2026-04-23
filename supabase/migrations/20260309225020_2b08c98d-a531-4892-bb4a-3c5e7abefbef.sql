@@ -1,0 +1,1 @@
+ALTER TABLE public.flavors ADD COLUMN b2b_visible_qty integer NOT NULL DEFAULT 0;

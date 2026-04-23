@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="32" fill="#FDBA74"/>
+  <g transform="translate(96,96)">
+    <!-- Cone -->
+    <polygon points="-28,10 28,10 0,75" fill="#D2691E" stroke="#A0522D" stroke-width="2"/>
+    <line x1="-20" y1="20" x2="10" y2="55" stroke="#A0522D" stroke-width="1.5" opacity="0.5"/>
+    <line x1="20" y1="20" x2="-10" y2="55" stroke="#A0522D" stroke-width="1.5" opacity="0.5"/>
+    <!-- Scoops -->
+    <circle cx="0" cy="-5" r="30" fill="#FFF8DC"/>
+    <circle cx="-18" cy="5" r="22" fill="#FFB6C1"/>
+    <circle cx="18" cy="5" r="22" fill="#98FB98"/>
+    <!-- Shine -->
+    <circle cx="-8" cy="-15" r="6" fill="white" opacity="0.4"/>
+  </g>
+  <text x="96" y="170" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="18" font-weight="900" fill="#1a1a1a" letter-spacing="1">LODOWATO</text>
+</svg>

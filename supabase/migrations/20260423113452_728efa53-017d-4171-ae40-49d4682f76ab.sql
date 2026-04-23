@@ -1,0 +1,1 @@
+ALTER VIEW public.pos_location_summary SET (security_invoker = true);
