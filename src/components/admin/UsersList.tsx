@@ -149,9 +149,7 @@ export function UsersList() {
   const handleChangeRole = async (user: AdminUser, newRole: UserRole) => {
     if (newRole === user.role) return;
     try {
-      // For users without a role yet, we need INSERT instead of UPDATE
-      const action = user.role ? 'update_role' : 'assign_role';
-      await callAdminApi(action, { userId: user.userId, newRole });
+      await callAdminApi('update_role', { userId: user.userId, newRole });
       toast({
         title: user.role ? 'Rola zmieniona' : 'Rola przypisana',
         description: `${user.name} → ${ROLE_LABELS[newRole]}`,
