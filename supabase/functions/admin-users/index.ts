@@ -156,7 +156,7 @@ serve(async (req) => {
         const users = (profiles || []).map((p) => ({
           email: p.email,
           name: p.name,
-          role: roleMap.get(p.user_id) || "b2b_client",
+          role: roleMap.get(p.user_id) ?? null,
           userId: p.user_id,
           createdAt: p.created_at,
         }));
