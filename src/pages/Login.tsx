@@ -27,7 +27,8 @@ export default function Login() {
   // Redirect authenticated users
   useEffect(() => {
     if (isAuthenticated && user) {
-      navigate(ROLE_ROUTES[user.role], { replace: true });
+      const target = user.role ? ROLE_ROUTES[user.role] : '/oczekiwanie';
+      navigate(target, { replace: true });
     }
   }, [isAuthenticated, user, navigate]);
 
@@ -81,11 +82,11 @@ export default function Login() {
     const result = await register(email, password, name);
     
     if (result.success) {
-      setSuccess('Konto zostało utworzone! Sprawdź swoją skrzynkę email, aby potwierdzić konto.');
+      setSuccess('Konto utworzone! Po potwierdzeniu emaila i zalogowaniu zostaniesz przekierowany na ekran oczekiwania na nadanie roli przez administratora.');
       setTimeout(() => {
         handleViewChange('login');
         setEmail(email);
-      }, 3000);
+      }, 5000);
     } else {
       setError(result.error || 'Wystąpił błąd podczas rejestracji');
     }

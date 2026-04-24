@@ -156,7 +156,7 @@ serve(async (req) => {
         const users = (profiles || []).map((p) => ({
           email: p.email,
           name: p.name,
-          role: roleMap.get(p.user_id) || "b2b_client",
+          role: roleMap.get(p.user_id) ?? null,
           userId: p.user_id,
           createdAt: p.created_at,
         }));
@@ -304,12 +304,19 @@ serve(async (req) => {
           }
         }
 
-        const { error: updateRoleError } = await supabaseAdmin
-          .from("user_roles")
-          .update({ role: newRole, assigned_by: callingUser.id })
-          .eq("user_id", userId);
-
-        if (updateRoleError) throw new Error(updateRoleError.message);
+        // Upsert (works whether or not the user already has a role)
+        if (currentRoleData) {
+          const { error: updateRoleError } = await supabaseAdmin
+            .from("user_roles")
+            .update({ role: newRole, assigned_by: callingUser.id })
+            .eq("user_id", userId);
+          if (updateRoleError) throw new Error(updateRoleError.message);
+        } else {
+          const { error: insertRoleError } = await supabaseAdmin
+            .from("user_roles")
+            .insert({ user_id: userId, role: newRole, assigned_by: callingUser.id });
+          if (insertRoleError) throw new Error(insertRoleError.message);
+        }
 
         return new Response(JSON.stringify({ success: true }), {
           status: 200,

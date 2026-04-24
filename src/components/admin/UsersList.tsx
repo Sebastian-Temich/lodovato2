@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +21,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, KeyRound, Trash2, Loader2, RefreshCw } from 'lucide-react';
+import { Plus, KeyRound, Trash2, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { UserRole, ROLE_LABELS } from '@/types/auth';
 import { AddUserModal } from './AddUserModal';
@@ -31,21 +31,10 @@ import { supabase } from '@/integrations/supabase/client';
 interface AdminUser {
   email: string;
   name: string;
-  role: UserRole;
+  role: UserRole | null;
   userId: string;
   createdAt: string;
 }
-
-const ROLE_COLORS: Record<UserRole, string> = {
-  ceo: 'bg-purple-500',
-  admin: 'bg-purple-500',
-  production_manager: 'bg-blue-500',
-  warehouse: 'bg-amber-500',
-  driver: 'bg-cyan-500',
-  pos_leader: 'bg-emerald-500',
-  b2b_client: 'bg-gray-500',
-  logistics: 'bg-indigo-500',
-};
 
 async function callAdminApi(action: string, params: Record<string, unknown> = {}) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -91,6 +80,17 @@ export function UsersList() {
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
+
+  // Sort: users without role first (need attention), then by name
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => {
+      if (!a.role && b.role) return -1;
+      if (a.role && !b.role) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }, [users]);
+
+  const pendingCount = useMemo(() => users.filter(u => !u.role).length, [users]);
 
   const handleAddUser = async (email: string, password: string, name: string, role: UserRole) => {
     try {
@@ -151,7 +151,7 @@ export function UsersList() {
     try {
       await callAdminApi('update_role', { userId: user.userId, newRole });
       toast({
-        title: 'Rola zmieniona',
+        title: user.role ? 'Rola zmieniona' : 'Rola przypisana',
         description: `${user.name} → ${ROLE_LABELS[newRole]}`,
       });
       fetchUsers();
@@ -176,10 +176,18 @@ export function UsersList() {
     <>
       <Card className="border-2 border-brand-black/10">
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <CardTitle className="text-base md:text-lg font-black uppercase tracking-tight">
-            Lista Użytkowników ({users.length})
-          </CardTitle>
-          <p className="text-xs text-muted-foreground mt-1">Zarządzanie kontami użytkowników, rolami i statusami aktywności.</p>
+          <div className="flex flex-col gap-1">
+            <CardTitle className="text-base md:text-lg font-black uppercase tracking-tight flex items-center gap-2">
+              Lista Użytkowników ({users.length})
+              {pendingCount > 0 && (
+                <Badge variant="destructive" className="text-[10px] uppercase">
+                  <AlertTriangle className="w-3 h-3 mr-1" />
+                  {pendingCount} oczekujących
+                </Badge>
+              )}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">Zarządzanie kontami, rolami i statusami aktywności.</p>
+          </div>
           <div className="flex gap-2 w-full sm:w-auto">
             <Button
               onClick={fetchUsers}
@@ -216,21 +224,32 @@ export function UsersList() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {users.map((user) => (
-                      <TableRow key={user.userId}>
+                    {sortedUsers.map((user) => (
+                      <TableRow key={user.userId} className={!user.role ? 'bg-destructive/5' : ''}>
                         <TableCell className="font-medium">{user.email}</TableCell>
                         <TableCell>{user.name}</TableCell>
                         <TableCell>
-                          <Select value={user.role} onValueChange={(v) => handleChangeRole(user, v as UserRole)}>
-                            <SelectTrigger className="w-[160px] h-8 text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {(Object.entries(ROLE_LABELS) as [UserRole, string][]).map(([key, label]) => (
-                                <SelectItem key={key} value={key}>{label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <div className="flex items-center gap-2">
+                            {!user.role && (
+                              <Badge variant="destructive" className="text-[10px] uppercase whitespace-nowrap">
+                                <AlertTriangle className="w-3 h-3 mr-1" />
+                                Brak roli
+                              </Badge>
+                            )}
+                            <Select
+                              value={user.role ?? undefined}
+                              onValueChange={(v) => handleChangeRole(user, v as UserRole)}
+                            >
+                              <SelectTrigger className="w-[160px] h-8 text-xs">
+                                <SelectValue placeholder="Przypisz rolę" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(Object.entries(ROLE_LABELS) as [UserRole, string][]).map(([key, label]) => (
+                                  <SelectItem key={key} value={key}>{label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </TableCell>
                         <TableCell className="text-right space-x-2">
                           <Button
@@ -257,21 +276,32 @@ export function UsersList() {
 
               {/* Mobile Cards */}
               <div className="md:hidden space-y-3">
-                {users.map((user) => (
+                {sortedUsers.map((user) => (
                   <div
                     key={user.userId}
-                    className="p-3 rounded-lg border-2 border-brand-black/10 space-y-2"
+                    className={`p-3 rounded-lg border-2 space-y-2 ${
+                      !user.role ? 'border-destructive/40 bg-destructive/5' : 'border-brand-black/10'
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-brand-black truncate">{user.name}</p>
                         <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                       </div>
+                      {!user.role && (
+                        <Badge variant="destructive" className="text-[10px] uppercase whitespace-nowrap">
+                          <AlertTriangle className="w-3 h-3 mr-1" />
+                          Brak roli
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <Select value={user.role} onValueChange={(v) => handleChangeRole(user, v as UserRole)}>
+                      <Select
+                        value={user.role ?? undefined}
+                        onValueChange={(v) => handleChangeRole(user, v as UserRole)}
+                      >
                         <SelectTrigger className="w-[140px] h-8 text-xs">
-                          <SelectValue />
+                          <SelectValue placeholder="Przypisz rolę" />
                         </SelectTrigger>
                         <SelectContent>
                           {(Object.entries(ROLE_LABELS) as [UserRole, string][]).map(([key, label]) => (
