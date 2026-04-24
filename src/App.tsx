@@ -16,6 +16,7 @@ import POSDashboard from "./pages/POSDashboard";
 import B2BDashboard from "./pages/B2BDashboard";
 import LogisticsDashboard from "./pages/LogisticsDashboard";
 import ActivationSuccess from "./pages/ActivationSuccess";
+import PendingApproval from "./pages/PendingApproval";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -45,6 +46,7 @@ const App = () => (
             {/* Public Routes */}
             <Route path="/login" element={<Login />} />
             <Route path="/aktywacja" element={<ActivationSuccess />} />
+            <Route path="/oczekiwanie" element={<PendingApproval />} />
             <Route path="/" element={<Navigate to="/login" replace />} />
 
             {/* Protected Routes - Admin/CEO */}

@@ -26,6 +26,11 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return <Navigate to="/login" replace />;
   }
 
+  // User is authenticated but has no role assigned yet — show pending screen
+  if (!user.role) {
+    return <Navigate to="/oczekiwanie" replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to={ROLE_ROUTES[user.role]} replace />;
   }

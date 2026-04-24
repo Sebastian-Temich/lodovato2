@@ -7,7 +7,7 @@ interface AppUser {
   id: string;
   email: string;
   name: string;
-  role: UserRole;
+  role: UserRole | null;
 }
 
 interface AuthContextType {
@@ -19,6 +19,7 @@ interface AuthContextType {
   register: (email: string, password: string, name: string) => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -51,13 +52,15 @@ async function buildAppUser(authUser: User): Promise<AppUser | null> {
     fetchUserRole(authUser.id),
   ]);
 
-  if (!profile) return null;
+  // Fallback: if profile row hasn't been created yet, use auth user data
+  const name = profile?.name ?? (authUser.user_metadata?.name as string | undefined) ?? authUser.email?.split('@')[0] ?? '';
+  const email = profile?.email ?? authUser.email ?? '';
 
   return {
     id: authUser.id,
-    email: profile.email,
-    name: profile.name,
-    role: role || 'b2b_client', // Default role if none assigned
+    email,
+    name,
+    role: role, // null when user has no role assigned yet
   };
 }
 
@@ -123,7 +126,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const appUser = await buildAppUser(data.user);
       if (appUser) {
         setUser(appUser);
-        return { success: true, redirectTo: ROLE_ROUTES[appUser.role] };
+        const redirectTo = appUser.role ? ROLE_ROUTES[appUser.role] : '/oczekiwanie';
+        return { success: true, redirectTo };
       }
     }
 
@@ -191,6 +195,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const { data: { session: currentSession } } = await supabase.auth.getSession();
+    if (currentSession?.user) {
+      const appUser = await buildAppUser(currentSession.user);
+      setUser(appUser);
+    }
+  }, []);
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -201,6 +213,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       resetPassword,
       logout,
+      refreshUser,
     }}>
       {children}
     </AuthContext.Provider>
