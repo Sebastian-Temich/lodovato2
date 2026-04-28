@@ -1,59 +1,47 @@
-# Plan: Naprawa rejestracji nowych użytkowników
+Znalazłem przyczynę błędu: produkcja tworzy rekord partii (`production_batches`), ale drugi krok — wpis do ledgeru mroźni (`inventory_moves`) — próbuje użyć na sztywno starego ID mroźni:
 
-## Problem
-Po rejestracji użytkownik nie ma przypisanej roli. `AuthContext` defaultowo nadaje mu `b2b_client`, przez co trafia na `/b2b` i widzi błędny pulpit. Admin też nie wie, że ktoś się zarejestrował.
+```text
+4e26573c-b007-4136-aea4-c2ba110dcda2
+```
 
-## Rozwiązanie
+W bazie istnieje już „Mroźnia Centralna”, ale pod innym ID:
 
-### 1. Typ `AppUser` przyjmuje `role: UserRole | null`
-**Pliki:** `src/contexts/AuthContext.tsx`
-- Usuwam fallback `role || 'b2b_client'` w `buildAppUser` — zwracam `role: null` gdy brak roli
-- Pole `role` w `AppUser` staje się `UserRole | null`
-- Funkcja `login()` po sukcesie kieruje na `/oczekiwanie` jeśli rola jest `null`, w przeciwnym razie na `ROLE_ROUTES[role]`
+```text
+e965e486-03ed-4d56-8d16-69f120d09d42
+```
 
-### 2. Nowa strona `PendingApproval` (`/oczekiwanie`)
-**Plik (nowy):** `src/pages/PendingApproval.tsx`
-- Wyświetla powitanie z imieniem użytkownika
-- Tekst: *"Administrator został powiadomiony o rejestracji, niezwłocznie zostanie Ci nadana rola"*
-- Przycisk "Wyloguj się" (na wypadek pomyłki konta)
-- Przycisk "Odśwież" — sprawdza ponownie czy rola została przydzielona
-- Stylistyka spójna z Login (peach + polka dots, czarna karta)
+Dlatego po odświeżeniu widać produkcję w „Dziś wyprodukowane”, ale nie pojawia się w mroźni — pierwszy INSERT przeszedł, drugi INSERT do stanów mroźni nie przeszedł przez foreign key.
 
-### 3. Routing dla użytkowników bez roli
-**Pliki:** `src/App.tsx`, `src/components/ProtectedRoute.tsx`
-- Dodaję trasę `/oczekiwanie` (chroniona — wymaga zalogowania, ale dostępna dla `role === null`)
-- `ProtectedRoute`: jeśli `user.role === null` → przekieruj na `/oczekiwanie`
-- Strona `/oczekiwanie` przekierowuje na właściwy dashboard, gdy rola pojawi się w sesji
-- `Login.tsx` `useEffect` redirect: jeśli `role === null` → `/oczekiwanie`
+Plan naprawy:
 
-### 4. Powiadomienie admina o nowej rejestracji
-**Migracja DB:**
-- Modyfikuję funkcję `public.handle_new_user()` — oprócz wstawienia profilu, wstawia też wpis do `alerts`:
-  ```
-  type='warning', location='System',
-  message='Nowa rejestracja: <name> (<email>) — wymaga przypisania roli'
-  ```
-- Trigger `on_auth_user_created` na `auth.users AFTER INSERT` (sprawdzam, czy istnieje — jeśli nie, dodaję)
+1. **Ustabilizować systemową lokalizację mroźni**
+   - Dodać migrację, która przywróci/utworzy rekord `Mroźnia Centralna` dokładnie z ID oczekiwanym przez kod i funkcje bazowe:
+     ```sql
+     4e26573c-b007-4136-aea4-c2ba110dcda2
+     ```
+   - Jeśli w bazie istnieje już mroźnia pod innym ID, nie usuwać jej automatycznie, tylko bezpiecznie dodać brakujący rekord systemowy. To natychmiast naprawi foreign key przy nowych produkcjach.
 
-### 5. Admin widzi użytkowników bez roli
-**Pliki:** `supabase/functions/admin-users/index.ts`, `src/components/admin/UsersList.tsx`
-- W `list_users`: zwracam `role: null` zamiast fallbacku `'b2b_client'`
-- W UI: gdy `user.role === null`, w komórce roli wyświetlam czerwony badge **"BRAK ROLI — przypisz"** zamiast Selecta z domyślną wartością; Select pozwala wybrać dowolną rolę
-- Dodaję sortowanie: użytkownicy bez roli na górze listy
+2. **Naprawić już dodane partie, które nie trafiły do mroźni**
+   - Dodać migrację uzupełniającą brakujące wpisy `inventory_moves` dla partii produkcyjnych, które mają rekord w `production_batches`, ale nie mają ruchu typu `production`.
+   - Każdy taki wpis zostanie dodany jako nowy rekord ledgerowy, bez modyfikowania istniejących ruchów, zgodnie z zasadą INSERT-ONLY.
+   - Dla obecnie wykrytych partii oznacza to dopisanie ruchów do mroźni dla czterech partii Śmietanki widocznych w bazie.
 
-### 6. UX rejestracji w Login.tsx
-**Plik:** `src/pages/Login.tsx`
-- Po sukcesie rejestracji komunikat zmienia się na: *"Konto utworzone! Po potwierdzeniu emaila i zalogowaniu zostaniesz przekierowany na ekran oczekiwania na nadanie roli przez administratora."*
-- (Sam flow auto-confirm/email confirm zostaje bez zmian — admin musi mailowo potwierdzić email lub mamy auto-confirm w configu Supabase; tego nie ruszam.)
+3. **Zabezpieczyć UI przed podobnym problemem w przyszłości**
+   - Zaktualizować `src/hooks/useBatches.ts`, żeby nie polegał wyłącznie na hardcodowanym ID bez żadnej kontroli.
+   - Przed dodaniem ruchu produkcyjnego aplikacja sprawdzi, czy systemowa mroźnia istnieje.
+   - Jeśli nie istnieje, użytkownik dostanie jasny komunikat typu: „Brak systemowej lokalizacji Mroźnia Centralna — skontaktuj się z administratorem”, zamiast częściowo zapisać produkcję i pokazać niezrozumiały błąd foreign key.
 
-## Co NIE wchodzi w zakres
-- Łatka bezpieczeństwa `bootstrap_users` (osobne zadanie, do zrobienia później)
-- Email do admina (tylko alert in-app, zgodnie z architekturą `alerts`)
+4. **Poprawić spójność widoków mroźni**
+   - Upewnić się, że widoki i hooki nadal czytają stan z tej samej systemowej mroźni.
+   - Po poprawce nowe produkcje będą od razu widoczne w mroźni bez konieczności ręcznej korekty.
 
-## Po implementacji — instrukcja testowa
-1. Wyloguj się
-2. Zarejestruj nowe konto na ekranie logowania
-3. Po zalogowaniu zobaczysz ekran "Oczekiwanie na rolę"
-4. Zaloguj się jako admin → w panelu admina zobaczysz alert + użytkownika z badge "BRAK ROLI"
-5. Przypisz rolę → użytkownik po odświeżeniu/ponownym logowaniu trafi na właściwy dashboard
-6. Admin może też dodać użytkownika ręcznie (przycisk "Dodaj użytkownika" — już istnieje)
+Efekt po wdrożeniu:
+
+```text
+Dodanie produkcji
+  -> tworzy partię produkcyjną
+  -> dopisuje ruch inventory_moves do Mroźni Centralnej
+  -> partia pojawia się w „Dziś wyprodukowane” i w „Mroźnia”
+```
+
+Nie będę usuwał istniejącej lokalizacji dodanej ręcznie, żeby nie ryzykować utraty powiązań. Jeśli później będzie potrzebne sprzątnięcie duplikatu mroźni, można zrobić to osobno po sprawdzeniu, czy nie ma do niego przypisanych danych.
