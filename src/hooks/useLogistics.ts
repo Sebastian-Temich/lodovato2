@@ -83,7 +83,7 @@ export function useAcceptedOrders() {
       const { data: orders, error } = await supabase
         .from('b2b_orders')
         .select('id, client_id, delivery_date, status, notes')
-        .in('status', ['submitted', 'accepted'])
+        .in('status', ['submitted', 'accepted', 'ready_for_dispatch'])
         .is('archived_at', null)
         .order('delivery_date', { ascending: true });
       if (error) throw error;

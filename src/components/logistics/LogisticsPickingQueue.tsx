@@ -290,6 +290,7 @@ function OrderCard({
 }) {
   const isSubmitted = order.status === 'submitted';
   const isAccepted = order.status === 'accepted';
+  const isReadyForDispatch = order.status === 'ready_for_dispatch';
   const isPOS = order.source === 'pos';
 
   return (
@@ -399,6 +400,17 @@ function OrderCard({
                 {isPOS ? 'Skompletuj' : 'Załaduj'}
               </Button>
             </>
+          )}
+          {isReadyForDispatch && !isPOS && (
+            <Button
+              size="lg"
+              className="flex-1 h-12 font-bold"
+              onClick={() => onDispatch(order)}
+              disabled={isDispatching}
+            >
+              {isDispatching ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Truck className="w-4 h-4 mr-2" />}
+              Załaduj na auto
+            </Button>
           )}
         </div>
       </CardContent>
