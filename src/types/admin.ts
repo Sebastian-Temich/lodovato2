@@ -33,8 +33,8 @@ export const LOCATION_TYPE_LABELS: Record<LocationType, string> = {
   warehouse: 'Mroźnia',
   dry_storage: 'Magazyn Suchy',
   pos: 'Punkt Sprzedaży',
-  b2b_virtual: 'Magazyn B2B',
-  b2b: 'Magazyn B2B',
+  b2b_virtual: 'Punkt B2B',
+  b2b: 'Punkt B2B',
   truck: 'Auto',
 };
 
