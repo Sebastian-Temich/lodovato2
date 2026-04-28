@@ -1,72 +1,85 @@
-## Kontynuacja testu E2E B2B (etapy 4–6)
+# Naprawa wszystkich bugów z testu E2E B2B
 
-Zamówienie QA `#7EBB` (5× Śmietanka) jest zablokowane w statusie `ready_for_dispatch`. Cel: dokończyć flow do `delivered` i zweryfikować ledger po każdym kroku.
+## Kontekst
 
-### Krytyczne odkrycie z kodu
+Test pełnego flow B2B (lokalizacja → produkcja → zamówienie → kompletacja → dostawa → potwierdzenie odbioru) ujawnił 7 błędów. Część została już naprawiona w poprzednich krokach (BUG-029, BUG-032 — kod gotowy, czeka na build). Pozostałe wymagają migracji DB i zmian w kodzie.
 
-Funkcja `is_b2b_client_for_location` wymaga `pos_locations.type = 'b2b'`. Obie testowe lokalizacje („QA Test B2B", „B2B Testowy") mają typ `b2b_virtual` — klient B2B **nie zobaczy** ich dostaw (RLS odetnie). To bug, ale aby przetestować flow, jedna lokalizacja zostanie podmieniona na typ `b2b`.
+## Lista błędów i napraw
 
-### Krok 1 — Setup (migracje + dane)
+### 🔴 BUG-027 — RLS blokuje klientów `b2b_virtual` (Critical)
 
-Migracja 1: utworzenie konta kierowcy QA przez Auth API (admin) — niewykonalne migracją SQL (auth.users); zamiast tego użytkownik utworzy konto przez UI Admina lub przez `signUp` z poziomu UI rejestracji. **Zapytam o kierowcę: czy ma być utworzony przez panel admina, czy mam użyć już istniejącego użytkownika i nadać mu rolę driver migracją SQL?**
+**Problem**: Funkcja `is_b2b_client_for_location` wymaga `pos_locations.type = 'b2b'`, ale UI domyślnie tworzy lokalizacje typu `b2b_virtual`. Skutek: klient nie widzi własnych dostaw, nie może ich potwierdzić.
 
-Bez nowego konta auth — alternatywnie: nadanie roli `driver` istniejącemu użytkownikowi z bazy (np. drugiemu kontu admina), lub użytkownik poda dane testowego kierowcy.
-
-Migracja 2 (insert tool):
-- Insert do `pos_locations`: `QA Truck Driver` typ `truck` z `leader_id` = ID kierowcy
-- Update `pos_locations` `QA Test B2B`: `type` z `b2b_virtual` na `b2b` (żeby RLS klienta zadziałało)
-- Insert do `user_roles`: rola `driver` dla wybranego użytkownika
-
-### Krok 2 — Logistyk dyspozytuje (UI)
-
-- Login `logistyka@lodowato.pl`
-- Nawigacja do `/logistics` → kolejka „Spakowane"
-- Znalezienie zamówienia `#7EBB`, kliknięcie „Wyślij do kierowcy"
-- Wybór kierowcy QA + lokalizacja docelowa `QA Test B2B`
-- Screenshot przed/po
-- Audyt SQL: `transfer_orders` (1 rekord, order_id=…7EBB), `delivery_points` (status `pending`, recipient_confirmed=false), `delivery_items` (5 szt., batch_id), `inventory_moves` (typ `transfer` z Mroźni Centralnej do truck)
-- Sprawdzenie: `freezer_summary.total_full_qty` powinien spaść z 75 → 70
-
-### Krok 3 — Kierowca dostarcza (UI)
-
-- Login na konto kierowcy QA
-- Otwarcie panelu kierowcy, znalezienie punktu dostawy
-- Akcja „Rozpocznij trasę" / „Dostarczono na miejsce" (bez potwierdzenia odbiorcy)
-- Screenshot
-- Audyt: `delivery_points.status = 'in_transit'` lub równoważne, ale `recipient_confirmed = false`, brak ruchu z truck → b2b (zgodnie z regułą Core: dopiero odbiorca finalizuje)
-
-### Krok 4 — Klient B2B potwierdza odbiór (UI)
-
-- Login `klient@lodowato.pl` (leader `QA Test B2B`)
-- Lista nadchodzących dostaw, kliknięcie „Potwierdź odbiór"
-- Pominięcie pola podpisu (lub wpisanie `data:image/png;base64,...` placeholder gdy wymagany)
-- Screenshot
-- Audyt: `delivery_points.recipient_confirmed = true`, `recipient_confirmed_at` ustawione, `b2b_orders.status = 'delivered'`, `b2b_reservations.is_active = false` (trigger `deactivate_reservations_on_order_status`), `inventory_moves` z truck → `QA Test B2B` (5 szt.), `current_stock` na `QA Test B2B` = 5
-
-### Krok 5 — Raport końcowy
-
-Tabela:
-```text
-Krok                | Oczekiwany stan         | Uzyskany | Status
---------------------+-------------------------+----------+--------
-Logistyk dyspozyt.  | TO+DP+items+transfer    | …        | …
-Freezer po wysyłce  | total_full_qty: 75→70   | …        | …
-Kierowca w trasie   | DP=in_transit, no move  | …        | …
-Klient potwierdza   | delivered+reserv. off   | …        | …
-Stock w QA Test B2B | 5                       | …        | …
+**Naprawa** (migracja SQL):
+```sql
+CREATE OR REPLACE FUNCTION public.is_b2b_client_for_location(_user_id uuid, _location_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.pos_locations
+    WHERE id = _location_id AND leader_id = _user_id
+      AND type IN ('b2b', 'b2b_virtual')
+  )
+$$;
 ```
 
-Rozszerzenie listy bugów (kontynuacja z poprzedniej iteracji):
-- BUG-027 (nowy, krytyczny): `is_b2b_client_for_location` blokuje `b2b_virtual` — klient nie widzi dostaw w lokalizacjach virtual; potrzebny fix funkcji (`type IN ('b2b','b2b_virtual')`) lub spójność typów
+### 🔴 BUG-031 — Brak walidacji DOJRZEWANIA przy zamówieniu B2B (Critical)
 
-Screenshoty: `/mnt/documents/qa_b2b_flow/04_logistics_*.png` ... `09_audit_*.png`
+**Problem**: `submit_b2b_order` nie sprawdza wieku batcha. Klient może zamówić smak, którego wszystkie dostępne batche są <24h (regulamin: DOJRZEWANIE blokuje sprzedaż B2B).
 
-### Pytanie blokujące
+**Naprawa** (migracja SQL): rozszerzenie `submit_b2b_order` — przy obliczaniu `_full_qty` uwzględnić tylko batche `production_date <= now() - interval '24 hours'`. Jeśli dostępna ilość po filtracji < zamówiona, rzucić `RIPENING:%:dostępne dojrzałe X szt.`.
 
-Brak istniejącego konta z rolą `driver`. Wybrałeś „Utworzyć nowe konto QA driver" — ale **migracja SQL nie może utworzyć konta w `auth.users`** (zarządzane przez Supabase Auth API). Opcje:
+### 🟡 BUG-030 — Logistyk widzi klienta jako "Nieznany" (UX/RLS)
 
-1. **Ręczne**: Zarejestruj `kierowca-qa@lodowato.pl` (hasło dowolne) przez ekran rejestracji aplikacji, potem powiedz „gotowe" — nadam rolę `driver` migracją SQL
-2. **Edge function**: Utworzę edge function używającą `SUPABASE_SERVICE_ROLE_KEY` do zaprogramowanego utworzenia konta (większy nakład, ale w pełni automatyczne)
-3. **Re-use**: Tymczasowo nadać rolę `driver` istniejącemu kontu (np. magazynierowi `b3ad9cec...`), później cofnąć
+**Problem**: Tabela `profiles` ma RLS `Users can view own profile` + `Admins`. Rola `logistics` nie widzi profili klientów B2B.
 
-Po Twojej decyzji wykonam pełny test E2E z audytami SQL.
+**Naprawa** (migracja SQL): dodać politykę SELECT umożliwiającą rolom `logistics`, `warehouse`, `driver` odczyt `profiles` dla klientów, których zamówienia obsługują:
+```sql
+CREATE POLICY "Operational roles can view client profiles"
+ON public.profiles FOR SELECT TO authenticated
+USING (
+  has_role(auth.uid(), 'logistics'::app_role)
+  OR has_role(auth.uid(), 'warehouse'::app_role)
+  OR has_role(auth.uid(), 'driver'::app_role)
+);
+```
+
+### 🟡 BUG-028 — Mylące nazewnictwo konta `kierowca@lodowato.pl` (UX)
+
+**Problem**: Konto z emailem `kierowca@` ma rolę `logistics` (z poprzednich testów). Powoduje błędne logowania w QA.
+
+**Naprawa** (insert SQL): zmienić nazwę profilu na "Logistyk Testowy" oraz wysłać alert administracyjny żeby ujednolicić emaile (`logistyka@lodowato.pl` jako alias jest pomijane — pozostawiamy obecne konto i tylko aktualizujemy `name`). Bez zmiany emaila aby nie zerwać sesji.
+
+### ✅ BUG-029 — `useAcceptedOrders` pomijał `ready_for_dispatch` (NAPRAWIONE)
+
+Już zaaplikowane w `src/hooks/useLogistics.ts:86`.
+
+### ✅ BUG-032 — `OrderCard` brak akcji dla `ready_for_dispatch` (NAPRAWIONE)
+
+Już zaaplikowane w `src/components/logistics/LogisticsPickingQueue.tsx`. Dodany przycisk "Załaduj na auto".
+
+### 🟡 BUG-033 — Niejasne rozdzielenie "Spakowane" vs "Załaduj" (Process)
+
+**Problem**: Po analizie kodu — flow jest poprawny, ale BUG-029 sprawiał, że zamówienie "znikało" przed dyspozycją. Po naprawie BUG-029+032 dyspozycja działa: Załaduj na auto → `useDispatchToVehicle` (mroźnia → auto logistyka, status `in_route`) → modal AssignDriverModal → `useAssignToDriver` (transfer_orders + delivery_points + opcjonalny transfer auto→kierowca).
+
+**Działanie**: weryfikacja w teście end-to-end po deploymencie napraw. Brak dodatkowego kodu.
+
+## Plan implementacji (kolejność)
+
+1. **Migracja SQL #1** — naprawa `is_b2b_client_for_location` (BUG-027)
+2. **Migracja SQL #2** — rozszerzenie `submit_b2b_order` o walidację DOJRZEWANIA (BUG-031)
+3. **Migracja SQL #3** — polityka RLS dla `profiles` (BUG-030)
+4. **Insert SQL** — zmiana `name` profilu kierowca→Logistyk + przywrócenie typu `b2b_virtual` lokalizacji `QA Test B2B` (cofnięcie workaroundu z BUG-027) (BUG-028)
+5. **Wznowienie testu E2E** — etapy 4-6 (dyspozycja → trasa kierowcy → potwierdzenie odbioru)
+6. **Raport końcowy** — weryfikacja stanów magazynowych (75 → 70 → 0 w transit → +5 w B2B)
+
+## Co zostanie zachowane
+
+- Reguła `RIPENING < 24h` zgodna z mem://core
+- INSERT-only ledger (zmiany przez `inventory_moves`, nie modyfikacja istniejących)
+- Wszystkie istniejące polityki RLS pozostają, tylko **dodane** nowe lub **rozszerzone** istniejące funkcje SECURITY DEFINER
+- Brak zmian w schemacie tabel (tylko funkcje + polityki)
+
+## Akceptacja
+
+Po wykonaniu napraw: klient B2B z lokalizacją `b2b_virtual` może złożyć zamówienie, logistyk widzi je z imieniem klienta, system blokuje sprzedaż batchy <24h, a po dostarczeniu stany magazynowe są spójne (Mroźnia 75→70, Auto 0→5→0, B2B 0→5).
