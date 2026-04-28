@@ -128,6 +128,15 @@ export function TodayProduction() {
                         PEŁNA
                       </Badge>
                     )}
+                    {batch.warehouse_ok ? (
+                      <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs">
+                        ✓ MROŹNIA OK
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-red-100 text-red-800 border-red-300 text-xs">
+                        ⚠ BRAK W MROŹNI
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {batch.batch_number} • {format(new Date(batch.production_date), 'HH:mm', { locale: pl })}
