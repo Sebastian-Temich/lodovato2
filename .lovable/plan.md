@@ -1,85 +1,72 @@
-# Plan: Wizualny test E2E pełnego flow B2B
+## Kontynuacja testu E2E B2B (etapy 4–6)
 
-Wykonam pełen przejazd przez aplikację w przeglądarce automatycznej, dokumentując każdy krok screenshotami oraz weryfikując dynamiczne przeliczanie stanów magazynowych po każdej operacji w bazie.
+Zamówienie QA `#7EBB` (5× Śmietanka) jest zablokowane w statusie `ready_for_dispatch`. Cel: dokończyć flow do `delivered` i zweryfikować ledger po każdym kroku.
 
-## Zakres testu
+### Krytyczne odkrycie z kodu
 
-Flow obejmuje 6 ról i 5 punktów kontrolnych stanów magazynowych:
+Funkcja `is_b2b_client_for_location` wymaga `pos_locations.type = 'b2b'`. Obie testowe lokalizacje („QA Test B2B", „B2B Testowy") mają typ `b2b_virtual` — klient B2B **nie zobaczy** ich dostaw (RLS odetnie). To bug, ale aby przetestować flow, jedna lokalizacja zostanie podmieniona na typ `b2b`.
 
+### Krok 1 — Setup (migracje + dane)
+
+Migracja 1: utworzenie konta kierowcy QA przez Auth API (admin) — niewykonalne migracją SQL (auth.users); zamiast tego użytkownik utworzy konto przez UI Admina lub przez `signUp` z poziomu UI rejestracji. **Zapytam o kierowcę: czy ma być utworzony przez panel admina, czy mam użyć już istniejącego użytkownika i nadać mu rolę driver migracją SQL?**
+
+Bez nowego konta auth — alternatywnie: nadanie roli `driver` istniejącemu użytkownikowi z bazy (np. drugiemu kontu admina), lub użytkownik poda dane testowego kierowcy.
+
+Migracja 2 (insert tool):
+- Insert do `pos_locations`: `QA Truck Driver` typ `truck` z `leader_id` = ID kierowcy
+- Update `pos_locations` `QA Test B2B`: `type` z `b2b_virtual` na `b2b` (żeby RLS klienta zadziałało)
+- Insert do `user_roles`: rola `driver` dla wybranego użytkownika
+
+### Krok 2 — Logistyk dyspozytuje (UI)
+
+- Login `logistyka@lodowato.pl`
+- Nawigacja do `/logistics` → kolejka „Spakowane"
+- Znalezienie zamówienia `#7EBB`, kliknięcie „Wyślij do kierowcy"
+- Wybór kierowcy QA + lokalizacja docelowa `QA Test B2B`
+- Screenshot przed/po
+- Audyt SQL: `transfer_orders` (1 rekord, order_id=…7EBB), `delivery_points` (status `pending`, recipient_confirmed=false), `delivery_items` (5 szt., batch_id), `inventory_moves` (typ `transfer` z Mroźni Centralnej do truck)
+- Sprawdzenie: `freezer_summary.total_full_qty` powinien spaść z 75 → 70
+
+### Krok 3 — Kierowca dostarcza (UI)
+
+- Login na konto kierowcy QA
+- Otwarcie panelu kierowcy, znalezienie punktu dostawy
+- Akcja „Rozpocznij trasę" / „Dostarczono na miejsce" (bez potwierdzenia odbiorcy)
+- Screenshot
+- Audyt: `delivery_points.status = 'in_transit'` lub równoważne, ale `recipient_confirmed = false`, brak ruchu z truck → b2b (zgodnie z regułą Core: dopiero odbiorca finalizuje)
+
+### Krok 4 — Klient B2B potwierdza odbiór (UI)
+
+- Login `klient@lodowato.pl` (leader `QA Test B2B`)
+- Lista nadchodzących dostaw, kliknięcie „Potwierdź odbiór"
+- Pominięcie pola podpisu (lub wpisanie `data:image/png;base64,...` placeholder gdy wymagany)
+- Screenshot
+- Audyt: `delivery_points.recipient_confirmed = true`, `recipient_confirmed_at` ustawione, `b2b_orders.status = 'delivered'`, `b2b_reservations.is_active = false` (trigger `deactivate_reservations_on_order_status`), `inventory_moves` z truck → `QA Test B2B` (5 szt.), `current_stock` na `QA Test B2B` = 5
+
+### Krok 5 — Raport końcowy
+
+Tabela:
 ```text
-ADMIN              PRODUKCJA          KLIENT B2B         LOGISTYKA          KIEROWCA           KLIENT B2B
-[Lokalizacja] →    [Partia lodów] →   [Zamówienie] →     [Kompletacja] →    [Dostawa] →        [Potwierdzenie]
-     │                  │                  │                  │                  │                  │
-     ▼                  ▼                  ▼                  ▼                  ▼                  ▼
-  CHECK 0           CHECK 1            CHECK 2            CHECK 3            CHECK 4            CHECK 5
-  (baseline)        (+qty mroźnia)     (rezerwacja)       (in_transit)       (in_route)         (delivered)
+Krok                | Oczekiwany stan         | Uzyskany | Status
+--------------------+-------------------------+----------+--------
+Logistyk dyspozyt.  | TO+DP+items+transfer    | …        | …
+Freezer po wysyłce  | total_full_qty: 75→70   | …        | …
+Kierowca w trasie   | DP=in_transit, no move  | …        | …
+Klient potwierdza   | delivered+reserv. off   | …        | …
+Stock w QA Test B2B | 5                       | …        | …
 ```
 
-## Etapy testu
+Rozszerzenie listy bugów (kontynuacja z poprzedniej iteracji):
+- BUG-027 (nowy, krytyczny): `is_b2b_client_for_location` blokuje `b2b_virtual` — klient nie widzi dostaw w lokalizacjach virtual; potrzebny fix funkcji (`type IN ('b2b','b2b_virtual')`) lub spójność typów
 
-### 1. Setup i baseline (admin@lodowato.pl)
-- Login jako admin, screenshot panelu admina
-- Utworzenie nowej lokalizacji B2B testowej („QA Test B2B") z przypisaniem klienta `klient@lodowato.pl`
-- Snapshot stanu mroźni (CHECK 0): `freezer_summary` + `b2b_visible_qty` wybranego smaku
-- Ustawienie alokacji B2B dla klienta (jeśli wymagane do złożenia zamówienia)
+Screenshoty: `/mnt/documents/qa_b2b_flow/04_logistics_*.png` ... `09_audit_*.png`
 
-### 2. Produkcja (tomek@lodowato.pl)
-- Login jako kierownik produkcji
-- Dodanie nowej partii (np. 10 szt. wybranego smaku)
-- Weryfikacja komunikatu sukcesu + statusu „zapisane do Mroźnia Centralna"
-- CHECK 1 w bazie: `inventory_moves` → `to_location = '4e26573c-...'` (Mroźnia Centralna), `freezer_summary.total_full_qty` zwiększone o 10
+### Pytanie blokujące
 
-### 3. Zamówienie B2B (klient@lodowato.pl)
-- Login jako klient B2B na nową lokalizację
-- Przegląd katalogu, dodanie do koszyka pozycji z wcześniej wyprodukowanej partii
-- Złożenie zamówienia z datą dostawy
-- CHECK 2: `b2b_orders` (status=submitted), `b2b_reservations` (is_active=true), `get_b2b_availability()` → `reserved_qty` wzrosło, `available_qty` spadło
+Brak istniejącego konta z rolą `driver`. Wybrałeś „Utworzyć nowe konto QA driver" — ale **migracja SQL nie może utworzyć konta w `auth.users`** (zarządzane przez Supabase Auth API). Opcje:
 
-### 4. Logistyka (admin → panel logistyki)
-- Login jako admin lub logistyka, otwarcie kolejki picking
-- Skompletowanie zamówienia, przypisanie kierowcy, utworzenie trasy
-- CHECK 3: `transfer_orders`, `delivery_points` utworzone; status zamówienia → processing/in_route
+1. **Ręczne**: Zarejestruj `kierowca-qa@lodowato.pl` (hasło dowolne) przez ekran rejestracji aplikacji, potem powiedz „gotowe" — nadam rolę `driver` migracją SQL
+2. **Edge function**: Utworzę edge function używającą `SUPABASE_SERVICE_ROLE_KEY` do zaprogramowanego utworzenia konta (większy nakład, ale w pełni automatyczne)
+3. **Re-use**: Tymczasowo nadać rolę `driver` istniejącemu kontu (np. magazynierowi `b3ad9cec...`), później cofnąć
 
-### 5. Kierowca (kierowca@lodowato.pl)
-- Login, sprawdzenie „Na pace" (TruckInventory)
-- Lista dostaw, rozpoczęcie dostawy do punktu B2B QA
-- Oznaczenie dostarczone (bez fizycznego potwierdzenia podpisu — zatrzymam się jeśli wymaga rysowania na canvas)
-- CHECK 4: `delivery_points.status = delivered`, ale `recipient_confirmed = false`
-
-### 6. Potwierdzenie odbioru (klient@lodowato.pl)
-- Login jako klient B2B, IncomingDeliveries
-- Potwierdzenie odbioru
-- CHECK 5: `recipient_confirmed = true`, `b2b_orders.status = delivered`, `b2b_reservations.is_active = false` (trigger), stany na lokalizacji B2B = +ilość
-
-## Weryfikacje stanów magazynowych
-
-Po każdym CHECK uruchomię zapytania SQL przez `supabase--read_query` na:
-- `freezer_summary` (mroźnia centralna)
-- `current_stock` per `location_id` (lokalizacja B2B)
-- `b2b_reservations` (rezerwacje aktywne)
-- `inventory_moves` (ostatnie ruchy z notatkami)
-- `get_b2b_availability()` RPC (widok klienta B2B)
-
-Każda zmiana zostanie porównana z wartością z poprzedniego CHECK, żeby udowodnić że ruch w ledgerze przekłada się 1:1 na widoczne stany.
-
-## Format raportu końcowego
-
-Raport zawierał będzie:
-1. **Tabela CHECK 0–5** — stany przed/po, oczekiwane vs faktyczne
-2. **Lista błędów funkcjonalnych** (UI, walidacje, brakujące komunikaty)
-3. **Lista błędów stanów** (rozjazdy ledger ↔ widoki)
-4. **Błędy konsoli/sieciowe** zebrane z `browser--read_console_logs`
-5. **Screenshoty kluczowych ekranów** (8–12 obrazków) jako artefakty w `/mnt/documents/qa_b2b_flow/`
-6. **Rekomendacje napraw** posortowane wg krytyczności (blocker / major / minor)
-
-## Ograniczenia (z góry uprzedzam)
-
-- **SignatureCanvas** — rysowanie podpisu na canvas nie jest obsługiwane przez automatyzację przeglądarki. Jeśli krok dostawy tego wymaga, oznaczę jako „blocked by automation" i opiszę zachowanie UI bez ukończenia.
-- **Drag & drop / złożone widgety** — jeśli wystąpią, opiszę i pominę.
-- **Wpływ na produkcyjne dane** — testy wykonam na realnej bazie (nie ma środowiska stage). Utworzona lokalizacja, partia, zamówienie pozostaną w systemie z prefiksem „QA-" do późniejszego usunięcia. Nie usuwam istniejących danych.
-
-## Zmiany w kodzie
-
-**Brak.** To jest tylko sesja testowa — nie modyfikuję plików projektu. Jeśli wykryję bug krytyczny, zaproponuję osobny plan naprawy po raporcie.
-
-Po zatwierdzeniu uruchomię testy i wrócę z pełnym raportem.
+Po Twojej decyzji wykonam pełny test E2E z audytami SQL.
