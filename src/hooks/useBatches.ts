@@ -20,12 +20,12 @@ export function useTodayBatches() {
       const batchIds = data.map(b => b.id);
       const { data: moves } = await supabase
         .from('inventory_moves')
-        .select('batch_id, batch_type, weight_net_total, notes')
+        .select('batch_id, batch_type, weight_net_total, notes, to_location')
         .in('batch_id', batchIds)
         .eq('type', 'production');
 
       const moveMap = new Map(
-        (moves || []).map(m => [m.batch_id, { batch_type: m.batch_type, weight_net_total: m.weight_net_total, notes: m.notes }])
+        (moves || []).map(m => [m.batch_id, { batch_type: m.batch_type, weight_net_total: m.weight_net_total, notes: m.notes, to_location: m.to_location }])
       );
 
       return data.map(batch => ({
@@ -33,6 +33,7 @@ export function useTodayBatches() {
         batch_type: moveMap.get(batch.id)?.batch_type || 'full',
         weight_net_total: moveMap.get(batch.id)?.weight_net_total || null,
         notes: moveMap.get(batch.id)?.notes || null,
+        warehouse_ok: moveMap.get(batch.id)?.to_location === MROZNIA_ID,
       }));
     },
     staleTime: 30 * 1000,
@@ -58,6 +59,19 @@ export function useAddBatch() {
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
+
+      // 0. Pre-flight: verify Mroźnia Centralna exists with the canonical ID
+      const { data: mroznia, error: mrozniaErr } = await supabase
+        .from('pos_locations')
+        .select('id, name, type')
+        .eq('id', MROZNIA_ID)
+        .maybeSingle();
+      if (mrozniaErr) throw mrozniaErr;
+      if (!mroznia || mroznia.type !== 'warehouse') {
+        throw new Error(
+          'Brak systemowej lokalizacji „Mroźnia Centralna" – skontaktuj się z administratorem.'
+        );
+      }
 
       const now = new Date();
       const year = now.getFullYear();
@@ -93,7 +107,22 @@ export function useAddBatch() {
         });
 
       if (moveError) throw moveError;
-      return batch;
+
+      // 3. Post-write verification: confirm the move actually landed in Mroźnia Centralna
+      const { data: verifyMove, error: verifyErr } = await (supabase as any)
+        .from('inventory_moves')
+        .select('id, to_location')
+        .eq('batch_id', batch.id)
+        .eq('type', 'production')
+        .maybeSingle();
+      if (verifyErr) throw verifyErr;
+      if (!verifyMove || verifyMove.to_location !== MROZNIA_ID) {
+        throw new Error(
+          'Partia została zapisana, ale ruch do Mroźni Centralnej nie został potwierdzony.'
+        );
+      }
+
+      return { batch, verified: true as const, mrozniaId: MROZNIA_ID, mrozniaName: mroznia.name };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['batches'] });

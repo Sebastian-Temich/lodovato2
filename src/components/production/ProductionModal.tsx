@@ -54,7 +54,7 @@ export function ProductionModal({ flavor, open, onOpenChange }: ProductionModalP
     }
 
     try {
-      await addBatch.mutateAsync({
+      const result = await addBatch.mutateAsync({
         flavorId: flavor.id,
         quantity,
         batchType,
@@ -63,7 +63,7 @@ export function ProductionModal({ flavor, open, onOpenChange }: ProductionModalP
       });
       const label = batchType === 'full' ? 'PEŁNA' : 'RESZTKA';
       toast.success(`Zarejestrowano ${quantity} szt. ${label} — ${flavor.name}`, {
-        description: `Waga netto: ${weightGrams} g`,
+        description: `Waga netto: ${weightGrams} g · ✅ Zapisano w ${result?.mrozniaName || 'Mroźni Centralnej'}`,
       });
       if (closeAfter) {
         resetForm();
