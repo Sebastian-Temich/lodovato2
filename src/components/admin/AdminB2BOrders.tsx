@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ShoppingCart, ChevronDown, Check, X, Ban, Archive } from 'lucide-react';
+import { ShoppingCart, ChevronDown, Ban, Archive } from 'lucide-react';
 import { useAdminB2BOrders, useUpdateB2BOrderStatus } from '@/hooks/useAdminB2BOrders';
 import { B2B_STATUS_LABELS, B2B_STATUS_COLORS, type B2BOrderStatus } from '@/types/admin';
 import { format } from 'date-fns';
@@ -115,16 +115,6 @@ export function AdminB2BOrders() {
                       <TableCell className="text-right">{order.items.length}</TableCell>
                       <TableCell>
                         <div className="flex gap-1 items-center">
-                          {!order.archivedAt && order.status === 'submitted' && (
-                            <>
-                              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleAction(order.id, 'accepted')}>
-                                <Check className="w-3 h-3 mr-1" /> Przyjmij
-                              </Button>
-                              <Button size="sm" variant="outline" className="h-7 text-xs text-destructive" onClick={() => handleAction(order.id, 'rejected')}>
-                                <X className="w-3 h-3 mr-1" /> Odrzuć
-                              </Button>
-                            </>
-                          )}
                           {!order.archivedAt && ['submitted', 'accepted', 'ready_for_dispatch'].includes(order.status) && (
                             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => handleAction(order.id, 'cancelled')}>
                               <Ban className="w-3 h-3 mr-1" /> Anuluj
