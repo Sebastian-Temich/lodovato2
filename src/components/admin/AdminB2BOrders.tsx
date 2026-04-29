@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ShoppingCart, ChevronDown, Check, X, Ban, Archive } from 'lucide-react';
+import { ShoppingCart, ChevronDown, Ban, Archive } from 'lucide-react';
 import { useAdminB2BOrders, useUpdateB2BOrderStatus } from '@/hooks/useAdminB2BOrders';
 import { B2B_STATUS_LABELS, B2B_STATUS_COLORS, type B2BOrderStatus } from '@/types/admin';
 import { format } from 'date-fns';
