@@ -1,36 +1,66 @@
 ## Cel
 
-Wyłącznie **Logistyk/Kierowca** odpowiada za cykl życia zamówienia B2B: przyjęcie → kompletacja → załadunek → dostawa → potwierdzenie odbioru u klienta. Admin i Magazyn tracą operacyjne przyciski "Przyjmij/Odrzuć/Wydaj kierowcy". Admin zachowuje wgląd (read-only) i awaryjne anulowanie/archiwizację, Magazyn skupia się na stanach mroźni, transferach POS, zwrotach i stratach.
+1. Wyczyścić wszystkie dane operacyjne (zamówienia, ruchy magazynowe, partie, inwentaryzacje, dostawy, alerty itd.).
+2. Zostawić tylko 6 kont użytkowników (po jednym na rolę), wszystkim ustawić hasło `Lodowato123!`.
 
-## Zmiany w kodzie
+## Co ZOSTAJE w bazie (słowniki / konfiguracja)
 
-### 1. Admin – `src/components/admin/AdminB2BOrders.tsx`
-- Usunąć przyciski **„Przyjmij" / „Odrzuć"** dla statusu `submitted` (linie 118–127).
-- Pozostawić **„Anuluj"** (awaryjne) i `ArchiveActionMenu` — admin musi mieć opcję ratunkową.
-- Pozostawić `EditB2BOrderModal` dla statusu `submitted` (admin może poprawić błędne zamówienie klienta).
-- Usunąć z `STATUSES` filtra `accepted` i `ready_for_dispatch` z perspektywy "akcji" — same statusy nadal są widoczne w tabeli (nie ruszamy `B2B_STATUS_LABELS`).
-- `handleAction` zostaje (używany przez „Anuluj"), ale wartości `'accepted' | 'rejected'` znikają z UI.
+- `flavors` (smaki) – katalog produktów
+- `dry_products` – produkty suche
+- `ice_classics` – mapowanie klasyków
+- `pos_locations` – punkty sprzedaży, B2B, Mroźnia Centralna, ciężarówki
+- `pos_classic_optimal_levels`, `pos_ice_optimal_levels`, `pos_dry_optimal_levels` – optymalne poziomy
+- `b2b_allocations` – alokacje (jeśli istnieją; można też wyczyścić — patrz pytanie niżej)
+- 6 kont użytkowników (patrz sekcja „Użytkownicy")
 
-### 2. Magazyn – `src/components/warehouse/DemandView.tsx` + `WarehouseDashboard.tsx`
-- **Usunąć całkowicie zakładkę „Zapotrzebowanie" (`DemandView`)** z `WarehouseDashboard.tsx` — to logistyka prowadzi wydania B2B kierowcom (`LogisticsPickingQueue` + `AssignDriverModal`). Plik `DemandView.tsx` zachowamy zarchiwizowany (nie usuwamy z repo, tylko nie podpinamy), żeby nie tracić logiki referencyjnej, **lub** usuwamy plik — patrz pytanie poniżej.
-- Zakładki magazynu po zmianie: **Stan Magazynu / Wydanie Towaru (transfery wewnętrzne POS) / Zwroty / Straty** (4 zamiast 5).
-- Usunąć import `DemandView` i `ClipboardList` z `WarehouseDashboard.tsx`, zaktualizować `grid-cols-5` → `grid-cols-4`, zaktualizować nagłówek opisowy ("realizuj wydania towaru do kierowców" → "realizuj wewnętrzne transfery do POS").
+## Co zostanie WYCZYSZCZONE (TRUNCATE/DELETE w jednej migracji)
 
-### 3. Logistyka – bez zmian funkcjonalnych
-`LogisticsPickingQueue.tsx` już obsługuje pełen flow `submitted → accepted → ready_for_dispatch → in_route` z poziomu logistyka/kierowcy. Sprawdzimy tylko, że hook `useAcceptedOrders` faktycznie pobiera również statusy `submitted` (już tak jest — `useLogistics.ts:86`).
+Tabele transakcyjne, w kolejności bezpiecznej dla zależności:
 
-### 4. RLS – bez zmian
-Polityki na `b2b_orders` nadal pozwalają adminowi i magazynowi UPDATE (potrzebne do anulowania/archiwizacji). Logistyk już ma `Logistics can update order status`. Nie ruszamy bazy.
+- `b2b_reservations`, `b2b_order_items`, `b2b_orders`
+- `delivery_items`, `delivery_points`
+- `transfer_order_items`, `transfer_orders`
+- `pos_inventory_items`, `pos_inventory_dry_items`, `pos_shortage_results`, `pos_inventories`
+- `pos_request_items`, `pos_request_shortage_items`, `pos_requests`
+- `pos_shortage_reports`, `pos_daily_reports`
+- `dry_stock_report_items`, `dry_stock_reports`
+- `inventory_moves`
+- `production_batches`
+- `location_stocks`
+- `alerts`
+- `point_employees` (PIN-y pracowników punktów)
 
-## Out of scope
-- Brak migracji SQL.
-- Brak zmian w edge functions.
-- Brak zmian w przepływie POS (zapotrzebowanie POS to inny moduł — `pos_requests`, dalej obsługiwane przez logistykę).
+> Uwaga: dla `pos_locations` wyzeruję też `leader_id` jeśli wskazuje na usuwanego użytkownika, żeby nie zostawić martwych referencji.
 
-## Pytanie do decyzji
+## Użytkownicy – stan końcowy
 
-Czy `DemandView.tsx` ma zostać:
-- **A)** całkowicie usunięty z repo, czy
-- **B)** zachowany jako plik (niepodpięty), na wypadek gdybyś chciał wrócić do widoku „Zapotrzebowanie" w przyszłości?
+Wszystkie hasła = `Lodowato123!`, email_confirmed.
 
-Domyślnie wybiorę **B** (bezpieczniejsze) jeśli nie odpowiesz.
+
+| Rola               | Email                                               | Akcja                |
+| ------------------ | --------------------------------------------------- | -------------------- |
+| ceo (admin)        | [admin@lodowato.pl](mailto:admin@lodowato.pl)       | zostaje, reset hasła |
+| production_manager | [produkcja@lodowato.pl](mailto:tomek@lodowato.pl)   | zostaje, reset hasła |
+| warehouse          | [magazyn@lodowato.pl](mailto:magazyn@lodowato.pl)   | zostaje, reset hasła |
+| logistics          | [kierowca@lodowato.pl](mailto:kierowca@lodowato.pl) | zostaje, reset hasła |
+| pos_leader         | [pos@lodowato.pl](mailto:pos@lodowato.pl)           | zostaje, reset hasła |
+| b2b_client         | [klient@lodowato.pl](mailto:klient@lodowato.pl)     | zostaje, reset hasła |
+
+
+Do USUNIĘCIA (auth.users + profiles + user_roles):
+
+- `super_admin@lodowato.pl` (drugi admin – zbędny, zostaje 1 admin = `admin@lodowato.pl`)
+- `kierowca-qa@lodowato.pl` (testowy driver QA)
+- `temich.sebastian@gmail.com` (drugi klient B2B)
+
+## Realizacja techniczna
+
+1. **Migracja SQL** – jedna migracja czyszcząca tabele transakcyjne (DELETE w transakcji w odpowiedniej kolejności).
+2. **Edge function jednorazowa** `qa-cleanup-users` (service role) – usunie 3 zbędne konta z `auth.users` (kaskadowo profiles/user_roles) i ustawi hasło `Lodowato123!` dla 6 pozostałych.
+3. Aktualizacja `docs/tested_users.md` – wykaz 6 kont + hasło.
+
+## Pytanie przed wykonaniem
+
+`**b2b_allocations**` – czy też wyczyścić? (zawiera limity tygodniowe per klient/smak). Domyślnie zostawiam, ale powiedz jeśli ma zniknąć.
+
+Czy zatwierdzasz plan w tej formie?
