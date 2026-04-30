@@ -370,13 +370,18 @@ export function useConfirmLogisticsDelivery() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      // Update delivery point
+      const nowIso = new Date().toISOString();
+      const isDelivered = status === 'delivered' || status === 'partial';
+
+      // Update delivery point — when driver confirms with signature, also mark recipient_confirmed
       const { error: upErr } = await supabase
         .from('delivery_points')
         .update({
           status,
-          delivered_at: status !== 'failed' ? new Date().toISOString() : null,
+          delivered_at: status !== 'failed' ? nowIso : null,
           signature_data: signatureData,
+          recipient_confirmed: isDelivered ? true : false,
+          recipient_confirmed_at: isDelivered ? nowIso : null,
         })
         .eq('id', pointId);
       if (upErr) throw upErr;
@@ -400,11 +405,45 @@ export function useConfirmLogisticsDelivery() {
           if (error) throw error;
         }
       }
+
+      // Auto-finalize linked B2B order / POS request status
+      if (isDelivered) {
+        const { data: dp } = await supabase
+          .from('delivery_points')
+          .select('transfer_order_id')
+          .eq('id', pointId)
+          .single();
+
+        if (dp?.transfer_order_id) {
+          const { data: to } = await (supabase as any)
+            .from('transfer_orders')
+            .select('recipient_type, recipient_id, order_id')
+            .eq('id', dp.transfer_order_id)
+            .single();
+
+          if (to?.order_id) {
+            if (to.recipient_type === 'b2b') {
+              await supabase
+                .from('b2b_orders')
+                .update({ status: 'delivered', updated_at: nowIso })
+                .eq('id', to.order_id);
+            } else if (to.recipient_type === 'pos') {
+              await supabase
+                .from('pos_requests')
+                .update({ status: 'delivered' })
+                .eq('id', to.order_id);
+            }
+          }
+        }
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });
+      qc.invalidateQueries({ queryKey: ['b2b-orders'] });
+      qc.invalidateQueries({ queryKey: ['pos-requests'] });
+      qc.invalidateQueries({ queryKey: ['incoming-deliveries'] });
     },
   });
 }
