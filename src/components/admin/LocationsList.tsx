@@ -42,7 +42,7 @@ interface LocationsListProps {
 
 export function LocationsList({ locations, onSelectLocation }: LocationsListProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editModal, setEditModal] = useState<{ open: boolean; locationId: string; locationName: string; leaderId: string | null }>({ open: false, locationId: '', locationName: '', leaderId: null });
+  const [editModal, setEditModal] = useState<{ open: boolean; locationId: string; locationName: string; locationType?: LocationType; leaderId: string | null }>({ open: false, locationId: '', locationName: '', locationType: undefined, leaderId: null });
   const [selectedLocation, setSelectedLocation] = useState<POSLocation | null>(null);
   const [locationToDelete, setLocationToDelete] = useState<POSLocation | null>(null);
   const addLocation = useAddLocation();
