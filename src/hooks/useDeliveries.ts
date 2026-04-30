@@ -137,13 +137,17 @@ export function useConfirmDelivery() {
 
       const truckLocationId = await getTruckLocationId(user.id);
 
-      // 1. Update delivery point status
+      const nowIso = new Date().toISOString();
+
+      // 1. Update delivery point status — driver collected signature, treat as recipient-confirmed
       const { error: updateErr } = await supabase
         .from('delivery_points')
         .update({
           status: 'delivered',
-          delivered_at: new Date().toISOString(),
+          delivered_at: nowIso,
           signature_data: signatureData,
+          recipient_confirmed: true,
+          recipient_confirmed_at: nowIso,
         })
         .eq('id', pointId);
 
@@ -171,10 +175,42 @@ export function useConfirmDelivery() {
           if (moveErr) throw moveErr;
         }
       }
+
+      // Auto-finalize linked B2B order / POS request
+      const { data: dp } = await supabase
+        .from('delivery_points')
+        .select('transfer_order_id')
+        .eq('id', pointId)
+        .single();
+
+      if (dp?.transfer_order_id) {
+        const { data: to } = await (supabase as any)
+          .from('transfer_orders')
+          .select('recipient_type, order_id')
+          .eq('id', dp.transfer_order_id)
+          .single();
+
+        if (to?.order_id) {
+          if (to.recipient_type === 'b2b') {
+            await supabase
+              .from('b2b_orders')
+              .update({ status: 'delivered', updated_at: nowIso })
+              .eq('id', to.order_id);
+          } else if (to.recipient_type === 'pos') {
+            await supabase
+              .from('pos_requests')
+              .update({ status: 'delivered' })
+              .eq('id', to.order_id);
+          }
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['driver-deliveries'] });
       queryClient.invalidateQueries({ queryKey: ['truck-stock'] });
+      queryClient.invalidateQueries({ queryKey: ['b2b-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['pos-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['incoming-deliveries'] });
     },
   });
 }
