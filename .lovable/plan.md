@@ -1,66 +1,49 @@
 ## Cel
 
-1. Wyczyścić wszystkie dane operacyjne (zamówienia, ruchy magazynowe, partie, inwentaryzacje, dostawy, alerty itd.).
-2. Zostawić tylko 6 kont użytkowników (po jednym na rolę), wszystkim ustawić hasło `Lodowato123!`.
+Dojrzewanie (<18h od produkcji) **nigdy nie blokuje** zamówienia ani wydania. Jest to wyłącznie informacja:
 
-## Co ZOSTAJE w bazie (słowniki / konfiguracja)
+- **Klient B2B**: składa zamówienie bez żadnej blokady (alert ostrzegawczy w koszyku już istnieje — zostaje).
+- **Logistyk** (kolejka kompletacji): widzi badge `DOJRZEWA` i AlertDialog "Załaduj mimo to" — **już działa**, zostaje.
+- **Kierowca** (NOWE): przy otwarciu punktu dostawy z partią <18h dostaje pop-up: *"Produkt jest w fazie dojrzewania (X h od produkcji). Potwierdź, aby kontynuować kompletację."* Klik "Potwierdzam" → przechodzi dalej do widoku kompletacji.
 
-- `flavors` (smaki) – katalog produktów
-- `dry_products` – produkty suche
-- `ice_classics` – mapowanie klasyków
-- `pos_locations` – punkty sprzedaży, B2B, Mroźnia Centralna, ciężarówki
-- `pos_classic_optimal_levels`, `pos_ice_optimal_levels`, `pos_dry_optimal_levels` – optymalne poziomy
-- `b2b_allocations` – alokacje (jeśli istnieją; można też wyczyścić — patrz pytanie niżej)
-- 6 kont użytkowników (patrz sekcja „Użytkownicy")
+## Zmiany
 
-## Co zostanie WYCZYSZCZONE (TRUNCATE/DELETE w jednej migracji)
+### 1. Backend — usunąć twardą blokadę ripening w `submit_b2b_order` (migracja SQL)
 
-Tabele transakcyjne, w kolejności bezpiecznej dla zależności:
+Plik: nowa migracja `supabase/migrations/<timestamp>_remove_ripening_block_b2b.sql`.
 
-- `b2b_reservations`, `b2b_order_items`, `b2b_orders`
-- `delivery_items`, `delivery_points`
-- `transfer_order_items`, `transfer_orders`
-- `pos_inventory_items`, `pos_inventory_dry_items`, `pos_shortage_results`, `pos_inventories`
-- `pos_request_items`, `pos_request_shortage_items`, `pos_requests`
-- `pos_shortage_reports`, `pos_daily_reports`
-- `dry_stock_report_items`, `dry_stock_reports`
-- `inventory_moves`
-- `production_batches`
-- `location_stocks`
-- `alerts`
-- `point_employees` (PIN-y pracowników punktów)
+Aktualna funkcja (BUG-031, mig. 20260428221117) odrzuca zamówienie z błędem `RIPENING:...` jeśli `_ripe_qty < _item.qty`. To sprzeczne z core rule projektu (*"Ripening NEVER a hard block"*).
 
-> Uwaga: dla `pos_locations` wyzeruję też `leader_id` jeśli wskazuje na usuwanego użytkownika, żeby nie zostawić martwych referencji.
+Naprawiamy `submit_b2b_order`:
+- Usuwamy obliczanie `_ripe_qty` i gałąź `RAISE EXCEPTION 'RIPENING:...'`.
+- `_available` liczone tylko jako `LEAST(b2b_visible_qty, _full_qty) - _reserved` (bez filtra 24h).
+- Pozostaje walidacja `OVERBOOK` i `INACTIVE`/`NOT_B2B`.
 
-## Użytkownicy – stan końcowy
+### 2. Frontend — pop-up u kierowcy
 
-Wszystkie hasła = `Lodowato123!`, email_confirmed.
+Plik: `src/components/driver/DeliveryDetail.tsx` (zmiana) + nowy hook lub inline query do partii.
 
+- Po wejściu w `DeliveryDetail` (jeden punkt dostawy) sprawdzamy każdy `item.batchId` — pobieramy `production_date` z `production_batches` i liczymy `getHoursSinceProduction()`.
+- Jeśli **którykolwiek** item ma partię z `<18h`, pokazujemy `AlertDialog` (shadcn) **zanim** kierowca może edytować ilości / podpisać:
+  - Tytuł: "Produkt w fazie dojrzewania"
+  - Opis: lista smaków + wiek najmłodszej partii (`<18h od produkcji`).
+  - Akcje: "Anuluj" (wraca do listy punktów via `onBack()`) / "Potwierdzam — kontynuuj".
+- Po potwierdzeniu — `useState ripeningAcknowledged=true` odblokowuje resztę widoku.
+- Stan resetuje się przy zmianie punktu (przez `key` lub useEffect na `point.id`).
 
-| Rola               | Email                                               | Akcja                |
-| ------------------ | --------------------------------------------------- | -------------------- |
-| ceo (admin)        | [admin@lodowato.pl](mailto:admin@lodowato.pl)       | zostaje, reset hasła |
-| production_manager | [produkcja@lodowato.pl](mailto:tomek@lodowato.pl)   | zostaje, reset hasła |
-| warehouse          | [magazyn@lodowato.pl](mailto:magazyn@lodowato.pl)   | zostaje, reset hasła |
-| logistics          | [kierowca@lodowato.pl](mailto:kierowca@lodowato.pl) | zostaje, reset hasła |
-| pos_leader         | [pos@lodowato.pl](mailto:pos@lodowato.pl)           | zostaje, reset hasła |
-| b2b_client         | [klient@lodowato.pl](mailto:klient@lodowato.pl)     | zostaje, reset hasła |
+### 3. Aktualizacja dokumentacji / pamięci
 
+- `mem://core`: zmienić linijkę "Ripening: 'DOJRZEWANIE' (<24h old) batches cannot be sold to B2B" → "Ripening (<18h) NEVER blocks. Informational alert only at every operational stage (B2B cart, logistics dispatch, driver delivery)."
+- `docs/db.md` / `mem://features/production` — już opisuje 18h i brak blokady, sprawdzić spójność.
 
-Do USUNIĘCIA (auth.users + profiles + user_roles):
+## Co zostaje bez zmian
 
-- `super_admin@lodowato.pl` (drugi admin – zbędny, zostaje 1 admin = `admin@lodowato.pl`)
-- `kierowca-qa@lodowato.pl` (testowy driver QA)
-- `temich.sebastian@gmail.com` (drugi klient B2B)
+- `useRipeningFlavors.ts`, badge `DOJRZEWA`, alert w `CartDrawer.tsx`, alert w `LogisticsPickingQueue.tsx` — działają poprawnie.
+- `get_b2b_availability` RPC — już teraz zwraca `LEAST(visible_qty, freezer_qty) - reserved` bez filtra dojrzewania, więc po naprawie `submit_b2b_order` UI i submit będą spójne.
+- Próg 18h (`RIPENING_THRESHOLD_HOURS`) — bez zmian.
 
-## Realizacja techniczna
+## Weryfikacja po wdrożeniu
 
-1. **Migracja SQL** – jedna migracja czyszcząca tabele transakcyjne (DELETE w transakcji w odpowiedniej kolejności).
-2. **Edge function jednorazowa** `qa-cleanup-users` (service role) – usunie 3 zbędne konta z `auth.users` (kaskadowo profiles/user_roles) i ustawi hasło `Lodowato123!` dla 6 pozostałych.
-3. Aktualizacja `docs/tested_users.md` – wykaz 6 kont + hasło.
-
-## Pytanie przed wykonaniem
-
-`**b2b_allocations**` – czy też wyczyścić? (zawiera limity tygodniowe per klient/smak). Domyślnie zostawiam, ale powiedz jeśli ma zniknąć.
-
-Czy zatwierdzasz plan w tej formie?
+1. Klient B2B `klient@lodowato.pl` zamawia 5 szt Śmietanki → zamówienie utworzone, status `submitted`.
+2. Logistyk widzi zamówienie → kliknięcie "Załaduj" → AlertDialog "Towar w fazie dojrzewania" → "Załaduj mimo to" → towar trafia do auta, alert zalogowany.
+3. Logistyk przypisuje kierowcę → kierowca otwiera punkt dostawy → **NOWY** pop-up "Produkt w fazie dojrzewania" → "Potwierdzam" → widzi normalny ekran kompletacji → potwierdza ilości i podpis.
