@@ -1,9 +1,22 @@
-import { useState } from 'react';
-import { ArrowLeft, Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Minus, Plus, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useQuery } from '@tanstack/react-query';
 import { SignatureCanvas } from './SignatureCanvas';
 import { DeliveryPoint, DeliveryItem } from '@/types/driver';
+import { supabase } from '@/integrations/supabase/client';
+import { getHoursSinceProduction, RIPENING_THRESHOLD_HOURS } from '@/types/production';
 
 interface DeliveryDetailProps {
   point: DeliveryPoint;
@@ -12,9 +25,58 @@ interface DeliveryDetailProps {
   isConfirming?: boolean;
 }
 
+interface RipeningBatchInfo {
+  flavorName: string;
+  hours: number;
+}
+
+function useRipeningBatchesForPoint(items: DeliveryItem[]) {
+  const batchIds = useMemo(
+    () => Array.from(new Set(items.map((i) => i.batchId).filter((id): id is string => !!id))),
+    [items]
+  );
+
+  return useQuery({
+    queryKey: ['driver-ripening', batchIds.sort().join(',')],
+    enabled: batchIds.length > 0,
+    queryFn: async (): Promise<RipeningBatchInfo[]> => {
+      const { data, error } = await supabase
+        .from('production_batches')
+        .select('id, production_date')
+        .in('id', batchIds);
+      if (error) throw error;
+
+      const ripening: RipeningBatchInfo[] = [];
+      for (const row of data ?? []) {
+        const hours = getHoursSinceProduction(row.production_date);
+        if (hours !== null && hours < RIPENING_THRESHOLD_HOURS) {
+          const item = items.find((i) => i.batchId === row.id);
+          ripening.push({
+            flavorName: item?.flavorName ?? 'Smak',
+            hours,
+          });
+        }
+      }
+      return ripening;
+    },
+    staleTime: 60 * 1000,
+  });
+}
+
 export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: DeliveryDetailProps) {
   const [items, setItems] = useState<DeliveryItem[]>(point.items);
   const [signatureData, setSignatureData] = useState<string | null>(null);
+  const [ripeningAcknowledged, setRipeningAcknowledged] = useState(false);
+
+  const { data: ripeningBatches = [], isLoading: ripeningLoading } = useRipeningBatchesForPoint(point.items);
+
+  // Reset acknowledgement when switching to a different delivery point
+  useEffect(() => {
+    setRipeningAcknowledged(false);
+  }, [point.id]);
+
+  const showRipeningAlert =
+    !ripeningLoading && ripeningBatches.length > 0 && !ripeningAcknowledged;
 
   const updateQuantity = (flavorId: string, delta: number) => {
     setItems((prev) =>
@@ -33,6 +95,16 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Unique flavor names for the alert (deduplicate when multiple batches of same flavor)
+  const ripeningSummary = useMemo(() => {
+    const map = new Map<string, number>(); // flavorName -> youngest hours
+    for (const r of ripeningBatches) {
+      const prev = map.get(r.flavorName);
+      if (prev === undefined || r.hours < prev) map.set(r.flavorName, r.hours);
+    }
+    return Array.from(map.entries()).map(([flavorName, hours]) => ({ flavorName, hours }));
+  }, [ripeningBatches]);
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-200px)]">
@@ -115,6 +187,47 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
           {isConfirming ? 'POTWIERDZANIE...' : 'POTWIERDŹ DOSTAWĘ'}
         </Button>
       </div>
+
+      {/* Pop-up: ripening (informational, not a block) */}
+      <AlertDialog
+        open={showRipeningAlert}
+        onOpenChange={(open) => {
+          // Prevent silent dismiss — only "Potwierdzam" or "Anuluj" close it
+          if (!open && !ripeningAcknowledged) return;
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-amber-500" />
+              Produkt w fazie dojrzewania
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>
+                  Niektóre partie w tym zamówieniu są <strong>świeże (&lt;{RIPENING_THRESHOLD_HOURS}h od produkcji)</strong>:
+                </p>
+                <ul className="list-disc pl-5 space-y-1">
+                  {ripeningSummary.map((r) => (
+                    <li key={r.flavorName}>
+                      <strong>{r.flavorName}</strong> — {Math.floor(r.hours)}h od produkcji
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm text-muted-foreground">
+                  Potwierdź, aby kontynuować kompletację i dostawę. Klient został poinformowany o świeżości partii.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={onBack}>Anuluj</AlertDialogCancel>
+            <AlertDialogAction onClick={() => setRipeningAcknowledged(true)}>
+              Potwierdzam — kontynuuj
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
