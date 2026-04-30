@@ -42,7 +42,7 @@ interface LocationsListProps {
 
 export function LocationsList({ locations, onSelectLocation }: LocationsListProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editModal, setEditModal] = useState<{ open: boolean; locationId: string; locationName: string; leaderId: string | null }>({ open: false, locationId: '', locationName: '', leaderId: null });
+  const [editModal, setEditModal] = useState<{ open: boolean; locationId: string; locationName: string; locationType?: LocationType; leaderId: string | null }>({ open: false, locationId: '', locationName: '', locationType: undefined, leaderId: null });
   const [selectedLocation, setSelectedLocation] = useState<POSLocation | null>(null);
   const [locationToDelete, setLocationToDelete] = useState<POSLocation | null>(null);
   const addLocation = useAddLocation();
@@ -128,7 +128,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
                 className="h-8 w-8 p-0"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setEditModal({ open: true, locationId: location.id, locationName: location.name, leaderId: null });
+                  setEditModal({ open: true, locationId: location.id, locationName: location.name, locationType: location.type, leaderId: null });
                 }}
               >
                 <Pencil className="w-4 h-4" />
@@ -264,6 +264,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
         onOpenChange={(open) => setEditModal((prev) => ({ ...prev, open }))}
         locationId={editModal.locationId}
         locationName={editModal.locationName}
+        locationType={editModal.locationType}
         currentLeaderId={editModal.leaderId}
         onSave={handleSaveLeader}
       />
