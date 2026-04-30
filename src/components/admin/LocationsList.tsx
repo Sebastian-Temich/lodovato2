@@ -264,6 +264,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
         onOpenChange={(open) => setEditModal((prev) => ({ ...prev, open }))}
         locationId={editModal.locationId}
         locationName={editModal.locationName}
+        locationType={editModal.locationType}
         currentLeaderId={editModal.leaderId}
         onSave={handleSaveLeader}
       />
