@@ -128,7 +128,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
                 className="h-8 w-8 p-0"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setEditModal({ open: true, locationId: location.id, locationName: location.name, leaderId: null });
+                  setEditModal({ open: true, locationId: location.id, locationName: location.name, locationType: location.type, leaderId: null });
                 }}
               >
                 <Pencil className="w-4 h-4" />
