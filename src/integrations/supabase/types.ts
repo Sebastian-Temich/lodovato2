@@ -134,7 +134,7 @@ export type Database = {
           archive_reason: string | null
           archived_at: string | null
           archived_by: string | null
-          client_id: string
+          client_id: string | null
           client_request_id: string | null
           created_at: string
           delivery_date: string | null
@@ -147,7 +147,7 @@ export type Database = {
           archive_reason?: string | null
           archived_at?: string | null
           archived_by?: string | null
-          client_id: string
+          client_id?: string | null
           client_request_id?: string | null
           created_at?: string
           delivery_date?: string | null
@@ -160,7 +160,7 @@ export type Database = {
           archive_reason?: string | null
           archived_at?: string | null
           archived_by?: string | null
-          client_id?: string
+          client_id?: string | null
           client_request_id?: string | null
           created_at?: string
           delivery_date?: string | null
@@ -282,7 +282,7 @@ export type Database = {
           created_at: string
           delivered_at: string | null
           delivery_date: string
-          driver_id: string
+          driver_id: string | null
           id: string
           lat: number | null
           lng: number | null
@@ -302,7 +302,7 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           delivery_date?: string
-          driver_id: string
+          driver_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -322,7 +322,7 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           delivery_date?: string
-          driver_id?: string
+          driver_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -763,7 +763,7 @@ export type Database = {
           location_id: string
           notes: string | null
           report_date: string
-          reported_by: string
+          reported_by: string | null
           total_sales: number
         }
         Insert: {
@@ -772,7 +772,7 @@ export type Database = {
           location_id: string
           notes?: string | null
           report_date?: string
-          reported_by: string
+          reported_by?: string | null
           total_sales?: number
         }
         Update: {
@@ -781,7 +781,7 @@ export type Database = {
           location_id?: string
           notes?: string | null
           report_date?: string
-          reported_by?: string
+          reported_by?: string | null
           total_sales?: number
         }
         Relationships: [
@@ -1203,7 +1203,7 @@ export type Database = {
           id: string
           location_id: string
           report_date: string
-          reported_by: string
+          reported_by: string | null
           system_quantity: number
         }
         Insert: {
@@ -1213,7 +1213,7 @@ export type Database = {
           id?: string
           location_id: string
           report_date?: string
-          reported_by: string
+          reported_by?: string | null
           system_quantity: number
         }
         Update: {
@@ -1223,7 +1223,7 @@ export type Database = {
           id?: string
           location_id?: string
           report_date?: string
-          reported_by?: string
+          reported_by?: string | null
           system_quantity?: number
         }
         Relationships: [
