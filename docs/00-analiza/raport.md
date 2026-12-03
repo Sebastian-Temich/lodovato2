@@ -23,6 +23,26 @@ miejscach:
 
 Repo nie może być publiczne, dopóki tego nie naprawimy i nie usuniemy z niego haseł.
 
+## Kierunek (Twoja decyzja z 3 grudnia)
+
+Cały projekt uruchamiamy lokalnie: aplikację i własną, lokalną bazę Supabase, odtworzoną z zapisu
+bazy w repo. Bazy w chmurze nie ruszamy. Na lokalnej kopii przeprowadzamy testy:
+- funkcjonalne;
+- bezpieczeństwa;
+- weryfikację dotychczasowego kodu.
+
+Dopiero gdy wszystko będzie gotowe, publikujemy w Lovable i decydujemy o produkcji.
+Konsekwencje:
+- Lokalna baza startuje pusta. Wypełnimy ją danymi testowymi, bez kopiowania prawdziwych danych
+  firmy.
+- Zapis bazy w repo nie odtworzy się od zera bez jednej poprawki (brakuje w nim roli logistyka).
+  To pierwsza rzecz do naprawy.
+- Przed publikacją trzeba będzie porównać bazę w chmurze z lokalną i przenieść do chmury zmiany z
+  repo. Bez tego opublikowana strona nie zadziała z bazą w chmurze. Wtedy, a nie teraz, potrzebny
+  będzie dostęp do bazy w chmurze.
+- Luki w funkcjach serwerowych (E-001) dotyczą bazy w chmurze, która działa już dziś. Praca
+  lokalna ich nie usuwa.
+
 ## Co działa
 
 Ocena pochodzi z kodu, bez klikania na żywej bazie.
@@ -61,7 +81,7 @@ Ocena pochodzi z kodu, bez klikania na żywej bazie.
 | W repo jest wspólne hasło kont produkcyjnych, a w kodzie są stałe hasła testowe. | 🔴 | Zmiana haseł (jak wyżej). Usunięcie haseł z repo przed upublicznieniem. Historii nie przepisujemy, bo stare hasła przestaną działać. |
 | Rejestracja jest otwarta, a e-mail potwierdza się automatycznie. Nowa osoba bez roli może czytać alerty z imionami i e-mailami innych rejestrujących się, widzi stany, partie i adresy punktów, może składać zamówienia hurtowe i wywołać funkcję przesuwającą stan magazynu (tę ostatnią nawet bez logowania). | 🔴 | Do czasu poprawek wyłączyć samodzielną rejestrację w panelu (pytanie 4). Poprawki reguł dostępu w pierwszym kamieniu. |
 | Klient hurtowy może sam dopisać pozycję zamówienia z własną ceną, zawyżyć rezerwację i dopisać ruch magazynowy na swoją lokalizację. Blokada ujemnego stanu wtedy nie działa. | 🔴 | Poprawki reguł bazy i funkcji w pierwszym kamieniu, z testami uprawnień. |
-| Rozwój na oryginalnej bazie w chmurze oznacza, że każda zmiana bazy działa od razu na produkcji, także wtedy, gdy wygląd strony w Lovable zostaje bez zmian. | 🟡 | Zmiany bazy tylko jako przejrzane migracje, zgodne wstecz, wprowadzane przez Ciebie. Testujemy na osobnych kontach testowych (pytania 2 i 3). |
+| Baza lokalna odtworzona z repo może się różnić od bazy w chmurze (już widać jedną różnicę). To, co działa lokalnie, może nie zadziałać po publikacji. | 🟡 | Przed publikacją porównanie ze zrzutem bazy z chmury, zmiany tylko przez przejrzane migracje zgodne wstecz, wprowadzane przez Ciebie (pytanie 1). |
 | Edycja w Lovable równolegle z naszą pracą da konflikty. Publikacja w Lovable podmienia produkcję. | 🟡 | Nie edytujemy w Lovable. Synchronizacja z GitHubem zostaje. Publikujesz tylko Ty, po swojej decyzji (pytanie 6). |
 | 16 podatności w bibliotekach, w tym 1 krytyczna i 13 wysokich. 204 błędy w automatycznym sprawdzaniu jakości kodu. | 🟡 | Aktualizacja bezpiecznych wersji i automatyczne sprawdzanie przy każdej zmianie, w pierwszym kamieniu. |
 | W historii bazy są operacje, które czyszczą dane. Odtworzenie bazy od zera na produkcji byłoby groźne. | 🟡 | Nigdy nie odtwarzamy bazy produkcyjnej z migracji. Nowe migracje tylko przyrostowe. |
@@ -70,36 +90,23 @@ Ocena pochodzi z kodu, bez klikania na żywej bazie.
 
 Odpowiedz numerem albo „zdecyduj sam” (wtedy obowiązuje propozycja).
 
-1. **Zrzut schematu bazy z chmury.** Potrzebuję go, żeby porównać bazę z zapisem w repo.
-   Propozycja: w Terminalu na swoim Macu wykonaj poniższe kroki (osobny katalog, żeby nie ruszać
-   kopii projektu), wrzuć plik schemat.sql do skrzynki projektu lodovato w Obsidianie i napisz
-   „materiały w skrzynce”.
-   1. Zaloguj się do Supabase i połącz katalog projektu z bazą w chmurze (zapyta o hasło bazy
-      z panelu: Project Settings, Database):
+1. **Baza w chmurze przy publikacji.** Propozycja: teraz z niej nie korzystamy. Zrzut jej
+   struktury, bez danych, robisz dopiero przed publikacją (instrukcję dostaniesz wtedy). Zmiany z
+   repo wprowadzasz do chmury Ty, po przejrzeniu. Skutek: do publikacji nie potrzebujesz niczego
+   robić w chmurze poza E-001. Przy publikacji dojdzie jeden krok porównania i przeniesienia zmian.
+2. **Dane w lokalnej bazie.** Propozycja: dane wymyślone, w tym:
+   - po jednym koncie na każdą rolę;
+   - kilka smaków, punktów, partii i zamówień;
+   - przykładowy klient hurtowy.
 
-          mkdir -p ~/lodovato-zrzut
-          cd ~/lodovato-zrzut
-          supabase login
-          supabase link --project-ref icjlymstlmbqojneyuuc
-
-   2. Zrób zrzut samej struktury bazy, bez danych:
-
-          supabase db dump --schema-only -f schemat.sql
-
-   3. Dołącz zrzut ekranu z listą funkcji w Edge Functions i stan przełącznika „Allow new users to
-      sign up” z Authentication, Sign In / Providers.
-
-   Skutek: bez zrzutu pierwsze zadanie zacznie od wyrównania migracji „na ślepo”, czyli tylko na
-   podstawie kodu.
-2. **Konta do sprawdzania na bazie w chmurze.** Propozycja: zakładasz po jednym koncie testowym
-   na każdą rolę (osobne od sześciu kont produkcyjnych) i jeden punkt sprzedaży oraz jednego
-   klienta hurtowego z nazwą zaczynającą się od „TEST”. Hasła przekazujesz poza repo, do pliku
-   lokalnego na serwerze. Skutek: testy i sprawdzanie nie ruszają prawdziwych zamówień i stanów, a
-   dane testowe łatwo usunąć.
-3. **Kto wprowadza zmiany bazy w chmurze.** Propozycja: agenci tylko piszą migracje w repo, a Ty
-   je wprowadzasz po akceptacji zadania. Źródłem prawdy są migracje w repo, a w panelu Supabase nic
-   nie zmieniamy ręcznie. Skutek: każda zmiana bazy jest przejrzana i zapisana, ale wymaga Twojego
-   kroku (kilka minut na zadanie).
+   Bez kopiowania prawdziwych danych firmy. Skutek: testy nie dotykają danych osobowych, a bazę
+   można w każdej chwili odtworzyć od zera. Jeśli chcesz testować na prawdziwych słownikach
+   (smaki, punkty), wyeksportujesz je z panelu i dostarczysz do skrzynki.
+3. **Uruchamianie aplikacji przez agentów.** Propozycja: pozwalasz sesjom agentów na tym serwerze
+   otwierać porty lokalne. To jedno ustawienie bezpieczeństwa, gotową komendę podam po akceptacji.
+   Dzięki temu agenci sami uruchomią aplikację i lokalną bazę oraz przeprowadzą testy w
+   przeglądarce. Skutek: bez tej zgody aplikację uruchamiasz Ty, a agenci testują tylko to, co
+   działa bez przeglądarki.
 4. **Samodzielna rejestracja do czasu poprawek bezpieczeństwa.** Propozycja: wyłączyć ją teraz w
    panelu. Nowe konta zakłada zarząd w panelu użytkowników, a rejestrację włączymy po poprawkach.
    Skutek: nowy klient hurtowy nie zarejestruje się sam przez ten czas.
@@ -116,32 +123,35 @@ Odpowiedz numerem albo „zdecyduj sam” (wtedy obowiązuje propozycja).
 
 ## Proponowany pierwszy kamień milowy
 
-**M1: Przejęcie, uruchomienie lokalne i bezpieczeństwo.**
+**M1: Uruchomienie lokalne i testy stanu obecnego.**
 
-Cel: projekt uruchamia się lokalnie według instrukcji, łączy się z bazą w chmurze, jest
-automatycznie sprawdzany przy każdej zmianie i nie ma znanych krytycznych luk.
+Cel: cały projekt działa lokalnie (aplikacja i własna baza Supabase), a pełne testy pokazują, co
+działa, co jest zepsute i gdzie są luki. Wynikiem jest raport z testów z listą błędów według wagi,
+na podstawie którego dasz kolejne zadania.
 
 Zakres:
 - adaptacja repo do procesu (osobny krok po akceptacji analizy, bez kodu aplikacji);
-- instrukcja uruchomienia lokalnego i plik ustawień lokalnych;
+- lokalna baza Supabase odtworzona z repo, z poprawką brakującej roli, dane testowe i lokalne
+  funkcje serwerowe;
+- instrukcja uruchomienia lokalnego jedną komendą i plik ustawień lokalnych, bez danych chmury;
 - automatyczne sprawdzanie przy każdej zmianie: testy, budowanie, jakość kodu, wyszukiwanie
   sekretów;
-- zablokowanie trybu startowego w funkcji użytkowników i usunięcie z repo funkcji testowych oraz
-  haseł;
-- wyrównanie zapisu bazy w repo ze zrzutem z chmury;
-- poprawki reguł dostępu z listy 🔴: nowa osoba bez roli, klient hurtowy, ruchy magazynowe, funkcja
-  przesuwająca stan, alerty z danymi osobowymi;
-- testy uprawnień i testy charakteryzujące najważniejsze przebiegi;
-- aktualizacja bibliotek z podatnościami bez zmiany wersji głównych;
-- bramka bezpieczeństwa przed upublicznieniem repo.
+- testy funkcjonalne najważniejszych przebiegów w przeglądarce, dla każdej roli, według kart
+  funkcji;
+- testy bezpieczeństwa: reguły dostępu do bazy (co każda rola może, a czego nie), funkcje
+  serwerowe, rejestracja, podatności bibliotek;
+- weryfikacja dotychczasowego kodu: przegląd jakości, spójności danych i znanych błędów z
+  wcześniejszego audytu;
+- raport z testów z listą błędów i propozycją kolejności napraw.
 
 Nie obejmuje:
-- nowych funkcji i naprawy potwierdzania odbioru dostaw;
-- poprawek interfejsu i przenosin na Vercel;
-- publikacji w Lovable (ostatnie zadanie, Twoja decyzja).
+- napraw znalezionych błędów, w tym luk bezpieczeństwa: to kolejne zadania od Ciebie, a luki 🔴
+  proponujemy naprawić jako pierwsze;
+- nowych funkcji i przenosin na Vercel;
+- zmian w bazie w chmurze i publikacji w Lovable (ostatnie zadanie, Twoja decyzja).
 
-Szacunek poglądowy: 8–10 zadań, 3–5 dni kalendarzowych pracy agentów. Twój czas: ok. 2–3 h
-(panel Supabase, konta testowe, wprowadzenie migracji, checkpointy).
+Szacunek poglądowy: 6–8 zadań, 3–4 dni kalendarzowe pracy agentów. Twój czas: ok. 1–2 h
+(checkpointy, zgoda na porty, ewentualnie słowniki danych).
 
 ## Decyzja
 
@@ -290,8 +300,19 @@ automatyzacji).
 
 - Produkcja: Lovable, https://lodovato2.lovable.app/ (publikacja przyciskiem „Publish” w Lovable;
   robi to tylko właściciel).
-- Baza: Supabase Cloud, projekt `icjlymstlmbqojneyuuc`, jedna baza dla produkcji i rozwoju (decyzja
-  właściciela: rozwój i sprawdzanie na oryginalnej bazie).
+- Baza produkcyjna: Supabase Cloud, projekt `icjlymstlmbqojneyuuc`. Nie wiadomo, czy jest na koncie
+  Supabase właściciela, czy w Lovable Cloud. Repo powstało jako remix innego projektu Lovable
+  („Initial commit from remix”).
+- Rozwój (decyzja właściciela z 2026-12-03 w `decyzje.md`):
+  - lokalny Supabase w Dockerze, porty z bloku 55521–55529 (`porty.md`, `supabase/config.toml` w
+    adaptacji);
+  - baza z migracji w repo, seed z danymi syntetycznymi, `supabase functions serve` dla edge
+    functions;
+  - `.env.local` wskazuje lokalne API;
+  - chmury nie dotykamy do zadania publikacji, które obejmuje zrzut schematu chmury, diff
+    migracji i migrację wyrównującą wprowadzaną przez właściciela;
+  - agenci w sandboxie nie mogą otwierać portów (`listen EPERM`), więc potrzebna jest zgoda
+    właściciela na `sandbox.network.allowLocalBinding` albo uruchamianie przez właściciela.
 - Edge functions wdraża Lovable. Lista wdrożonych funkcji nie jest znana (pytanie 1, E-001).
 - Brak środowiska staging i podglądów. Planowane przeniesienie hostingu na Vercel (osobne
   zlecenie).
@@ -405,15 +426,20 @@ lokalizacji, B2B = klient lokalizacji, auth = każdy zalogowany.
 - `pos_locations.address`;
 - `b2b_orders.notes`.
 
-**Schemat w chmurze:** nie porównano, bo nie ma zrzutu (pytanie 1). Wykryte rozbieżności repo z
-chmurą:
+**Schemat w chmurze:** nie porównano. Zgodnie z decyzją właściciela zrzut powstaje dopiero w zadaniu
+publikacji (pytanie 1). Wykryte rozbieżności repo z chmurą:
 - wartość `logistics` w `app_role` jest w `src/integrations/supabase/types.ts:1721` i w danych, ale
   nie ma jej w żadnej migracji, więc odtworzenie od zera wywraca się na `20260305230827`;
 - `types.ts` nie zna tabel `b2b_*` i części RPC.
 
-Propozycja: po zrzucie migracja wyrównująca (tylko `IF NOT EXISTS` i dodanie wartości enuma) oraz
-zasada „źródłem prawdy są migracje w repo; zmiany w chmurze wprowadza właściciel”. Stan RLS
-potwierdzić na żywej bazie (`pg_policies`, `pg_proc`) w tym samym zadaniu.
+Propozycja:
+- W M1 poprawić migracje tak, żeby `supabase db reset` lokalnie przechodził od zera: dodać
+  `logistics` do enuma przed `20260305230827`. Taka poprawka nie zmienia zachowania w chmurze, gdzie
+  wartość już istnieje.
+- Wygenerować `types.ts` z lokalnej bazy.
+- Stan RLS potwierdzić na lokalnej bazie (`pg_policies`, `pg_proc`) testami uprawnień.
+- W zadaniu publikacji: zrzut chmury, diff, migracja wyrównująca (`IF NOT EXISTS`). Zasada:
+  „źródłem prawdy są migracje w repo; zmiany w chmurze wprowadza właściciel”.
 
 ## Dług techniczny
 
