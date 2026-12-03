@@ -1,6 +1,6 @@
 ---
 etap: 00-analiza
-status: in-progress
+status: escalated
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
