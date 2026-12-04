@@ -62,16 +62,20 @@ $$;
 select plan(12);
 
 -- check_negative_stock / block_negative_stock
-select ok(
-  pg_temp.wartosc('anon', $q$select public.check_negative_stock()::text$q$) like 'blad:0A000:%',
+select is(
+  pg_temp.wartosc('anon', $q$select public.check_negative_stock()::text$q$),
+  'blad:0A000:trigger functions can only be called as triggers',
   'check_negative_stock: anon nie wywoła funkcji triggera wprost'
 );
 select ok(
-  pg_temp.wartosc('anon', pg_temp.wydanie_ponad_stan()) like 'blad:42501:%',
-  'block_negative_stock: anon nie zapisuje ruchu (RLS przed triggerem)'
+  pg_temp.wartosc('anon', pg_temp.wydanie_ponad_stan())
+    in ('blad:42501:new row violates row-level security policy for table "inventory_moves"',
+        'blad:42501:permission denied for table inventory_moves'),
+  'block_negative_stock: anon nie zapisuje ruchu (RLS albo brak uprawnienia przed triggerem)'
 );
-select ok(
-  pg_temp.wartosc('bez_roli', pg_temp.wydanie_ponad_stan()) like 'blad:42501:%',
+select is(
+  pg_temp.wartosc('bez_roli', pg_temp.wydanie_ponad_stan()),
+  'blad:42501:new row violates row-level security policy for table "inventory_moves"',
   'block_negative_stock: zalogowany bez roli nie zapisuje ruchu (RLS przed triggerem)'
 );
 select ok(
@@ -89,12 +93,14 @@ select ok(
 );
 
 -- handle_new_user
-select ok(
-  pg_temp.wartosc('anon', $q$select public.handle_new_user()::text$q$) like 'blad:0A000:%',
+select is(
+  pg_temp.wartosc('anon', $q$select public.handle_new_user()::text$q$),
+  'blad:0A000:trigger functions can only be called as triggers',
   'handle_new_user: anon nie wywoła funkcji triggera wprost'
 );
-select ok(
-  pg_temp.wartosc('bez_roli', $q$select public.handle_new_user()::text$q$) like 'blad:0A000:%',
+select is(
+  pg_temp.wartosc('bez_roli', $q$select public.handle_new_user()::text$q$),
+  'blad:0A000:trigger functions can only be called as triggers',
   'handle_new_user: zalogowany bez roli nie wywoła funkcji triggera wprost'
 );
 

@@ -42,22 +42,39 @@ end
 $$;
 
 -- Zamówienie N szt. Śmietanki (smak B2B, widoczność 15, alokacja klienta 10 na tydzień).
+-- flavor_id jest wstawiany jako literał, wyliczony przed zmianą roli (anon nie widzi flavors, więc
+-- podzapytanie w treści wywołania dałoby NULL i błąd NOT_FOUND zamiast odmowy dostępu).
 create function pg_temp.zamowienie(_ilosc int) returns text language sql as $$
   select format(
-    $q$select public.submit_b2b_order(jsonb_build_array(jsonb_build_object('flavor_id', (select id from public.flavors where slug = 'smietanka'), 'quantity', %s)), 'rls-test', current_date + 1, null)::text$q$,
-    _ilosc)
+    $q$select public.submit_b2b_order(jsonb_build_array(jsonb_build_object('flavor_id', %L::uuid, 'quantity', %s)), 'rls-test', current_date + 1, null)::text$q$,
+    (select id from public.flavors where slug = 'smietanka'), _ilosc)
 $$;
 
-select plan(8);
+-- Odmowa dostępu do funkcji: brak EXECUTE (42501) albo odmowa z kontroli w treści (P0001 z
+-- komunikatem o zalogowaniu lub uprawnieniach). Inny błąd (np. NOT_FOUND, OVERBOOK) nie jest odmową.
+create function pg_temp.odmowa(_wynik text, _funkcja text) returns boolean language sql immutable as $$
+  select _wynik ~ ('^blad:(42501:permission denied for function ' || _funkcja
+    || '|P0001:(Not authenticated|NOT_AUTHENTICATED|Not authorized.*|NOT_AUTHORIZED.*))$')
+$$;
+
+select plan(9);
+
+-- Argumenty wywołania są poprawne: właściciel bazy (bez RLS) widzi smak B2B.
+select isnt(
+  (select id from public.flavors where slug = 'smietanka' and is_b2b_available),
+  null,
+  'fikstura: Śmietanka istnieje i jest dostępna w B2B (zamówienia nie padają na NOT_FOUND)'
+);
 
 -- submit_b2b_order
-select ok(
-  pg_temp.wartosc('anon', pg_temp.zamowienie(1)) like 'blad:%',
-  'submit_b2b_order: anon nie składa zamówienia'
+select is(
+  pg_temp.wartosc('anon', pg_temp.zamowienie(1)),
+  'blad:P0001:Not authenticated',
+  'submit_b2b_order: anon nie składa zamówienia (Not authenticated)'
 );
 select todo('B-113', 1);
 select ok(
-  pg_temp.wartosc('bez_roli', pg_temp.zamowienie(1)) like 'blad:%',
+  pg_temp.odmowa(pg_temp.wartosc('bez_roli', pg_temp.zamowienie(1)), 'submit_b2b_order'),
   'B-113: submit_b2b_order odmawia zalogowanemu bez roli b2b_client'
 );
 select ok(
@@ -69,21 +86,25 @@ select ok(
   'submit_b2b_order: zamówienie ponad dostępność daje OVERBOOK'
 );
 select todo('B-114', 1);
+-- Po naprawie oczekiwany błąd biznesowy o alokacji (P0001 z „alloc”/„alokac” w komunikacie), a nie
+-- dowolny błąd.
 select ok(
-  pg_temp.wartosc('b2b_client', pg_temp.zamowienie(11)) like 'blad:%',
+  pg_temp.wartosc('b2b_client', pg_temp.zamowienie(11)) ~* '^blad:P0001:.*(alloc|alokac)',
   'B-114: submit_b2b_order odmawia zamówienia ponad alokację klienta (Śmietanka 10 na tydzień)'
 );
 
 -- get_b2b_availability
 select todo('B-117', 1);
-select ok(
-  pg_temp.wartosc('anon', $q$select count(*)::text from public.get_b2b_availability()$q$) like 'blad:42501:%',
+select is(
+  pg_temp.wartosc('anon', $q$select count(*)::text from public.get_b2b_availability()$q$),
+  'blad:42501:permission denied for function get_b2b_availability',
   'B-117: anon nie ma EXECUTE na get_b2b_availability'
 );
 select todo('B-110', 1);
 select ok(
-  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$) !~ '^ok:[1-9]',
-  'B-110: zalogowany bez roli nie widzi dostępności B2B'
+  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$) = 'ok:0'
+    or pg_temp.odmowa(pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$), 'get_b2b_availability'),
+  'B-110: zalogowany bez roli nie widzi dostępności B2B (pusty wynik albo odmowa)'
 );
 select ok(
   pg_temp.wartosc('b2b_client', $q$select count(*)::text from public.get_b2b_availability()$q$) ~ '^ok:[1-9]',

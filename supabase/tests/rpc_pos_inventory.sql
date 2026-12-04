@@ -43,20 +43,22 @@ end
 $$;
 
 -- Inwentaryzacja punktu: Śmietanka 5 kuwet w szafie (zgodnie ze stanem Rynku), bez braków.
+-- flavor_id jest literałem wyliczonym przed zmianą roli (anon nie widzi flavors).
 create function pg_temp.inwentaryzacja(_punkt uuid, _zadanie uuid) returns text language sql as $$
   select format(
     $q$select public.submit_pos_inventory_v2(%L::uuid,
-      jsonb_build_array(jsonb_build_object('flavor_id', (select id from public.flavors where slug = 'smietanka'),
+      jsonb_build_array(jsonb_build_object('flavor_id', %L::uuid,
         'display_top_grams', 0, 'display_bottom_grams', 0, 'freezer_units', 5)),
       '[]'::jsonb, '[]'::jsonb, %L::uuid, 0)::text$q$,
-    _punkt, _zadanie)
+    _punkt, (select id from public.flavors where slug = 'smietanka'), _zadanie)
 $$;
 
 select plan(10);
 
 select ok(
-  pg_temp.wartosc('anon', pg_temp.inwentaryzacja('b0000000-0000-4000-8000-000000000002', gen_random_uuid())) like 'blad:%',
-  'submit_pos_inventory_v2: anon nie zapisuje inwentaryzacji'
+  pg_temp.wartosc('anon', pg_temp.inwentaryzacja('b0000000-0000-4000-8000-000000000002', gen_random_uuid()))
+    in ('blad:P0001:Not authenticated', 'blad:42501:permission denied for function submit_pos_inventory_v2'),
+  'submit_pos_inventory_v2: anon nie zapisuje inwentaryzacji (Not authenticated albo brak EXECUTE)'
 );
 select is(
   pg_temp.wartosc('bez_roli', pg_temp.inwentaryzacja('b0000000-0000-4000-8000-000000000002', gen_random_uuid())),

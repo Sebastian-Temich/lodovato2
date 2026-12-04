@@ -46,12 +46,14 @@ select plan(8);
 
 -- anon: sprawdzenie roli konta admin
 select todo('B-118', 2);
-select ok(
-  pg_temp.wartosc('anon', $q$select public.has_role('a0000000-0000-4000-8000-000000000001', 'admin')::text$q$) like 'blad:42501:%',
+select is(
+  pg_temp.wartosc('anon', $q$select public.has_role('a0000000-0000-4000-8000-000000000001', 'admin')::text$q$),
+  'blad:42501:permission denied for function has_role',
   'B-118: anon nie ma EXECUTE na has_role (sprawdzanie ról dowolnego UUID)'
 );
-select ok(
-  pg_temp.wartosc('anon', $q$select public.is_admin_or_ceo('a0000000-0000-4000-8000-000000000001')::text$q$) like 'blad:42501:%',
+select is(
+  pg_temp.wartosc('anon', $q$select public.is_admin_or_ceo('a0000000-0000-4000-8000-000000000001')::text$q$),
+  'blad:42501:permission denied for function is_admin_or_ceo',
   'B-118: anon nie ma EXECUTE na is_admin_or_ceo'
 );
 

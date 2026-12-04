@@ -52,20 +52,27 @@ create function pg_temp.wydanie(_ilosc int default 1) returns text language sql 
     _ilosc)
 $$;
 
+-- Odmowa dostępu do funkcji: brak EXECUTE (42501) albo odmowa z kontroli w treści (P0001 z
+-- komunikatem o zalogowaniu lub uprawnieniach). Inny błąd (np. Insufficient stock) nie jest odmową.
+create function pg_temp.odmowa(_wynik text) returns boolean language sql immutable as $$
+  select _wynik ~ ('^blad:(42501:permission denied for function safe_dispatch_move'
+    || '|P0001:(Not authenticated|NOT_AUTHENTICATED|Not authorized.*|NOT_AUTHORIZED.*))$')
+$$;
+
 select plan(7);
 
--- anon i zalogowany bez roli
+-- anon, zalogowany bez roli i rola bez wydań (argumenty to literały, poprawne dla logistyki niżej)
 select todo('B-111', 3);
 select ok(
-  pg_temp.wartosc('anon', pg_temp.wydanie()) like 'blad:%',
+  pg_temp.odmowa(pg_temp.wartosc('anon', pg_temp.wydanie())),
   'B-111: anon nie wywołuje safe_dispatch_move (brak EXECUTE albo odmowa)'
 );
 select ok(
-  pg_temp.wartosc('bez_roli', pg_temp.wydanie()) like 'blad:%',
+  pg_temp.odmowa(pg_temp.wartosc('bez_roli', pg_temp.wydanie())),
   'B-111: zalogowany bez roli nie wydaje towaru przez safe_dispatch_move'
 );
 select ok(
-  pg_temp.wartosc('pos_leader', pg_temp.wydanie()) like 'blad:%',
+  pg_temp.odmowa(pg_temp.wartosc('pos_leader', pg_temp.wydanie())),
   'B-111: kierownik punktu (rola bez wydań z Mroźni) nie wydaje towaru przez safe_dispatch_move'
 );
 

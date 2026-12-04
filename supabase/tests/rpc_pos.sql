@@ -41,20 +41,28 @@ begin
 end
 $$;
 
+-- Odmowa dostępu do funkcji: brak EXECUTE (42501) albo odmowa z kontroli w treści (P0001 z
+-- komunikatem o zalogowaniu lub uprawnieniach). Inny błąd (np. 42883 z B-120) nie jest odmową.
+create function pg_temp.odmowa(_wynik text, _funkcja text) returns boolean language sql immutable as $$
+  select _wynik ~ ('^blad:(42501:permission denied for function ' || _funkcja
+    || '|P0001:(Not authenticated|NOT_AUTHENTICATED|Not authorized.*|NOT_AUTHORIZED.*))$')
+$$;
+
 select plan(9);
 
 -- verify_employee_pin (Rynek, PIN testowy 1234). Dziś funkcja wywraca się dla każdego wywołującego
--- (B-120: crypt() z pgcrypto jest w schemacie extensions, a funkcja ma search_path = public), więc
--- dwa pierwsze todo B-115 przechodzą tylko dlatego, że RPC nie działa; po naprawie B-120 zaczną
--- pokazywać lukę B-115 aż do jej naprawy. Brak EXECUTE dla anon sprawdza trzecia asercja.
+-- (B-120: crypt() z pgcrypto jest w schemacie extensions, a funkcja ma search_path = public). Todo
+-- B-115 oczekuje odmowy albo braku danych pracownika (NULL), więc błąd 42883 ich nie zalicza.
 select todo('B-115', 3);
 select ok(
-  pg_temp.wartosc('anon', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$) not like '%employee_id%',
-  'B-115: anon nie sprawdza PIN-u pracownika punktu (brak danych pracownika)'
+  pg_temp.wartosc('anon', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$) = 'ok:<null>'
+    or pg_temp.odmowa(pg_temp.wartosc('anon', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$), 'verify_employee_pin'),
+  'B-115: anon nie sprawdza PIN-u pracownika punktu (odmowa albo brak danych pracownika)'
 );
 select ok(
-  pg_temp.wartosc('bez_roli', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$) not like '%employee_id%',
-  'B-115: zalogowany bez roli nie sprawdza PIN-u pracownika punktu'
+  pg_temp.wartosc('bez_roli', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$) = 'ok:<null>'
+    or pg_temp.odmowa(pg_temp.wartosc('bez_roli', $q$select public.verify_employee_pin('b0000000-0000-4000-8000-000000000002', '1234')::text$q$), 'verify_employee_pin'),
+  'B-115: zalogowany bez roli nie sprawdza PIN-u pracownika punktu (odmowa albo brak danych pracownika)'
 );
 select ok(
   not has_function_privilege('anon', 'public.verify_employee_pin(uuid, text)', 'EXECUTE'),
@@ -74,12 +82,14 @@ select is(
 -- get_pos_live_shortages (Rynek: Czekolada 2 szt. przy optimum klasyka 4)
 select todo('B-116', 2);
 select ok(
-  pg_temp.wartosc('anon', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$) !~ '^ok:[1-9]',
-  'B-116: anon nie odczytuje braków punktu'
+  pg_temp.wartosc('anon', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$) = 'ok:0'
+    or pg_temp.odmowa(pg_temp.wartosc('anon', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$), 'get_pos_live_shortages'),
+  'B-116: anon nie odczytuje braków punktu (odmowa albo pusty wynik)'
 );
 select ok(
-  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$) !~ '^ok:[1-9]',
-  'B-116: zalogowany bez roli nie odczytuje braków punktu'
+  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$) = 'ok:0'
+    or pg_temp.odmowa(pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$), 'get_pos_live_shortages'),
+  'B-116: zalogowany bez roli nie odczytuje braków punktu (odmowa albo pusty wynik)'
 );
 select ok(
   pg_temp.wartosc('pos_leader', $q$select count(*)::text from public.get_pos_live_shortages('b0000000-0000-4000-8000-000000000002')$q$) ~ '^ok:[1-9]',
