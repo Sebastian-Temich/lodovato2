@@ -36,13 +36,13 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 
 | Obszar | Wartość |
 |---|---|
-| Typ projektu | (do uzupełnienia) |
-| Framework | (do uzupełnienia) |
-| Instalacja | (do uzupełnienia) |
-| Lint | (do uzupełnienia) |
-| Testy | (do uzupełnienia) |
-| Build | (do uzupełnienia) |
-| Uruchomienie lokalne | (do uzupełnienia) |
+| Typ projektu | Przejęta aplikacja webowa SPA z Lovable (panel B2B i magazyn), backend Supabase |
+| Framework | React 18 + Vite 5 + TypeScript, shadcn/ui + Tailwind, TanStack Query; Supabase (migracje SQL, RLS, edge functions w Deno) |
+| Instalacja | Obecnie `npm ci` z `package-lock.json` (w sandboxie z `--cache "$TMPDIR/npm-cache"`). Repo ma też `bun.lock`/`bun.lockb`. Przejście na jeden menedżer (pnpm według kontraktu stacku albo wyjątek) rozstrzyga ADR w planie M1; do tego czasu nie zmieniasz lockfile'ów |
+| Lint | `npm run lint` (eslint). Stan wyjściowy z analizy: 204 błędy. Kontrakt: liczba błędów nie rośnie; nowy i zmieniany kod bez nowych błędów |
+| Testy | `npm test` (vitest run); typy: `npx tsc --noEmit` |
+| Build | `npm run build` (vite build) |
+| Uruchomienie lokalne | `shctl db start` (lokalny Supabase, porty z bloku 55521-55529), potem `npm run dev` z `.env.local` wskazującym lokalny Supabase; nigdy baza w chmurze |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 
@@ -223,8 +223,11 @@ i zapisz propozycję w sekcji „Propozycje dla systemu” raportu.
 Projekt powstał w Lovable, a synchronizacja Lovable z GitHubem zostaje włączona: zmiany z Lovable
 przychodzą na `main` jako commity, a nasze PR wracają do Lovable.
 
-- Nie publikujesz w Lovable (Publish, Share, własna domena) bez decyzji właściciela w `docs/decyzje.md`.
-- Nie wyłączasz synchronizacji z GitHubem i nie zmieniasz ustawień projektu w Lovable.
+- Agent nie edytuje projektu w Lovable (ani przez czat Lovable, ani w jego edytorze): zmiany idą
+  wyłącznie przez PR w tym repo.
+- Publikację w Lovable (Publish, Share, własna domena) wykonuje wyłącznie właściciel, po swojej
+  decyzji zapisanej w `docs/decyzje.md`. Agent nigdy nie publikuje.
+- Synchronizacja z GitHubem zostaje aktywna: nie wyłączasz jej i nie zmieniasz ustawień projektu w Lovable.
 - Commit z Lovable na `main` w trakcie zadania to zwykła zmiana `main`: aktualizujesz gałąź zadania
   przez `gh pr update-branch`, nie cofasz go.
 - Klucz `anon` w `src/integrations/supabase/client.ts` jest publiczny z założenia; klucz

@@ -33,8 +33,11 @@ modele:
 # review:
 #   zwykle: {silnik: codex, model: gpt-6-astra, effort: medium}
 #   gdy_limit: drugi_silnik
+# Stan obecny: aplikacja w Lovable (publikuje tylko właściciel), stara baza Supabase Cloud bez zmian;
+# rozwój na lokalnym Supabase. Docelowo (osobna decyzja przy produkcji): nowy projekt Supabase Cloud
+# z migracją bazy lokalnej, później przeniesienie aplikacji na Vercel. Zob. docs/decyzje.md.
 hosting:
-  aplikacja: vercel
+  aplikacja: lovable
   baza: supabase-cloud
   region: eu
   konta: klient
