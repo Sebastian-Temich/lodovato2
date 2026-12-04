@@ -1,6 +1,6 @@
 ---
 etap: 00-analiza
-status: review
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
