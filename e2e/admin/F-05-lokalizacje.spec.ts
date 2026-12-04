@@ -63,7 +63,10 @@ test.describe("F-05: lokalizacje i zespoły punktów", () => {
       await dialog.getByRole("button", { name: "Usuń", exact: true }).click();
 
       await expect(page.getByText("Nie można usunąć lokalizacji", { exact: true })).toBeVisible();
-      await expect(page.getByText(/ruchy magazynowe przyjęcia \(1\)/)).toBeVisible();
+      // Toast Radix ma kopię treści dla czytnika ekranu poza regionem: szukamy w samym regionie.
+      await expect(
+        page.getByRole("region", { name: "Notifications (F8)" }).getByText(/ruchy magazynowe przyjęcia \(1\)/),
+      ).toBeVisible();
       await expect(kartaLokalizacji(page, lok.name)).toBeVisible();
       expect(await lokalizacja(lok.id)).toHaveLength(1);
     } finally {

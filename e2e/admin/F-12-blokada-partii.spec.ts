@@ -20,9 +20,12 @@ import { otworzPanelAdmina } from "./nawigacja";
 // fikstury (własny smak testowy, partia i ruch `production` do Mroźni Centralnej), a po teście
 // sprząta ją razem z alertem blokady.
 
-/** Wiersz partii (lista aktywnych albo zablokowanych) po numerze partii. */
+/**
+ * Wiersz partii (lista aktywnych albo zablokowanych) po numerze partii. Numer dokładny: „#E2E-X” nie
+ * może łapać drugiej partii tego smaku „#E2E-X-B” (F-12/K2).
+ */
 function wierszPartii(page: Page, numer: string) {
-  return page.locator("div.p-3.rounded-lg.border").filter({ hasText: `#${numer}` });
+  return page.locator("div.p-3.rounded-lg.border").filter({ hasText: new RegExp(`#${numer}(?![\\w-])`) });
 }
 
 /** Status partii w bazie. */

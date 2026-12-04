@@ -169,8 +169,10 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
       for (const nazwa of [nazwaOczekujaca, nazwaDostarczona]) {
         const karta = kartaTrasy(page, nazwa);
         await expect(karta).toContainText("Archiwum");
-        await karta.getByRole("button").click();
-        await page.getByRole("menuitem", { name: "Przywróć" }).click();
+        // Klawiatura zamiast kliknięcia: toast po poprzednim przywróceniu może zasłaniać przycisk
+        // menu (webkit), a Radix otwiera menu i wybiera pozycję także klawiszem Enter.
+        await karta.getByRole("button").press("Enter");
+        await page.getByRole("menuitem", { name: "Przywróć" }).press("Enter");
         await expect(napisTrasy(page, nazwa)).toHaveCount(0);
       }
       await expect

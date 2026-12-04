@@ -133,6 +133,29 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
       await expect
         .poll(async () => (await rezerwacje(dane.zamowienieId)).map((r) => [r.quantity, r.is_active]))
         .toEqual([[3, true]]);
+    } finally {
+      await sprzatnij(dane);
+    }
+  });
+
+  test("F-09/K3: po zapisie rozwinięte zamówienie pokazuje nową ilość „3 szt” (B-322)", async ({ page }) => {
+    test.fail(
+      true,
+      "B-322: EditB2BOrderModal zmienia pozycje zamówienia w cache w miejscu, więc po zapisie lista dalej pokazuje starą ilość",
+    );
+    const dane = await zalozDane("f09-k3b", "submitted", 5);
+    try {
+      await otworzPanelAdmina(page, "B2B");
+      await wierszZamowienia(page, dane.zamowienieId).getByRole("cell").first().click();
+      await expect(page.getByText("5 szt × 40.00 PLN", { exact: true })).toBeVisible();
+
+      await page.getByRole("button", { name: "Edytuj" }).click();
+      const okno = page.getByRole("dialog", { name: "Edycja zamówienia B2B" });
+      await okno.getByRole("spinbutton").fill("3");
+      await okno.getByRole("button", { name: "Zapisz Zmiany" }).click();
+      await expect(okno).toBeHidden();
+      await expect.poll(async () => (await pozycje(dane.zamowienieId)).map((p) => p.quantity)).toEqual([3]);
+
       await expect(page.getByText("3 szt × 40.00 PLN", { exact: true })).toBeVisible();
     } finally {
       await sprzatnij(dane);
