@@ -38,11 +38,15 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 |---|---|
 | Typ projektu | Przejęta aplikacja webowa SPA z Lovable (panel B2B i magazyn), backend Supabase |
 | Framework | React 18 + Vite 5 + TypeScript, shadcn/ui + Tailwind, TanStack Query; Supabase (migracje SQL, RLS, edge functions w Deno) |
-| Instalacja | Obecnie `npm ci` z `package-lock.json` (w sandboxie z `--cache "$TMPDIR/npm-cache"`). Repo ma też `bun.lock`/`bun.lockb`. Przejście na jeden menedżer (pnpm według kontraktu stacku albo wyjątek) rozstrzyga ADR w planie M1; do tego czasu nie zmieniasz lockfile'ów |
-| Lint | `npm run lint` (eslint). Stan wyjściowy z analizy: 204 błędy. Kontrakt: liczba błędów nie rośnie; nowy i zmieniany kod bez nowych błędów |
-| Testy | `npm test` (vitest run); typy: `npx tsc --noEmit` |
-| Build | `npm run build` (vite build) |
-| Uruchomienie lokalne | `shctl db start` (lokalny Supabase, porty z bloku 55521-55529), potem `npm run dev` z `.env.local` wskazującym lokalny Supabase; nigdy baza w chmurze |
+| Menedżer pakietów | pnpm (ADR-001): `pnpm-lock.yaml` z `pnpm import` z `package-lock.json`, bez zmiany wersji; `package-lock.json`, `bun.lock` i `bun.lockb` usuwa zadanie szkieletu `T1`. Do merge'u `T1` obowiązują komendy npm z analizy (`npm ci`, w sandboxie z `--cache "$TMPDIR/npm-cache"`) |
+| Instalacja | `pnpm install --frozen-lockfile` |
+| Lint | `pnpm lint` (eslint). Stan wyjściowy z analizy: 204 błędy. Kontrakt: liczba błędów nie rośnie (próg w CI); nowy i zmieniany kod bez nowych błędów |
+| Typy | `pnpm typecheck` (`tsc -p tsconfig.app.json --noEmit`, skrypt dodaje `T1`) |
+| Testy | `pnpm test` (vitest run, jednostkowe); `pnpm test:integracja` (Vitest na lokalnym Supabase, tylko CI); `shctl db test` (pgTAP z `supabase/tests/`) |
+| E2E | `pnpm test:e2e` (Playwright 1.61.1, chromium + webkit, `workers: 1`; tylko CI, job `e2e` z lokalnym Supabase w runnerze) |
+| Build | `pnpm build` (vite build) |
+| Uruchomienie lokalne | `shctl db start` i `shctl db reset` (lokalny Supabase, porty 55521–55529, migracje z repo + `supabase/seed.sql` z danymi syntetycznymi), potem `pnpm dev` na porcie 55526 z `.env.local` wskazującym lokalne API (55521); nigdy baza w chmurze (ADR-002) |
+| Zasada M1 | Bez napraw: kod `src/`, polityki, RPC, edge functions i wersje zależności się nie zmieniają; błąd wykryty testem dostaje oznaczenie oczekiwanej porażki z `B-NN`: Vitest `test.fails`, Playwright `test.fail()`, pgTAP `todo` (ADR-003) |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 
