@@ -1,0 +1,178 @@
+{
+  "lovable": {
+    "wykryto": true,
+    "pliki": [
+      {
+        "plik": ".lovable/memory/features/production.md",
+        "sygnal": "katalog .lovable"
+      },
+      {
+        "plik": ".lovable/memory/index.md",
+        "sygnal": "katalog .lovable"
+      },
+      {
+        "plik": ".lovable/north-star/north-star.md",
+        "sygnal": "katalog .lovable"
+      },
+      {
+        "plik": ".lovable/plan.md",
+        "sygnal": "katalog .lovable"
+      },
+      {
+        "plik": "package.json",
+        "sygnal": "lovable-tagger"
+      },
+      {
+        "plik": "vite.config.ts",
+        "sygnal": "lovable-tagger"
+      },
+      {
+        "plik": "README.md",
+        "sygnal": "odnośnik lovable.dev"
+      }
+    ],
+    "synchronizacja": {
+      "commity": 60,
+      "ostatni": "2026-11-05T22:15:16+00:00",
+      "aktywna": true
+    }
+  },
+  "supabase": {
+    "wykryto": true,
+    "config_toml": true,
+    "migracje": {
+      "liczba": 66,
+      "pierwsza": "supabase/migrations/20260206140828_f78ce581-6e84-4204-b891-f3696074ea57.sql",
+      "ostatnia": "supabase/migrations/20260513062910_e3ce28d3-06ea-4a39-b047-388017630622.sql"
+    },
+    "funkcje": [
+      "admin-users",
+      "qa-cleanup-users",
+      "qa-create-driver",
+      "qa-reset-passwords",
+      "update-b2b-order"
+    ],
+    "seed": [],
+    "klienci": [
+      {
+        "plik": "src/integrations/supabase/client.ts",
+        "klucz_z": "env"
+      },
+      {
+        "plik": "src/integrations/supabase/types.ts",
+        "klucz_z": "nieustalone"
+      },
+      {
+        "plik": "supabase/functions/admin-users/index.ts",
+        "klucz_z": "env"
+      },
+      {
+        "plik": "supabase/functions/qa-cleanup-users/index.ts",
+        "klucz_z": "env"
+      },
+      {
+        "plik": "supabase/functions/qa-create-driver/index.ts",
+        "klucz_z": "env"
+      },
+      {
+        "plik": "supabase/functions/qa-reset-passwords/index.ts",
+        "klucz_z": "env"
+      },
+      {
+        "plik": "supabase/functions/update-b2b-order/index.ts",
+        "klucz_z": "env"
+      }
+    ]
+  },
+  "klucze": [
+    {
+      "plik": ".env",
+      "linia": "2",
+      "rodzaj": "jwt",
+      "rola": "anon"
+    }
+  ],
+  "env_w_repo": [
+    ".env"
+  ],
+  "zmienne": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+  ],
+  "rls": {
+    "tabele": [
+      "alerts",
+      "b2b_allocations",
+      "b2b_order_items",
+      "b2b_orders",
+      "b2b_reservations",
+      "delivery_items",
+      "delivery_points",
+      "dry_products",
+      "dry_stock_report_items",
+      "dry_stock_reports",
+      "flavors",
+      "ice_classics",
+      "inventory_moves",
+      "location_stocks",
+      "point_employees",
+      "pos_classic_optimal_levels",
+      "pos_daily_reports",
+      "pos_dry_optimal_levels",
+      "pos_ice_optimal_levels",
+      "pos_inventories",
+      "pos_inventory_dry_items",
+      "pos_inventory_items",
+      "pos_locations",
+      "pos_request_items",
+      "pos_request_shortage_items",
+      "pos_requests",
+      "pos_shortage_reports",
+      "pos_shortage_results",
+      "production_batches",
+      "profiles",
+      "transfer_order_items",
+      "transfer_orders",
+      "user_roles"
+    ],
+    "bez_rls": []
+  },
+  "dane_osobowe": [],
+  "pakiety": {
+    "menedzer": "bun",
+    "package_json": {
+      "nazwa": "vite_react_shadcn_ts",
+      "skrypty": [
+        "build",
+        "build:dev",
+        "dev",
+        "lint",
+        "preview",
+        "test",
+        "test:watch"
+      ],
+      "zaleznosci": 53,
+      "dev": 21,
+      "frameworki": [
+        "@supabase/supabase-js",
+        "react",
+        "tailwindcss",
+        "typescript",
+        "vite",
+        "vitest"
+      ]
+    }
+  },
+  "ci": [],
+  "testy": [
+    "src/test/example.test.ts",
+    "vitest.config.ts"
+  ],
+  "alarmy": [
+    "🔴 plik env śledzony w repo: .env"
+  ]
+}
