@@ -16,8 +16,8 @@ funkcji wygląda na kompletną. Nie ma jednak żadnych prawdziwych testów autom
 
 Najważniejszy wniosek: zanim zaczniemy rozwijać funkcje, trzeba naprawić bezpieczeństwo, w dwóch
 miejscach:
-- na serwerze są trzy funkcje, które bez logowania pozwalają zmienić hasło dowolnego konta, w tym
-  zarządu;
+- na serwerze są cztery funkcje, które bez logowania pozwalają zmienić hasło dowolnego konta, w tym
+  zarządu, albo usunąć konta;
 - reguły dostępu do bazy pozwalają nowo zarejestrowanej osobie zobaczyć część danych firmy, a nawet
   przesuwać stany magazynowe.
 
@@ -77,13 +77,13 @@ Ocena pochodzi z kodu, bez klikania na żywej bazie.
 
 | Ryzyko | Waga | Co proponujemy |
 |---|---|---|
-| Trzy funkcje serwerowe bez logowania ustawiają znane hasło na kontach produkcyjnych (także zarządu) albo usuwają konta. Adres projektu jest jawny w kodzie strony. | 🔴 | Eskalacja E-001. Ty w panelu Supabase: usunąć funkcje testowe i zmienić hasła sześciu kont na unikalne. Zablokowanie trybu startowego w funkcji użytkowników to pierwsze zadanie. |
+| Cztery funkcje serwerowe bez logowania ustawiają znane hasło na kontach produkcyjnych (także zarządu) albo usuwają konta. Adres projektu jest jawny w kodzie strony. | 🔴 | Eskalacja E-001. Ty w panelu Supabase: usunąć funkcje testowe i zmienić hasła sześciu kont na unikalne. Zablokowanie trybu startowego w funkcji użytkowników to pierwsza naprawa po testach M1. |
 | W repo jest wspólne hasło kont produkcyjnych, a w kodzie są stałe hasła testowe. | 🔴 | Zmiana haseł (jak wyżej). Usunięcie haseł z repo przed upublicznieniem. Historii nie przepisujemy, bo stare hasła przestaną działać. |
-| Rejestracja jest otwarta, a e-mail potwierdza się automatycznie. Nowa osoba bez roli może czytać alerty z imionami i e-mailami innych rejestrujących się, widzi stany, partie i adresy punktów, może składać zamówienia hurtowe i wywołać funkcję przesuwającą stan magazynu (tę ostatnią nawet bez logowania). | 🔴 | Do czasu poprawek wyłączyć samodzielną rejestrację w panelu (pytanie 4). Poprawki reguł dostępu w pierwszym kamieniu. |
-| Klient hurtowy może sam dopisać pozycję zamówienia z własną ceną, zawyżyć rezerwację i dopisać ruch magazynowy na swoją lokalizację. Blokada ujemnego stanu wtedy nie działa. | 🔴 | Poprawki reguł bazy i funkcji w pierwszym kamieniu, z testami uprawnień. |
+| Rejestracja jest otwarta, a e-mail potwierdza się automatycznie. Nowa osoba bez roli może czytać alerty z imionami i e-mailami innych rejestrujących się, widzi stany, partie i adresy punktów, może składać zamówienia hurtowe i wywołać funkcję przesuwającą stan magazynu (tę ostatnią nawet bez logowania). | 🔴 | Do czasu poprawek wyłączyć samodzielną rejestrację w panelu (pytanie 4). M1 potwierdza lukę testami na lokalnej bazie, a poprawki reguł dostępu idą jako pierwsze zadania po M1. |
+| Klient hurtowy może sam dopisać pozycję zamówienia z własną ceną, zawyżyć rezerwację i dopisać ruch magazynowy na swoją lokalizację. Blokada ujemnego stanu wtedy nie działa. | 🔴 | Testy uprawnień w M1, poprawki reguł bazy i funkcji jako pierwsze zadania po M1. |
 | Baza lokalna odtworzona z repo może się różnić od bazy w chmurze (już widać jedną różnicę). To, co działa lokalnie, może nie zadziałać po publikacji. | 🟡 | Przed publikacją porównanie ze zrzutem bazy z chmury, zmiany tylko przez przejrzane migracje zgodne wstecz, wprowadzane przez Ciebie (pytanie 1). |
 | Edycja w Lovable równolegle z naszą pracą da konflikty. Publikacja w Lovable podmienia produkcję. | 🟡 | Nie edytujemy w Lovable. Synchronizacja z GitHubem zostaje. Publikujesz tylko Ty, po swojej decyzji (pytanie 6). |
-| 16 podatności w bibliotekach, w tym 1 krytyczna i 13 wysokich. 204 błędy w automatycznym sprawdzaniu jakości kodu. | 🟡 | Aktualizacja bezpiecznych wersji i automatyczne sprawdzanie przy każdej zmianie, w pierwszym kamieniu. |
+| 16 podatności w bibliotekach, w tym 1 krytyczna i 13 wysokich. 204 błędy w automatycznym sprawdzaniu jakości kodu. | 🟡 | Automatyczne sprawdzanie przy każdej zmianie w M1, aktualizacja bezpiecznych wersji jako zadanie po M1. |
 | W historii bazy są operacje, które czyszczą dane. Odtworzenie bazy od zera na produkcji byłoby groźne. | 🟡 | Nigdy nie odtwarzamy bazy produkcyjnej z migracji. Nowe migracje tylko przyrostowe. |
 
 ## Pytania do Ciebie
@@ -117,8 +117,8 @@ Odpowiedz numerem albo „zdecyduj sam” (wtedy obowiązuje propozycja).
    GitHubem zostaje włączona, a „Publish” klikasz tylko Ty po odbiorze ostatniego zadania. Później
    przenosimy hosting na Vercel osobnym zleceniem. Skutek: Lovable pokaże nasze zmiany w podglądzie
    edytora, ale produkcja zmieni się dopiero po Twojej publikacji.
-7. **Upublicznienie repo.** Propozycja: dopiero po pierwszym kamieniu, czyli po naprawie funkcji
-   serwerowych, zmianie haseł, usunięciu haseł z repo i bramce bezpieczeństwa. Skutek: do tego
+7. **Upublicznienie repo.** Propozycja: dopiero po naprawie funkcji serwerowych, zmianie haseł,
+   usunięciu haseł z repo i bramce bezpieczeństwa. Skutek: do tego
    czasu repo zostaje prywatne.
 
 ## Proponowany pierwszy kamień milowy
