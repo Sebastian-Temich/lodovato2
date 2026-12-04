@@ -46,7 +46,7 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | E2E | `pnpm test:e2e` (Playwright 1.61.1, chromium + webkit, `workers: 1`; tylko CI, job `e2e` z lokalnym Supabase w runnerze) |
 | Build | `pnpm build` (vite build) |
 | Uruchomienie lokalne | `shctl db start` i `shctl db reset` (lokalny Supabase, porty 55521–55529, migracje z repo + `supabase/seed.sql` z danymi syntetycznymi), potem `pnpm dev` na porcie 55526 z `.env.local` wskazującym lokalne API (55521); nigdy baza w chmurze (ADR-002) |
-| Zasada M1 | Bez napraw: kod `src/`, polityki, RPC, edge functions i wersje zależności się nie zmieniają; błąd wykryty testem dostaje `test.fails`/`todo` z `B-NN` (ADR-003) |
+| Zasada M1 | Bez napraw: kod `src/`, polityki, RPC, edge functions i wersje zależności się nie zmieniają; błąd wykryty testem dostaje oznaczenie oczekiwanej porażki z `B-NN`: Vitest `test.fails`, Playwright `test.fail()`, pgTAP `todo` (ADR-003) |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 

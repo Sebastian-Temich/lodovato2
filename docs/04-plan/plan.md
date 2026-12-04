@@ -147,10 +147,12 @@ logiki, nowe funkcje (np. z wątków rozmów), Vercel, zmiany w chmurze i publik
 
 Zarys zadań dla etapu `06-zadania` (ostateczny podział tam):
 
-- M1: `T1` szkielet (pnpm, CI, Playwright, porty, `.env.example`, README; `db_migracja: true`),
-  `T2` baza testowa (migracja `logistics`, seed, smoke logowania ról F-01; `db_migracja: true`).
+- M1: `T1` szkielet (pnpm, CI z jobem `baza`, Playwright, porty, migracja `logistics` z ADR-004,
+  bo bez niej `supabase db reset` w CI `T1` się wywraca, `.env.example`, README;
+  `db_migracja: true`), `T2` baza testowa (seed syntetyczny, smoke logowania ról F-01;
+  `db_migracja: true`, bez migracji).
 - M2: `T3` pgTAP RLS i RPC (`db_migracja: true`, bo dodaje `supabase/tests/`), `T4` testy
-  integracyjne Auth, rejestracji i edge functions.
+  integracyjne Auth, rejestracji i edge functions (z fiksturą kont `qa-*` z ADR-003 pkt 6).
 - M3: `T5` e2e panelu admina (F-02–F-13), `T6` e2e produkcji, magazynu i logistyki (F-14–F-19),
   `T7` e2e POS i B2B (F-20–F-26), `T8` weryfikacja kodu (Z-07), `T9` raport z testów i dokumentacja
   wydania (zależy od wszystkich).
@@ -194,7 +196,7 @@ właściciel lokalnie według `README.md` albo na wynikach CI i raporcie.
 | O-4 | Macierz RLS | `shctl db test` / job `baza` | Dla każdej tabeli i roli wynik pozytywny i negatywny; luki z analizy (np. `alerts`, `b2b_order_items.price`, `inventory_moves` klienta B2B) widoczne jako `todo` z `B-NN` | Z-05 | M2 |
 | O-5 | Wywołania bez logowania | Job `integracja`: `safe_dispatch_move`, `verify_employee_pin`, `get_pos_live_shortages` i 5 edge functions wywołane kluczem `anon` | Każde wywołanie ma test; te, które dziś przechodzą bez autoryzacji, są oznaczone `B-NN` (🔴) | Z-05, F-03, F-09, F-24 | M2 |
 | O-6 | Rejestracja obcej osoby | Job `integracja`: rejestracja nowego konta, odczyt `alerts`, stanów, adresów, złożenie zamówienia B2B | Test pokazuje zakres dostępu konta bez roli; luki jako `B-NN` | F-01, Z-05 | M2 |
-| O-7 | Przebieg produkcja → magazyn → logistyka → POS | Job `e2e`: partia w `/production`, wydanie w `/warehouse`, kompletacja i dostawa w `/logistics`, stan i dostawy w `/pos` | Każdy krok ma test; rozbieżności (np. F-23: odbiorca nie ma czego potwierdzić) jako `test.fails` z `B-NN` | F-14–F-23, Z-06 | M3 |
+| O-7 | Przebieg produkcja → magazyn → logistyka → POS | Job `e2e`: partia w `/production`, wydanie w `/warehouse`, kompletacja i dostawa w `/logistics`, stan i dostawy w `/pos` | Każdy krok ma test; rozbieżności (np. F-23: odbiorca nie ma czego potwierdzić) jako Playwright `test.fail()` z `B-NN` (oczekiwana porażka = zielony job) | F-14–F-23, Z-06 | M3 |
 | O-8 | Przebieg B2B | Job `e2e`: katalog, zamówienie, anulowanie w `/b2b`, obsługa w `/admin` › B2B | Testy przebiegu zielone albo oznaczone `B-NN`; limity alokacji (F-10) sprawdzone | F-09, F-10, F-25, F-26, Z-06 | M3 |
 | O-9 | Raport z testów | Lektura `docs/wydanie/techniczna/raport-testow-M1.md` i `docs/wydanie/produktowa/M1.md` | Każdy `B-NN` ma wagę, test, opis i propozycję naprawy; kolejność napraw zaczyna od 🔴; wynik weryfikacji kodu i wątków z rozmów | Z-07, Z-08 | M3 |
 
