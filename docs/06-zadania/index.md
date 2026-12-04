@@ -8,9 +8,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #5 | Usuń .env z repo przed upublicznieniem | done | 0 | - | #4 merged | pass |
 | #7 | Szkielet: pnpm, lokalny Supabase, CI i Playwright | done | 1 | M1 Szkielet i uruchomienie lokalne | #18 merged | pass |
 | #8 | Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | done | 1 | M1 Szkielet i uruchomienie lokalne | #19 merged | pass |
-| #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | in-progress | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 open | pass |
-| #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | todo | 0 | M2 Testy bezpieczeństwa | - | - |
-| #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | todo | 0 | M2 Testy bezpieczeństwa | - | - |
+| #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | done | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 merged | pass |
+| #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | in-progress | 2 | M2 Testy bezpieczeństwa | #22 open | pass |
+| #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | in-progress | 2 | M2 Testy bezpieczeństwa | #21 open | pass |
 | #12 | E2E panelu admina (F-02..F-13) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
