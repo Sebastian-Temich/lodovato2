@@ -73,6 +73,41 @@ Ocena pochodzi z kodu, bez klikania na żywej bazie.
 - Pewności, że zapis bazy w repo zgadza się z bazą w chmurze. Widać co najmniej jedną rozbieżność
   w rolach użytkowników.
 
+## Co wynika z rozmów z właścicielami (3 marca i 20 kwietnia)
+
+Obie transkrypcje są w dokumentacji analizy. Obok nich leży osobny dokument z 64 wątkami: co
+ustalono, co zmieniło się w kwietniu i jaki jest stan w kodzie. Najważniejsze:
+
+- Pięć poprawek zapisanych na spotkaniu 20 kwietnia nadal nie ma w kodzie:
+  - produkcja dodaje smak tak jak zarząd (z ceną i wagą);
+  - usunięcie mylącego pola „opakowanie zwrotne” ze smaku;
+  - porządek w stanie globalnym (bez zer, stała kolejność klasyków, wybór punktów);
+  - połączenie ról kierowcy i logistyka w jedną;
+  - data zapotrzebowania i przycisk „odrzuć” w kolejce logistyki.
+- Potwierdzanie dostaw działa inaczej, niż pokazano w marcu. Miało być dwuetapowe (kierowca, potem
+  odbiorca), a dziś kierowca od razu zamyka dostawę. Dostawa częściowa wygląda jak pełna.
+- Kierownik punktu miał być tylko informacją, a dziś od niego zależy, czy punkt w ogóle działa w
+  systemie.
+- Raport dzienny punktu (utarg, gotówka, porcje) był punktem wyjścia w marcu, a dziś jest
+  niedostępny.
+- Brakuje też:
+  - eksportu do arkusza;
+  - numeru partii zgodnego z wymogami sanepidu;
+  - przełącznika „zamawianie otwarte” dla B2B;
+  - alokacji „na stałe”;
+  - korekt mroźni dla produkcji.
+- Dojrzewanie jest już ostrzeżeniem, a nie blokadą. Próg wynosi jednak 18 h, a w rozmowie padało
+  6–10 h.
+- Rozbieżności z wnioskami o bezpieczeństwie:
+  - zakładaliście, że konta klientom hurtowym zakłada zarząd, a rejestracja jest otwarta dla
+    każdego;
+  - cena dla klienta hurtowego jest zamierzona, ale klient może dziś zapisać własną.
+
+Dokument z wątkami zawiera też 10 pytań do Was o działanie funkcji, każde z propozycją
+odpowiedzi. Przykłady: rola kierowcy, kto wydaje towar bez magazynu, próg dojrzewania, sposób
+potwierdzania odbioru. Zadam je jako drugą paczkę po akceptacji kierunku. Testy w M1 sprawdzą
+funkcje także względem tych ustaleń.
+
 ## Ryzyka
 
 | Ryzyko | Waga | Co proponujemy |
@@ -84,6 +119,7 @@ Ocena pochodzi z kodu, bez klikania na żywej bazie.
 | Baza lokalna odtworzona z repo może się różnić od bazy w chmurze (już widać jedną różnicę). To, co działa lokalnie, może nie zadziałać po publikacji. | 🟡 | Przed publikacją porównanie ze zrzutem bazy z chmury, zmiany tylko przez przejrzane migracje zgodne wstecz, wprowadzane przez Ciebie (pytanie 1). |
 | Edycja w Lovable równolegle z naszą pracą da konflikty. Publikacja w Lovable podmienia produkcję. | 🟡 | Nie edytujemy w Lovable. Synchronizacja z GitHubem zostaje. Publikujesz tylko Ty, po swojej decyzji (pytanie 6). |
 | 16 podatności w bibliotekach, w tym 1 krytyczna i 13 wysokich. 204 błędy w automatycznym sprawdzaniu jakości kodu. | 🟡 | Automatyczne sprawdzanie przy każdej zmianie w M1, aktualizacja bezpiecznych wersji jako zadanie po M1. |
+| Transkrypcje rozmów zawierają imiona i nazwiska, loginy, nazwy punktów i ulic, liczby biznesowe i wątki prywatne. | 🟡 | Zostają w repo, dopóki jest prywatne. Przed upublicznieniem: usunięcie z repo albo anonimizacja (bramka bezpieczeństwa, pytanie 7). |
 | W historii bazy są operacje, które czyszczą dane. Odtworzenie bazy od zera na produkcji byłoby groźne. | 🟡 | Nigdy nie odtwarzamy bazy produkcyjnej z migracji. Nowe migracje tylko przyrostowe. |
 
 ## Pytania do Ciebie
@@ -440,6 +476,21 @@ Propozycja:
 - Stan RLS potwierdzić na lokalnej bazie (`pg_policies`, `pg_proc`) testami uprawnień.
 - W zadaniu publikacji: zrzut chmury, diff, migracja wyrównująca (`IF NOT EXISTS`). Zasada:
   „źródłem prawdy są migracje w repo; zmiany w chmurze wprowadza właściciel”.
+
+## Rozmowy z właścicielami
+
+Źródła dostarczone przez właściciela 2026-12-04:
+- `zrodla/2026-03-03-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja Tactiq; nagłówek podaje
+  start 4.03.2026;
+- `zrodla/2026-04-20-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja Tactiq.
+
+Obie zawierają dane osobowe i przed upublicznieniem repo trzeba je usunąć albo zanonimizować. Lista
+miejsc ze znacznikami czasu jest w `watki-z-rozmow.md`, sekcja 6.
+
+Wątki W-T01–W-T64 ze statusem w kodzie (zrobione, częściowo, brak, sprzeczne z kodem) i
+odnośnikami do kart F-NN są w [watki-z-rozmow.md](watki-z-rozmow.md). Testy funkcjonalne M1
+traktują wątki „zrobione” jako oczekiwane zachowanie, a „sprzeczne” jako rozbieżność do decyzji
+właściciela. Testy nie zmieniają kodu.
 
 ## Dług techniczny
 
