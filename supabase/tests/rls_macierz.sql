@@ -1,0 +1,435 @@
+-- Macierz RLS (issue #10, T3; Z-05, scenariusz O-4, ADR-003 pkt 2).
+--
+-- Dla każdej z 33 tabel public i każdej z 10 tożsamości (8 ról app_role z seeda T2, zalogowany bez
+-- roli, anon) cztery operacje: SELECT, INSERT, UPDATE i DELETE. Wynik „tak” znaczy, że operacja
+-- objęła co najmniej jeden wiersz (SELECT widzi wiersze, INSERT wstawił, UPDATE i DELETE zmieniły
+-- wiersz), „nie” znaczy brak wierszy albo odmowę RLS (42501). Każda próba działa w podtransakcji
+-- i jest wycofywana, więc próby są od siebie niezależne.
+--
+-- Kolumna `dostep` to stan obecny polityk. Komórki z luką z analizy (raport.md, „Lovable i
+-- Supabase”) mają w tabeli `luki` zachowanie oczekiwane i są w bloku todo z numerem B-1NN
+-- (ADR-003 pkt 1): oczekiwana porażka nie czerwieni CI, a naprawa daje „unexpected TODO pass”.
+-- Opisy B-1NN: docs/07-realizacja/T-10.md.
+--
+-- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
+-- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
+-- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
+begin;
+
+-- ---------------------------------------------------------------------------------------------
+-- Fikstury testu (tylko w tej transakcji): wiersze do usunięcia bez zależności oraz wiersze w
+-- tabelach pustych w seedzie. Prefiks UUID 7e570000-….
+-- ---------------------------------------------------------------------------------------------
+insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values
+  ('00000000-0000-0000-0000-000000000000', '7e570000-0000-4000-8000-000000000030', 'authenticated', 'authenticated',
+   'rls-fiksura-a@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fiksura A"}', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '7e570000-0000-4000-8000-000000000031', 'authenticated', 'authenticated',
+   'rls-fiksura-b@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fiksura B"}', now(), now());
+-- Konto B bez profilu: cel próby INSERT do profiles.
+delete from public.profiles where user_id = '7e570000-0000-4000-8000-000000000031';
+
+insert into public.flavors (id, slug, name) values
+  ('7e570000-0000-4000-8000-000000000035', 'rls-smak', 'Smak testu RLS'),
+  ('7e570000-0000-4000-8000-000000000011', 'rls-smak-usun', 'Smak testu RLS do usunięcia');
+insert into public.production_batches (id, batch_number, flavor_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000036', 'LOD-RLS-0002', '7e570000-0000-4000-8000-000000000035', 10),
+  ('7e570000-0000-4000-8000-000000000029', 'LOD-RLS-0001', '7e570000-0000-4000-8000-000000000035', 1);
+
+insert into public.alerts (type, message, location) values ('info', 'rls-fiksura', 'Test');
+insert into public.b2b_allocations (id, client_id, flavor_id, max_quantity) values
+  ('7e570000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000008', '7e570000-0000-4000-8000-000000000035', 1);
+insert into public.b2b_order_items (id, order_id, flavor_id, quantity, price) values
+  ('7e570000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0);
+insert into public.b2b_orders (id, client_id, status) values
+  ('7e570000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000008', 'submitted');
+insert into public.b2b_reservations (id, order_id, flavor_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1);
+insert into public.delivery_items (id, delivery_point_id, flavor_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000006', '92000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1);
+insert into public.delivery_points (id, driver_id, location_id, name, address) values
+  ('7e570000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Fiksura RLS', 'ul. Testowa 2, 00-001 Testowo');
+insert into public.dry_products (id, name) values ('7e570000-0000-4000-8000-000000000008', 'Fiksura RLS');
+insert into public.dry_stock_report_items (id, report_id, product_id, current_qty, optimal_qty) values
+  ('7e570000-0000-4000-8000-000000000009', 'c1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', 1, 1);
+insert into public.dry_stock_reports (id, location_id, created_by) values
+  ('7e570000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007');
+insert into public.ice_classics (id, flavor_id, classic_type) values
+  ('7e570000-0000-4000-8000-000000000012', '7e570000-0000-4000-8000-000000000035', 'cream');
+insert into public.inventory_moves (id, batch_id, to_location, quantity, type, created_by) values
+  ('7e570000-0000-4000-8000-000000000013', '7e570000-0000-4000-8000-000000000036', '4e26573c-b007-4136-aea4-c2ba110dcda2', 10, 'production', 'a0000000-0000-4000-8000-000000000003');
+insert into public.location_stocks (id, location_id, flavor_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000014', '4e26573c-b007-4136-aea4-c2ba110dcda2', '7e570000-0000-4000-8000-000000000035', 5);
+insert into public.point_employees (id, location_id, name, pin_hash) values
+  ('7e570000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000002', 'Fiksura RLS', 'x');
+insert into public.pos_classic_optimal_levels (id, pos_id, classic_type, optimal_qty) values
+  ('7e570000-0000-4000-8000-000000000016', 'b0000000-0000-4000-8000-000000000003', 'cream', 1);
+insert into public.pos_daily_reports (id, location_id, reported_by, report_date) values
+  ('7e570000-0000-4000-8000-000000000017', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007', current_date - 1);
+insert into public.pos_dry_optimal_levels (id, pos_id, dry_product_id, optimal_qty) values
+  ('7e570000-0000-4000-8000-000000000018', 'b0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001', 1);
+insert into public.pos_ice_optimal_levels (id, pos_id, category, optimal_qty) values
+  ('7e570000-0000-4000-8000-000000000019', 'b0000000-0000-4000-8000-000000000003', 'Klasyczne', 1);
+insert into public.pos_inventories (id, location_id, created_by) values
+  ('7e570000-0000-4000-8000-000000000020', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007');
+insert into public.pos_inventory_dry_items (id, inventory_id, dry_product_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000021', 'f1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 1);
+insert into public.pos_inventory_items (id, inventory_id, flavor_id) values
+  ('7e570000-0000-4000-8000-000000000022', 'f1000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035');
+insert into public.pos_locations (id, name, address, type) values
+  ('7e570000-0000-4000-8000-000000000023', 'Fiksura RLS', 'ul. Testowa 9, 00-001 Testowo', 'pos');
+insert into public.pos_request_items (id, request_id, flavor_id, quantity) values
+  ('7e570000-0000-4000-8000-000000000024', 'f0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1);
+insert into public.pos_request_shortage_items (id, request_id, shortage_type, reference_key, quantity) values
+  ('7e570000-0000-4000-8000-000000000025', 'f0000000-0000-4000-8000-000000000001', 'dry', 'rls', 1);
+insert into public.pos_requests (id, location_id, created_by, status) values
+  ('7e570000-0000-4000-8000-000000000026', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007', 'submitted');
+insert into public.pos_shortage_reports (id, location_id, flavor_id, system_quantity, actual_quantity, reported_by) values
+  ('7e570000-0000-4000-8000-000000000027', 'b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1, 1, 'a0000000-0000-4000-8000-000000000007');
+insert into public.pos_shortage_results (id, inventory_id, shortage_type, reference_key) values
+  ('7e570000-0000-4000-8000-000000000028', 'f1000000-0000-4000-8000-000000000001', 'dry', 'rls');
+insert into public.transfer_order_items (id, transfer_order_id, batch_id, flavor_name, quantity) values
+  ('7e570000-0000-4000-8000-000000000032', '91000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000036', 'Fiksura RLS', 1);
+insert into public.transfer_orders (id, recipient_type, recipient_name, created_by) values
+  ('7e570000-0000-4000-8000-000000000033', 'pos', 'Fiksura RLS', 'a0000000-0000-4000-8000-000000000004');
+insert into public.user_roles (id, user_id, role) values
+  ('7e570000-0000-4000-8000-000000000034', '7e570000-0000-4000-8000-000000000030', 'driver');
+
+-- ---------------------------------------------------------------------------------------------
+-- Pomocnicze: próba operacji jako tożsamość (rola Postgres + request.jwt.claims, jak PostgREST).
+-- ---------------------------------------------------------------------------------------------
+create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
+  select (case _kto
+    when 'admin' then 'a0000000-0000-4000-8000-000000000001'
+    when 'ceo' then 'a0000000-0000-4000-8000-000000000002'
+    when 'production_manager' then 'a0000000-0000-4000-8000-000000000003'
+    when 'warehouse' then 'a0000000-0000-4000-8000-000000000004'
+    when 'logistics' then 'a0000000-0000-4000-8000-000000000005'
+    when 'driver' then 'a0000000-0000-4000-8000-000000000006'
+    when 'pos_leader' then 'a0000000-0000-4000-8000-000000000007'
+    when 'b2b_client' then 'a0000000-0000-4000-8000-000000000008'
+    when 'bez_roli' then 'a0000000-0000-4000-8000-000000000009'
+  end)::uuid
+$$;
+
+-- Wynik: 'ok:N' (N wierszy) albo 'blad:SQLSTATE:komunikat'. Zmiany są zawsze wycofane.
+create function pg_temp.proba(_kto text, _sql text, _select boolean default false) returns text
+language plpgsql as $$
+declare
+  _n bigint;
+  _stan text;
+  _komunikat text;
+  _szczegoly text;
+begin
+  begin
+    if _kto = 'anon' then
+      perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+      perform set_config('role', 'anon', true);
+    else
+      perform set_config('request.jwt.claims',
+        json_build_object('sub', pg_temp.uid(_kto), 'role', 'authenticated')::text, true);
+      perform set_config('role', 'authenticated', true);
+    end if;
+    if _select then
+      execute format('select count(*) from (%s) q', _sql) into _n;
+    else
+      execute _sql;
+      get diagnostics _n = row_count;
+    end if;
+    raise exception using errcode = 'PT001', message = 'proba-koniec', detail = _n::text;
+  exception when others then
+    get stacked diagnostics _stan = returned_sqlstate, _komunikat = message_text, _szczegoly = pg_exception_detail;
+    if _stan = 'PT001' then
+      return 'ok:' || _szczegoly;
+    end if;
+    return 'blad:' || _stan || ':' || _komunikat;
+  end;
+end
+$$;
+
+-- 'tak' (operacja objęła wiersz), 'nie' (0 wierszy albo odmowa RLS 42501), inaczej surowy błąd.
+create function pg_temp.dostep(_kto text, _sql text, _select boolean default false) returns text
+language sql as $$
+  select case
+    when w like 'ok:%' then case when split_part(w, ':', 2)::bigint > 0 then 'tak' else 'nie' end
+    when w like 'blad:42501:%' then 'nie'
+    else w
+  end
+  from (select pg_temp.proba(_kto, _sql, _select) as w) x
+$$;
+
+create temp table role_testowe (lp int, rola text);
+insert into role_testowe values
+  (1, 'admin'), (2, 'ceo'), (3, 'production_manager'), (4, 'warehouse'), (5, 'logistics'),
+  (6, 'driver'), (7, 'pos_leader'), (8, 'b2b_client'), (9, 'bez_roli'), (10, 'anon');
+
+-- ---------------------------------------------------------------------------------------------
+-- Macierz: tabela, operacja, zapytanie, role z dostępem w stanie obecnym.
+-- ---------------------------------------------------------------------------------------------
+create temp table macierz (lp serial, tabela text, operacja text, zapytanie text, dostep text[]);
+insert into macierz (tabela, operacja, zapytanie, dostep) values
+  -- alerts
+  ('alerts', 'SELECT', $q$select 1 from public.alerts$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('info', 'rls-proba', 'Test')$q$, '{admin,ceo}'),
+  ('alerts', 'UPDATE', $q$update public.alerts set is_resolved = is_resolved$q$, '{admin,ceo}'),
+  ('alerts', 'DELETE', $q$delete from public.alerts where message = 'rls-fiksura'$q$, '{admin,ceo}'),
+  -- b2b_allocations
+  ('b2b_allocations', 'SELECT', $q$select 1 from public.b2b_allocations$q$, '{admin,ceo,b2b_client}'),
+  ('b2b_allocations', 'INSERT', $q$insert into public.b2b_allocations (client_id, flavor_id, max_quantity) values ('a0000000-0000-4000-8000-000000000008', '7e570000-0000-4000-8000-000000000035', 2)$q$, '{admin,ceo}'),
+  ('b2b_allocations', 'UPDATE', $q$update public.b2b_allocations set max_quantity = max_quantity$q$, '{admin,ceo}'),
+  ('b2b_allocations', 'DELETE', $q$delete from public.b2b_allocations where id = '7e570000-0000-4000-8000-000000000002'$q$, '{admin,ceo}'),
+  -- b2b_order_items
+  ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_order_items', 'INSERT', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0)$q$, '{admin,ceo,b2b_client}'),
+  ('b2b_order_items', 'UPDATE', $q$update public.b2b_order_items set quantity = quantity$q$, '{admin,ceo}'),
+  ('b2b_order_items', 'DELETE', $q$delete from public.b2b_order_items where id = '7e570000-0000-4000-8000-000000000003'$q$, '{admin,ceo}'),
+  -- b2b_orders
+  ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_orders', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set notes = notes$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
+  -- b2b_reservations
+  ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
+  ('b2b_reservations', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,logistics,b2b_client}'),
+  ('b2b_reservations', 'UPDATE', $q$update public.b2b_reservations set quantity = quantity$q$, '{admin,ceo,logistics,b2b_client}'),
+  ('b2b_reservations', 'DELETE', $q$delete from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000005'$q$, '{admin,ceo,logistics}'),
+  -- delivery_items
+  ('delivery_items', 'SELECT', $q$select 1 from public.delivery_items$q$, '{admin,ceo,warehouse,logistics,driver,pos_leader,b2b_client}'),
+  ('delivery_items', 'INSERT', $q$insert into public.delivery_items (delivery_point_id, flavor_id, quantity) values ('92000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse}'),
+  ('delivery_items', 'UPDATE', $q$update public.delivery_items set quantity = quantity$q$, '{}'),
+  ('delivery_items', 'DELETE', $q$delete from public.delivery_items where id = '7e570000-0000-4000-8000-000000000006'$q$, '{admin,ceo}'),
+  -- delivery_points
+  ('delivery_points', 'SELECT', $q$select 1 from public.delivery_points$q$, '{admin,ceo,warehouse,logistics,driver,pos_leader,b2b_client}'),
+  ('delivery_points', 'INSERT', $q$insert into public.delivery_points (driver_id, location_id, name, address) values ('a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Próba RLS', 'ul. Testowa 2, 00-001 Testowo')$q$, '{admin,ceo,warehouse}'),
+  ('delivery_points', 'UPDATE', $q$update public.delivery_points set name = name$q$, '{logistics,driver,pos_leader,b2b_client}'),
+  ('delivery_points', 'DELETE', $q$delete from public.delivery_points where id = '7e570000-0000-4000-8000-000000000007'$q$, '{admin,ceo}'),
+  -- dry_products
+  ('dry_products', 'SELECT', $q$select 1 from public.dry_products$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('dry_products', 'INSERT', $q$insert into public.dry_products (name) values ('Próba RLS')$q$, '{admin,ceo}'),
+  ('dry_products', 'UPDATE', $q$update public.dry_products set name = name$q$, '{admin,ceo}'),
+  ('dry_products', 'DELETE', $q$delete from public.dry_products where id = '7e570000-0000-4000-8000-000000000008'$q$, '{admin,ceo}'),
+  -- dry_stock_report_items
+  ('dry_stock_report_items', 'SELECT', $q$select 1 from public.dry_stock_report_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('dry_stock_report_items', 'INSERT', $q$insert into public.dry_stock_report_items (report_id, product_id, current_qty, optimal_qty) values ('c1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 1, 1)$q$, '{pos_leader}'),
+  ('dry_stock_report_items', 'UPDATE', $q$update public.dry_stock_report_items set current_qty = current_qty$q$, '{}'),
+  ('dry_stock_report_items', 'DELETE', $q$delete from public.dry_stock_report_items where id = '7e570000-0000-4000-8000-000000000009'$q$, '{}'),
+  -- dry_stock_reports
+  ('dry_stock_reports', 'SELECT', $q$select 1 from public.dry_stock_reports$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('dry_stock_reports', 'INSERT', $q$insert into public.dry_stock_reports (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
+  ('dry_stock_reports', 'UPDATE', $q$update public.dry_stock_reports set created_at = created_at$q$, '{}'),
+  ('dry_stock_reports', 'DELETE', $q$delete from public.dry_stock_reports where id = '7e570000-0000-4000-8000-000000000010'$q$, '{}'),
+  -- flavors
+  ('flavors', 'SELECT', $q$select 1 from public.flavors$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('flavors', 'INSERT', $q$insert into public.flavors (slug, name) values ('rls-proba', 'Próba RLS')$q$, '{admin,ceo,production_manager}'),
+  ('flavors', 'UPDATE', $q$update public.flavors set name = name$q$, '{admin,ceo}'),
+  ('flavors', 'DELETE', $q$delete from public.flavors where id = '7e570000-0000-4000-8000-000000000011'$q$, '{admin,ceo}'),
+  -- ice_classics
+  ('ice_classics', 'SELECT', $q$select 1 from public.ice_classics$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('ice_classics', 'INSERT', $q$insert into public.ice_classics (flavor_id, classic_type) values ('7e570000-0000-4000-8000-000000000011', 'chocolate')$q$, '{admin,ceo}'),
+  ('ice_classics', 'UPDATE', $q$update public.ice_classics set classic_type = classic_type$q$, '{admin,ceo}'),
+  ('ice_classics', 'DELETE', $q$delete from public.ice_classics where id = '7e570000-0000-4000-8000-000000000012'$q$, '{admin,ceo}'),
+  -- inventory_moves
+  ('inventory_moves', 'SELECT', $q$select 1 from public.inventory_moves$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader}'),
+  ('inventory_moves', 'INSERT', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', '4e26573c-b007-4136-aea4-c2ba110dcda2', 1, 'production', auth.uid())$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
+  ('inventory_moves', 'UPDATE', $q$update public.inventory_moves set notes = notes$q$, '{production_manager}'),
+  ('inventory_moves', 'DELETE', $q$delete from public.inventory_moves where id = '7e570000-0000-4000-8000-000000000013'$q$, '{admin,ceo}'),
+  -- location_stocks
+  ('location_stocks', 'SELECT', $q$select 1 from public.location_stocks$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('location_stocks', 'INSERT', $q$insert into public.location_stocks (location_id, flavor_id, quantity) values ('b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse}'),
+  ('location_stocks', 'UPDATE', $q$update public.location_stocks set quantity = quantity$q$, '{admin,ceo,warehouse}'),
+  ('location_stocks', 'DELETE', $q$delete from public.location_stocks where id = '7e570000-0000-4000-8000-000000000014'$q$, '{admin,ceo}'),
+  -- point_employees
+  ('point_employees', 'SELECT', $q$select 1 from public.point_employees$q$, '{admin,ceo,pos_leader}'),
+  ('point_employees', 'INSERT', $q$insert into public.point_employees (location_id, name, pin_hash) values ('b0000000-0000-4000-8000-000000000002', 'Próba RLS', 'x')$q$, '{admin,ceo}'),
+  ('point_employees', 'UPDATE', $q$update public.point_employees set name = name$q$, '{admin,ceo}'),
+  ('point_employees', 'DELETE', $q$delete from public.point_employees where id = '7e570000-0000-4000-8000-000000000015'$q$, '{admin,ceo}'),
+  -- pos_classic_optimal_levels
+  ('pos_classic_optimal_levels', 'SELECT', $q$select 1 from public.pos_classic_optimal_levels$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_classic_optimal_levels', 'INSERT', $q$insert into public.pos_classic_optimal_levels (pos_id, classic_type, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'cream', 1)$q$, '{admin,ceo}'),
+  ('pos_classic_optimal_levels', 'UPDATE', $q$update public.pos_classic_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
+  ('pos_classic_optimal_levels', 'DELETE', $q$delete from public.pos_classic_optimal_levels where id = '7e570000-0000-4000-8000-000000000016'$q$, '{admin,ceo}'),
+  -- pos_daily_reports
+  ('pos_daily_reports', 'SELECT', $q$select 1 from public.pos_daily_reports$q$, '{admin,ceo,pos_leader}'),
+  ('pos_daily_reports', 'INSERT', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_daily_reports', 'UPDATE', $q$update public.pos_daily_reports set notes = notes$q$, '{pos_leader}'),
+  ('pos_daily_reports', 'DELETE', $q$delete from public.pos_daily_reports where id = '7e570000-0000-4000-8000-000000000017'$q$, '{pos_leader}'),
+  -- pos_dry_optimal_levels
+  ('pos_dry_optimal_levels', 'SELECT', $q$select 1 from public.pos_dry_optimal_levels$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_dry_optimal_levels', 'INSERT', $q$insert into public.pos_dry_optimal_levels (pos_id, dry_product_id, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'c0000000-0000-4000-8000-000000000001', 1)$q$, '{admin,ceo}'),
+  ('pos_dry_optimal_levels', 'UPDATE', $q$update public.pos_dry_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
+  ('pos_dry_optimal_levels', 'DELETE', $q$delete from public.pos_dry_optimal_levels where id = '7e570000-0000-4000-8000-000000000018'$q$, '{admin,ceo}'),
+  -- pos_ice_optimal_levels
+  ('pos_ice_optimal_levels', 'SELECT', $q$select 1 from public.pos_ice_optimal_levels$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_ice_optimal_levels', 'INSERT', $q$insert into public.pos_ice_optimal_levels (pos_id, category, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'Klasyczne', 1)$q$, '{admin,ceo}'),
+  ('pos_ice_optimal_levels', 'UPDATE', $q$update public.pos_ice_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
+  ('pos_ice_optimal_levels', 'DELETE', $q$delete from public.pos_ice_optimal_levels where id = '7e570000-0000-4000-8000-000000000019'$q$, '{admin,ceo}'),
+  -- pos_inventories
+  ('pos_inventories', 'SELECT', $q$select 1 from public.pos_inventories$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventories', 'INSERT', $q$insert into public.pos_inventories (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
+  ('pos_inventories', 'UPDATE', $q$update public.pos_inventories set empty_containers_qty = empty_containers_qty$q$, '{}'),
+  ('pos_inventories', 'DELETE', $q$delete from public.pos_inventories where id = '7e570000-0000-4000-8000-000000000020'$q$, '{}'),
+  -- pos_inventory_dry_items
+  ('pos_inventory_dry_items', 'SELECT', $q$select 1 from public.pos_inventory_dry_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventory_dry_items', 'INSERT', $q$insert into public.pos_inventory_dry_items (inventory_id, dry_product_id, quantity) values ('f1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', 1)$q$, '{pos_leader}'),
+  ('pos_inventory_dry_items', 'UPDATE', $q$update public.pos_inventory_dry_items set quantity = quantity$q$, '{}'),
+  ('pos_inventory_dry_items', 'DELETE', $q$delete from public.pos_inventory_dry_items where id = '7e570000-0000-4000-8000-000000000021'$q$, '{}'),
+  -- pos_inventory_items
+  ('pos_inventory_items', 'SELECT', $q$select 1 from public.pos_inventory_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventory_items', 'INSERT', $q$insert into public.pos_inventory_items (inventory_id, flavor_id) values ('f1000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000011')$q$, '{pos_leader}'),
+  ('pos_inventory_items', 'UPDATE', $q$update public.pos_inventory_items set quantity = quantity$q$, '{}'),
+  ('pos_inventory_items', 'DELETE', $q$delete from public.pos_inventory_items where id = '7e570000-0000-4000-8000-000000000022'$q$, '{}'),
+  -- pos_locations
+  ('pos_locations', 'SELECT', $q$select 1 from public.pos_locations$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_locations', 'INSERT', $q$insert into public.pos_locations (name, address) values ('Próba RLS', 'ul. Testowa 8, 00-001 Testowo')$q$, '{admin,ceo}'),
+  ('pos_locations', 'UPDATE', $q$update public.pos_locations set name = name$q$, '{admin,ceo}'),
+  ('pos_locations', 'DELETE', $q$delete from public.pos_locations where id = '7e570000-0000-4000-8000-000000000023'$q$, '{admin,ceo}'),
+  -- pos_request_items
+  ('pos_request_items', 'SELECT', $q$select 1 from public.pos_request_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_request_items', 'INSERT', $q$insert into public.pos_request_items (request_id, flavor_id, quantity) values ('f0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{logistics,pos_leader}'),
+  ('pos_request_items', 'UPDATE', $q$update public.pos_request_items set quantity = quantity$q$, '{}'),
+  ('pos_request_items', 'DELETE', $q$delete from public.pos_request_items where id = '7e570000-0000-4000-8000-000000000024'$q$, '{}'),
+  -- pos_request_shortage_items
+  ('pos_request_shortage_items', 'SELECT', $q$select 1 from public.pos_request_shortage_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_request_shortage_items', 'INSERT', $q$insert into public.pos_request_shortage_items (request_id, shortage_type, reference_key, quantity) values ('f0000000-0000-4000-8000-000000000001', 'dry', 'rls-proba', 1)$q$, '{pos_leader}'),
+  ('pos_request_shortage_items', 'UPDATE', $q$update public.pos_request_shortage_items set quantity = quantity$q$, '{}'),
+  ('pos_request_shortage_items', 'DELETE', $q$delete from public.pos_request_shortage_items where id = '7e570000-0000-4000-8000-000000000025'$q$, '{}'),
+  -- pos_requests
+  ('pos_requests', 'SELECT', $q$select 1 from public.pos_requests$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_requests', 'INSERT', $q$insert into public.pos_requests (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
+  ('pos_requests', 'UPDATE', $q$update public.pos_requests set notes = notes$q$, '{admin,ceo,logistics}'),
+  ('pos_requests', 'DELETE', $q$delete from public.pos_requests where id = '7e570000-0000-4000-8000-000000000026'$q$, '{}'),
+  -- pos_shortage_reports
+  ('pos_shortage_reports', 'SELECT', $q$select 1 from public.pos_shortage_reports$q$, '{admin,ceo,pos_leader}'),
+  ('pos_shortage_reports', 'INSERT', $q$insert into public.pos_shortage_reports (location_id, flavor_id, system_quantity, actual_quantity, reported_by) values ('b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1, 1, auth.uid())$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('pos_shortage_reports', 'UPDATE', $q$update public.pos_shortage_reports set actual_quantity = actual_quantity$q$, '{pos_leader}'),
+  ('pos_shortage_reports', 'DELETE', $q$delete from public.pos_shortage_reports where id = '7e570000-0000-4000-8000-000000000027'$q$, '{pos_leader}'),
+  -- pos_shortage_results
+  ('pos_shortage_results', 'SELECT', $q$select 1 from public.pos_shortage_results$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_shortage_results', 'INSERT', $q$insert into public.pos_shortage_results (inventory_id, shortage_type, reference_key) values ('f1000000-0000-4000-8000-000000000001', 'dry', 'rls-proba')$q$, '{pos_leader}'),
+  ('pos_shortage_results', 'UPDATE', $q$update public.pos_shortage_results set shortage_qty = shortage_qty$q$, '{}'),
+  ('pos_shortage_results', 'DELETE', $q$delete from public.pos_shortage_results where id = '7e570000-0000-4000-8000-000000000028'$q$, '{}'),
+  -- production_batches
+  ('production_batches', 'SELECT', $q$select 1 from public.production_batches$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('production_batches', 'INSERT', $q$insert into public.production_batches (batch_number, flavor_id, quantity) values ('LOD-RLS-PROBA', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,production_manager}'),
+  ('production_batches', 'UPDATE', $q$update public.production_batches set quantity = quantity$q$, '{admin,ceo,production_manager,warehouse}'),
+  ('production_batches', 'DELETE', $q$delete from public.production_batches where id = '7e570000-0000-4000-8000-000000000029'$q$, '{admin,ceo}'),
+  -- profiles (każdy zalogowany widzi i zmienia co najmniej własny profil)
+  ('profiles', 'SELECT', $q$select 1 from public.profiles$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('profiles', 'INSERT', $q$insert into public.profiles (user_id, name, email) values ('7e570000-0000-4000-8000-000000000031', 'Próba RLS', 'rls-fiksura-b@example.test')$q$, '{admin,ceo}'),
+  ('profiles', 'UPDATE', $q$update public.profiles set name = name$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('profiles', 'DELETE', $q$delete from public.profiles where user_id = '7e570000-0000-4000-8000-000000000030'$q$, '{admin,ceo}'),
+  -- transfer_order_items
+  ('transfer_order_items', 'SELECT', $q$select 1 from public.transfer_order_items$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('transfer_order_items', 'INSERT', $q$insert into public.transfer_order_items (transfer_order_id, batch_id, flavor_name, quantity) values ('91000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000036', 'Próba RLS', 1)$q$, '{admin,ceo,warehouse}'),
+  ('transfer_order_items', 'UPDATE', $q$update public.transfer_order_items set quantity = quantity$q$, '{}'),
+  ('transfer_order_items', 'DELETE', $q$delete from public.transfer_order_items where id = '7e570000-0000-4000-8000-000000000032'$q$, '{admin,ceo}'),
+  -- transfer_orders
+  ('transfer_orders', 'SELECT', $q$select 1 from public.transfer_orders$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name) values ('pos', 'Próba RLS')$q$, '{admin,ceo,warehouse}'),
+  ('transfer_orders', 'UPDATE', $q$update public.transfer_orders set recipient_name = recipient_name$q$, '{admin,ceo,warehouse}'),
+  ('transfer_orders', 'DELETE', $q$delete from public.transfer_orders where id = '7e570000-0000-4000-8000-000000000033'$q$, '{admin,ceo}'),
+  -- user_roles (każda rola widzi własną; konto bez roli nie ma wiersza)
+  ('user_roles', 'SELECT', $q$select 1 from public.user_roles$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
+  ('user_roles', 'INSERT', $q$insert into public.user_roles (user_id, role) values ('7e570000-0000-4000-8000-000000000031', 'driver')$q$, '{admin,ceo}'),
+  ('user_roles', 'UPDATE', $q$update public.user_roles set role = role$q$, '{admin,ceo}'),
+  ('user_roles', 'DELETE', $q$delete from public.user_roles where id = '7e570000-0000-4000-8000-000000000034'$q$, '{admin,ceo}');
+
+-- ---------------------------------------------------------------------------------------------
+-- Luki z analizy: komórki, w których stan obecny różni się od zachowania oczekiwanego.
+-- ---------------------------------------------------------------------------------------------
+create temp table luki (tabela text, operacja text, rola text, oczekiwane text, blad text);
+insert into luki
+-- B-101: alerts (z imieniem i e-mailem nowych rejestracji) czyta każdy zalogowany; oczekiwane:
+-- tylko admin i ceo (pulpit administratora, F-02).
+select 'alerts', 'SELECT', r, 'nie', 'B-101: alerts z danymi osobowymi czyta każdy zalogowany, oczekiwany odczyt tylko admin/ceo'
+from unnest('{production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'::text[]) r
+union all
+-- B-102: klient B2B zapisuje ruchy magazynowe (dowolny typ, skąd, dokąd).
+select 'inventory_moves', 'INSERT', 'b2b_client', 'nie', 'B-102: klient B2B zapisuje inventory_moves, oczekiwany brak zapisu'
+union all
+-- B-113: zamówienie B2B zakłada każdy zalogowany jako client_id = uid, nie tylko b2b_client.
+select 'b2b_orders', 'INSERT', r, 'nie', 'B-113: zamówienie B2B zakłada konto bez roli b2b_client'
+from unnest('{production_manager,warehouse,logistics,driver,pos_leader,bez_roli}'::text[]) r
+union all
+-- B-109: raport dzienny i raport braków punktu dla lokalizacji, której zapisujący nie prowadzi.
+select t, 'INSERT', r, 'nie', 'B-109: raport punktu dla lokalizacji spoza kierownika punktu'
+from unnest('{pos_daily_reports,pos_shortage_reports}'::text[]) t,
+     unnest('{production_manager,warehouse,logistics,driver,b2b_client,bez_roli}'::text[]) r
+union all
+-- B-108: adresy punktów (pos_locations.address) czyta konto bez roli (otwarta rejestracja).
+select 'pos_locations', 'SELECT', 'bez_roli', 'nie', 'B-108: pos_locations z adresami czyta konto bez roli'
+union all
+-- B-110: konto bez roli (otwarta rejestracja, czeka na rolę) czyta dane operacyjne firmy.
+select t, 'SELECT', 'bez_roli', 'nie', 'B-110: konto bez roli czyta dane operacyjne firmy'
+from unnest('{dry_products,flavors,ice_classics,location_stocks,pos_classic_optimal_levels,pos_dry_optimal_levels,pos_ice_optimal_levels,production_batches,transfer_order_items,transfer_orders}'::text[]) t;
+
+create function pg_temp.sprawdz_macierz() returns setof text language plpgsql as $$
+declare
+  m record;
+  r record;
+  l record;
+  oczekiwane text;
+  opis text;
+begin
+  for m in select * from macierz order by lp loop
+    for r in select * from role_testowe order by lp loop
+      oczekiwane := case when r.rola = any (m.dostep) then 'tak' else 'nie' end;
+      select * into l from luki where luki.tabela = m.tabela and luki.operacja = m.operacja and luki.rola = r.rola;
+      if found then
+        opis := format('%s %s jako %s: oczekiwane %s (stan obecny %s)', m.tabela, m.operacja, r.rola, l.oczekiwane, oczekiwane);
+        perform todo_start(l.blad);
+        return next is(pg_temp.dostep(r.rola, m.zapytanie, m.operacja = 'SELECT'), l.oczekiwane, opis);
+        perform todo_end();
+      else
+        opis := format('%s %s jako %s: %s', m.tabela, m.operacja, r.rola,
+          case oczekiwane when 'tak' then 'ma dostęp' else 'nie ma dostępu' end);
+        return next is(pg_temp.dostep(r.rola, m.zapytanie, m.operacja = 'SELECT'), oczekiwane, opis);
+      end if;
+    end loop;
+  end loop;
+end
+$$;
+
+select plan(3 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
+
+select set_eq(
+  $$select distinct tabela from macierz$$,
+  $$select c.relname::text from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'$$,
+  'macierz obejmuje dokładnie wszystkie tabele public (33)'
+);
+select is(
+  (select count(*)::int from (select tabela from macierz group by tabela having count(distinct operacja) = 4) t),
+  33,
+  'każda z 33 tabel ma w macierzy SELECT, INSERT, UPDATE i DELETE'
+);
+select is(
+  (select count(*)::int from luki l where not exists (
+     select 1 from macierz m where m.tabela = l.tabela and m.operacja = l.operacja)),
+  0,
+  'każda luka wskazuje komórkę macierzy'
+);
+
+select * from pg_temp.sprawdz_macierz();
+
+select * from finish();
+rollback;
