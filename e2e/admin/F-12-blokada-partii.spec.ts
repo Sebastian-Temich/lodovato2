@@ -21,11 +21,15 @@ import { otworzPanelAdmina } from "./nawigacja";
 // sprząta ją razem z alertem blokady.
 
 /**
- * Wiersz partii (lista aktywnych albo zablokowanych) po numerze partii. Numer dokładny: „#E2E-X” nie
- * może łapać drugiej partii tego smaku „#E2E-X-B” (F-12/K2).
+ * Wiersz partii (lista aktywnych albo zablokowanych) po numerze partii. Numer jest w osobnym `span`
+ * („#NUMER”, BatchBlockingPanel.tsx, BlockedBatchesList.tsx), więc szukamy wiersza z elementem o
+ * dokładnie tym tekście: „#E2E-X” nie łapie drugiej partii tego smaku „#E2E-X-B” (F-12/K2), a tekst
+ * całego wiersza skleja numer z datą bez spacji, więc wzorzec na tekście wiersza nie działa.
  */
 function wierszPartii(page: Page, numer: string) {
-  return page.locator("div.p-3.rounded-lg.border").filter({ hasText: new RegExp(`#${numer}(?![\\w-])`) });
+  return page
+    .locator("div.p-3.rounded-lg.border")
+    .filter({ has: page.getByText(`#${numer}`, { exact: true }) });
 }
 
 /** Status partii w bazie. */
