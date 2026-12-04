@@ -45,7 +45,7 @@ hosting:
 pochodzenie: adopt
 adopt:
   repo: Sebastian-Temich/lodovato2
-  widocznosc: private
+  widocznosc: public
   data: 2026-12-03
   analiza_od: "2026-12-03T21:17Z"
   analiza_do: "2026-12-03T23:17Z"
