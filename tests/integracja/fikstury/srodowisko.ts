@@ -61,6 +61,8 @@ export const SEED = {
   admin: { email: "admin@example.test", id: "a0000000-0000-4000-8000-000000000001" },
   magazyn: { email: "magazyn@example.test", id: "a0000000-0000-4000-8000-000000000004" },
   klientB2b: { email: "klient-b2b@example.test", id: "a0000000-0000-4000-8000-000000000008" },
+  liderRynku: { email: "punkt@example.test", id: "a0000000-0000-4000-8000-000000000007" },
+  pinPracownika: "1234", // PIN testowy pracownika Rynku z seeda (F-24), tylko lokalnie
   mroznia: "4e26573c-b007-4136-aea4-c2ba110dcda2",
   punktRynek: "b0000000-0000-4000-8000-000000000002",
   auto1: "b0000000-0000-4000-8000-000000000005",

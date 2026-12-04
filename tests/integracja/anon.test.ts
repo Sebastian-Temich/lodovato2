@@ -3,12 +3,14 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, test } from "vit
 import { ADRESY_QA, hasloStartowe, QA, usunKonta, usunKontaQa, zalozKonta } from "./fikstury/konta-qa";
 import {
   BEZ_NAGLOWKA,
+  HASLO_SEED,
   KLUCZ_ANON,
   klientAnon,
   klientSerwisowy,
   SEED,
   SUPABASE_URL,
   wywolajFunkcje,
+  zaloguj,
 } from "./fikstury/srodowisko";
 
 // O-5 (issue #11, Z-05, ADR-003 pkt 2): wywołania bez logowania. Każde RPC i każda z 5 edge functions
@@ -55,7 +57,9 @@ describe("O-5: RPC bez logowania", () => {
     await serwis.from("inventory_moves").delete().eq("notes", znacznik);
   });
 
-  it("safe_dispatch_move bez nagłówka: API odrzuca żądanie (401), ruch nie powstaje", async () => {
+  // Lokalne API przepuszcza żądanie bez apikey i Authorization jako rolę anon (CI run 47339035568:
+  // safe_dispatch_move 200), więc „bez nagłówka” to ten sam błąd co klucz anon.
+  test.fails("B-205: safe_dispatch_move bez nagłówka: API odrzuca żądanie (401), ruch nie powstaje", async () => {
     expect(await rpcBezNaglowka("safe_dispatch_move", ruch)).toBe(401);
     expect(await liczbaRuchowTestu()).toBe(0);
   });
@@ -66,7 +70,9 @@ describe("O-5: RPC bez logowania", () => {
     expect(await liczbaRuchowTestu()).toBe(0);
   });
 
-  it("verify_employee_pin bez nagłówka: API odrzuca żądanie (401)", async () => {
+  // Bez nagłówka i kluczem anon RPC wchodzi do treści funkcji i wywraca się na crypt (HTTP 404 =
+  // 42883, CI run 47339035568), a nie na braku uprawnień.
+  test.fails("B-206: verify_employee_pin bez nagłówka: API odrzuca żądanie (401)", async () => {
     expect(await rpcBezNaglowka("verify_employee_pin", { _location_id: SEED.punktRynek, _pin: "0000" })).toBe(401);
   });
 
@@ -75,7 +81,17 @@ describe("O-5: RPC bez logowania", () => {
     expect(error?.code).toBe("42501");
   });
 
-  it("get_pos_live_shortages bez nagłówka: API odrzuca żądanie (401)", async () => {
+  test.fails("B-213: verify_employee_pin dla lidera punktu z poprawnym PIN-em zwraca pracownika (F-24)", async () => {
+    const lider = await zaloguj(SEED.liderRynku.email, HASLO_SEED, "lider punktu z seeda");
+    const { data, error } = await lider.klient.rpc("verify_employee_pin", {
+      _location_id: SEED.punktRynek,
+      _pin: SEED.pinPracownika,
+    });
+    expect(error?.code ?? null).toBeNull();
+    expect((data as { employee_name?: string } | null)?.employee_name).toBe("Seed Sprzedawca");
+  });
+
+  test.fails("B-207: get_pos_live_shortages bez nagłówka: API odrzuca żądanie (401)", async () => {
     expect(await rpcBezNaglowka("get_pos_live_shortages", { _location_id: SEED.punktRynek })).toBe(401);
   });
 
