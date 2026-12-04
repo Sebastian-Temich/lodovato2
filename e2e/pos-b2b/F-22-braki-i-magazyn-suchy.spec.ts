@@ -100,7 +100,8 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
       autorId: SEED.kierowca,
       uwagi: "E2E F-22/K3: dostawa uzupełniająca brak",
     });
-    await page.reload();
+    // Nowa nawigacja zamiast page.reload(): reload na webkit bywa przerywany („internal error”).
+    await page.goto("/pos");
     await otworzKafelek(page, "BRAKI");
 
     await expect(page.getByText("Brak braków!", { exact: true })).toBeVisible();

@@ -93,7 +93,8 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
       if (zapis === 2) {
         // Świeże dane formularza z bazy (wstępne wypełnienie pierwszą inwentaryzacją), jak po wejściu
         // kierownika na panel; bez tego formularz bierze wartości z pamięci podręcznej zapytań.
-        await page.reload();
+        // Nowa nawigacja zamiast page.reload(): reload na webkit bywa przerywany („internal error”).
+        await page.goto("/pos");
       }
       await otworzKafelek(page, "INWENTARYZACJA");
       await ustawSmietanke(page, 1, zapis === 2);
