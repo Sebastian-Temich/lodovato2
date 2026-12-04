@@ -24,3 +24,9 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-04 | T-9 | Wątki bez testu (W-T04, W-T17, W-T18, W-T34, W-T53) i części W-T24, W-T36 i W-T40 to kandydaci na dodatkowe kryteria przy kolejnych zleceniach. Wymienia je dokument. | otwarta |
 | 2026-12-04 | T-9 | `src/types/production.ts` zawiera kod demonstracyjny (`ICE_CREAM_FLAVORS`, `RECIPIENTS` z imionami kierowców, `generateBatchNumber`) używany tylko przez martwy `ProductionContext`. | otwarta |
 | 2026-12-04 | T-9 | Stwierdzenie z `raport.md` („`types.ts` nie zna tabel `b2b_*` i części RPC”) jest nieaktualne. Typy zgadzają się ze schematem (sekcja „Typy Supabase” dokumentu). | otwarta |
+| 2026-12-04 | T-10 | Logistyka zapisuje alert ostrzeżenia przy wydaniu partii w dojrzewaniu (`LogisticsPickingQueue.tsx:169`), a polityka INSERT `alerts` dopuszcza tylko admina i prezesa: zapis po cichu nie przechodzi (kod łapie błąd). Do decyzji właściciela, czy logistyka ma zapisywać alerty. | otwarta |
+| 2026-12-04 | T-10 | `delivery_points` nie ma polityki UPDATE dla admina, prezesa i magazynu (macierz: „nie”); do sprawdzenia, czy archiwizacja dostaw (F-13) i edycja przez admina działają w UI (T5–T7). | otwarta |
+| 2026-12-04 | T-10 | W bazie są dwie wersje `submit_pos_inventory_v2` (5 i 6 argumentów) i stara `submit_pos_inventory`; wywołanie z 5 argumentami jest niejednoznaczne. Kandydat do usunięcia po M1. | otwarta |
+| 2026-12-04 | T-10 | Polityki `profiles` się dublują („Admins can manage all profiles” ALL i „Admins can view all profiles” SELECT). | otwarta |
+| 2026-12-04 | T-11 | `tsconfig.app.json` obejmuje tylko `src`, więc `pnpm typecheck` nie sprawdza `tests/integracja/` ani `e2e/`; typy testów sprawdzam ręcznie `tsc --strict` na plikach. | otwarta |
+| 2026-12-04 | T-11 | Funkcje `qa-*` i `admin-users` używają `listUsers()` z domyślną stroną 50 kont; przy większej liczbie kont nie znajdą istniejącego i zwrócą błąd zamiast aktualizacji. | otwarta |

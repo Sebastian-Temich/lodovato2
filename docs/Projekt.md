@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Realizacja, kamień M2 Testy bezpieczeństwa"
+etap_opis: "Realizacja, kamień M3 Testy funkcjonalne, weryfikacja kodu i raport"
 postep_etapy: "3/5"
-postep_zadania: "5/11"
+postep_zadania: "7/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #10, #11, potem #12, #13, #14"
-ostatnia_synchronizacja: 2026-12-04T15:44:33Z
+nastepny_krok: "Dokończenie #12, potem #13, #14"
+ostatnia_synchronizacja: 2026-12-04T18:50:42Z
 ---
 
 # lodovato
@@ -16,11 +16,11 @@ ostatnia_synchronizacja: 2026-12-04T15:44:33Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M2 Testy bezpieczeństwa
-- **Postęp:** Etapy 3/5 · Zadania 5/11
-- **Co się dzieje:** #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) (worker, iteracja 2, od 3 h); #11 Testy integracyjne: rejestracja, wywołania anon i edge functions (worker, iteracja 2, od 2 h 59 min)
-- **Następny krok:** Dokończenie #10, #11, potem #12, #13, #14
-- **Szacowany czas:** ok. 3 h 18 min pracy agentów (6 zadań, średnio 1 h 39 min na zadanie, 3 równolegle; orientacyjnie)
+- **Etap:** Realizacja, kamień M3 Testy funkcjonalne, weryfikacja kodu i raport
+- **Postęp:** Etapy 3/5 · Zadania 7/11
+- **Co się dzieje:** #12 E2E panelu admina (F-02..F-13) (worker, od 3 h 5 min)
+- **Następny krok:** Dokończenie #12, potem #13, #14
+- **Szacowany czas:** ok. 5 h 50 min pracy agentów (4 zadań, średnio 2 h 55 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,18 +28,16 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M2 Testy bezpieczeństwa | worker | 2 | #22 | pass | 3 h |
-| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M2 Testy bezpieczeństwa | worker | 2 | #21 | pass | 2 h 59 min |
+| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | worker | 1 | #23 | fail | 3 h 5 min |
 
-### Gotowe do startu (3)
+### Gotowe do startu (2)
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 ✓ |
 | #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 ✓ |
 | #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 ✓ |
 
@@ -47,12 +45,14 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #10, #11, #12, #13, #14 |
+| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #12, #13, #14 |
 
-### Zrobione w bieżącym zleceniu (5)
+### Zrobione w bieżącym zleceniu (7)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M2 Testy bezpieczeństwa | #21 |
+| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M2 Testy bezpieczeństwa | #22 |
 | #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 |
 | #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M1 Szkielet i uruchomienie lokalne | #19 |
 | #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 Szkielet i uruchomienie lokalne | #18 |

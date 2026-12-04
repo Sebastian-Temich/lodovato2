@@ -9,6 +9,8 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M | 34min | 1 | 1 | 0 | PR #18 |
 | #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M | 2h 0min | 1 | 1 | 0 | PR #19 |
 | #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M | 5h 0min | 1 | 2 | 0 | PR #20 |
+| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M | 6h 5min | 1 | 2 | 0 | PR #22 |
+| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M | 6h 5min | 1 | 2 | 0 | PR #21 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -22,3 +24,5 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #4 (#5 Usuń .env z repo przed upublicznieniem) | 0 | 1 | 0 | 0 | 0 |
 | review PR #18 (#7 Szkielet: pnpm, lokalny Supabase, CI i Playwright) | 1 | 2 | 0 | 0 | 0 |
 | review PR #20 (#9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów) | 0 | 0 | 2 | 0 | 0 |
+| review PR #22 (#10 Testy bazy: macierz RLS, RPC i triggery (pgTAP)) | 0 | 0 | 2 | 0 | 0 |
+| review PR #21 (#11 Testy integracyjne: rejestracja, wywołania anon i edge functions) | 0 | 0 | 1 | 0 | 0 |
