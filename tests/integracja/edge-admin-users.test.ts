@@ -78,24 +78,42 @@ describe("admin-users: bootstrap_users (B-208)", () => {
     expect(await czyLoguje(konto.email, haslo)).toBe(true);
   });
 
-  it("skutek B-208: kluczem anon zmienia hasło istniejącego konta, zakłada nowe i przepina user_roles", async () => {
-    // Konto B z rolą warehouse ma profil z adresem konta A; profil A dostaje inny adres. Funkcja szuka
-    // profilu po adresie i przepina role z B na A (A zyskuje rolę bez udziału admina).
+  async function profil(userId: string): Promise<{ user_id: string; email: string } | null> {
+    const { data, error } = await serwis.from("profiles").select("user_id, email").eq("user_id", userId).maybeSingle();
+    if (error) throw new Error(`profiles: ${error.code}`);
+    return data;
+  }
+
+  /**
+   * Konto B z rolą warehouse ma profil z adresem konta A; profil A dostaje inny adres. Funkcja szuka
+   * profilu po adresie i przepina role z B na A (A zyskuje rolę bez udziału admina), a potem profil.
+   */
+  async function przygotujPrzepiecie(): Promise<{ kontoB: KontoFikstury; adresInny: string; adresNowy: string }> {
     const adresB = `bootstrap-b-${randomUUID()}@example.test`;
     const adresNowy = `bootstrap-nowe-${randomUUID()}@example.test`;
+    const adresInny = `inny-${randomUUID()}@example.test`;
     adresy.push(adresB, adresNowy);
     const [kontoB] = await zalozKonta([adresB], hasloStartowe(), "warehouse");
-    await serwis.from("profiles").update({ email: `inny-${randomUUID()}@example.test` }).eq("user_id", konto.userId);
-    await serwis.from("profiles").update({ email: konto.email }).eq("user_id", kontoB.userId);
+    const { error: bladA } = await serwis.from("profiles").update({ email: adresInny }).eq("user_id", konto.userId);
+    const { error: bladB } = await serwis.from("profiles").update({ email: konto.email }).eq("user_id", kontoB.userId);
+    if (bladA || bladB) throw new Error(`Fikstura profiles: ${bladA?.code ?? bladB?.code}`);
+    return { kontoB, adresInny, adresNowy };
+  }
 
-    const noweHaslo = hasloStartowe();
-    const odp = await wywolajFunkcje("admin-users", KLUCZ_ANON, {
+  function bootstrapAB(adresNowy: string, noweHaslo: string) {
+    return {
       action: "bootstrap_users",
       users: [
         { email: konto.email, password: noweHaslo, name: "Bootstrap Testowy" },
         { email: adresNowy, password: noweHaslo, name: "Bootstrap Nowy" },
       ],
-    });
+    };
+  }
+
+  it("skutek B-208: kluczem anon zmienia hasło istniejącego konta, zakłada nowe i przepina user_roles", async () => {
+    const { kontoB, adresInny, adresNowy } = await przygotujPrzepiecie();
+    const noweHaslo = hasloStartowe();
+    const odp = await wywolajFunkcje("admin-users", KLUCZ_ANON, bootstrapAB(adresNowy, noweHaslo));
 
     expect(odp.status).toBe(200);
     const wyniki = (odp.dane?.results ?? []) as { status: string }[];
@@ -107,6 +125,20 @@ describe("admin-users: bootstrap_users (B-208)", () => {
     const { data: lista } = await serwis.auth.admin.listUsers({ perPage: 1000 });
     const nowe = lista?.users.find((u) => u.email === adresNowy);
     expect(Boolean(nowe?.email_confirmed_at)).toBe(true);
+    // Stan profiles po wywołaniu (B-214): przepięcie profilu B na A narusza UNIQUE(user_id), bo A ma
+    // już profil; funkcja ignoruje błąd i odpowiada „updated”. Profile zostają bez zmian, role nie.
+    expect(await profil(konto.userId)).toEqual({ user_id: konto.userId, email: adresInny });
+    expect(await profil(kontoB.userId)).toEqual({ user_id: kontoB.userId, email: konto.email });
+  });
+
+  test.fails("B-214: bootstrap_users przepina user_roles razem z profilem: profil z adresem konta należy do konta z rolą", async () => {
+    const { adresNowy } = await przygotujPrzepiecie();
+    const odp = await wywolajFunkcje("admin-users", KLUCZ_ANON, bootstrapAB(adresNowy, hasloStartowe()));
+    expect(odp.status).toBe(200);
+    expect(await liczbaRol(konto.userId, "warehouse")).toBe(1);
+    const { data, error } = await serwis.from("profiles").select("user_id").eq("email", konto.email);
+    expect(error?.code ?? null).toBeNull();
+    expect(data).toEqual([{ user_id: konto.userId }]);
   });
 
   test.fails("B-208: bootstrap_users kluczem anon: 401, hasło bez zmian", async () => {
