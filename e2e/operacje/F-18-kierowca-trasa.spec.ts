@@ -1,0 +1,88 @@
+import { MROZNIA_ID, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+
+// F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, potwierdzenie dostawy i zwrot z auta
+// (docs/00-analiza/funkcje/F-18.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Moja Trasa,
+// konto kierowcy testu z własnym autem. Mapa jest atrapą: testy sprawdzają listę punktów.
+
+test.describe("F-18 Kierowca: Moja Trasa", () => {
+  test("F-18/K1: kierowca z dwoma punktami na dziś widzi oba z przyciskiem „ROZPOCZNIJ”", async ({ page, dane }) => {
+    const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca");
+    const smak = await dane.smak("Trasa K1");
+    const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
+    await dane.naAuto(partia, auto, 4);
+    const punktA = await dane.lokalizacja("pos", "Punkt A");
+    const punktB = await dane.lokalizacja("pos", "Punkt B");
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktA, pozycje: [{ partia, ilosc: 2 }] });
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktB, pozycje: [{ partia, ilosc: 2 }] });
+    await otworzLogistyke(page, kierowca, "Moja Trasa");
+
+    await expect(page.getByText("Punkty Dostawy (2 pozostało)")).toBeVisible();
+    for (const punkt of [punktA, punktB]) {
+      await expect(karta(page, punkt.nazwa).getByRole("button", { name: "ROZPOCZNIJ" })).toBeVisible();
+    }
+    await expect(page.getByRole("button", { name: "ROZPOCZNIJ" })).toHaveCount(2);
+  });
+
+  test("F-18/K2: zmniejszenie pozycji z 4 do 3 i potwierdzenie: ruch delivery 3 szt., punkt delivered", async ({
+    page,
+    dane,
+  }) => {
+    const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca");
+    const smak = await dane.smak("Trasa K2");
+    const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
+    await dane.naAuto(partia, auto, 4);
+    const odbiorca = await dane.lokalizacja("pos", "Punkt K2");
+    const punkt = await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca, pozycje: [{ partia, ilosc: 4 }] });
+    await otworzLogistyke(page, kierowca, "Moja Trasa");
+
+    await karta(page, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
+    await expect(page.getByText("Towar do wydania (4 szt)")).toBeVisible();
+    await karta(page, smak.nazwa).locator("button:has(svg.lucide-minus)").click();
+    await expect(page.getByText("Towar do wydania (3 szt)")).toBeVisible();
+    await page.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" }).click();
+
+    await expect(page.getByText("Dostawa potwierdzona!", { exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await dane.wiersz<{ status: string }>("delivery_points", punkt, "status")).status)
+      .toBe("delivered");
+    const dostawy = (await dane.ruchy(partia.id)).filter((r) => r.type === "delivery");
+    expect(dostawy).toHaveLength(1);
+    expect(dostawy[0]).toMatchObject({ from_location: auto.id, to_location: odbiorca.id, quantity: 3 });
+    expect(await dane.stan(partia.id, auto.id)).toBe(1);
+  });
+
+  test("F-18/K3: zwrot 2 szt. z auta daje ruch return 2 szt. auto → Mroźnia Centralna", async ({ page, dane }) => {
+    const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca");
+    const smak = await dane.smak("Trasa K3");
+    const partia = await dane.partia(smak, { ilosc: 5, wiekGodzin: 72 });
+    await dane.naAuto(partia, auto, 3);
+    await otworzLogistyke(page, kierowca, "Moja Trasa");
+
+    // Przełącznik „Trasa / Zwroty” widoku trasy leży pod paskiem zakładek panelu (tam też jest „Zwroty”).
+    await page.getByRole("button", { name: "Zwroty", exact: true }).last().click();
+    await page.getByRole("button", { name: partia.numer }).click();
+    await page.locator("button:has(svg.lucide-plus)").click();
+    await expect(page.getByText("/ 3", { exact: true })).toBeVisible();
+    await page.getByPlaceholder("np. uszkodzone opakowanie, nadwyżka...").fill(`Nadwyżka ${dane.znacznik}`);
+    await page.getByRole("button", { name: "Zarejestruj zwrot" }).click();
+
+    await expect(page.getByText("Zwrot zarejestrowany", { exact: true })).toBeVisible();
+    await expect.poll(() => dane.stan(partia.id, auto.id)).toBe(1);
+    const zwroty = (await dane.ruchy(partia.id)).filter((r) => r.type === "return");
+    expect(zwroty).toHaveLength(1);
+    expect(zwroty[0]).toMatchObject({ from_location: auto.id, to_location: MROZNIA_ID, quantity: 2 });
+    expect(await dane.stan(partia.id, MROZNIA_ID)).toBe(4);
+  });
+
+  test("F-18/K4: kierowca bez punktów na dziś widzi „Brak dostaw na dziś”", async ({ page, dane }) => {
+    const { konto: kierowca } = await dane.kontoZAutem("driver", "Kierowca");
+    const odbiorca = await dane.lokalizacja("pos", "Punkt jutro");
+    const jutro = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca, pozycje: [], data: jutro });
+    await otworzLogistyke(page, kierowca, "Moja Trasa");
+
+    await expect(page.getByText("Brak dostaw na dziś")).toBeVisible();
+    await expect(page.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible();
+    await expect(page.getByRole("button", { name: "ROZPOCZNIJ" })).toHaveCount(0);
+  });
+});
