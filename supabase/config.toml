@@ -1,1 +1,27 @@
 project_id = "icjlymstlmbqojneyuuc"
+
+# Ustawienia wyłącznie lokalnego Supabase (shctl db, CI), ADR-002 pkt 3. Porty z bloku projektu
+# 55521–55529 (docs/konfiguracja.md, blok_portow; rejestr /Users/Shared/sh/porty.md); 55526 to Vite.
+# Celowo bez sekcji [auth] i [functions]: mogłyby zmienić zachowanie w chmurze przez Lovable.
+
+[api]
+port = 55521
+
+[db]
+port = 55522
+shadow_port = 55528
+
+[db.pooler]
+port = 55529
+
+[studio]
+port = 55523
+
+[inbucket]
+port = 55524
+
+[edge_runtime]
+inspector_port = 55525
+
+[analytics]
+port = 55527

@@ -11,7 +11,58 @@
 | Rozwój | Wyłącznie lokalny Supabase (`shctl db`, porty 55521–55529), `docs/04-plan/adr/ADR-002-lokalny-supabase-i-droga-na-produkcje.md` |
 | Hosting | Lovable (publikuje wyłącznie właściciel) |
 
-Sekcję „Uruchomienie” dopisze zadanie szkieletu M1.
+## Uruchomienie
+
+Wyłącznie lokalnie, bez bazy w chmurze (ADR-002). Wymagania: Node LTS (fnm), pnpm w wersji z pola
+`packageManager` w `package.json`, Docker i `shctl` (serwer SH).
+
+```sh
+# 1. Zależności (pnpm, ADR-001)
+pnpm install --frozen-lockfile
+
+# 2. Lokalny Supabase (porty 55521–55529: API 55521, DB 55522, Studio 55523, Mailpit 55524)
+shctl db start --projekt lodovato
+
+# 3. Baza od zera: migracje z supabase/migrations i seed supabase/seed.sql (gdy jest)
+shctl db reset --projekt lodovato
+
+# 4. Adres API i lokalne klucze do .env.local
+shctl db status --projekt lodovato
+```
+
+Plik `.env.local` (wzór: `.env.example`, poza repo) wypełniasz wartościami z `shctl db status`:
+
+```sh
+VITE_SUPABASE_URL=http://127.0.0.1:55521
+VITE_SUPABASE_PUBLISHABLE_KEY=<Klucz anon (lokalny) z shctl db status>
+VITE_SUPABASE_PROJECT_ID=lokalny
+```
+
+`.env.local` ma pierwszeństwo przed innymi plikami `.env*`, więc aplikacja łączy się z lokalnym API.
+Nigdy nie wpisujesz tam adresu ani kluczy z chmury.
+
+```sh
+# 5. Aplikacja na porcie 55526 (vite.config.ts bez zmian, port z linii poleceń)
+pnpm dev --port 55526 --strictPort
+
+# Na koniec pracy
+shctl db stop --projekt lodovato
+```
+
+Aplikacja: <http://localhost:55526>, `/` przekierowuje na `/login`. Maile Auth (rejestracja, reset
+hasła) są w Mailpit: <http://127.0.0.1:55524>.
+
+Testy i sprawdzenia:
+
+| Komenda | Co sprawdza | Gdzie |
+|---|---|---|
+| `pnpm lint:prog` | ESLint z progiem 204 błędów (`pnpm lint`: sam ESLint) | lokalnie, CI |
+| `pnpm typecheck` | TypeScript (`tsconfig.app.json`) | lokalnie, CI |
+| `pnpm test` | Vitest: `src/**` i `tests/jednostkowe/**` | lokalnie, CI |
+| `pnpm build` | build Vite | lokalnie, CI |
+| `shctl db test --projekt lodovato` | pgTAP z `supabase/tests/` | lokalnie, CI (`baza`) |
+| `pnpm test:integracja` | Vitest na lokalnym Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) | CI (`integracja`) |
+| `pnpm test:e2e` | Playwright 1.61.1, chromium i webkit | CI (`e2e`) |
 
 ## Project info
 
@@ -31,7 +82,7 @@ Changes made via Lovable will be committed automatically to this repo.
 
 If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Requirements: Node.js LTS and pnpm (see „Uruchomienie” above).
 
 Follow these steps:
 
@@ -43,10 +94,10 @@ git clone <YOUR_GIT_URL>
 cd <YOUR_PROJECT_NAME>
 
 # Step 3: Install the necessary dependencies.
-npm i
+pnpm install --frozen-lockfile
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+# Step 4: Start the development server (local Supabase first, see „Uruchomienie”).
+pnpm dev --port 55526 --strictPort
 ```
 
 **Edit a file directly in GitHub**
