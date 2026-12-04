@@ -13,6 +13,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-04 `04-plan`: in-progress
 - 2026-12-04 `04-plan`: review
 - 2026-12-04 `04-plan`: iteracja 2 (FAIL review PR #3)
+- 2026-12-04 `04-plan`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

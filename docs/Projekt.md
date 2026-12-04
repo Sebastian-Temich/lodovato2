@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Plan"
-postep_etapy: "1/5"
+etap_opis: "Rozpisanie zadań"
+postep_etapy: "2/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-04T07:42:10Z
+nastepny_krok: "Start etapu rozpisanie zadań"
+ostatnia_synchronizacja: 2026-12-04T08:50:43Z
 ---
 
 # lodovato
@@ -16,10 +16,10 @@ ostatnia_synchronizacja: 2026-12-04T07:42:10Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Plan
-- **Postęp:** Etapy 1/5 · Zadania 0/0
-- **Co się dzieje:** etap plan w review
-- **Następny krok:** Review etapu plan, potem Twoja akceptacja
+- **Etap:** Rozpisanie zadań
+- **Postęp:** Etapy 2/5 · Zadania 0/0
+- **Co się dzieje:** etap rozpisanie zadań jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu rozpisanie zadań
 
 ## Czeka na Ciebie
 
@@ -43,6 +43,7 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 
 - [Raport analizy](00-analiza/raport.md)
 - [Lista startowa](00-intake/lista-startowa.md)
+- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 
