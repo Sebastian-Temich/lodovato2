@@ -1,0 +1,257 @@
+# Plan: rewizja d32210e (docs/04-plan/plan.md, ADR-001..004), rozpisano 2026-12-04T09:15Z (UTC)
+#
+# Specyfikacja: zaakceptowana analiza docs/00-analiza/raport.md (b9f62ab) i karty stanu obecnego
+# docs/00-analiza/funkcje/F-01.md..F-26.md (etap 00-intake pominięty, brak kart W-NN).
+# Wymagania: Z-01..Z-08 (plan, „Zakres M1”).
+#
+# Konwencje dla wszystkich zadań:
+# - F-NN/Kn to n-ty punkt listy „Zachowanie do zachowania” w karcie F-NN (numeracja od 1, w kolejności
+#   z karty). Test realizujący kryterium ma identyfikator F-NN/Kn na początku nazwy, więc pokrycie
+#   sprawdza grep po nazwach testów. Każde F-NN/Kn ma dokładnie jedno zadanie.
+# - Zasada M1: bez zmian src/, istniejących migracji, polityk, RPC, supabase/functions/ i wersji
+#   zależności. Błąd wykryty testem: oczekiwana porażka z B-NNN w nazwie (Vitest test.fails,
+#   Playwright test.fail(), pgTAP todo; ADR-003), a opis B-NNN (waga, test, opis, propozycja naprawy)
+#   trafia do raportu zadania T-NR.md.
+# - Pule numerów B-NNN (zadania idą równolegle, więc bez kolizji): T1 i T2 B-001..B-099, T3 B-100..B-199,
+#   T4 B-200..B-299, T5 B-300..B-399, T6 B-400..B-499, T7 B-500..B-599, T8 B-600..B-699.
+# - E2E uruchamia wyłącznie CI (job e2e, chromium i webkit, workers: 1). Testy są od siebie niezależne:
+#   dane, których brak w seedzie, zakłada fikstura zadania kluczem service_role z supabase status w CI,
+#   bez zmian supabase/seed.sql (jedyny właściciel seeda: T2).
+# - Kryteria sprawdzalne dopiero po merge'u (podgląd Lovable) nie są w zadaniach: to zadanie właściciela
+#   po T1 (plan, „Zadania właściciela”).
+zadania:
+  - id: T1
+    tytul: "Szkielet: pnpm, lokalny Supabase, CI i Playwright"
+    cel: >-
+      Zespół i CI uruchamiają aplikację i lokalną bazę bez chmury (Z-01, Z-03, Z-04; ADR-001, ADR-002,
+      ADR-004). Jeden menedżer pnpm z wersjami z package-lock.json (pnpm import), porty z bloku
+      55521-55529, migracja logistics jako no-op w chmurze, ci.yml z jobami lint (próg 204), typecheck,
+      test, build, audit (raport), baza, integracja i e2e, Playwright 1.61.1 ze smoke'iem strony
+      startowej, .env.example i README „Uruchomienie”. Punkt wejścia aplikacji zostaje bez zmian
+      (/ przekierowuje na /login, layout i nawigacja z src/), a punkty wejścia M1 to komendy z README i
+      AGENTS.md. Design: brak makiet, UI bez zmian. Zadanie właściciela przed startem: porty lokalne
+      agentów (allowLocalBinding) i minuty GitHub Actions; po merge'u właściciel sprawdza podgląd w
+      edytorze Lovable (ADR-001). .env i jego usunięcie obsługuje P-01 (#5, PR #4): T1 go nie zmienia, a
+      .gitignore aktualizuje po merge'u PR #4 (gh pr update-branch). Poza zakresem: seed i konta (T2),
+      testy RLS i API (T3, T4), Sentry i preview deploy (M1 nie zmienia src/ ani zależności aplikacji i
+      nie ma podglądów, ADR-002).
+    kryteria:
+      - "pnpm: pnpm-lock.yaml z pnpm import, usunięte package-lock.json, bun.lock i bun.lockb, packageManager z dokładną wersją pnpm, pnpm-workspace.yaml z allowBuilds (np. esbuild, @swc/core); pnpm install --frozen-lockfile, pnpm test, pnpm typecheck (nowy skrypt tsc -p tsconfig.app.json --noEmit) i pnpm build przechodzą, pnpm lint zgłasza 204 błędy jak w analizie; tabela komend w AGENTS.md sprawdzona"
+      - "Lokalny Supabase: supabase/config.toml z portami bloku (API 55521, DB 55522, Studio 55523, Mail 55524, Inspector 55525, Analytics 55527, Shadow 55528, Pooler 55529; project_id bez zmian, bez sekcji [auth] i [functions]); migracja supabase/migrations/20260305230826_app_role_logistics.sql zawiera wyłącznie ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'logistics'; shctl db reset od zera przechodzi, a shctl db test zalicza supabase/tests/000_smoke.sql (pgTAP)"
+      - "Playwright @playwright/test 1.61.1 (dokładnie), workers: 1, projekty chromium i webkit, baseURL z BASE_URL, webServer (vite preview na 55526) tylko bez BASE_URL; e2e/smoke.spec.ts: wejście na / kończy się na /login z widocznym formularzem logowania (job e2e)"
+      - ".github/workflows/ci.yml (runs-on ubuntu-24.04, sh.yml bez zmian): lint z progiem 204 (scripts/lint-prog.mjs, czerwony powyżej), typecheck, test, build, audit (pnpm audit, wynik w logu, job nie blokuje), baza (supabase start, db reset od zera, test db, db lint, typy z supabase gen types jako artefakt typy-lokalne), integracja (functions serve, pnpm test:integracja z vitest.integracja.config.ts i tests/integracja/smoke.test.ts), e2e (lokalny Supabase z seedem, build z kluczami z supabase status, chromium i webkit); wszystkie joby zielone na PR"
+      - ".env.example z nazwami VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID bez wartości; .gitignore z .env.local, playwright-report/, test-results/; vitest.config.ts obejmuje src/** i tests/jednostkowe/**; README „Uruchomienie” z komendami sprawdzonymi w zadaniu (pnpm install, shctl db start, shctl db reset, .env.local z shctl db status wskazujący 127.0.0.1:55521, pnpm dev na porcie 55526 bez zmiany vite.config.ts)"
+      - "Zasada M1: git diff origin/main bez zmian w src/, w istniejących plikach supabase/migrations/ i w supabase/functions/; jedyna nowa zależność to devDependency @playwright/test, rozwiązane wersje pozostałych pakietów zgodne z package-lock.json"
+    pliki: [package.json, pnpm-lock.yaml, pnpm-workspace.yaml, package-lock.json, bun.lock, bun.lockb, .env.example, .gitignore, supabase/config.toml, supabase/migrations/20260305230826_app_role_logistics.sql, supabase/tests/000_smoke.sql, playwright.config.ts, e2e/smoke.spec.ts, vitest.config.ts, vitest.integracja.config.ts, tests/integracja/smoke.test.ts, scripts/lint-prog.mjs, .github/workflows/ci.yml, README.md, AGENTS.md]
+    testy: pnpm test && pnpm typecheck && pnpm build
+    zaleznosci: []
+    milestone: M1 Szkielet i uruchomienie lokalne
+    typ: feature
+    kategoria: ci
+    stack: [pnpm, vite, supabase, playwright, github-actions]
+    db_migracja: true
+
+  - id: T2
+    tytul: "Baza testowa: seed syntetyczny i logowanie każdej roli (F-01)"
+    cel: >-
+      Każda rola ma konto w lokalnej bazie i loguje się do swojego panelu, a każda karta F-02..F-26 ma
+      dane do testu (Z-02, F-01, scenariusz O-2; ADR-004 pkt 3, ADR-003 pkt 5). Karta:
+      docs/00-analiza/funkcje/F-01.md, kryteria F-01/K1-K5. Punkt wejścia: /login (src/pages/Login.tsx),
+      przekierowanie według ROLE_ROUTES. Design: brak makiet, UI bez zmian. T2 jest jedynym właścicielem
+      supabase/seed.sql, .gitleaksignore i e2e/fikstury/konta.ts; T3-T7 ich nie zmieniają. Poza
+      zakresem: uprawnienia nowego konta i rejestracja przez API (T4), przebiegi funkcji (T5-T7).
+    kryteria:
+      - "supabase/seed.sql wyłącznie syntetyczny: po jednym koncie dla każdej roli app_role (admin, ceo, production_manager, warehouse, logistics, driver, pos_leader, b2b_client) i jedno konto bez roli, adresy w domenie @example.test, wspólne hasło testowe opisane w komentarzu jako lokalne; konta przez auth.users i auth.identities; shctl db reset od zera przechodzi, job baza zielony"
+      - "Seed ma dane dla każdej karty F-02..F-26 (m.in. smaki z flagą B2B i bez, mroźnia, punkt pos z liderem i bez, klient B2B z alokacją i bez, partie młodsze i starsze niż 18 h, zamówienia B2B w statusach submitted, accepted, in_route, delivered, cancelled i submitted starsze niż 14 dni, zapotrzebowania, trasa kierowcy na dziś, nierozwiązany alert, nieaktywny produkt suchy); tabela karta → dane w komentarzu na początku seeda; brak nazwisk, adresów i e-maili z docs/00-analiza"
+      - "e2e/fikstury/konta.ts: lista kont ról z seeda i funkcja logowania od /login, używana bez zmian przez T5-T7; e2e/logowanie/role.spec.ts (O-2): każda z 8 ról po zalogowaniu na /login trafia do swojego panelu (/admin, /production, /warehouse, /logistics, /pos, /b2b), konto bez roli na /oczekiwanie"
+      - "e2e/logowanie/F-01-logowanie.spec.ts: F-01/K1 pos_leader trafia na /pos; F-01/K2 konto bez roli na trasie chronionej trafia na /oczekiwanie; F-01/K3 warehouse na /admin trafia na /warehouse; F-01/K4 błędne hasło daje „Nieprawidłowy email lub hasło” i zostaje na /login; F-01/K5 rejestracja z hasłem krótszym niż 6 znaków daje „Hasło musi mieć minimum 6 znaków” i konto nie powstaje (sprawdzenie kluczem service_role); rozbieżności jako test.fail() z B-0NN"
+      - "Job e2e (chromium i webkit) i gitleaks zielone; gdy gitleaks zgłosi hasło testowe seeda, wpis w .gitleaksignore tylko dla tej linii; pnpm lint bez nowych błędów, pnpm typecheck przechodzi"
+    pliki: [supabase/seed.sql, .gitleaksignore, e2e/fikstury/konta.ts, e2e/logowanie/]
+    testy: pnpm test:e2e e2e/logowanie/
+    zaleznosci: [T1]
+    milestone: M1 Szkielet i uruchomienie lokalne
+    typ: feature
+    kategoria: baza
+    stack: [supabase, playwright]
+    db_migracja: true
+
+  - id: T3
+    tytul: "Testy bazy: macierz RLS, RPC i triggery (pgTAP)"
+    cel: >-
+      Właściciel dostaje dowód, co każda rola może w bazie, a czego nie (Z-05, scenariusz O-4; obszar
+      ryzyka Auth i RLS, ADR-003 pkt 2). Punkt wejścia: supabase/tests/*.sql, shctl db test i job baza.
+      Karta: docs/00-analiza/funkcje/F-21.md, kryterium F-21/K3 (idempotencja RPC); źródło ustaleń:
+      raport.md, „Lovable i Supabase” (tabele RLS oraz „RPC i triggery”). Tożsamości ról z seeda T2
+      (UUID kont), bez zmian seeda. Design: nie dotyczy. Poza zakresem: wywołania przez API, Auth i edge
+      functions (T4), naprawy polityk i RPC (po M1).
+    kryteria:
+      - "Macierz RLS: dla każdej z 33 tabel public i każdej roli (8 ról app_role, zalogowany bez roli, anon) SELECT, INSERT, UPDATE i DELETE z wynikiem pozytywnym tam, gdzie rola ma dostęp, i negatywnym tam, gdzie nie ma; pliki supabase/tests/rls_*.sql; shctl db test i job baza zielone"
+      - "Każda luka z tabeli RLS analizy (alerts dla każdego zalogowanego, inventory_moves z zapisem b2b_client, b2b_order_items z dowolną price i statusem, b2b_reservations, kolumny delivery_points, profiles.email, pos_locations.address) ma asercję zachowania oczekiwanego w bloku todo z B-1NN"
+      - "RPC i triggery z analizy (safe_dispatch_move, submit_b2b_order, verify_employee_pin, get_pos_live_shortages, get_b2b_availability, has_role, is_admin_or_ceo, submit_pos_inventory_v2, block_negative_stock/check_negative_stock, handle_new_user): wywołanie przez anon, zalogowanego bez roli i właściwą rolę w supabase/tests/rpc_*.sql; luki jako todo z B-1NN"
+      - "Stan katalogu zapisany testem supabase/tests/katalog.sql: lista pg_policies, funkcje z prosecdef i ich proconfig (search_path), granty EXECUTE dla PUBLIC i anon; zmiana stanu katalogu czerwieni test"
+      - "F-21/K3: Given ten sam client_request_id wysłany dwa razy do submit_pos_inventory_v2, Then powstaje jedna inwentaryzacja (supabase/tests/rpc_pos_inventory.sql)"
+      - "Zasada M1: bez nowych migracji i bez zmian polityk, RPC i seeda (git diff origin/main tylko w supabase/tests/); shctl db reset od zera przechodzi"
+    pliki: [supabase/tests/rls_*.sql, supabase/tests/rpc_*.sql, supabase/tests/katalog.sql]
+    testy: shctl db test
+    zaleznosci: [T2]
+    milestone: M2 Testy bezpieczeństwa
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [supabase, pgtap]
+    db_migracja: true
+
+  - id: T4
+    tytul: "Testy integracyjne: rejestracja, wywołania anon i edge functions"
+    cel: >-
+      Właściciel dostaje dowód, co może obca osoba po rejestracji, co da się wywołać bez logowania i jak
+      działają edge functions (Z-05, scenariusze O-5 i O-6; ADR-003 pkt 2 i pkt 6). Punkt wejścia:
+      tests/integracja/*.test.ts, pnpm test:integracja i job integracja (z supabase functions serve, z T1).
+      Karty: docs/00-analiza/funkcje/F-03.md (F-03/K5), F-25.md (F-25/K2), F-09.md i F-24.md (wywołania
+      funkcji i RPC). Fikstura kont qa-* według ADR-003 pkt 6: wyjątek właściciela z 2026-12-04, konta na
+      adresach zaszytych w funkcjach tylko w lokalnej bazie CI, adresy czytane w czasie testu z
+      supabase/functions/qa-*/index.ts i nigdy nie wypisywane w logach ani raportach. Design: nie
+      dotyczy. Poza zakresem: macierz RLS (T3), naprawy funkcji i usunięcie qa-* (po M1, E-001).
+    kryteria:
+      - "Rejestracja (O-6): nowe konto z signUp na lokalnym Auth; test sprawdza jego dostęp do alerts, stanów (location_stocks, inventory_moves), adresów pos_locations i złożenie zamówienia przez submit_b2b_order; dostęp sprzeczny z zasadą najmniejszych uprawnień jako test.fails z B-2NN (tests/integracja/rejestracja.test.ts)"
+      - "Wywołania anon (O-5): safe_dispatch_move, verify_employee_pin, get_pos_live_shortages i każda z 5 edge functions wywołane kluczem anon i bez nagłówka; to, co przechodzi bez autoryzacji, jako test.fails z B-2NN (tests/integracja/anon.test.ts)"
+      - "Edge functions (admin-users z bootstrap_users, update-b2b-order, qa-create-driver, qa-cleanup-users, qa-reset-passwords): wywołanie bez nagłówka, kluczem anon, sesją roli bez uprawnień i sesją admina, z asercjami na skutki z ADR-003 pkt 6 (hasło, user_roles, profiles, auth.users odczytane kluczem service_role); F-03/K5: Given wywołanie admin-users bez tokenu z akcją inną niż bootstrap_users, Then funkcja odmawia (tests/integracja/edge-*.test.ts)"
+      - "Fikstura tests/integracja/fikstury/konta-qa.ts zakłada konta przed każdym testem funkcji i usuwa je po nim; adresy i hasła z kodu funkcji nie trafiają do repo, komunikatów asercji ani logów joba (asercje na liczbach i flagach, w komunikatach indeks konta)"
+      - "F-25/K2: Given dostępne 3 kuwety smaku, When dwóch klientów B2B jednocześnie składa zamówienie po 3 przez submit_b2b_order, Then jedno przechodzi, drugie dostaje błąd braku ilości (tests/integracja/b2b-wspolbieznosc.test.ts)"
+      - "Job integracja zielony; pnpm lint bez nowych błędów, pnpm typecheck przechodzi; bez zmian supabase/functions/, src/ i seeda"
+    pliki: [tests/integracja/rejestracja.test.ts, tests/integracja/anon.test.ts, tests/integracja/edge-*.test.ts, tests/integracja/b2b-wspolbieznosc.test.ts, tests/integracja/fikstury/]
+    testy: pnpm test:integracja
+    zaleznosci: [T2]
+    milestone: M2 Testy bezpieczeństwa
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [supabase, vitest]
+    db_migracja: false
+
+  - id: T5
+    tytul: "E2E panelu admina (F-02..F-13)"
+    cel: >-
+      Testy funkcjonalne panelu zarządzania od punktu wejścia roli admin (Z-06, scenariusz O-8 w części
+      admina). Karty: docs/00-analiza/funkcje/F-02.md..F-13.md, kryteria F-02/K1-K4, F-03/K1-K4,
+      F-04/K1-K4, F-05/K1-K3, F-06/K1-K3, F-07/K1-K3, F-08/K1-K3, F-09/K1-K4, F-10/K1-K3, F-11/K1-K3,
+      F-12/K1-K3, F-13/K1-K3. Punkt wejścia: /login kontem admin z e2e/fikstury/konta.ts, potem zakładki
+      /admin (Pulpit, Użytkownicy, Produkty, Lokalizacje, Konfig. POS, Mag. Suchy, Mroźnia, Stan, Korekty,
+      Dziennik, B2B, Alokacje, POS, Stan POS, Bezpieczeństwo, Trasy, Porządkowanie) i /production › Smaki
+      dla F-04/K4. Design: brak makiet, wzorcem jest obecny UI (src/components/admin), testy nie oceniają
+      wyglądu. Wątki „zrobione” z docs/00-analiza/watki-z-rozmow.md przy kartach F-02..F-13 traktuje jako
+      oczekiwane zachowanie. Poza zakresem: F-03/K5 (T4), naprawy (po M1).
+    kryteria:
+      - "Każda specyfikacja e2e/admin/F-NN-*.spec.ts wchodzi od /login kontem admin i przechodzi do zakładki karty przez nawigację /admin (bez wpisywania adresu zakładki)"
+      - "Testy F-02/K1-K4, F-03/K1-K4, F-04/K1-K4 i F-05/K1-K3 w e2e/admin/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Testy F-06/K1-K3, F-07/K1-K3, F-08/K1-K3 i F-09/K1-K4 w e2e/admin/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Testy F-10/K1-K3, F-11/K1-K3, F-12/K1-K3 i F-13/K1-K3 w e2e/admin/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Rozbieżność z kartą jako test.fail() z B-3NN; dane spoza seeda zakłada fikstura e2e/fikstury/dane-admin.ts (bez zmian supabase/seed.sql i e2e/fikstury/konta.ts); testy niezależne od kolejności"
+      - "Job e2e zielony (chromium i webkit); pnpm lint bez nowych błędów, pnpm typecheck przechodzi; bez zmian src/"
+    pliki: [e2e/admin/, e2e/fikstury/dane-admin.ts]
+    testy: pnpm test:e2e e2e/admin/
+    zaleznosci: [T2]
+    milestone: M3 Testy funkcjonalne, weryfikacja kodu i raport
+    typ: feature
+    kategoria: testy
+    stack: [react, supabase, playwright]
+    db_migracja: false
+
+  - id: T6
+    tytul: "E2E produkcji, magazynu i logistyki (F-14..F-19)"
+    cel: >-
+      Testy funkcjonalne przebiegu produkcja → magazyn → logistyka → kierowca od punktów wejścia ról
+      (Z-06, scenariusz O-7 do dostawy). Karty: docs/00-analiza/funkcje/F-14.md..F-19.md, kryteria
+      F-14/K1-K4, F-15/K1-K4, F-16/K1-K4, F-17/K1-K4, F-18/K1-K4, F-19/K1-K3. Punkty wejścia: /production
+      (production_manager), /warehouse (warehouse), /logistics › Panel, Mroźnia, Zamówienia, Auto, Zwroty
+      (logistics), /logistics › Moja Trasa (driver); logowanie przez e2e/fikstury/konta.ts. Mapa trasy:
+      testy sprawdzają listę punktów, nie kafelki OpenStreetMap. Design: brak makiet, obecny UI
+      (src/components/production, warehouse, logistics). Poza zakresem: potwierdzenie odbioru w punkcie
+      (T7, F-23), naprawy (po M1).
+    kryteria:
+      - "Każda specyfikacja e2e/operacje/F-NN-*.spec.ts wchodzi od /login kontem roli karty i dochodzi do widoku przez nawigację panelu (/production, /warehouse, /logistics)"
+      - "Testy F-14/K1-K4, F-15/K1-K4 i F-16/K1-K4 w e2e/operacje/, każdy z identyfikatorem F-NN/Kn w nazwie; skutki w bazie (partie, ruchy, statusy) sprawdzone odczytem kluczem service_role"
+      - "Testy F-17/K1-K4, F-18/K1-K4 i F-19/K1-K3 w e2e/operacje/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Rozbieżność z kartą jako test.fail() z B-4NN; dane spoza seeda zakłada fikstura e2e/fikstury/dane-operacje.ts (bez zmian supabase/seed.sql i e2e/fikstury/konta.ts); testy niezależne od kolejności i od godziny uruchomienia (daty względem now())"
+      - "Job e2e zielony (chromium i webkit); pnpm lint bez nowych błędów, pnpm typecheck przechodzi; bez zmian src/"
+    pliki: [e2e/operacje/, e2e/fikstury/dane-operacje.ts]
+    testy: pnpm test:e2e e2e/operacje/
+    zaleznosci: [T2]
+    milestone: M3 Testy funkcjonalne, weryfikacja kodu i raport
+    typ: feature
+    kategoria: testy
+    stack: [react, supabase, playwright]
+    db_migracja: false
+
+  - id: T7
+    tytul: "E2E punktu sprzedaży i klienta B2B (F-20..F-26)"
+    cel: >-
+      Testy funkcjonalne panelu punktu sprzedaży i panelu klienta hurtowego (Z-06, scenariusze O-7 od
+      dostawy do punktu i O-8 w części klienta). Karty: docs/00-analiza/funkcje/F-20.md..F-26.md,
+      kryteria F-20/K1-K4, F-21/K1, F-21/K2, F-21/K4, F-22/K1-K3, F-23/K1-K3, F-24/K1-K2, F-25/K1,
+      F-25/K3, F-25/K4, F-26/K1-K4. Punkty wejścia: /pos (pos_leader: STAN PUNKTU, INWENTARYZACJA, BRAKI,
+      DOSTAWY, MAGAZYN SUCHY, HISTORIA) i /b2b (b2b_client: Pulpit, Katalog, Zamówienia, Dostawy);
+      logowanie przez e2e/fikstury/konta.ts. F-24 nie ma punktu wejścia (martwy kod): jego kryteria
+      sprawdzają brak ekranów. Design: brak makiet, obecny UI (src/components/pos, b2b). Poza zakresem:
+      F-21/K3 (T3), F-25/K2 (T4), naprawy (po M1).
+    kryteria:
+      - "Każda specyfikacja e2e/pos-b2b/F-NN-*.spec.ts wchodzi od /login kontem pos_leader albo b2b_client i dochodzi do widoku przez kafelki /pos albo nawigację /b2b"
+      - "Testy F-20/K1-K4, F-21/K1, F-21/K2, F-21/K4, F-22/K1-K3 i F-23/K1-K3 w e2e/pos-b2b/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Testy F-24/K1-K2, F-25/K1, F-25/K3, F-25/K4 i F-26/K1-K4 w e2e/pos-b2b/, każdy z identyfikatorem F-NN/Kn w nazwie"
+      - "Rozbieżność z kartą jako test.fail() z B-5NN (np. F-23: odbiorca nie ma czego potwierdzić); dane spoza seeda zakłada fikstura e2e/fikstury/dane-pos-b2b.ts (bez zmian supabase/seed.sql i e2e/fikstury/konta.ts); testy niezależne od kolejności"
+      - "Job e2e zielony (chromium i webkit); pnpm lint bez nowych błędów, pnpm typecheck przechodzi; bez zmian src/"
+    pliki: [e2e/pos-b2b/, e2e/fikstury/dane-pos-b2b.ts]
+    testy: pnpm test:e2e e2e/pos-b2b/
+    zaleznosci: [T2]
+    milestone: M3 Testy funkcjonalne, weryfikacja kodu i raport
+    typ: feature
+    kategoria: testy
+    stack: [react, supabase, playwright]
+    db_migracja: false
+
+  - id: T8
+    tytul: "Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów"
+    cel: >-
+      Właściciel dostaje przegląd jakości obecnego kodu bez jego zmian (Z-07; ADR-003 pkt 4, ADR-004
+      pkt 5). Punkt wejścia: dokument docs/wydanie/techniczna/weryfikacja-kodu-M1.md oraz testy
+      charakteryzujące tests/jednostkowe/*.test.ts w pnpm test. Źródła: docs/Poprawki.md, raport.md
+      („Dług techniczny”, „Lovable i Supabase”), docs/00-analiza/watki-z-rozmow.md, artefakt typy-lokalne
+      z joba baza (gh run download). Design: nie dotyczy. Poza zakresem: poprawki lint, aktualizacje
+      zależności (zod 4), podmiana types.ts (po M1).
+    kryteria:
+      - "weryfikacja-kodu-M1.md: wynik pnpm lint (liczba błędów per reguła), pnpm typecheck, pnpm audit (każda podatność z pakietem, wagą i proponowaną wersją, bez aktualizacji) i różnice src/integrations/supabase/types.ts względem typów z lokalnej bazy (artefakt typy-lokalne)"
+      - "Każdy błąd z docs/Poprawki.md ma status (aktualny albo nieaktualny) z plikiem i linią; aktualne dostają B-6NN z wagą"
+      - "Operacje wieloetapowe bez transakcji (partia i ruch, transfer, trasa, dostawa, update-b2b-order) wypisane z plikiem i linią jako B-6NN"
+      - "Wątki z watki-z-rozmow.md: każdy „zrobiony” ma wskazany test (F-NN/Kn albo nazwa testu) albo dopisek „bez testu”, każdy „sprzeczny” jest na liście do decyzji właściciela"
+      - "Testy charakteryzujące w tests/jednostkowe/*.test.ts dla logiki czystej z analizy (numer partii z 4 losowych cyfr, „dziś” liczone w UTC) z test.fails i B-6NN; pnpm test, pnpm lint (bez nowych błędów) i pnpm typecheck przechodzą; bez zmian src/"
+    pliki: [docs/wydanie/techniczna/weryfikacja-kodu-M1.md, tests/jednostkowe/]
+    testy: pnpm test
+    zaleznosci: [T1]
+    milestone: M3 Testy funkcjonalne, weryfikacja kodu i raport
+    typ: feature
+    kategoria: testy
+    stack: [react, typescript]
+    db_migracja: false
+
+  - id: T9
+    tytul: "Raport z testów M1 i dokumentacja wydania"
+    cel: >-
+      Właściciel dostaje jeden raport z listą błędów według wagi i kolejnością napraw, na którego
+      podstawie zleca poprawki (Z-08, Z-07; scenariusz O-9). Punkt wejścia:
+      docs/wydanie/techniczna/raport-testow-M1.md (wykonawca), docs/wydanie/produktowa/M1.md (właściciel)
+      i sekcja „Środowiska” w README.md. Źródła: nazwy testów z B-NNN w e2e/, tests/ i supabase/tests/,
+      raporty docs/07-realizacja/T-*.md, weryfikacja-kodu-M1.md, ostatni przebieg CI na main. Każde
+      ustalenie o bazie ma dopisek „stan z repo” (ADR-002). Design: nie dotyczy. Poza zakresem: naprawy,
+      publikacja w Lovable, dokumentacja produkcji.
+    kryteria:
+      - "raport-testow-M1.md: każdy B-NNN z nazw testów (grep B-[0-9]{3} w e2e/, tests/, supabase/tests/) i z weryfikacja-kodu-M1.md ma wiersz z wagą (🔴, 🟡, ⚪), testem (plik i nazwa), opisem i propozycją naprawy; liczba wierszy równa liczbie unikalnych B-NNN"
+      - "Kolejność napraw zaczyna od 🔴 (E-001: bootstrap_users i qa-*, potem RLS i RPC), pogrupowana w proponowane zlecenia"
+      - "Tabela pokrycia: każde F-NN/Kn kart F-01..F-26 ze wskazanym testem i wynikiem (zielony, oczekiwana porażka z B-NNN, skip) oraz status Z-01..Z-08 i wynik jobów CI ostatniego przebiegu na main"
+      - "produktowa/M1.md prostym językiem: co działa, co jest zepsute, decyzje do podjęcia (wątki „sprzeczne”); README „Środowiska”: LOCAL, CI, brak PREVIEW i STAGING, PROD w Lovable publikowany wyłącznie przez właściciela"
+      - "Brak haseł, adresów e-mail z kodu qa-* i danych osobowych w dokumentach; bash scripts/check-dod.sh i gitleaks przechodzą"
+    pliki: [docs/wydanie/techniczna/raport-testow-M1.md, docs/wydanie/produktowa/M1.md, README.md]
+    testy: bash scripts/check-dod.sh
+    zaleznosci: [T1, T2, T3, T4, T5, T6, T7, T8]
+    milestone: M3 Testy funkcjonalne, weryfikacja kodu i raport
+    typ: docs
+    kategoria: testy
+    stack: [supabase, playwright]
+    db_migracja: false
