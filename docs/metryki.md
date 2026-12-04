@@ -12,6 +12,8 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M | 6h 5min | 1 | 2 | 0 | PR #22 |
 | #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M | 6h 5min | 1 | 2 | 0 | PR #21 |
 | #12 E2E panelu admina (F-02..F-13) | M | 3h 56min | 1 | 1 | 0 | PR #23 |
+| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M | 1h 3min | 1 | 2 | 0 | PR #24 |
+| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M | 1h 4min | 1 | 2 | 0 | PR #25 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -27,3 +29,5 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #20 (#9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów) | 0 | 0 | 2 | 0 | 0 |
 | review PR #22 (#10 Testy bazy: macierz RLS, RPC i triggery (pgTAP)) | 0 | 0 | 2 | 0 | 0 |
 | review PR #21 (#11 Testy integracyjne: rejestracja, wywołania anon i edge functions) | 0 | 0 | 1 | 0 | 0 |
+| review PR #24 (#13 E2E produkcji, magazynu i logistyki (F-14..F-19)) | 0 | 0 | 1 | 0 | 0 |
+| review PR #25 (#14 E2E punktu sprzedaży i klienta B2B (F-20..F-26)) | 0 | 0 | 2 | 0 | 0 |

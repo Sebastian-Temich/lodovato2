@@ -12,8 +12,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | done | 2 | M2 Testy bezpieczeństwa | #22 merged | pass |
 | #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | done | 2 | M2 Testy bezpieczeństwa | #21 merged | pass |
 | #12 | E2E panelu admina (F-02..F-13) | done | 1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #23 merged | pass |
-| #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | in-progress | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #24 open | pending |
-| #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | in-progress | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 open | pass |
+| #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | done | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #24 merged | pass |
+| #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | done | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 merged | pass |
 | #15 | Raport z testów M1 i dokumentacja wydania | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | done | 0 | - | #17 merged | pass |
 <!-- sync-status:end -->

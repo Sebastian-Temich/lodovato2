@@ -34,3 +34,10 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-04 | T-12 | `POSConfigPanel.tsx`: pole „Witryna (miejsca)” ma `defaultValue`, które nie odświeża się po zmianie punktu na liście; `Label` bez `htmlFor` (F-06). | otwarta |
 | 2026-12-04 | T-12 | Wiele elementów admina nie ma nazw dostępnych (kosz w Użytkownikach i Lokalizacjach, zamknięcie alertu, menu archiwizacji, listy wyboru w Alokacjach bez etykiet), więc testy używają klas CSS i pozycji; po M1 warto dodać `aria-label`. | otwarta |
 | 2026-12-04 | T-12 | Filtr wzorca ścieżki `e2e/admin/F-0[2-5]` w zsh wymaga cudzysłowu (glob), w CI bez znaczenia. | otwarta |
+| 2026-12-04 | T-13 | `TodayProduction` pokazuje „DOJRZEWANIE” przy każdej dzisiejszej partii, bez sprawdzenia progu 18 h. | otwarta |
+| 2026-12-04 | T-13 | `useTransferOut` zakłada `transfer_orders` i `transfer_order_items` przed ruchem; odrzucony ruch (trigger stanu) zostawia osierocone zlecenie. | otwarta |
+| 2026-12-04 | T-13 | `useAssignToDriver` przenosi towar auto logistyka → auto kierowcy przed zapisem zlecenia; przy błędzie (B-404) towar zostaje na aucie kierowcy bez punktu trasy. | otwarta |
+| 2026-12-04 | T-13 | `pnpm typecheck` nie obejmuje `e2e/` ani `tests/`; brak osobnego `tsconfig` dla testów. | otwarta |
+| 2026-12-04 | T-14 | Toast „{n} braków zgłoszonych” i „Wykryto N braków” nie odmieniają liczebnika („1 braków”). | otwarta |
+| 2026-12-04 | T-14 | `pnpm typecheck` obejmuje tylko `src/`, więc pliki `e2e/` sprawdza dopiero Playwright przy uruchomieniu. | otwarta |
+| 2026-12-04 | review PR #25 | Test B-505 nie wywołuje hooka, tylko powtarza jego aktualizację b2b_orders przez ustawStatusZamowieniaSesja. Jeśli B-505 zostanie naprawiony w samym useConfirmReceipt (np. przez RPC albo zmianę ścieżki), ten test go nie wykryje. Po naprawie B-504 warto przenieść asercję statusu do przebiegu przez UI. (`e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts:236`) | otwarta |
