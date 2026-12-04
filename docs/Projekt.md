@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Specyfikacja"
-postep_etapy: "1/6"
+etap_opis: "Plan"
+postep_etapy: "1/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu specyfikacja"
-ostatnia_synchronizacja: 2026-12-04T07:24:21Z
+nastepny_krok: "Agent przygotowuje etap plan"
+ostatnia_synchronizacja: 2026-12-04T07:31:20Z
 ---
 
 # lodovato
@@ -16,10 +16,10 @@ ostatnia_synchronizacja: 2026-12-04T07:24:21Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Specyfikacja
-- **Postęp:** Etapy 1/6 · Zadania 0/0
-- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu specyfikacja
+- **Etap:** Plan
+- **Postęp:** Etapy 1/5 · Zadania 0/0
+- **Co się dzieje:** etap plan w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap plan
 
 ## Czeka na Ciebie
 

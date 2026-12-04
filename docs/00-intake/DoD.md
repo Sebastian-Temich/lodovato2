@@ -1,6 +1,7 @@
 ---
 etap: 00-intake
-status: todo
+status: pominiety
+decyzja: "M1 (uruchomienie lokalne i testy stanu obecnego, bez poprawek) nie dodaje funkcji; specyfikacją jest zaakceptowana analiza docs/00-analiza/raport.md. Pytania z rozmów idą do intake pierwszego zlecenia rozwojowego po M1"
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
