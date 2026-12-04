@@ -38,14 +38,14 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 |---|---|
 | Typ projektu | Przejęta aplikacja webowa SPA z Lovable (panel B2B i magazyn), backend Supabase |
 | Framework | React 18 + Vite 5 + TypeScript, shadcn/ui + Tailwind, TanStack Query; Supabase (migracje SQL, RLS, edge functions w Deno) |
-| Menedżer pakietów | pnpm (ADR-001): `pnpm-lock.yaml` z `pnpm import` z `package-lock.json`, bez zmiany wersji; `package-lock.json`, `bun.lock` i `bun.lockb` usuwa zadanie szkieletu `T1`. Do merge'u `T1` obowiązują komendy npm z analizy (`npm ci`, w sandboxie z `--cache "$TMPDIR/npm-cache"`) |
+| Menedżer pakietów | pnpm 12.16.1 (`packageManager` w `package.json`, ADR-001): `pnpm-lock.yaml` z `pnpm import` z `package-lock.json` bez zmiany wersji (#7); skrypty budowania tylko `esbuild` i `@swc/core` (`allowBuilds` w `pnpm-workspace.yaml`). Lockfile'y npm i bun usunięte |
 | Instalacja | `pnpm install --frozen-lockfile` |
-| Lint | `pnpm lint` (eslint). Stan wyjściowy z analizy: 204 błędy. Kontrakt: liczba błędów nie rośnie (próg w CI); nowy i zmieniany kod bez nowych błędów |
-| Typy | `pnpm typecheck` (`tsc -p tsconfig.app.json --noEmit`, skrypt dodaje `T1`) |
-| Testy | `pnpm test` (vitest run, jednostkowe); `pnpm test:integracja` (Vitest na lokalnym Supabase, tylko CI); `shctl db test` (pgTAP z `supabase/tests/`) |
-| E2E | `pnpm test:e2e` (Playwright 1.61.1, chromium + webkit, `workers: 1`; tylko CI, job `e2e` z lokalnym Supabase w runnerze) |
+| Lint | `pnpm lint:prog` (eslint z progiem, `scripts/lint-prog.mjs`; job CI `lint`); `pnpm lint` to sam eslint. Stan wyjściowy z analizy: 204 błędy. Kontrakt: liczba błędów nie rośnie (powyżej progu czerwony); nowy i zmieniany kod bez nowych błędów |
+| Typy | `pnpm typecheck` (`tsc -p tsconfig.app.json --noEmit`) |
+| Testy | `pnpm test` (vitest run: `src/**` i `tests/jednostkowe/**`); `pnpm test:integracja` (`vitest.integracja.config.ts`, `tests/integracja/**`, lokalny Supabase i `functions serve`, tylko CI, job `integracja`); `shctl db test --projekt lodovato` (pgTAP z `supabase/tests/`, w CI job `baza`) |
+| E2E | `pnpm test:e2e` (Playwright 1.61.1, chromium + webkit, `workers: 1`, `e2e/`; tylko CI, job `e2e` z lokalnym Supabase w runnerze) |
 | Build | `pnpm build` (vite build) |
-| Uruchomienie lokalne | `shctl db start` i `shctl db reset` (lokalny Supabase, porty 55521–55529, migracje z repo + `supabase/seed.sql` z danymi syntetycznymi), potem `pnpm dev` na porcie 55526 z `.env.local` wskazującym lokalne API (55521); nigdy baza w chmurze (ADR-002) |
+| Uruchomienie lokalne | `shctl db start --projekt lodovato` i `shctl db reset --projekt lodovato` (lokalny Supabase, porty 55521–55529, migracje z repo + `supabase/seed.sql` z danymi syntetycznymi), `.env.local` z `shctl db status` (wzór `.env.example`, API `127.0.0.1:55521`), potem `pnpm dev --port 55526 --strictPort`; nigdy baza w chmurze (ADR-002). Szczegóły: `README.md`, „Uruchomienie” |
 | Zasada M1 | Bez napraw: kod `src/`, polityki, RPC, edge functions i wersje zależności się nie zmieniają; błąd wykryty testem dostaje oznaczenie oczekiwanej porażki z `B-NN`: Vitest `test.fails`, Playwright `test.fail()`, pgTAP `todo` (ADR-003) |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.

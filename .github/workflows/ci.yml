@@ -1,0 +1,242 @@
+# CI projektu lodovato (issue #7, plan M1, Z-04). Działa obok sh.yml (check-dod, gitleaks), którego
+# nie zastępuje. Wyłącznie lokalny Supabase w Dockerze runnera, bez chmury i bez GitHub Secrets
+# (ADR-002); klucze lokalne z `supabase status` w jobie.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Ta sama wersja Supabase CLI co lokalnie w shctl db (sprawdzone w #7).
+  SUPABASE_CLI_VERSION: 2.121.0
+
+jobs:
+  zakres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      kod: ${{ steps.zakres.outputs.kod }}
+      e2e: ${{ steps.zakres.outputs.e2e }}
+      baza: ${{ steps.zakres.outputs.baza }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: zakres
+        name: Zakres testów
+        env:
+          ZDARZENIE: ${{ github.event_name }}
+          BAZA: ${{ github.event.pull_request.base.sha }}
+          GLOWA: ${{ github.event.pull_request.head.sha }}
+          WZORCE_DOCS: "docs/* *.md .lovable/*"
+          WZORCE_BEZ_E2E: "scripts/* tests/* supabase/tests/* .github/ISSUE_TEMPLATE/*"
+          WZORCE_BAZA: "supabase/* package.json pnpm-lock.yaml .github/workflows/ci.yml"
+        run: bash scripts/ci-zakres.sh
+
+  lint:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Próg błędów ze stanu wyjściowego (204, docs/00-analiza/raport.md): czerwony powyżej progu.
+      - name: ESLint z progiem
+        run: pnpm lint:prog
+
+  typecheck:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  test:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  build:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  # Raport podatności zależności (ADR-001: aktualizacje po M1). Wynik w logu, job nie blokuje.
+  audit:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - name: pnpm audit (raport)
+        continue-on-error: true
+        run: pnpm audit
+
+  baza:
+    needs: zakres
+    if: needs.zakres.outputs.baza == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Lokalny Supabase (migracje od zera)
+        run: supabase start -x studio,imgproxy,logflare,vector
+      - name: Reset od zera (migracje i seed)
+        run: supabase db reset
+      - name: Testy bazy (pgTAP, supabase/tests)
+        run: supabase test db
+      - name: Lint schematu
+        run: supabase db lint --local
+      # Advisors w M1 tylko jako raport: schemat z Lovable może mieć znaleziska, a M1 nie zmienia
+      # polityk ani funkcji (zasada M1); naprawy po M1.
+      - name: Advisors (raport)
+        continue-on-error: true
+        run: supabase db advisors --local
+      - name: Typy z lokalnej bazy
+        run: supabase gen types typescript --local --schema public > typy-lokalne.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typy-lokalne
+          path: typy-lokalne.ts
+          retention-days: 14
+      - name: Zatrzymanie Supabase
+        if: always()
+        run: supabase stop --no-backup
+
+  integracja:
+    needs: zakres
+    if: needs.zakres.outputs.kod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - name: Lokalny Supabase
+        run: supabase start -x studio,imgproxy,logflare,vector
+      - name: Klucze lokalne z supabase status
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Edge functions (functions serve)
+        run: |
+          supabase functions serve > "$RUNNER_TEMP/functions.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            kod="$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              "$SUPABASE_URL/functions/v1/admin-users" || true)"
+            if [ "$kod" = "200" ]; then echo "functions serve gotowe"; exit 0; fi
+            sleep 2
+          done
+          echo "functions serve nie odpowiada"; cat "$RUNNER_TEMP/functions.log"; exit 1
+      - name: Testy integracyjne
+        run: pnpm test:integracja
+      - name: Log edge functions
+        if: always()
+        run: cat "$RUNNER_TEMP/functions.log" || true
+      - name: Zatrzymanie Supabase
+        if: always()
+        run: supabase stop --no-backup
+
+  e2e:
+    needs: zakres
+    if: needs.zakres.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - name: Lokalny Supabase z seedem
+        run: supabase start -x studio,imgproxy,logflare,vector
+      - name: Build z kluczami lokalnymi
+        run: |
+          eval "$(supabase status -o env)"
+          export VITE_SUPABASE_URL="$API_URL"
+          export VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
+          export VITE_SUPABASE_PROJECT_ID="lokalny"
+          pnpm build
+      - name: Przeglądarki Playwright (chromium, webkit)
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Testy e2e
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Zatrzymanie Supabase
+        if: always()
+        run: supabase stop --no-backup
