@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "2/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #7"
-ostatnia_synchronizacja: 2026-12-04T10:07:29Z
+nastepny_krok: "Dokończenie #7"
+ostatnia_synchronizacja: 2026-12-04T10:32:06Z
 ---
 
 # lodovato
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-04T10:07:29Z
 
 - **Etap:** Realizacja, kamień M1 Szkielet i uruchomienie lokalne
 - **Postęp:** Etapy 3/5 · Zadania 2/11
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #7
+- **Co się dzieje:** #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright (review, od 23 min)
+- **Następny krok:** Dokończenie #7
 - **Szacowany czas:** ok. 1 h 3 min pracy agentów (9 zadań, średnio 21 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 Szkielet i uruchomienie lokalne | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 Szkielet i uruchomienie lokalne | review | 1 | #18 | pass | 23 min |
 
 ### Zaplanowane (8)
 
