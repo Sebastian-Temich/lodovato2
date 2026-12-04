@@ -119,12 +119,14 @@ funkcje także względem tych ustaleń.
 | Baza lokalna odtworzona z repo może się różnić od bazy w chmurze (już widać jedną różnicę). To, co działa lokalnie, może nie zadziałać po publikacji. | 🟡 | Przed publikacją porównanie ze zrzutem bazy z chmury, zmiany tylko przez przejrzane migracje zgodne wstecz, wprowadzane przez Ciebie (pytanie 1). |
 | Edycja w Lovable równolegle z naszą pracą da konflikty. Publikacja w Lovable podmienia produkcję. | 🟡 | Nie edytujemy w Lovable. Synchronizacja z GitHubem zostaje. Publikujesz tylko Ty, po swojej decyzji (pytanie 6). |
 | 16 podatności w bibliotekach, w tym 1 krytyczna i 13 wysokich. 204 błędy w automatycznym sprawdzaniu jakości kodu. | 🟡 | Automatyczne sprawdzanie przy każdej zmianie w M1, aktualizacja bezpiecznych wersji jako zadanie po M1. |
-| Transkrypcje rozmów zawierają imiona i nazwiska, loginy, nazwy punktów i ulic, liczby biznesowe i wątki prywatne. | 🟡 | Zostają w repo, dopóki jest prywatne. Przed upublicznieniem: usunięcie z repo albo anonimizacja (bramka bezpieczeństwa, pytanie 7). |
+| Transkrypcje rozmów zawierały imiona i nazwiska, loginy, nazwy punktów i ulic oraz wątki prywatne. | 🟡 | W dokumentacji są już wersje zanonimizowane, oryginały masz tylko Ty. Pierwsza, niezanonimizowana wersja została w historii tej propozycji zmian na GitHubie; decyzję, co z nią zrobić, podejmiemy przy bramce przed upublicznieniem (pytanie 7). Liczby biznesowe zostały; przed upublicznieniem potwierdzisz, czy mogą być jawne. |
 | W historii bazy są operacje, które czyszczą dane. Odtworzenie bazy od zera na produkcji byłoby groźne. | 🟡 | Nigdy nie odtwarzamy bazy produkcyjnej z migracji. Nowe migracje tylko przyrostowe. |
 
 ## Pytania do Ciebie
 
 Odpowiedz numerem albo „zdecyduj sam” (wtedy obowiązuje propozycja).
+
+Odpowiedź z 4 grudnia: zgoda na wszystkie propozycje 1–7 („1–7 zgoda, tak działamy”).
 
 1. **Baza w chmurze przy publikacji.** Propozycja: teraz z niej nie korzystamy. Zrzut jej
    struktury, bez danych, robisz dopiero przed publikacją (instrukcję dostaniesz wtedy). Zmiany z
@@ -480,12 +482,18 @@ Propozycja:
 ## Rozmowy z właścicielami
 
 Źródła dostarczone przez właściciela 2026-12-04:
-- `zrodla/2026-03-03-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja Tactiq; nagłówek podaje
+- `zrodla/2026-03-03-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja serwisu transkrypcji; nagłówek podaje
   start 4.03.2026;
-- `zrodla/2026-04-20-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja Tactiq.
+- `zrodla/2026-04-20-rozmowa-wlasciciele-transkrypcja.md`: transkrypcja serwisu transkrypcji.
 
-Obie zawierają dane osobowe i przed upublicznieniem repo trzeba je usunąć albo zanonimizować. Lista
-miejsc ze znacznikami czasu jest w `watki-z-rozmow.md`, sekcja 6.
+Obie transkrypcje są zanonimizowane (2026-12-04, legenda zamienników w `watki-z-rozmow.md`, sekcja
+6): imiona, loginy, punkty i ulice, klienci, wątki prywatne i uwagi o pracownikach. Liczby
+biznesowe zostały. Oryginały są tylko u właściciela.
+
+Commit `af2798f` na gałęzi `stage/00-analiza`, widoczny też w refach PR #1, zawiera wersje
+niezanonimizowane. Squash merge nie przenosi go na `main`, a gałąź usuwa `shctl sprzataj`. Ref PR
+zostaje jednak na GitHubie, więc bramka przed upublicznieniem musi rozstrzygnąć postępowanie z nim
+(decyzja w `decyzje.md`).
 
 Wątki W-T01–W-T64 ze statusem w kodzie (zrobione, częściowo, brak, sprzeczne z kodem) i
 odnośnikami do kart F-NN są w [watki-z-rozmow.md](watki-z-rozmow.md). Testy funkcjonalne M1
@@ -494,16 +502,29 @@ właściciela. Testy nie zmieniają kodu.
 
 ## Dług techniczny
 
+Zasada M1 (zakres z części dla właściciela): M1 to uruchomienie lokalne, testy i diagnoza, bez
+napraw zachowania aplikacji, bezpieczeństwa ani zależności. Zmiany kodu w M1 ograniczają się do
+tego, co potrzebne do uruchomienia i testów:
+- migracja dodająca `logistics` do enuma;
+- `supabase/config.toml`, seed, `.env.example`;
+- jeden menedżer pakietów;
+- CI;
+- nowe pliki testów.
+
+Testy, które wykażą błąd, oznacza się jako oczekujące na naprawę, na przykład `test.fails` albo
+`skip` z odnośnikiem do błędu w raporcie z testów, i nie poprawia się kodu. Naprawy idą jako
+zadania po M1, według kolejności z raportu z testów.
+
 | Obszar | Problem | Waga | Propozycja |
 |---|---|---|---|
-| Bezpieczeństwo | Edge functions bez autoryzacji, hasła w repo | 🔴 | E-001; pierwsze zadanie M1 |
-| Bezpieczeństwo | RLS i RPC z listy wyżej, otwarta rejestracja | 🔴 | Zadania M1 z testami uprawnień (pozytywne i negatywne) |
+| Bezpieczeństwo | Edge functions bez autoryzacji, hasła w repo | 🔴 | E-001 (ryzyko przyjęte do akceptacji analizy). M1: testy potwierdzające lukę na lokalnym Supabase. Naprawa (blokada `bootstrap_users`, usunięcie `qa-*` i haseł z repo) to pierwsze zadanie po M1 |
+| Bezpieczeństwo | RLS i RPC z listy wyżej, otwarta rejestracja | 🔴 | M1: testy uprawnień pozytywne i negatywne, które dokumentują lukę. Poprawki polityk i RPC jako zadania po M1 |
 | Testy | Zero testów funkcji, brak CI | 🟡 | CI (lint, typecheck, test, build, gitleaks) i testy charakteryzujące w M1 |
 | Spójność danych | Operacje wieloetapowe z klienta bez transakcji (partia + ruch, transfer, trasa, dostawa, `update-b2b-order`) | 🟡 | Przenieść do RPC w transakcji, przy zmianie danej funkcji |
 | Logika | Potwierdzenie odbioru martwe (F-23); dostawa częściowa oznacza zamówienie jako `delivered`; dwa równoległe przepływy dostawy (F-17, F-18) | 🟡 | Osobne zlecenie po M1 |
 | Logika | Numer partii to losowe 4 cyfry na rok (kolizje); „dziś” liczone w UTC (przesunięcie po północy czasu PL) | 🟡 | Osobne zadania |
 | Kod | 204 błędy lint (`any`), martwy kod (F-24, `DriverDashboard`, `DemandView`, `OrderHistory`, `StorageLocationPanel`, `ProductionContext`) | ⚪ | Stopniowo, przy zmianach plików |
-| Zależności | 16 podatności, trzy pliki lock, `caniuse-lite` 11 mies. | 🟡 | `npm audit fix` w M1, jeden menedżer |
+| Zależności | 16 podatności, trzy pliki lock, `caniuse-lite` 11 mies. | 🟡 | M1: jeden menedżer (npm) i `npm audit` w CI jako raport. `npm audit fix` to zadanie po M1 |
 | Wydajność | Jeden chunk 1,24 MB | ⚪ | Podział tras (`lazy`) później |
 | Dokumentacja | README z szablonu Lovable; `docs/prd.md`, `docs/db.md` częściowo nieaktualne | ⚪ | Adaptacja i zadanie szkieletu |
 

@@ -1,10 +1,11 @@
 # Lodowato
 
+> Transkrypcja zanonimizowana 2026-12-04: imiona, loginy, adresy, nazwy klientów i wątki prywatne zastąpione opisem w nawiasach kwadratowych.
+
   Meeting started: 20.04.2026, 22:32:02
   Duration: 67 minutes
   Participants: Speaker 1, Speaker 2, Speaker 3
 
-  [View original transcript](https://app.tactiq.io/api/2/u/m/r/DqCpgfWEBQLv6F2pzAuf?o=txt)
 
     
 
@@ -14,13 +15,13 @@
 
   ## Transcript
 
-  00:00 Speaker 1: Kupak jest dobry, jest super policjny, ma pakiety, to
-00:04 Speaker 2: ciekawe strzały są takie. Znaczy ten rozszał też wynikał z tego, że moja żona pół roku wcześniej skasowała dwa
-00:09 Speaker 1: auta, nie?
-00:15 Speaker 2: No jak już kasować, to grubo, nie?
+  00:00 Speaker 1: [pominięto: wątek prywatny]
+00:04 Speaker 2: [pominięto: wątek prywatny]
+00:09 Speaker 1: [pominięto: wątek prywatny]
+00:15 Speaker 2: [pominięto: wątek prywatny]
 00:20 Speaker 1: Dobra, jesteś na produkcji.
-00:25 Speaker 3: Ja wchodzę na produkcję. Produkcja to jest Tomek MałpaLodowato.pl Nie, to jest logistyka.
-00:35 Speaker 2: A pisz Produkcja MałpaLodowato.pl Production.
+00:25 Speaker 3: Ja wchodzę na produkcję. Produkcja to jest [login: właściciel A] Nie, to jest logistyka.
+00:35 Speaker 2: A pisz [login: produkcja] Production.
 00:45 Speaker 1: Nie, produkcja.
 00:48 Speaker 3: Nie, ludzie, produkcja.
 00:49 Speaker 1: Produkcja, produkcja, no. Ja, on sobie mówi.
@@ -77,7 +78,7 @@
 06:52 Speaker 1: to w takim razie... Co nazywasz B2B jako klient?
 07:01 Speaker 2: B2B to jest klient B2B, ten, który
 07:05 Speaker 3: nie jest... Jakby konto klienta.
-07:08 Speaker 2: B2B małpalodowato.pl
+07:08 Speaker 2: [login: B2B]
 07:12 Speaker 3: No dobra, aha, i widzicie, dlatego wszystkie są braki, bo czarna kóryczka też jest, czyli tutaj to jest. Jedna reguła w płazie, okej. Dobra, no to teraz pytanie, czy jak zrobimy... Nie dodasz. To jest szafka.
 07:29 Speaker 2: Nie dodasz, nie dodasz, dobra.
 07:35 Speaker 3: No to nie zrobimy zamówienia.
@@ -96,11 +97,11 @@
 09:39 Speaker 3: No albo zamówienie, albo musimy zrobić... Aha,
 09:43 Speaker 1: to jest POS-a.
 09:44 Speaker 3: Zobaczmy, czy POS może złożyć zamówienie.
-09:46 Speaker 2: No, przetestujmy. POS, MOP, albo MADOK.
+09:46 Speaker 2: No, przetestujmy. [login: POS].
 09:59 Speaker 3: OK. Stan punktu.
 10:02 Speaker 2: Dobra. PONK SPRZENDAŻE RODÓW.
 10:05 Speaker 3: BRAK RODOWSKA W PONKCIE. INWENTARYZACJA. To zróbmy. Witryna. Podaj.
-10:16 Speaker 2: Na rynek, bo jest tylko jedna testowa wpięta. Wy w adminie widzicie trzy, a
+10:16 Speaker 2: Na [punkt 1], bo jest tylko jedna testowa wpięta. Wy w adminie widzicie trzy, a
 10:22 Speaker 3: wpięta kątowa jest tylko jedna. Witryna i szafa. W szafie możemy operować... Czy tutaj moglibyśmy mieć widoczność, bo dziewczyny ważą te lody?
 10:42 Speaker 1: Vitryna traktujemy jako resztka, bo vitryna w gramach, a szatę liczymy jako sztuka, czyli tak samo jak na produkcji robimy pełne i resztę, no to tutaj też byśmy mogli tak zagrać, że pełne są szatki, vitryna to jest reszta.
 11:02 Speaker 2: I też, że tą resztą później dzieje. Ona jest dosprzedawana. Ona jest dosprzedawana, aż się nie obserwuje. Fizycznie wygląda
@@ -134,7 +135,7 @@
 15:13 Speaker 1: dowolną.
 15:22 Speaker 3: Tym razem, żeby zniknęła ewentualnie z braku, chodzi o 5 łączków na punkcie. Zobacz czy na adminie czasem się nie pojawiło na punkcie, bo tam chyba stan,
 15:39 Speaker 1: lokalizacje,
-15:42 Speaker 3: podziarnia, rynek.
+15:42 Speaker 3: podziarnia, [punkt 1].
 16:01 Speaker 1: Dosłamy do logistyki, no.
 16:04 Speaker 2: Dobra, tu masz braki. Zaraz tu mamy, nie? Śmietanka, truskawka. Dobra. Z klasycznych mamy te braki.
 16:11 Speaker 3: Okej. Ale tam punktów robią na punkcie.
@@ -154,12 +155,12 @@
 18:46 Speaker 1: Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca. Kierowca.
 18:52 Speaker 3: Kier I co, jak? Dobra,
 19:11 Speaker 2: a wejdź na magazyn.
-19:37 Speaker 2: Zależy jakie badania.
-19:40 Speaker 1: Ona nie napisała.
-19:45 Speaker 3: Ale czasami
-19:46 Speaker 1: ma wrażenie, że oni nie wiedzą czym my się zajmujemy, te dziewczyny. Że to jest jakoś ukryta.
+19:37 Speaker 2: [pominięto: uwagi o pracownikach]
+19:40 Speaker 1: [pominięto: uwagi o pracownikach]
+19:45 Speaker 3: [pominięto: uwagi o pracownikach]
+19:46 Speaker 1: [pominięto: uwagi o pracownikach]
 19:56 Speaker 2: Weźmy na logistek. Gdy robimy się za ogłoszenie? Logistek? Logistik. Logistik.
-20:07 Speaker 1: No, czasami też zdjęcia, naprawdę, jak CV, to... To jest, dobra.
+20:07 Speaker 1: [pominięto: uwagi o pracownikach]
 20:17 Speaker 2: Czyli logisty dzieci kierowca. Okej. Tylko, że momencik.
 20:23 Speaker 3: My nie mamy... To konto jest niepotrzebne. To jest jedna osoba. Kierowcy.
 20:28 Speaker 2: Logistyk, kierowca to jest to samo, więc jak będzie logistyk, a nie kierowca, taka rola, no to to wystarczy. Widoki są dokładnie te same. Z auta, trasa, zwroty.
@@ -227,10 +228,10 @@
 28:11 Speaker 2: Mamy dwa auta, mamy kierowcę testowego, mamy logistyka. Już powiedzieliśmy o tym, że nie będzie kierowcy, tylko będzie jedno konto logistyka, ale każdy logistyk może mieć swój samochód. No i wtedy będziesz miał wszystkie pojazdy, którymi oni rozwożą te auta.
 28:28 Speaker 3: Dobra, i teraz jeszcze ta użytkownica, bo to też by teraz dałaś do myślenia. A, czekaj,
 28:35 Speaker 2: coś się wysypało. A, daj na odśwież. Obok, obok, obok. Ok, dobra. Powiem z rolem jednym. Tego teraz nie musisz pisać, zaraz wyskoczę przy testowaniu. Dobra. Bo ja robiłem update jeszcze o 15, prawda? Tak. I tu normalnie wybierasz sobie rolę, że masz rolę admina, rolę magazynu, rolę produkcji, rolę posłu. To teraz
-28:59 Speaker 3: właśnie tego nie zobaczymy. Ale tutaj zobacz, bo tu jest coś takiego, że dałeś na przykład tutaj Tomek, nie? I pytanie, czy my jak zatrudniamy kierowcę, to możemy mu zrobić...
+28:59 Speaker 3: właśnie tego nie zobaczymy. Ale tutaj zobacz, bo tu jest coś takiego, że dałeś na przykład tutaj [właściciel A], nie? I pytanie, czy my jak zatrudniamy kierowcę, to możemy mu zrobić...
 29:13 Speaker 2: I on będzie miał rolę kierowcy, a on będzie widział tylko okina. Dokładnie tak to wy definiujecie z punktu admina. O 15.00 tak mówię, update'owałem to i coś mi się wysypało tutaj, nie? Rolą. Rolą. Definiujesz mu rolę. Ok. Jak będziesz chciał... Nie, to jest spoko, bo wtedy będziemy wiedzieli, który kierowca to
 29:26 Speaker 3: dowoził z imienia... Tak. No z imienia,
-29:29 Speaker 2: nie? Tak. I teraz Ty będziesz miał Tomek małpa lodowato, Ty będziesz miał Bartek małpa lodowato i będziecie mieli rolę adminów. Będziecie logować się na swoje konta, ale będziecie mieli widok adminów, a nie, że jeden admin małpa lodowato, nie? Jak będziecie chcieli komuś dać jeszcze rolę admina. to mu po prostu odklikacie rola admina i tyle. A jak chcecie, żeby on nie był adminem, tylko kierowcą, no to zmieniacie mu rolę i ta osoba już będzie widziała rolę na kierowce na przykład.
+29:29 Speaker 2: nie? Tak. I teraz Ty będziesz miał [login: właściciel A], Ty będziesz miał [login: właściciel B] i będziecie mieli rolę adminów. Będziecie logować się na swoje konta, ale będziecie mieli widok adminów, a nie, że jeden [login: admin], nie? Jak będziecie chcieli komuś dać jeszcze rolę admina. to mu po prostu odklikacie rola admina i tyle. A jak chcecie, żeby on nie był adminem, tylko kierowcą, no to zmieniacie mu rolę i ta osoba już będzie widziała rolę na kierowce na przykład.
 29:56 Speaker 2: Czyli to wy definiujecie kto i jaki widok ma w systemie.
 30:02 Speaker 3: No to teraz jeszcze tylko takie pytanko. Jeszcze przejdźmy do tego kierowcę. Produkcja.
 30:11 Speaker 2: Masz to w tej samej karcie?
@@ -247,23 +248,23 @@
 32:03 Speaker 3: To jest jeszcze
 32:05 Speaker 2: wczorajszy testowy artefakt, nie? Że dostawa jest z wczoraj na dzisiaj. No i tak zrobię. Przejdźmy to. Na logistyku tam są jeszcze... Jest panel, co on ma do rozwiezienia. No właśnie
 32:31 Speaker 3: to tak, to chcę zaraz wócić do kierowania. Ciepło kawałek
-32:34 Speaker 2: czy... No bojętnie. Mrożona. To
-32:37 Speaker 3: jest
-32:39 Speaker 1: woda z jeziora.
-32:42 Speaker 2: To pomyśl, to tam jest twoje macie. Ja już w marketingu
-32:46 Speaker 1: to... Jakbyśmy się reklamowali,
-32:52 Speaker 3: że na źródle paprocane
-32:54 Speaker 1: robimy to kraftowe lody kraftowe.
-33:01 Speaker 3: Od maja byśmy macze robili.
-33:05 Speaker 2: Kraftowa woda. Bo tu silnica zakwita,
-33:07 Speaker 3: wiesz, to jest taki zbiornik, który od
-33:09 Speaker 1: 100 lat walczą. Od maja jest
-33:12 Speaker 2: wyłączony z użytku całkowicie. Ale to w ogóle, to waga
-33:15 Speaker 3: woda, nie? Waga totalna. Waga totalna.
-33:20 Speaker 2: Ja tu czasami jestem zimą, to widzę jak ci idziesz, on tu ma łyżwach. Ja się zastanawiam, kiedy ta pokrywa lodowa
-33:27 Speaker 1: dupnie. Ale nie
-33:30 Speaker 2: tu, oni tam za tym takim mostkiem, który pływa sobie, nie? Za tym. A tam jest do pasa te też. Nie, nie. Ja powiem Ci, że w tym roku miałem
-33:40 Speaker 3: taki dzień, że wziąłem łóżby, dojechałem do środkiem do tego, do zameczku i wróciłem. Nie, to był taki samarznięty. I
+32:34 Speaker 2: [pominięto: wątek prywatny]
+32:37 Speaker 3: [pominięto: wątek prywatny]
+32:39 Speaker 1: [pominięto: wątek prywatny]
+32:42 Speaker 2: [pominięto: wątek prywatny]
+32:46 Speaker 1: [pominięto: wątek prywatny]
+32:52 Speaker 3: [pominięto: wątek prywatny]
+32:54 Speaker 1: [pominięto: wątek prywatny]
+33:01 Speaker 3: [pominięto: wątek prywatny]
+33:05 Speaker 2: [pominięto: wątek prywatny]
+33:07 Speaker 3: [pominięto: wątek prywatny]
+33:09 Speaker 1: [pominięto: wątek prywatny]
+33:12 Speaker 2: [pominięto: wątek prywatny]
+33:15 Speaker 3: [pominięto: wątek prywatny]
+33:20 Speaker 2: [pominięto: wątek prywatny]
+33:27 Speaker 1: [pominięto: wątek prywatny]
+33:30 Speaker 2: [pominięto: wątek prywatny]
+33:40 Speaker 3: [pominięto: wątek prywatny]
 33:54 Speaker 2: tu widzisz co jest na mroźni. To jest
 33:56 Speaker 3: logistyka. Teraz zamówienia. Które masz? Widzisz, z punktu skoczyło.
 34:04 Speaker 2: Mieliśmy to tam wcześniej. To widzieli, nie?
@@ -285,8 +286,8 @@
 36:22 Speaker 2: Czyli
 36:23 Speaker 3: co? Wpisuje tutaj tylko, że zwroty
 36:25 Speaker 2: do...? To jest do weryfikacji, jak przejdą te lody. Tak naprawdę blokuje nas dojrzewanie lodu. Jak wejdziesz sobie na B2B zamówienia i tam masz wszystkie albo aktywne, nie?
-36:50 Speaker 1: Jaki klient? B2B? O, świerz. Czekaj, bo ja się loguję przez... klient ma upa lodowato przez... Nie, nie, B2B.
-37:02 Speaker 2: B2B ma upa lodowato. Cała reszta dokładnie jest to samo.
+36:50 Speaker 1: Jaki klient? B2B? O, świerz. Czekaj, bo ja się loguję przez... [login: klient] przez... Nie, nie, B2B.
+37:02 Speaker 2: [login: B2B]. Cała reszta dokładnie jest to samo.
 37:17 Speaker 1: Widzisz, okej. Było, było, było.
 37:23 Speaker 2: Skoczył. Masz 400, 490 zł. Tak, teraz przejdź sobie do zamówień, no. No i tak, opa na to przeglipuj
 37:31 Speaker 1: i tu jesteś, nie? U klienta?
@@ -326,13 +327,13 @@
 41:24 Speaker 1: żebyśmy na listy też mogli dodać. Spoko. Żeby potem też była możliwość dodania. Ale pewnie,
 41:31 Speaker 3: oczywiście. Spoko. Słonkę nie wiem, wprowadzamy czy coś takiego specyficznego, to żebym od tego stansowała się.
 41:42 Speaker 2: A dziennik to są po prostu ruchy. To są ruchy, które się dzieją. Ktoś tu wyprodukował śmietankę z numerem partii. Ten numer partii też musimy sobie zdefiniować, albo utożsamić go z takim jaki Wy macie, albo go zostawiamy tak jak jest. Macie sygnaturę, jest rok, no i później jakiś numer. Wtedy macie cały lok tych operacji. Każdy z tych widoków ma jakiś tam prosty opis, prosty nagłówek co on robi.
-42:17 Speaker 3: Dobra, transfer. Transfer wykonała użytkownik Anna Magazyn, przetransferowała.
-42:27 Speaker 2: Tak, to było jeszcze wczoraj testowo. Co to jest operacja? To jest operacja, która mówi o tym, że jakiś użytkownik, ten Anna magazyn, przetestował z kąt z mroźni centralnej do auta kierowcy. Ile sztuk? 10 sztuk.
+42:17 Speaker 3: Dobra, transfer. Transfer wykonała użytkownik [użytkownik testowy] Magazyn, przetransferowała.
+42:27 Speaker 2: Tak, to było jeszcze wczoraj testowo. Co to jest operacja? To jest operacja, która mówi o tym, że jakiś użytkownik, ten [użytkownik testowy] magazyn, przetestował z kąt z mroźni centralnej do auta kierowcy. Ile sztuk? 10 sztuk.
 42:49 Speaker 3: Ale w jakiej tam sytuacji mógł zrobić?
 42:55 Speaker 2: Jeżeli on coś skompletował sobie, nie? Jak skompletował, jak wykonał jakikolwiek ruch z produkcji na magazyn, z magazynu do logistyka, z logistyka...
 43:05 Speaker 1: Sam widzicie
 43:11 Speaker 2: skąd, dokąd, nie? Z jakiego widoku, na jaki widok.
-43:18 Speaker 3: Ale poczekajcie, a to jest Amna magazyn, lodowato magazyn to jest korzystkownik Amna magazyn. No jako testowy
+43:18 Speaker 3: Ale poczekajcie, a to jest [użytkownik testowy] magazyn, lodowato magazyn to jest korzystkownik [użytkownik testowy] magazyn. No jako testowy
 43:25 Speaker 2: na razie, nie? Jako testowy. Ale to
 43:27 Speaker 3: czekajcie, to czym się różni to konto, czy ta rola od rola logistik?
 43:34 Speaker 2: Ja zrozumiałem, że mamy to tak, mamy produkcję, mamy magazynowanie u Was, mamy produkcję u Was, potem to leci na magazyn u Was, zakłada? Tak. I tam są dostępne wszystkie rzeczy, które może sobie pobrać logistyk i rozesłać dalej w świat. Czyli logistyk, kierowca jest inną rolą niż magazynier. Magazynier może być też na produkcji osobą. Czyli mamy produkcję, ktoś produkuje lody, potem mamy magazyn, ktoś z produkcji trafia na magazyn, na mroźnię centralną, tam one dojrzewają. Po 24 godzinach dojrzeją. to może je przechwycić już logistyk. Logistyk je zabiera z magazynu i rozwozi do punktu. Wydaje mi się,
@@ -388,7 +389,7 @@
 51:32 Speaker 3: mi się, że... Nie,
 51:35 Speaker 1: to nam tutaj...
 51:37 Speaker 3: Ale o którym mówisz teraz w widoku? W jakim
-51:39 Speaker 1: widoku, do którego widoku będziemy widzieć jednak, że... Że wyjdziemy na punkt, nie? Jesteśmy na punkcie. Lokalizacja grota Roweckiego. No to one robią inwestoryzację i pisują nam w grabach. Witryna góra, witryna dół. Gdzie
+51:39 Speaker 1: widoku, do którego widoku będziemy widzieć jednak, że... Że wyjdziemy na punkt, nie? Jesteśmy na punkcie. Lokalizacja [punkt 3]. No to one robią inwestoryzację i pisują nam w grabach. Witryna góra, witryna dół. Gdzie
 52:00 Speaker 2: my to będziemy notizować? Chcecie to tu widzieć?
 52:05 Speaker 1: Magazyn cukry, stand. Globalny stand magazynowy.
 52:10 Speaker 2: Możecie to tutaj widzieć, chociaż to nam się napaćka wszystko.
@@ -435,7 +436,7 @@
 56:39 Speaker 3: hasło też jest, nie? Ok, dobra.
 56:41 Speaker 1: No i super.
 56:47 Speaker 2: I jak mu zmienisz jakiś widok na kliencie.
-56:50 Speaker 3: Czyli powiedzmy, że ja mam, nie wiem, jakiegoś klienta logic, to robię mu logic na opolodowato.pl, albo jakiś login mu ustalam, imię logic i to daję klienta i on
+56:50 Speaker 3: Czyli powiedzmy, że ja mam, nie wiem, jakiegoś klienta [klient B2B 2], to robię mu [login: klient B2B 2], albo jakiś login mu ustalam, imię [klient B2B 2] i to daję klienta i on
 57:03 Speaker 2: wtedy się logując to... On się logując, jak masz to konto w systemie, no to... Będzie widział swój panel B2B. Dokładnie tak, to on wtedy będzie swój panel B2B i nic więcej. On nie ma dostępu dalej.
 57:13 Speaker 1: No, okej.
 57:15 Speaker 3: Dobra.
@@ -459,7 +460,7 @@
 59:29 Speaker 3: piętnaście świeżych, piętnaście
 59:32 Speaker 1: zdarzeń. Wtedy się nie wyświetla, nie, dopiero jak zjedziemy te piętnaście. Tak jest. Nie, jakby patrzyli na daty, to mogli dojść do tego, że...
 59:43 Speaker 3: Muszą, nie, muszą poczekać.
-59:46 Speaker 2: Dobra, no ale to ok, znaczy... Teraz już trochę rozumiem, bo to jest na zasadzie takiej, że klient wam włoży dzisiaj zamówienie, a i tak te lody dostanie jutro. A wy nie możecie skompletować tego zamówienia, bo ja miałem myślenie takie, że możesz skompletować prawilne, możesz skompletować te tylko, które są dojrzałe. Innych nie możesz kompletować, ale tak naprawdę... To jest tak jak Tomek mówi, jak
+59:46 Speaker 2: Dobra, no ale to ok, znaczy... Teraz już trochę rozumiem, bo to jest na zasadzie takiej, że klient wam włoży dzisiaj zamówienie, a i tak te lody dostanie jutro. A wy nie możecie skompletować tego zamówienia, bo ja miałem myślenie takie, że możesz skompletować prawilne, możesz skompletować te tylko, które są dojrzałe. Innych nie możesz kompletować, ale tak naprawdę... To jest tak jak [właściciel A] mówi, jak
 01:00:10 Speaker 3: nawet jest sytuacja taka, że produkcja jechała od 6 rano, no to my też już wiemy, że o godzinie, po 10 godzinach te lody już są okej. To chodzi o to, żeby one miały ten... 24 godziny to jest takie no... Superbezpieczne, ale one już po 10 godzinach się nadają. Będzie, tylko
 01:00:26 Speaker 2: alert i tyle. W tym sezonie, myślę, że
 01:00:29 Speaker 1: średnio to już 6 godzin były. Siedmy się urodziły i sprzedawali się. Ale to był pierwszy sezon. Ja już teraz mam wysłania na intro z 4 zamówienia i to są lody, które dzisiaj były produkowane. Spoko.
@@ -481,17 +482,17 @@
 01:02:27 Speaker 2: Tak, i tam macie kierownika i tam macie ewentualnie pracowników, nie? i teraz masz punkt sprzedaży, że tą osobę definiujesz do punktu sprzedaży, czyli do posa, a jak wyjdziesz sobie z tego, zamknij i teraz masz tak, punkty sprzedaży, posy. Teraz tu możesz sobie w lokalizacji, masz posy u góry, rozwijasz i przypisujesz sobie pracownika, nie? Wyedytuj, prawy górny ruch, wyedytuj i możesz lidera dodać, nie? Jak sobie wybierzesz kogoś, kto jest niej przypisany, nowy pracownik, no to wybierasz, że on jest liderem tej lokalizacji. Ale poczekaj,
 01:03:13 Speaker 3: czyli konto nie będzie kątem punktu, tylko kątem pracownika, tak? Tak,
 01:03:20 Speaker 2: pracowników przypisujesz do punktu.
-01:03:24 Speaker 3: Czyli jak będę wprowadzał, chodzi mi o to, że osoba, która powiedzmy robi inwentaryzację, to będzie, to będzie, nie wiem, Kasia w małpa lodowato.pl, POS przypisałem do danego punktu? Robisz tak,
+01:03:24 Speaker 3: Czyli jak będę wprowadzał, chodzi mi o to, że osoba, która powiedzmy robi inwentaryzację, to będzie, to będzie, nie wiem, [login: pracownica punktu 1], POS przypisałem do danego punktu? Robisz tak,
 01:03:37 Speaker 2: tworzysz użytkownik, znaczy użytkownik jest tworzony w systemie, ty mu nadajesz rolę. No. Nie? Czy nadajesz mu rolę
 01:03:43 Speaker 3: na magazynie? Ale rola jest, dobra, ale rola jest punktem, punktem, jest POSem.
-01:03:48 Speaker 2: Tak, i teraz masz punkt sprzedaży. Rola, że ta osoba to jest sprzedawca w tym punkcie sprzedaży. I teraz do każdego punktu sprzedaży możesz dodać sobie lidera odpowiedzialnego za ten punkt sprzedaży. Że ta osoba, na przykład Asia jest w tym punkcie sprzedaży, Kasia jest w tym punkcie sprzedaży, ale Asia jest liderem tego punktu sprzedaży. Nie, o to nie chodzi,
-01:04:11 Speaker 3: ale pojawia się imię i nazwisko. A Tomek określał, że jest jeden użytkownik, który jest grotaroweckiego małkolodobatu.pl
+01:03:48 Speaker 2: Tak, i teraz masz punkt sprzedaży. Rola, że ta osoba to jest sprzedawca w tym punkcie sprzedaży. I teraz do każdego punktu sprzedaży możesz dodać sobie lidera odpowiedzialnego za ten punkt sprzedaży. Że ta osoba, na przykład [pracownica punktu 2] jest w tym punkcie sprzedaży, [pracownica punktu 1] jest w tym punkcie sprzedaży, ale [pracownica punktu 2] jest liderem tego punktu sprzedaży. Nie, o to nie chodzi,
+01:04:11 Speaker 3: ale pojawia się imię i nazwisko. A [właściciel A] określał, że jest jeden użytkownik, który jest [login: punkt 3]
 01:04:21 Speaker 2: A chcecie tak? No właśnie nie, no nie, a pytanie,
 01:04:23 Speaker 3: czy wy jeszcze ogarniemy ten
 01:04:26 Speaker 1: punkt sprzedaży, a kierownik, tak? Kierownik?
 01:04:31 Speaker 2: Każdy pracownik będzie miał swój punkt sprzedaży, tak?
-01:04:35 Speaker 3: Wejdź sobie w panel admina. No jestem. I w lokalizację. No. I zobacz, masz Grota Roweckiego i masz pracownicę. Brak lidera, brak sprzedawców.
-01:04:47 Speaker 1: Punkt sprzedaży. Grota Roweckiego. Post. Lokalizacja. Szczegóły lokalizacji czy co?
+01:04:35 Speaker 3: Wejdź sobie w panel admina. No jestem. I w lokalizację. No. I zobacz, masz [punkt 3] i masz pracownicę. Brak lidera, brak sprzedawców.
+01:04:47 Speaker 1: Punkt sprzedaży. [punkt 3]. Post. Lokalizacja. Szczegóły lokalizacji czy co?
 01:04:55 Speaker 3: W
 01:04:56 Speaker 2: prawym górnym rogu masz tak długopisik, nie? Długopisik i tam możesz nadać, powiedzieć, że ten użytkownik, którego zalogowałeś do systemu... On jest liderem
 01:05:06 Speaker 1: tego punktu sprzedaży. Jakie on ma uprawnienia
@@ -500,8 +501,8 @@
 01:05:17 Speaker 2: Ok, dobra. Jak chcecie mieć tylko i wyłącznie loginy per POS, bez loginów pracowniczych,
 01:05:25 Speaker 1: spoko. Mi się wydaje, że na razie tak, że na razie byśmy to wprowadzili, że POS, na którym mamy... Tylko wiesz co na co mi
 01:05:36 Speaker 3: chodzi? Że jeżeli byśmy mieli login pracowniczy, a niech będzie tak, że ona niech wchodząc do pracy, bo loza będzie na, czy tam ta nasza apka będzie na naszym, ona się będzie logowała na tablecie naszym punktowym, nie? To niech ona się zaloguje swoim loginem. Niech ta inwentaryzacja, później my w dzienniku i my, że w dzienniku... 16 kwietnia, inwentaryzację czy tam braki sposobów, została ameta taka.
-01:06:07 Speaker 2: O tym chciałem powiedzieć, bo jak będziecie mieli per punkt, to będziecie widzieli tylko, że użytkownik punkt Grota Robiowskiego coś tam, coś tam. A tu widzicie wprost, że użytkownik Kasia Jakaś tam zrobiła taką akcję.
-01:06:19 Speaker 3: Wiesz, jest nabierdzień, bzdur, to nie powiem, ty co ty nie radzisz sobie, będziesz wiedział co się dzieje, a to będzie wiedział, kto miał w tamtego
+01:06:07 Speaker 2: O tym chciałem powiedzieć, bo jak będziecie mieli per punkt, to będziecie widzieli tylko, że użytkownik punkt [punkt 3] coś tam, coś tam. A tu widzicie wprost, że użytkownik [pracownica punktu 1] Jakaś tam zrobiła taką akcję.
+01:06:19 Speaker 3: [pominięto: uwagi o pracownikach]
 01:06:27 Speaker 2: zmianę. Dokładnie tak, nie?
 01:06:43 Speaker 1: Dobra.
 01:06:43 Speaker 2: Jeszcze mamy jakieś uwagi? Czy działamy z tym?

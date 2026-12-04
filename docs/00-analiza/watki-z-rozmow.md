@@ -2,7 +2,7 @@
 
 Źródła: `zrodla/2026-03-03-rozmowa-wlasciciele-transkrypcja.md` (ok. 77 min) i
 `zrodla/2026-04-20-rozmowa-wlasciciele-transkrypcja.md` (ok. 67 min). Transkrypcje są automatyczne
-(Tactiq), z wieloma błędami rozpoznawania mowy, a mówcy są zanonimizowani (Speaker 1/2/3) i ich
+(serwisu transkrypcji), z wieloma błędami rozpoznawania mowy, a mówcy są zanonimizowani (Speaker 1/2/3) i ich
 numeracja nie jest stała między rozmowami. W pierwszej rozmowie deweloperem jest głównie Speaker 1,
 w drugiej Speaker 2; pozostali to właściciele. Przypisanie wypowiedzi do osoby jest więc przybliżone.
 Znaczniki czasu podano jako mm:ss (powyżej godziny h:mm:ss). Statusy w kodzie oceniono według kart
@@ -444,7 +444,7 @@ Status: **częściowo** (F-03, F-16) – widoki mają wersje mobilne (dolny pase
 przeglądarce.
 
 **W-T64. Rozwój na przyszłość.** Prognozy sezonowe, silnik CRM, produkt dla innych lodziarni
-(konkurencja dla aplikacji „Gelato…”), AI do tras.
+(konkurencja dla [inna aplikacja]), AI do tras.
 Źródło: 03.03 15:46–16:29, 57:47–58:09, 1:16:18; 20.04 34:57.
 Status: **brak** – świadomie odłożone.
 
@@ -515,10 +515,10 @@ Status: **brak** – świadomie odłożone.
     aplikacji w tym sezonie? Propozycja: tak, jako kolejny kamień po bezpieczeństwie, w formie
     kafelka „RAPORT DNIA” w POS.
 
-## 6. Dane osobowe w transkrypcjach (do anonimizacji przed upublicznieniem repo)
+## 6. Dane osobowe w transkrypcjach (zanonimizowane 2026-12-04)
 
-Wartości celowo pominięto. Obie transkrypcje trzeba zanonimizować albo usunąć z repo przed
-upublicznieniem (pytanie 7 raportu).
+Wartości celowo pominięto. Tabela pokazuje, gdzie dane osobowe były przed anonimizacją
+(znaczniki z oryginalnych transkrypcji).
 
 | Typ danych | Gdzie (przybliżone znaczniki) |
 |---|---|
@@ -530,9 +530,13 @@ upublicznieniem (pytanie 7 raportu).
 | Dane finansowe i biznesowe (liczba zamówień, wolumeny produkcji, roczne zakupy klientów, wartość testowego zamówienia, procedury sanepidu) | 03.03: 00:00–00:52, 08:55–09:12, 34:29, 38:52; 20.04: 37:23 |
 | Informacje z życia prywatnego (rodzina, wypadki samochodowe, dziecko, sport) | 03.03: 35:18, 58:28; 20.04: 00:04–00:15, 33:20–33:54 |
 | Ocena pracowników punktów (uwagi o pracowniczkach, CV) | 20.04: 19:45–20:07, 1:06:19 |
-| Linki do oryginalnych nagrań/transkrypcji w serwisie Tactiq i godziny spotkań | nagłówki obu plików (linia „View original transcript”, „Meeting started”) |
+| Linki do oryginalnych nagrań/transkrypcji w serwisie serwisu transkrypcji i godziny spotkań | nagłówki obu plików (linia „View original transcript”, „Meeting started”) |
 | Numery telefonów, hasła | nie znaleziono |
 
-Rekomendacja: przed upublicznieniem zastąpić imiona rolami („właściciel A”, „pracownica punktu”),
-loginy – opisem roli, adresy i nazwy punktów – „Punkt 1…N”, usunąć wątki prywatne i linki Tactiq;
-liczby biznesowe zostawić tylko za zgodą właścicieli.
+Obie transkrypcje zanonimizowano w tym PR: imiona i nazwiska zastąpiono rolami ([właściciel A],
+[pośrednik], [kierowca 1], [pracownica punktu 1] itd.), loginy i podyktowane adresy e-mail opisem
+roli ([login: produkcja]), ulice, nazwy punktów i miejscowości oznaczeniami [punkt 1…5] i
+[miejscowość], nazwy klientów i konkurencyjnej aplikacji – [klient B2B 1/2] i [inna aplikacja],
+a wątki prywatne i uwagi o pracownikach – wpisem „[pominięto: …]” przy zachowanym znaczniku czasu
+i mówcy. Usunięto linki do oryginałów w serwisie nagrań. Liczby biznesowe (wolumeny, liczby
+zamówień, ceny) zostały bez zmian. Oryginalne transkrypcje są tylko u właściciela, poza repo.

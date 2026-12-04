@@ -1,10 +1,11 @@
 # Lodowato_Tychy 03.03.26
 
+> Transkrypcja zanonimizowana 2026-12-04: imiona, loginy, adresy, nazwy klientów i wątki prywatne zastąpione opisem w nawiasach kwadratowych.
+
   Meeting started: 4.03.2026, 22:44:32
   Duration: 77 minutes
   Participants: Speaker 1, Speaker 2, Speaker 3
 
-  [View original transcript](https://app.tactiq.io/api/2/u/m/r/cja34p1QuZ7vQrVEwH4e?o=txt)
 
     
 
@@ -78,17 +79,17 @@
 15:29 Speaker 3: wiem, powiedzmy, tarta z pistacjami i czarną porzeczką. I te lody się tak nazywają. On musi mieć jakby z ręki możliwość dodania
 15:38 Speaker 2: pozycji. Odpowiadając to, żeby tam była receptura,
 15:43 Speaker 3: to nie tyle,
-15:46 Speaker 1: bo jest już za ciepło. Bo ten gelato, to co chyba wysyłałeś Michałowi? ten Gelato App, Gelato Cerem, czy coś takiego, który z Was wysłał. No to oni coś takiego zaczynają chyba wprowadzać na rynek. Wiesz,
+15:46 Speaker 1: bo jest już za ciepło. Bo ten [inna aplikacja], to co chyba wysyłałeś [pośrednik]? ten [inna aplikacja], [inna aplikacja], czy coś takiego, który z Was wysłał. No to oni coś takiego zaczynają chyba wprowadzać na rynek. Wiesz,
 15:59 Speaker 3: by byśmy bardzo chcieli, ale oni to, co oni robią teraz, to też rozmawiali, bo oni chcą wyjść z takim produktem dla lodziarni. No i
-16:08 Speaker 1: dlatego, wiesz, ja nie chcę siebie bronić, Michała, czy coś, ale oni sobie zatrudnili programistę, który im to pepie, nie? A tu się nagle pojawił Michał, rozmawiał z Wami, rozmawiał ze mną, no i próbujemy coś podziałać. Zróbmy konkurencję dla nich, ale najpierw to wystartujmy u Was z tym, żeby w ogóle się zgodzić, że wszystko jest okej, bo my to możemy potem rozbudować w niestrę żoną.
-16:29 Speaker 3: Zrozumiałem z Michałem, bo dopiero dzisiaj my się spotykamy, ale my mieliśmy taki pomysł, żeby zbudować, żeby ten system rozbudować i Michał to z Tobą konsultował, żeby już na etapie... druku etykiety zrobić jakiś item, kod, to co się generuje. QR koda. QR koda na przykład. I ten QR kod mógłby mieć skład, wartości odżywcze, nazwę, wagę i operować taką jednostką.
+16:08 Speaker 1: dlatego, wiesz, ja nie chcę siebie bronić, [pośrednik], czy coś, ale oni sobie zatrudnili programistę, który im to pepie, nie? A tu się nagle pojawił [pośrednik], rozmawiał z Wami, rozmawiał ze mną, no i próbujemy coś podziałać. Zróbmy konkurencję dla nich, ale najpierw to wystartujmy u Was z tym, żeby w ogóle się zgodzić, że wszystko jest okej, bo my to możemy potem rozbudować w niestrę żoną.
+16:29 Speaker 3: Zrozumiałem z [pośrednik], bo dopiero dzisiaj my się spotykamy, ale my mieliśmy taki pomysł, żeby zbudować, żeby ten system rozbudować i [pośrednik] to z Tobą konsultował, żeby już na etapie... druku etykiety zrobić jakiś item, kod, to co się generuje. QR koda. QR koda na przykład. I ten QR kod mógłby mieć skład, wartości odżywcze, nazwę, wagę i operować taką jednostką.
 16:58 Speaker 3: I to już by nam totalnie, ten system byłby wtedy...
-17:02 Speaker 1: To w kolejnym etapie zrobimy, nie ma najmniejszego problemu. Bo myśmy z Michałem, Michał mi mówił o takiej... prostej aplikacji, dlatego ja Wam zaproponowałem AirTable. Nie wiem, czy o tym kojarzycie, czy nie.
+17:02 Speaker 1: To w kolejnym etapie zrobimy, nie ma najmniejszego problemu. Bo myśmy z [pośrednik], [pośrednik] mi mówił o takiej... prostej aplikacji, dlatego ja Wam zaproponowałem AirTable. Nie wiem, czy o tym kojarzycie, czy nie.
 17:14 Speaker 3: To jest to AirTable, nie? To jest...
 17:17 Speaker 1: No, dokładnie tak. Dokładnie, w dużym skrócie to jest AirTable, tylko ono ma jeszcze pod spodem pewne automatyzacje w sobie, które możecie zrobić i tak dalej, i tak dalej. Ja później zacząłem się zastanawiać, no dobra, ale jakby będziecie mieli teraz 25 punktów, potem tam 50 punktów, nagle 100 punktów, nie wiadomo ile do końca tych zamówień. to tam pod spodem jeszcze nie ma AirTable. Tam jest normalna, porządna baza danych. Tutaj? Tutaj. Tu nie ma AirTable. Aha, tu jest mobile. To jest sprototypowane, tak żebyście mi powiedzieli wszystko jest super, ja potem dwa dni migruję na pełnoskalowy system, porządny pełnoskalowy system z tego logo.
 17:55 Speaker 1: To da się tutaj odpalić bez problemu, bo to jest oczywiście do prototypowania i do niższej skali, ale tam pod spodem nie ma AirTable. Żebyście mieli tego świadomość, bo Airtable to jest taki bardziej zaawansowany Excel, taki bardziej zaawansowany Google Sheet. Super, zrobilibyśmy to na tym, ale przy na przykład skalowalności 30, 50, 60 sklepów nagle byście do mnie dzwonili, ee, to coś tu nie działa, nie? Bo dobyliśmy do granicy, nie? Więc do Airtable my sobie gdzieś tam na kolejnym etapie dojdziemy. na zasadzie takiej, żebyście mieli tutaj taki helikopter view. Aha, taki jest cash flow, tyle się smaków tak sprzedaje, jakaś prosto z potęstyka. Natomiast cała budowa aplikacji cała się mi tutaj jest pod spodem sadzonu. Więc jak Wy będziecie mieli tysiąc sklepów, to on też to bez problemu wytrzyma. Będziecie mieć dziesięć tysięcy sklepów, to trzeba będzie po prostu to trochę przeskalować i tyle. A tutaj byśmy musieli od podpraw budować jak od nowa. Co się dzieje?
 18:56 Speaker 1: Nie, dlatego wiesz, wiesz, chodzi o to... Wiesz co to jest RTW, nie?
-19:04 Speaker 3: Tak my nawet to sprawdzaliśmy wtedy na etapie, jak Michał o tym
+19:04 Speaker 3: Tak my nawet to sprawdzaliśmy wtedy na etapie, jak [pośrednik] o tym
 19:07 Speaker 1: mówił. I potem nagle powiecie... Ej, ale tu nie ma RTV, to coś ty zrobił, nie? Nie, nie. To ja już wam mówię, że to jest dwa kroki do przodu zrobione, żeby potem nie było na zasadzie, a budujmy tą aplikację od podstaw, ja mam ten
 19:18 Speaker 3: kurde, no nie, no to trzeba to rozwalić, wybudować. Znaczy wiesz, my to co rozmawialiśmy na ten moment, to my się chcemy, bo wiemy, że to jest praca, to jest później praca jeszcze na wdrożeniu tego i tak dalej. Oczywiście, że tak. Na ten sezon nam najbardziej zależy na tym, żeby zrobić to, że mamy ten magazyn centralny. Mhm. produktów, bo my jeszcze rozmawialiśmy o lodach i o suchych składnikach tych, co jest w lodziarni, czyli kartony wafelków, żeby oni przynajmniej mogli nam dać informację, dowieźcie mi, czyli taki prosty, na zasadzie taki prosty szit, to mam, tego nie mam, to to muszę dowieźć, żeby kierowca dostawał, ale na ten punkt to jest zestaw, takie lody, takie braki.
 19:58 Speaker 3: Czyli mamy mroźnię centralną, do niej jest inflow z produkcji, outflow jest do naszych sklepów i do klientów zewnętrznych.
@@ -111,7 +112,7 @@
 23:21 Speaker 3: Bo ja rozumiem, że to jest jakby panel dostępnych smaków, które są potencjalne do produkcji albo do tego. Tak jest. Ok,
 23:29 Speaker 1: dobra. Lokalizacja. I teraz masz lokalizację, punkty własne.
 23:35 Speaker 3: To jest stan na tym punkcie lodów? Tak, jest stan
-23:38 Speaker 1: na tym punkcie lodów. Ile sprzedanych, ile zamówionych. No i tutaj masz lodziarnia rynek. Tak, gdzie ta lodziarnia się znajduje, jak ktoś jest sprzedawcą. Jak klikniesz na szczegóły lokalizacji, to on powinien wydać takie proste informacje, ile jest tych sztuk. Możemy tam też regulować parcie, czegoś tam chce. Możecie dodać lokalizację z tego poziomu, czyli też dodaj lokalizację.
+23:38 Speaker 1: na tym punkcie lodów. Ile sprzedanych, ile zamówionych. No i tutaj masz lodziarnia [punkt 1]. Tak, gdzie ta lodziarnia się znajduje, jak ktoś jest sprzedawcą. Jak klikniesz na szczegóły lokalizacji, to on powinien wydać takie proste informacje, ile jest tych sztuk. Możemy tam też regulować parcie, czegoś tam chce. Możecie dodać lokalizację z tego poziomu, czyli też dodaj lokalizację.
 24:14 Speaker 1: Czy to jest punkt sprzedaży, czy to jest magazyn, czy to jest magazyn i tak dalej. Bo myślałem, że macie więcej magazynów, my nie są rozproszone, ale macie to wszystko tutaj.
 24:31 Speaker 2: Na niektórych punktach są dodatkowe szafy roźnicze, gdzie też jest inna temperatura. Jest coś takiego, że to jest punkt
 24:45 Speaker 3: obrazowy. To jest witryna do sprzedaży lodów, fizycznie możemy ci ją pokazać. Szafa to jest osobne urządzenie, szafa roźnicza. Jeżeli spojrzysz na punkt bez szafy... No to wtedy po prostu mamy to od razu policzone, szyj powiedzmy, tu gdzie mamy high grade, a nie tu akurat
@@ -155,7 +156,7 @@
 31:25 Speaker 3: wiemy, która kuweta jest na... I umieszkamy
 31:28 Speaker 2: ją w tej witrynie sprzedażyowej i dopiero jak wchodzi następna, to tamtą by trzeba było usunąć, nie? To wtedy wysłała ta informacja. No tak widzicie,
 31:36 Speaker 1: to generowanie kodu QR-y nie jest takie proste, nie? Bo już wiecie, jakie macie scenariusze do tego. A to nie jest takie zwykłe wygenerowanie kodu QR, spoko. Tylko to macie kod QR, a ktoś go wyrzuci, partia ma przydatności 3 miesiące, no to za miesiąc tym bardziej nikt nie będzie pamiętał co to była za partia i nie ma tam czasu do spożycia, nie? Więc tak, to sobie musimy, fajnie, że o tym mówicie i to w kolejnym krotu sobie chce zaprosić.
-32:02 Speaker 3: Tylko, że teraz tak, wracając na chwilę do produktów. Tutaj wydaje mi się, że w naszym rozumieniu dostępność B2B powinna się odbyć i my tak do tej pory działamy, że my wiemy, że mamy 11 huwet dubajskiej w tym, to ja sobie, to jest nasze zarządzanie rodziarmiami, to jest tak, dobra, to ja muszę dubajską zanieść na dworcową, na nasz punkt, muszę jedną zostawić na grotę, muszę dwie zostawić tu, czyli co najmniej cztery dubajskie muszę zablokować, czyli maksymalnie mogę pokazać siedem klientowi zewnętrznemu.
+32:02 Speaker 3: Tylko, że teraz tak, wracając na chwilę do produktów. Tutaj wydaje mi się, że w naszym rozumieniu dostępność B2B powinna się odbyć i my tak do tej pory działamy, że my wiemy, że mamy 11 huwet dubajskiej w tym, to ja sobie, to jest nasze zarządzanie rodziarmiami, to jest tak, dobra, to ja muszę dubajską zanieść na [punkt 2], na nasz punkt, muszę jedną zostawić na [punkt 3], muszę dwie zostawić tu, czyli co najmniej cztery dubajskie muszę zablokować, czyli maksymalnie mogę pokazać siedem klientowi zewnętrznemu.
 32:38 Speaker 3: Nasza dostępność dla klienta musi być... ilością Was mrozi dostępny do B2B.
 32:46 Speaker 1: Innymi słowami, nie chcemy wszystkiego pokazać. Tak.
 32:51 Speaker 3: Bo wiemy, że musimy... Musimy otworzyć też nasze punkty z tego,
@@ -167,7 +168,7 @@
 34:04 Speaker 1: możliwość, że ten... A wiadomo, że produkcji, które są droższe, a nie które nie. No i z tego to wynika. Tak byśmy mogli stoty w Twitter. Ja się też zastanawiam nad innym kwestią. Czy macie pracowanie przez produkcję, a nie przez popyt? To Wy tak naprawdę sterujecie popytem, a nie popyt wątek. Czy Wy nie macie
 34:29 Speaker 3: możliowo stąd większość możliwości produkcyjnych? Magazyn. magazynowych, ok. No byśmy chcieli mieć, znaczy i produkcję takich magazynowych, bo jeżeli nasza wydajność dla produkcji dzisiaj aktualnie to jest, nie wiem, około 200 kówek dziennie, około tony rodów, tak powiedzmy to już jest tak, że pod kórek, że już jedziemy na dwie zmiany i już jest gorąco na dole, no to... No to ja nie mogę zrobić 300 snickersów dziennie, bo ja bym wtedy nie zrobił innych lodów, a muszę mieć śmietanka, muszę mieć truskawkę, muszę mieć czekoladę, bo ok, bo poza tym, że ktoś jest napalony na snickersa, to i tak śmietanka jest najpopularniejszym lodem, nie? Bo klient przychodzi do lodziarni i mówi śmietankę i snickersa, nie?
 35:13 Speaker 1: Bo lubi śmietanty.
-35:18 Speaker 3: Mój mały zje śmietankę, truskawkę albo mango. No i to są trzy rody, które robię. W ogóle nie chcę Snickersa. Ale z drugiej strony klienci chcą tego. Także to nie jest tak, że my sterujemy, tylko to też jest trochę wynik właśnie wydajności produkcyjnej. Ja wiem, że ja mogę wyprodukować 200 lodów dziennie, w tym muszę zrobić klasykę. To już mi zajmuje czas. Więc później jest, kurde, dobra, to dzisiaj dorobię Snickers. Jutro puszczę pistację, bo jeszcze mam trochę, mam 8 kówek.
+35:18 Speaker 3: [pominięto: wątek prywatny] Ale z drugiej strony klienci chcą tego. Także to nie jest tak, że my sterujemy, tylko to też jest trochę wynik właśnie wydajności produkcyjnej. Ja wiem, że ja mogę wyprodukować 200 lodów dziennie, w tym muszę zrobić klasykę. To już mi zajmuje czas. Więc później jest, kurde, dobra, to dzisiaj dorobię Snickers. Jutro puszczę pistację, bo jeszcze mam trochę, mam 8 kówek.
 35:48 Speaker 2: Jeszcze pasteryzatory, czyli pachnia ma 30 kówek. Jak niekiedy zalewamy pasteryzator, to wyprodukujemy 30 kówek tego smaku. i czasami się nie da tego podzielić na 15 i 15 punktów, bo już potrzeba jeden smak. To jest takie,
 36:11 Speaker 3: że to nie tak, że my do końca narzucamy, tylko to też wynika trochę z takich możliwości produkcyjnych i magazynów. Nie z tego, że dużo mamy smaków przerobionych. A wiesz, a z drugiej strony marketingowo te nasze lodziarnie tak działają i też my nie chcemy pójść, bo są lodziarnie, które działają na zasadzie ustalają sobie 20 smaków, które będzie w tym sezonie, ale my w ogóle nie chcemy iść w tym kierunku. Mamy banana, mamy malinę, robimy sorbet, banan, malina. Mamy banana, porzeczkę, robimy banan, porzeczka. Mamy porzeczkę, malinę, dodajemy miętę, robimy porzeczka, malina, mięta. I tak po prostu działamy. I nie chcemy sobie tego też zabrać, bo to jest coś, co wyróżnia te rodziarnie rzemieślnicze, że właśnie tam przychodzisz,
 36:50 Speaker 1: które coś Ci zaskoczy, nie? Tak, to nie jest, że idziesz sobie po algidę, czy po stronie, który masz to samo. Dokładnie.
@@ -212,7 +213,7 @@
 43:57 Speaker 3: kierowca albo admin. Dobra,
 44:03 Speaker 1: teraz ja mam... Nie, czekaj, czekaj, czekaj, to nie produkcja magazynu tylko. Ja tam jeszcze dokładnie opisać co ja tam przepływam,
 44:13 Speaker 3: ale to zrobię na samym końcu. A nie, magazyn jest myj?
-44:18 Speaker 1: Tak, magazyn mam polonowato.pl.pl.
+44:18 Speaker 1: Tak, magazyn mam [login: magazyn].
 44:38 Speaker 1: No i tu możesz zapotrzebowanie, nie? Czyli
 44:40 Speaker 3: on widzi stan magazynu, 77 jest, jedno, to się tam było. Status OK, zapotrzebowanie.
 44:48 Speaker 1: No tak, i ty to widzisz tutaj, oczekujące zamówienia, tu możesz oczekujące, nie? I tutaj masz. Distancja, odpryskawka, czekolada, nie?
@@ -223,7 +224,7 @@
 45:38 Speaker 3: Okej.
 45:39 Speaker 1: Nie pamiętam, która to była lodziarnia, w którym obowiąziliśmy się.
 45:45 Speaker 3: Wybierz teraz klienta.
-45:47 Speaker 1: Tak, ale to wybierz lodziarnia Rynek, bo to chyba była ta lodziarnia Rynek. Daj mu tam te na przykład dobańską, ile sztuk. O, dzięki. Wybierz kierowcę, bo możesz wybrać dwóch kierowca, kierowca i wydaj towar. Teraz wydajesz towar.
+45:47 Speaker 1: Tak, ale to wybierz lodziarnia [punkt 1], bo to chyba była ta lodziarnia [punkt 1]. Daj mu tam te na przykład dobańską, ile sztuk. O, dzięki. Wybierz kierowcę, bo możesz wybrać dwóch kierowca, kierowca i wydaj towar. Teraz wydajesz towar.
 46:07 Speaker 3: Aha, bo ona zamówiła 11 tego, 61 manku i 5 świetanki. Nie, to jest magazyn.
 46:13 Speaker 1: To jest magazyn. Aha, ale
 46:15 Speaker 3: to musieliśmy w tym momencie określać ilości. Tak,
@@ -237,7 +238,7 @@
 48:10 Speaker 1: tego, że zamówili 50 klientów i tak będziemy mieli przedwymiarowane zamówienie w
 48:15 Speaker 3: stosunku do magazynu. Tak. I finalnie nam się magazyn i
 48:18 Speaker 1: tak zminusuje. Tak z magazynu się zminusuje, dokładnie tak. No faktycznie tak. Nie? No wiesz, nawet
-48:24 Speaker 3: wystawimy B2B, a lodówka weźmie 90% tego B2B, taki nasz duży klient, no to on wtedy... Tak. Każde kolejne zamówienie, czy nasze punkty będą minusować nam tą mroźnię, nie? Tak, będzie
+48:24 Speaker 3: wystawimy B2B, a [klient B2B 1] weźmie 90% tego B2B, taki nasz duży klient, no to on wtedy... Tak. Każde kolejne zamówienie, czy nasze punkty będą minusować nam tą mroźnię, nie? Tak, będzie
 48:37 Speaker 1: ciągle minus na mroźnię. Dobra, słyszę Boga. Tu też widzę może taka opcja, żeby jest oczekujące zamówienie, to może tutaj wyślij to zamówienie do klienta, może uprościć jeszcze... Tak, dokładnie.
 48:54 Speaker 3: Najlepsze by było, jakby było taki rejestr zapotrzebowanie, czyli to są te zamówienia. Fajnie by było, żeby on kliknął i że on to zabiera.
 49:02 Speaker 1: Tak, i od razu leci do klienta. Tak, już on to bierze na
@@ -283,13 +284,13 @@
 56:37 Speaker 1: No sztuka, to jest kwestia... Dobra, to ja popóruję. Zamknijmy temat nodów, a to dalej sobie będziemy to uzupełniać, nie? Wtedy będziecie mówić, a to jeszcze chcemy mieć wafelki, a to jeszcze chcemy mieć lóżeczki, lóweczki.
 56:48 Speaker 2: Możecie być w zestawieniu Excela, jak to powinno, jakie elementy tam mają być, bo mamy takie...
 56:57 Speaker 1: Tak, to by było super, jakbyście mi wysłali takie brzuchy z tego Excela. No i wtedy ja sobie też będę do aplikacji uwzględniać niektóre rzeczy, nie? No bo mamy
-57:08 Speaker 2: rzeczy... Najbardziej rozwój umowy. To, co Ci wyślemy na przykład tutaj nad jeziorem, to jest maksimum, które aktualnie możemy
+57:08 Speaker 2: rzeczy... Najbardziej rozwój umowy. To, co Ci wyślemy na przykład tutaj [punkt 5], to jest maksimum, które aktualnie możemy
 57:17 Speaker 3: mieć. A później na pochodzie mobilnym to jest na przykład tylko 15% tych rzeczy, bo tam tylko są cztery rodzaje wafelków, serwetki, szmatka, płyn do mycia, mydło,
 57:29 Speaker 1: to są tego typu rzeczy. Dobra, to tak jak mówię, bo dzisiaj wrzucacie mi dużo, ja to muszę przetworzyć, ja to zrobię. A jak będziemy mieli tą listę, no to ja się znowu dalej zakopię, nie?
 57:43 Speaker 3: Domkniemy to, a będziemy to sobie dalej repudowywać, nie? Spoko. No
 57:47 Speaker 1: i jesteśmy na etapie startu tak naprawdę. Ale to się nie da to zrobić. Ale to się nie da, pewnie. W pewnym momencie będziemy musieli też zastanowić się... Ale to ja Wam powiem, żeby przejść na jeszcze inny silnik, silnik CRM-owy w ogóle. Natomiast to jest pieśń bardzo, bardzo dalekiej przyszłości, żebyście mieli w ogóle swobodę uniwersalizacji
 58:09 Speaker 3: tego podsiektu. Znaczy wiesz, docelowo nie powiem, ale wydaje mi się, że skoro my to zrobiliśmy w Excelu, to wydaje mi się, że dla Ciebie to odtworzyć w systemie, że dziewczyna miała... No właśnie. Więc wiesz, no... Spisanie tego, wiecie, i docelowo... Aha, jeszcze jedną rzecz... To mnie
-58:28 Speaker 2: spytała żona, czy
+58:28 Speaker 2: [pominięto: wątek prywatny]
 58:31 Speaker 3: z tego Twojego programu na przykład jakieś takie generowania takich zbiorczych zestawień będzie możliwe? Oczywiście, że będzie to
 58:39 Speaker 1: funkcjonalność. Będziecie to mieli albo, bo to miało być docelowo w Airtable,
 58:45 Speaker 3: żebyście to sobie zrobili,
@@ -330,12 +331,12 @@
 01:05:25 Speaker 1: stan trzeba trochę zmodyfikować, bo stan macie taki prosty, problem będzie jak dacie sobie 25, 30, 40 punktów, nie? To będzie nieczytelne punkty do wyboru.
 01:05:38 Speaker 3: No tak. Wybierać punkty, które chcemy
 01:05:41 Speaker 2: zostawić i zobaczyć. Ale też... Bo stan lodziarni, 11 kuwek to jest stan magazynu, tak?
-01:05:52 Speaker 1: To jest stan tych kuwek na tej lodziarni. Czyli tu widzisz ile kuwek masz łącznie na tej lodziarni, nie? No i tu masz 20 dubajskiej, 6 czekolady i masz 11 staw. Łącznie masz 27 tam na miejscu, w Roźni Centralnej masz 66, w Parku Śląskim masz 72, łącznie masz...
+01:05:52 Speaker 1: To jest stan tych kuwek na tej lodziarni. Czyli tu widzisz ile kuwek masz łącznie na tej lodziarni, nie? No i tu masz 20 dubajskiej, 6 czekolady i masz 11 staw. Łącznie masz 27 tam na miejscu, w Roźni Centralnej masz 66, w [punkt 4] masz 72, łącznie masz...
 01:06:14 Speaker 2: Do czego zmierzam? Tak jak mówiliśmy, jest stan witryny sprzedażowej i magazynu, czyli tej szasy uroźniczej. i w szacie nogoźniczej możemy kobietami operować, bo z reguły są tam sterokilowe, a w witrynie już na koniec dnia dziewczyny inwentaryzują tę witrynę, no i tam ja bardziej patrzę na to ile jest kilo od całej witrynie, a potem analizuję te braki.
 01:06:45 Speaker 2: Czyli tutaj ten stan to... To by było jedynie w podeinkulatoryzacji dziewczyn. To jest obrazowo,
 01:06:56 Speaker 3: może obrazowo to jest to. I widzisz, my tutaj przyjęliśmy coś takiego. zamówienie było na tej podstawie, czyli ilości w szafie, ale my wiedzieliśmy, że tam są czwórki,
 01:07:12 Speaker 1: jak wchodziliśmy w ten ten ten. To jest 400 gramów, tak? 4000 gramów, to jest 200 gramów. Czyli
-01:07:17 Speaker 3: 4 kilo, 4 kilo, ale mamy tutaj, ile to jest kuwek, bo my wiemy, że w szafie na danym punkcie, jak to wszystko bym podliczył, no to ja wiem, że tam mam 40 miejsc i fizycznie więcej nie zmieszczę. A z drugiej strony, to co Tomek mówi, to często zobacz, to jest końcówka danego dnia. My w tej witrynie mamy 300 kg lodów, rozbite na 14 kuwert, ale tu już można by 6 położyć bezpośrednio do witryny, bo my wiemy, że witryna na tym punkcie ma 20 smaków.
+01:07:17 Speaker 3: 4 kilo, 4 kilo, ale mamy tutaj, ile to jest kuwek, bo my wiemy, że w szafie na danym punkcie, jak to wszystko bym podliczył, no to ja wiem, że tam mam 40 miejsc i fizycznie więcej nie zmieszczę. A z drugiej strony, to co [właściciel A] mówi, to często zobacz, to jest końcówka danego dnia. My w tej witrynie mamy 300 kg lodów, rozbite na 14 kuwert, ale tu już można by 6 położyć bezpośrednio do witryny, bo my wiemy, że witryna na tym punkcie ma 20 smaków.
 01:07:56 Speaker 1: To
 01:07:56 Speaker 3: będzie raz do wprowadzenia, ale to będzie raz do wprowadzenia. Te fizyczne właściwości punktu się nie zmieśniają, to znaczy wielkość witryny.
 01:08:06 Speaker 2: Przy dodaniu kolejnego punktu, to musi być taka możliwość, żeby określić ilość chubet w witrynie, ilość magazynowa.
@@ -344,11 +345,11 @@
 01:08:36 Speaker 2: razie dojdziemy do tych magazynowych, do tej witryny. Taką witrynę dostawmy, tylko żeby mieć świadomość, że ten... Okej, to jest globalny stan magazynowy. Po prostu tutaj nie zobaczymy, bo mamy samochodziki, gdzie jest tylko vitrena 20-kupetowa. Ale wtedy
 01:08:58 Speaker 3: sądzę, bo już nie zacznę.
 01:09:00 Speaker 2: No okej, ale wtedy na podstawie zamówienia, to ile zamówi dziewczyna, to jest nasz zapotrzebowanie. Tutaj by nie było południe widoczne, to ważne po mubenzaryzacji, jak ktoś to zasiąga. Nie,
-01:09:17 Speaker 1: to już. No dobra, dobra. Wiecie, to znowu dalej jest iteracyjne, nie? Ja Wam coś zrobię i powiem Wam gotowe. Nie będziemy przez Michała tego robić, tylko będę do Ciebie bezpośrednio wpisał, nie? Wy sobie zweryfikujecie, tak, nam to pasuje, idziemy dalej, idziemy dalej, idziemy dalej, nie? No znowu na pewno się jeszcze kilka razy spotkamy fizycznie, w międzyczasie, no i będziemy to potem zamykać, nie? Tak, żeby to iterować. Dobra, bezpieczeństwo. Nie, tu masz aktywne partie, które są dostępne, które możesz sobie zablokować, żeby nie były dostępne. Zastanawiałem się, czy to jest potrzebne, czy to nie jest potrzebne. Na razie to zostawiłem taka opcja.
+01:09:17 Speaker 1: to już. No dobra, dobra. Wiecie, to znowu dalej jest iteracyjne, nie? Ja Wam coś zrobię i powiem Wam gotowe. Nie będziemy przez [pośrednik] tego robić, tylko będę do Ciebie bezpośrednio wpisał, nie? Wy sobie zweryfikujecie, tak, nam to pasuje, idziemy dalej, idziemy dalej, idziemy dalej, nie? No znowu na pewno się jeszcze kilka razy spotkamy fizycznie, w międzyczasie, no i będziemy to potem zamykać, nie? Tak, żeby to iterować. Dobra, bezpieczeństwo. Nie, tu masz aktywne partie, które są dostępne, które możesz sobie zablokować, żeby nie były dostępne. Zastanawiałem się, czy to jest potrzebne, czy to nie jest potrzebne. Na razie to zostawiłem taka opcja.
 01:09:55 Speaker 3: To są pojedyncze sytuacje, ale
 01:09:58 Speaker 1: są. Dobra, masz użytkowników, to masz panel użytkowników wszystkich. Możesz mu zresetować hasło, możesz usunąć użytkownika, możesz dodać użytkownika, możesz mu nadać rolę, czy to jest klient, nie? To jest super, takie panel jest super. A lokacja, czyli możesz dodać pulę dostępności i to... Co to jest właśnie, jak to rozumieć? To będzie finalnie, że sobie wybierzesz klienta i mu dasz pulę dostępności jakichś smaków. Czyli to jest to, o czym rozmawialiśmy, nie? To jest to i to w tym miejscu może tak być, nie? To może być, że sobie to wtedy tak wpiszecie i będzie tam dostarcza, nie? Wybierz
 01:10:44 Speaker 3: klienta. Okej, czyli tu wybieram konkretnego klienta, smak, czekolada, ilość kubu, pięć.
-01:10:53 Speaker 1: No to jest do modyfikacji, ja to wziąłem z tego dokumentu, tej oferty, którą Michał Wam przesłał, nie?
+01:10:53 Speaker 1: No to jest do modyfikacji, ja to wziąłem z tego dokumentu, tej oferty, którą [pośrednik] Wam przesłał, nie?
 01:11:02 Speaker 3: To było to, co my mieliśmy na zasadzie, żeby odklikać, że to klient zobaczy.
 01:11:08 Speaker 1: Tylko by musiało być powiązane
 01:11:10 Speaker 3: jakoś z udostępnością. Aha, to jest.
@@ -357,10 +358,10 @@
 01:11:22 Speaker 1: są udostępnione tu jako te. Dokładnie tak, to są te smaki. I możesz mu dodawać alokacje,
 01:11:28 Speaker 3: nie? A my byśmy musieli... Dobra, jakby wcale już zrozumie, opogadaliśmy jaki ma być, żeby klient... To powiem i tak,
 01:11:37 Speaker 1: i masz trasę, czyli kierowca ile, jakie miał trasę, z czym jechał, kiedy jechał i masz poziom. To jest wielkie marzenie
-01:11:45 Speaker 3: Tomka, żeby mieć ten przegląd.
+01:11:45 Speaker 3: [właściciel A], żeby mieć ten przegląd.
 01:11:53 Speaker 2: Tak, no to jest u mnie uważany, że mamy zamówienie na następny dzień z dalszych punktów zewnętrznych i wiesz, jest ta lista, ja klikam, podklikuję sobie sześć, to jest jeden pracownik, drugie sześć to jest drugi pracownik, kolejne to jest prasa na wieczór.
-01:12:18 Speaker 1: Znaczy ja myślałem, ja miałem taki pomysł, żeby te kierowcy sobie brali, nie? Masz tam kilku kierowców, leci globalna przeglądarka zamówień i on mówi, ja biorę to, to, to i tak. Z poziomu kierowcy, że tam mu się pojawiają oferty na dostarczenie i oni sobie klikają, a nie, że ty przyporządkowujesz. Nie, że tylko w Puto ma na aucie, nie? Wiesz,
-01:12:38 Speaker 3: on się loguje jako Bartosz Puto. przychodzi i mówi dobra, to ja jadę punkty wasze, to jest spoko. On wtedy zabiera zamówienia punktu te, które przyszły drafii, zabiera blisko klienta, który jest i on jedzie zrobić te 5 punktów. To jest totalnie tak, jak my działamy. Tak to działa. On pakuje na przykład, dobra, to ja jadę w kierunku Mikołów, latem, Krzyszowice, czyli dwa nasze punkty i klienta zęblecznego i on rusza z tymi
+01:12:18 Speaker 1: Znaczy ja myślałem, ja miałem taki pomysł, żeby te kierowcy sobie brali, nie? Masz tam kilku kierowców, leci globalna przeglądarka zamówień i on mówi, ja biorę to, to, to i tak. Z poziomu kierowcy, że tam mu się pojawiają oferty na dostarczenie i oni sobie klikają, a nie, że ty przyporządkowujesz. Nie, że tylko w [kierowca 1] ma na aucie, nie? Wiesz,
+01:12:38 Speaker 3: on się loguje jako [kierowca 1]. przychodzi i mówi dobra, to ja jadę punkty wasze, to jest spoko. On wtedy zabiera zamówienia punktu te, które przyszły drafii, zabiera blisko klienta, który jest i on jedzie zrobić te 5 punktów. To jest totalnie tak, jak my działamy. Tak to działa. On pakuje na przykład, dobra, to ja jadę w kierunku [miejscowość], latem, [miejscowość], czyli dwa nasze punkty i klienta zęblecznego i on rusza z tymi
 01:13:08 Speaker 2: trzema. Z latem, w takiej niedzielę, bo tak robimy, to jest 90%, a w niedzielę, jak już jest totalny... To taka wolna amerykanka, no to pakuje osiem kłachów po osiem kłowie i jedzie i która dziewczyna to szerzej się kończy to on tam jedzie, ale
 01:13:32 Speaker 1: jest tutaj. On
 01:13:35 Speaker 3: przyjeżdża, on jest zanudzony jedynast, zwrócił sześć
