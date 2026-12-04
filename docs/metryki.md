@@ -7,6 +7,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #5 Usuń .env z repo przed upublicznieniem | S | 11min | 1 | 1 | 0 | PR #4 |
 | #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | S | 32min | 1 | 1 | 0 | PR #17 |
 | #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M | 34min | 1 | 1 | 0 | PR #18 |
+| #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M | 2h 0min | 1 | 1 | 0 | PR #19 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
