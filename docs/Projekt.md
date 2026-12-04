@@ -7,7 +7,7 @@ postep_zadania: "0/1"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Odbiór zlecenia S #5 Usuń .env z repo przed upublicznieniem (PR #4, review PASS)"
-ostatnia_synchronizacja: 2026-12-04T09:13:10Z
+ostatnia_synchronizacja: 2026-12-04T09:19:20Z
 ---
 
 # lodovato
@@ -24,7 +24,7 @@ ostatnia_synchronizacja: 2026-12-04T09:13:10Z
 
 ## Czeka na Ciebie
 
-1. Odbiór zlecenia S #5 Usuń .env z repo przed upublicznieniem (PR #4, review PASS) (czeka 0 min)  
+1. Odbiór zlecenia S #5 Usuń .env z repo przed upublicznieniem (PR #4, review PASS) (czeka 6 min)  
    Wpisz orkiestratorowi: `odbieram #5`  
    albo: poprawki #5: CO ZMIENIĆ
 
