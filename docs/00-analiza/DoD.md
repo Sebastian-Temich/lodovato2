@@ -1,6 +1,6 @@
 ---
 etap: 00-analiza
-status: escalated
+status: review
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
