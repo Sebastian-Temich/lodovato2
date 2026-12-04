@@ -627,6 +627,33 @@ export async function odczytajZamowienie(
   };
 }
 
+/**
+ * Ustawia status zamówienia B2B sesją konta `konto` (RLS jak w przeglądarce), tak jak
+ * `useConfirmReceipt` po potwierdzeniu odbioru. `kluczAnon` to nagłówek `apikey` z żądania aplikacji
+ * (klucz publiczny z buildu; testy nie dostają go z env). Zwraca liczbę zmienionych wierszy.
+ */
+export async function ustawStatusZamowieniaSesja(
+  kluczAnon: string,
+  konto: Konto,
+  id: string,
+  status: StatusB2B,
+): Promise<number> {
+  const url = process.env.SUPABASE_URL;
+  if (!url || !["127.0.0.1", "localhost"].includes(new URL(url).hostname)) {
+    throw new Error("SUPABASE_URL musi wskazywać lokalny Supabase (ADR-002)");
+  }
+  const sesja = createClient(url, kluczAnon, { auth: { persistSession: false, autoRefreshToken: false } });
+  const logowanie = await sesja.auth.signInWithPassword({ email: konto.email, password: HASLO_TESTOWE });
+  if (logowanie.error) throw new Error(`Fikstura pos-b2b: logowanie ${konto.email}: ${logowanie.error.message}`);
+  try {
+    const wynik = await sesja.from("b2b_orders").update({ status }).eq("id", id).select("id");
+    if (wynik.error) throw new Error(`Fikstura pos-b2b: zmiana statusu zamówienia: ${wynik.error.message}`);
+    return wynik.data.length;
+  } finally {
+    await sesja.auth.signOut({ scope: "local" });
+  }
+}
+
 /** Skrót zamówienia w UI: `#` i cztery ostatnie znaki identyfikatora wielkimi literami. */
 export function numerZamowienia(id: string): string {
   return `#${id.slice(-4).toUpperCase()}`;

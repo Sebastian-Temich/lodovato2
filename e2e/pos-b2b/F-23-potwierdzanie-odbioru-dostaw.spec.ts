@@ -12,7 +12,9 @@ import {
   odczytajZamowienie,
   sprzatnij,
   statusZapotrzebowania,
+  ustawStatusZamowieniaSesja,
   zalozKierownikaZPunktem,
+  zalozKonto,
   type KontoFikstury,
   type Punkt,
   type Scena,
@@ -204,7 +206,35 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtoweg
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
-    await expect.poll(async () => (await odczytajZamowienie(scena, zamowienieId)).status).toBe("delivered");
+    // Status zamówienia po potwierdzeniu sprawdza osobny test B-505 (inna przyczyna: RLS).
+  });
+
+  test("F-23/K2 B-505: potwierdzenie odbioru przez klienta hurtowego zmienia jego zamówienie in_route na delivered", async ({
+    page,
+  }) => {
+    // B-505: useConfirmReceipt ustawia b2b_orders.status='delivered' sesją klienta, a jedyna polityka
+    // UPDATE dla klienta („Clients update submitted orders”, migracja 20260306000930) dopuszcza tylko
+    // zamówienia pending/submitted; zmiana in_route → delivered nie zmienia wierszy i nie daje błędu.
+    // Niezależnie od B-504 (widok „Dostawy”): ta sama aktualizacja co w hooku, sesją klienta z RLS.
+    test.fail(true, "B-505");
+    const klient = await zalozKonto(scena, "b2b_client");
+    const zamowienieId = await dodajZamowienieB2B(
+      scena,
+      klient.userId,
+      "in_route",
+      "smietanka",
+      1,
+      "E2E F-23: zamówienie w dostawie",
+    );
+    // Klucz anon (publiczny, z buildu) z nagłówka żądania aplikacji do API po zalogowaniu.
+    const zadanieApi = page.waitForRequest((r) => r.url().includes("/rest/v1/") && Boolean(r.headers()["apikey"]));
+
+    await zaloguj(page, klient.konto);
+    const kluczAnon = (await zadanieApi).headers()["apikey"];
+
+    const zmienione = await ustawStatusZamowieniaSesja(kluczAnon, klient.konto, zamowienieId, "delivered");
+    expect(await odczytajZamowienie(scena, zamowienieId)).toMatchObject({ status: "delivered" });
+    expect(zmienione).toBe(1);
   });
 
   test("F-23/K3: punkt bez dostaw do potwierdzenia pokazuje „Brak dostaw do potwierdzenia” i „Wróć”", async ({
