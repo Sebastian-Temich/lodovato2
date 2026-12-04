@@ -3,11 +3,11 @@ projekt: lodovato
 tryb: M
 etap_opis: "Realizacja, kamień M1 Szkielet i uruchomienie lokalne"
 postep_etapy: "3/5"
-postep_zadania: "1/10"
+postep_zadania: "2/11"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Start #7"
-ostatnia_synchronizacja: 2026-12-04T09:33:43Z
+ostatnia_synchronizacja: 2026-12-04T10:07:29Z
 ---
 
 # lodovato
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-04T09:33:43Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień M1 Szkielet i uruchomienie lokalne
-- **Postęp:** Etapy 3/5 · Zadania 1/10
+- **Postęp:** Etapy 3/5 · Zadania 2/11
 - **Co się dzieje:** nic w toku
 - **Następny krok:** Start #7
-- **Szacowany czas:** ok. 33 min pracy agentów (9 zadań, średnio 11 min na zadanie, 3 równolegle; orientacyjnie)
+- **Szacowany czas:** ok. 1 h 3 min pracy agentów (9 zadań, średnio 21 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -47,10 +47,11 @@ Nic. Agenci pracują sami.
 | #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 |
 | #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #7, #8, #9, #10, #11, #12, #13, #14 |
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (2)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - | #17 |
 | #5 Usuń .env z repo przed upublicznieniem | - | #4 |
 
 ## Eskalacje i pytania

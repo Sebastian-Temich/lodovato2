@@ -21,9 +21,10 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (1)
+## Wszystkie zadania zrobione (2)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - | #17 | 2026-12-04 |
 | #5 Usuń .env z repo przed upublicznieniem | - | #4 | 2026-12-04 |
 <!-- historia:end -->

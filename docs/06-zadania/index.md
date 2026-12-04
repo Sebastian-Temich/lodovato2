@@ -15,6 +15,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #15 | Raport z testów M1 i dokumentacja wydania | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | done | 0 | - | #17 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -34,4 +35,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T6 | #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | #8 |
 | T7 | #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | #8 |
 | T9 | #15 | Raport z testów M1 i dokumentacja wydania | #7, #8, #10, #11, #12, #13, #14, #9 |
+| P-02 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - |
 <!-- shctl:mapa:end -->

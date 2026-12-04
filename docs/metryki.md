@@ -5,6 +5,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | Zlecenie | Tryb | Czas | Zadania | Iteracje | Eskalacje | Uwagi |
 |---|---|---|---|---|---|---|
 | #5 Usuń .env z repo przed upublicznieniem | S | 11min | 1 | 1 | 0 | PR #4 |
+| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | S | 32min | 1 | 1 | 0 | PR #17 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
