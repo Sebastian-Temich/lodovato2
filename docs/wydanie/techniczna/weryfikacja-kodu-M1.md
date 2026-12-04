@@ -265,6 +265,7 @@ raporcie `docs/07-realizacja/T-9.md`).
 | `dzis-utc.test.ts` › „B-602: rano czasu PL partia z 00:30 tego dnia jest w zakresie „dziś”” | oczekiwana porażka | B-602 |
 | `dzis-utc.test.ts` › „w południe czasu PL filtr delivery_date to data tego dnia” (kierowca, logistyk) | zielony | — |
 | `dzis-utc.test.ts` › „B-602: po północy czasu PL filtr delivery_date to już nowa data (2026-07-02)” (kierowca, logistyk) | oczekiwana porażka | B-602 |
+| `data-dostawy-b2b.test.ts` › „środowisko: test działa w strefie Europe/Warsaw, a data lokalna to 2026-07-03 (proponowana naprawa ją zachowuje)” | zielony (plik ustawia `process.env.TZ = "Europe/Warsaw"`, niezależnie od strefy CI) | — |
 | `data-dostawy-b2b.test.ts` › „RPC submit_b2b_order dostaje pozycje koszyka jako flavor_id i quantity” | zielony | — |
 | `data-dostawy-b2b.test.ts` › „B-603: RPC dostaje datę dostawy wybraną w kalendarzu w Polsce (2026-07-03), a nie dzień wcześniej” | oczekiwana porażka | B-603 |
 
