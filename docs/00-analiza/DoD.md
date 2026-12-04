@@ -31,4 +31,4 @@ akceptacja_wlasciciela: true
 ## Checkpoint
 
 - [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel napisał „akceptuję analizę i kierunek”
+- [x] Właściciel napisał „akceptuję analizę i kierunek”
