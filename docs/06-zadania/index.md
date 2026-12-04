@@ -7,8 +7,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 |---|---|---|---|---|---|---|
 | #5 | Usuń .env z repo przed upublicznieniem | done | 0 | - | #4 merged | pass |
 | #7 | Szkielet: pnpm, lokalny Supabase, CI i Playwright | done | 1 | M1 Szkielet i uruchomienie lokalne | #18 merged | pass |
-| #8 | Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | todo | 0 | M1 Szkielet i uruchomienie lokalne | - | - |
-| #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #8 | Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | in-progress | 1 | M1 Szkielet i uruchomienie lokalne | - | - |
+| #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | in-progress | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 | #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | todo | 0 | M2 Testy bezpieczeństwa | - | - |
 | #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | todo | 0 | M2 Testy bezpieczeństwa | - | - |
 | #12 | E2E panelu admina (F-02..F-13) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
