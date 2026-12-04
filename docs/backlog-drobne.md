@@ -30,3 +30,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-04 | T-10 | Polityki `profiles` się dublują („Admins can manage all profiles” ALL i „Admins can view all profiles” SELECT). | otwarta |
 | 2026-12-04 | T-11 | `tsconfig.app.json` obejmuje tylko `src`, więc `pnpm typecheck` nie sprawdza `tests/integracja/` ani `e2e/`; typy testów sprawdzam ręcznie `tsc --strict` na plikach. | otwarta |
 | 2026-12-04 | T-11 | Funkcje `qa-*` i `admin-users` używają `listUsers()` z domyślną stroną 50 kont; przy większej liczbie kont nie znajdą istniejącego i zwrócą błąd zamiast aktualizacji. | otwarta |
+| 2026-12-04 | T-12 | „Dziennik” (`AdminLedger.tsx`) nie ma kolumny z powodem korekty; powód widać tylko w „Korekty” › „Historia” (F-08). | otwarta |
+| 2026-12-04 | T-12 | `POSConfigPanel.tsx`: pole „Witryna (miejsca)” ma `defaultValue`, które nie odświeża się po zmianie punktu na liście; `Label` bez `htmlFor` (F-06). | otwarta |
+| 2026-12-04 | T-12 | Wiele elementów admina nie ma nazw dostępnych (kosz w Użytkownikach i Lokalizacjach, zamknięcie alertu, menu archiwizacji, listy wyboru w Alokacjach bez etykiet), więc testy używają klas CSS i pozycji; po M1 warto dodać `aria-label`. | otwarta |
+| 2026-12-04 | T-12 | Filtr wzorca ścieżki `e2e/admin/F-0[2-5]` w zsh wymaga cudzysłowu (glob), w CI bez znaczenia. | otwarta |

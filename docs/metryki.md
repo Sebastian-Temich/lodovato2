@@ -11,6 +11,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M | 5h 0min | 1 | 2 | 0 | PR #20 |
 | #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M | 6h 5min | 1 | 2 | 0 | PR #22 |
 | #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M | 6h 5min | 1 | 2 | 0 | PR #21 |
+| #12 E2E panelu admina (F-02..F-13) | M | 3h 56min | 1 | 1 | 0 | PR #23 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

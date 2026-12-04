@@ -11,3 +11,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #9: Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów (PR #20)
 - #10: Testy bazy: macierz RLS, RPC i triggery (pgTAP) (PR #22)
 - #11: Testy integracyjne: rejestracja, wywołania anon i edge functions (PR #21)
+- #12: E2E panelu admina (F-02..F-13) (PR #23)

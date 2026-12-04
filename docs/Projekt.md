@@ -3,11 +3,11 @@ projekt: lodovato
 tryb: M
 etap_opis: "Realizacja, kamień M3 Testy funkcjonalne, weryfikacja kodu i raport"
 postep_etapy: "3/5"
-postep_zadania: "7/11"
+postep_zadania: "8/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #12, potem #13, #14"
-ostatnia_synchronizacja: 2026-12-04T18:50:42Z
+nastepny_krok: "Dokończenie #13, #14"
+ostatnia_synchronizacja: 2026-12-04T19:41:14Z
 ---
 
 # lodovato
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-04T18:50:42Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień M3 Testy funkcjonalne, weryfikacja kodu i raport
-- **Postęp:** Etapy 3/5 · Zadania 7/11
-- **Co się dzieje:** #12 E2E panelu admina (F-02..F-13) (worker, od 3 h 5 min)
-- **Następny krok:** Dokończenie #12, potem #13, #14
-- **Szacowany czas:** ok. 5 h 50 min pracy agentów (4 zadań, średnio 2 h 55 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 8/11
+- **Co się dzieje:** #13 E2E produkcji, magazynu i logistyki (F-14..F-19) (worker, iteracja 2, od 50 min); #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) (worker, iteracja 2, od 50 min)
+- **Następny krok:** Dokończenie #13, #14
+- **Szacowany czas:** ok. 3 h 2 min pracy agentów (3 zadań, średnio 3 h 2 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,29 +28,24 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### W realizacji (2)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | worker | 1 | #23 | fail | 3 h 5 min |
-
-### Gotowe do startu (2)
-
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 ✓ |
-| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 ✓ |
+| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M3 Testy funkcjonalne, weryfikacja kodu i raport | worker | 2 | #24 | pending | 50 min |
+| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | worker | 2 | #25 | pass | 50 min |
 
 ### Zaplanowane (1)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #12, #13, #14 |
+| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #13, #14 |
 
-### Zrobione w bieżącym zleceniu (7)
+### Zrobione w bieżącym zleceniu (8)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #23 |
 | #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M2 Testy bezpieczeństwa | #21 |
 | #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M2 Testy bezpieczeństwa | #22 |
 | #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 |
