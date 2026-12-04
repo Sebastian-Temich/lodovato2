@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Realizacja"
-postep_etapy: "2/4"
+etap_opis: "Rozpisanie zadań"
+postep_etapy: "2/5"
 postep_zadania: "0/1"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Odbiór zlecenia S #5 Usuń .env z repo przed upublicznieniem (PR #4, review PASS)"
-ostatnia_synchronizacja: 2026-12-04T09:12:40Z
+ostatnia_synchronizacja: 2026-12-04T09:13:10Z
 ---
 
 # lodovato
@@ -16,8 +16,8 @@ ostatnia_synchronizacja: 2026-12-04T09:12:40Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja
-- **Postęp:** Etapy 2/4 · Zadania 0/1
+- **Etap:** Rozpisanie zadań
+- **Postęp:** Etapy 2/5 · Zadania 0/1
 - **Co się dzieje:** #5 Usuń .env z repo przed upublicznieniem (review)
 - **Następny krok:** Twoja odpowiedź: Odbiór zlecenia S #5 Usuń .env z repo przed upublicznieniem (PR #4, review PASS)
 - **Szacowany czas:** brak danych (pierwsze zadania)
