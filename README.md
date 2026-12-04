@@ -1,5 +1,18 @@
 # Welcome to your Lovable project
 
+## Stack
+
+| Obszar | Wartość |
+|---|---|
+| Aplikacja | React 18 + Vite 5 + TypeScript, shadcn/ui + Tailwind, TanStack Query (SPA z Lovable) |
+| Backend | Supabase: Postgres z RLS, Auth, Realtime, edge functions (Deno) |
+| Pakiety | pnpm (od zadania szkieletu M1, `docs/04-plan/adr/ADR-001-menedzer-pakietow.md`) |
+| Testy | Vitest, pgTAP (`supabase/tests/`), Playwright 1.61.1 (chromium + webkit, w CI) |
+| Rozwój | Wyłącznie lokalny Supabase (`shctl db`, porty 55521–55529), `docs/04-plan/adr/ADR-002-lokalny-supabase-i-droga-na-produkcje.md` |
+| Hosting | Lovable (publikuje wyłącznie właściciel) |
+
+Sekcję „Uruchomienie” dopisze zadanie szkieletu M1.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
