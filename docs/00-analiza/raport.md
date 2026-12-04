@@ -126,7 +126,15 @@ funkcje także względem tych ustaleń.
 
 Odpowiedz numerem albo „zdecyduj sam” (wtedy obowiązuje propozycja).
 
-Odpowiedź z 4 grudnia: zgoda na wszystkie propozycje 1–7 („1–7 zgoda, tak działamy”).
+Odpowiedzi z 4 grudnia: zgoda na propozycje 1–7 („1–7 zgoda, tak działamy”), z dwiema zmianami
+podanymi tego samego dnia:
+- Pytanie 4: rejestracji w obecnej produkcji na razie nie wyłączamy (ryzyko przyjęte razem z
+  E-001).
+- Pytania 1 i 4: produkcja docelowo powstanie jako nowy projekt Supabase w chmurze, do którego
+  przeniesiemy bazę z wersji lokalnej. Obecnej bazy w chmurze nie porównujemy i nie zmieniamy.
+  Otwarta sprawa na zadanie produkcyjne: przeniesienie prawdziwych danych firmy (zamówienia, stany,
+  konta) ze starej bazy do nowej, bo dzisiejsza aplikacja ich używa. Zaplanujemy to w ostatnim
+  zadaniu.
 
 1. **Baza w chmurze przy publikacji.** Propozycja: teraz z niej nie korzystamy. Zrzut jej
    struktury, bez danych, robisz dopiero przed publikacją (instrukcję dostaniesz wtedy). Zmiany z
