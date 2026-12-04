@@ -20,7 +20,9 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (0)
+## Wszystkie zadania zrobione (1)
 
-Jeszcze nic.
+| Zadanie | Kamień | PR | Zamknięte |
+|---|---|---|---|
+| #5 Usuń .env z repo przed upublicznieniem | - | #4 | 2026-12-04 |
 <!-- historia:end -->

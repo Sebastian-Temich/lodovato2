@@ -22,3 +22,5 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-04 | architekt | Migracja logistics i seed (ADR-004) | migracja no-op ADD VALUE IF NOT EXISTS w T1, seed tylko syntetyczny; reset od zera bez zmiany chmury i bez danych osobowych. Cofnięcie: usunięcie migracji i seeda |
 | 2026-12-04 | architekt | Numeracja kamieni cyklu M1 | kamienie M1-M3; numeracja kamieni wspólna dla projektu, kolejny cykl od M4. Cofnięcie: brak |
 | 2026-12-04 | wlasciciel | Adresy e-mail zaszyte w funkcjach qa-* a upublicznienie repo | właściciel 2026-12-04: adresy w domenie firmy są testowe, takie skrzynki nie istnieją; mogą zostać w publicznym repo. Wyjątek do potwierdzenia: jeden adres prywatny w qa-cleanup-users. Cofnięcie: usunięcie adresów z kodu w zleceniu poprawek po M1 |
+| 2026-12-04 | T-5 | - | Usunięcie `.env` z repo przed upublicznieniem: decyzja właściciela 2026-12-04 („1 tak”). |
+| 2026-12-04 | wlasciciel | Prywatny adres e-mail właściciela w qa-cleanup-users a publiczne repo | właściciel 2026-12-04: 'mój email może zostać'. Cofnięcie: usunięcie adresu z kodu w zleceniu poprawek po M1 |

@@ -5,7 +5,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 <!-- sync-status:start -->
 | Zadanie | Tytuł | Status | Iteracja | Kamień milowy | PR | CI |
 |---|---|---|---|---|---|---|
-| #5 | Usuń .env z repo przed upublicznieniem | review | 0 | - | #4 open | pass |
+| #5 | Usuń .env z repo przed upublicznieniem | done | 0 | - | #4 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
