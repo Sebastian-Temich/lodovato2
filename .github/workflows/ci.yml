@@ -227,8 +227,14 @@ jobs:
           pnpm build
       - name: Przeglądarki Playwright (chromium, webkit)
         run: pnpm exec playwright install --with-deps chromium webkit
+      # Adres i klucz service_role lokalnego Supabase tylko dla procesu testów (sprawdzenia w bazie,
+      # np. F-01/K5 w e2e/logowanie/); do przeglądarki trafia wyłącznie klucz anon z buildu.
       - name: Testy e2e
-        run: pnpm test:e2e
+        run: |
+          eval "$(supabase status -o env)"
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          pnpm test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
