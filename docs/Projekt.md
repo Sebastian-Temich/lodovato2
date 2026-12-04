@@ -6,8 +6,8 @@ postep_etapy: "1/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-04T07:40:51Z
+nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-04T07:42:10Z
 ---
 
 # lodovato
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-04T07:40:51Z
 
 - **Etap:** Plan
 - **Postęp:** Etapy 1/5 · Zadania 0/0
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Review etapu plan, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
