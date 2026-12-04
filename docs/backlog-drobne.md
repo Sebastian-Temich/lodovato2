@@ -20,3 +20,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-04 | T-8 | `src/integrations/supabase/types.ts` nie zna kolumn i tabel z części migracji (np. 33 tabele w planie, mniej w typach); porównanie typów to ADR-004 pkt 5, poza T2. | otwarta |
 | 2026-12-04 | T-8 | `verify_employee_pin` woła `crypt` z `search_path = public`, a `pgcrypto` w Supabase jest w schemacie `extensions`; RPC może się wywracać (do sprawdzenia w T3/T4, F-24). | otwarta |
 | 2026-12-04 | T-8 | Ostrzeżenie CLI: sekcja `[inbucket]` w `supabase/config.toml` jest przestarzała (v3: `[local_smtp]`). | otwarta |
+| 2026-12-04 | T-9 | `tsconfig.app.json` obejmuje tylko `src/`, więc `pnpm typecheck` nie sprawdza typów w `tests/` i `e2e/`. Testy z tego zadania sprawdza tylko eslint i uruchomienie w Vitest. | otwarta |
+| 2026-12-04 | T-9 | Wątki bez testu (W-T04, W-T17, W-T18, W-T34, W-T53) i części W-T24, W-T36 i W-T40 to kandydaci na dodatkowe kryteria przy kolejnych zleceniach. Wymienia je dokument. | otwarta |
+| 2026-12-04 | T-9 | `src/types/production.ts` zawiera kod demonstracyjny (`ICE_CREAM_FLAVORS`, `RECIPIENTS` z imionami kierowców, `generateBatchNumber`) używany tylko przez martwy `ProductionContext`. | otwarta |
+| 2026-12-04 | T-9 | Stwierdzenie z `raport.md` („`types.ts` nie zna tabel `b2b_*` i części RPC”) jest nieaktualne. Typy zgadzają się ze schematem (sekcja „Typy Supabase” dokumentu). | otwarta |
