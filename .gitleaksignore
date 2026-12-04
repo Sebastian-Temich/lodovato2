@@ -1,0 +1,3 @@
+# Znane znaleziska gitleaks (bramka przed upublicznieniem repo, #16).
+# Klucz anon (publishable) starej bazy Supabase w .env, usuniętym z repo w #5; publiczny z założenia.
+7ed9472043b36333055e56840cdb6cd3779a4faa:.env:jwt:2
