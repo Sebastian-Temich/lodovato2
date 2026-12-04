@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "2/5"
-postep_zadania: "1/1"
+etap_opis: "Realizacja, kamień M1 Szkielet i uruchomienie lokalne"
+postep_etapy: "3/5"
+postep_zadania: "1/10"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-04T09:20:00Z
+nastepny_krok: "Start #7"
+ostatnia_synchronizacja: 2026-12-04T09:33:43Z
 ---
 
 # lodovato
@@ -16,10 +16,11 @@ ostatnia_synchronizacja: 2026-12-04T09:20:00Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
-- **Postęp:** Etapy 2/5 · Zadania 1/1
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Etap:** Realizacja, kamień M1 Szkielet i uruchomienie lokalne
+- **Postęp:** Etapy 3/5 · Zadania 1/10
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #7
+- **Szacowany czas:** ok. 33 min pracy agentów (9 zadań, średnio 11 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -27,7 +28,24 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 Szkielet i uruchomienie lokalne | brak |
+
+### Zaplanowane (8)
+
+| Zadanie | Kamień | Czeka na |
+|---|---|---|
+| #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M1 Szkielet i uruchomienie lokalne | #7 |
+| #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M3 Testy funkcjonalne, weryfikacja kodu i raport | #7 |
+| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M2 Testy bezpieczeństwa | #8 |
+| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M2 Testy bezpieczeństwa | #8 |
+| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 |
+| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 |
+| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #8 |
+| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #7, #8, #9, #10, #11, #12, #13, #14 |
 
 ### Zrobione w bieżącym zleceniu (1)
 

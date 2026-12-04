@@ -6,6 +6,15 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | Zadanie | Tytuł | Status | Iteracja | Kamień milowy | PR | CI |
 |---|---|---|---|---|---|---|
 | #5 | Usuń .env z repo przed upublicznieniem | done | 0 | - | #4 merged | pass |
+| #7 | Szkielet: pnpm, lokalny Supabase, CI i Playwright | todo | 0 | M1 Szkielet i uruchomienie lokalne | - | - |
+| #8 | Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | todo | 0 | M1 Szkielet i uruchomienie lokalne | - | - |
+| #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | todo | 0 | M2 Testy bezpieczeństwa | - | - |
+| #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | todo | 0 | M2 Testy bezpieczeństwa | - | - |
+| #12 | E2E panelu admina (F-02..F-13) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
+| #15 | Raport z testów M1 i dokumentacja wydania | todo | 0 | M3 Testy funkcjonalne, weryfikacja kodu i raport | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -16,4 +25,13 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | ID | Issue | Tytuł | Zależności |
 |---|---|---|---|
 | P-01 | #5 | Usuń .env z repo przed upublicznieniem | - |
+| T1 | #7 | Szkielet: pnpm, lokalny Supabase, CI i Playwright | - |
+| T2 | #8 | Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | #7 |
+| T8 | #9 | Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | #7 |
+| T3 | #10 | Testy bazy: macierz RLS, RPC i triggery (pgTAP) | #8 |
+| T4 | #11 | Testy integracyjne: rejestracja, wywołania anon i edge functions | #8 |
+| T5 | #12 | E2E panelu admina (F-02..F-13) | #8 |
+| T6 | #13 | E2E produkcji, magazynu i logistyki (F-14..F-19) | #8 |
+| T7 | #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | #8 |
+| T9 | #15 | Raport z testów M1 i dokumentacja wydania | #7, #8, #10, #11, #12, #13, #14, #9 |
 <!-- shctl:mapa:end -->
