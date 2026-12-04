@@ -173,12 +173,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lokalny Supabase
         run: supabase start -x studio,imgproxy,logflare,vector
+      # Klucz service_role lokalnego Supabase (nie z GitHub Secrets) tylko dla testów integracyjnych:
+      # przygotowanie danych i odczyt skutków wywołań (issue #11, ADR-003 pkt 6).
       - name: Klucze lokalne z supabase status
         run: |
           eval "$(supabase status -o env)"
           {
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
       - name: Edge functions (functions serve)
         run: |
