@@ -114,13 +114,16 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
       .toBe("delivered");
   });
 
-  test("F-17/K2: „Częściowa dostawa” 2 z 4: ruch 2 szt., punkt partial, na aucie zostają 2 szt.", async ({
+  test("F-17/K2: „Częściowa dostawa” 2 z 4: ruch 2 szt., punkt partial, zapotrzebowanie delivered, na aucie zostają 2 szt.", async ({
     page,
     dane,
   }) => {
     test.fail(true, B405);
     const odbiorca = await dane.lokalizacja("pos", "Punkt K2");
-    const d = await przygotujDostawe(dane, odbiorca);
+    const tworca = await dane.konto("pos_leader", "Lider punktu");
+    const zapotrzebowanie = await dane.zapotrzebowanie(odbiorca, tworca.id, "in_route", []);
+    const zlecenie = await dane.zlecenie("pos", odbiorca, zapotrzebowanie);
+    const d = await przygotujDostawe(dane, odbiorca, zlecenie);
     await otworzDostawe(page, d);
 
     await page.getByRole("button", { name: "Częściowa dostawa" }).click();
@@ -133,6 +136,9 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     expect(dostawy).toHaveLength(1);
     expect(dostawy[0]).toMatchObject({ from_location: d.auto.id, to_location: odbiorca.id, quantity: 2 });
     expect(await dane.stan(d.partia.id, d.auto.id)).toBe(2);
+    await expect
+      .poll(async () => (await dane.wiersz<{ status: string }>("pos_requests", zapotrzebowanie, "status")).status)
+      .toBe("delivered");
   });
 
   test("F-17/K3: „Nie dostarczono”: punkt failed, brak ruchów, stan auta bez zmian", async ({ page, dane }) => {
