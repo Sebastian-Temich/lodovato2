@@ -1,0 +1,99 @@
+# Plan: rewizja 6fcd3c6 (docs/04-plan/plan.md, ADR-013, ADR-014, ADR-015), rozpisano 2026-12-05T19:52Z (UTC)
+#
+# Cykl M5-n4-rpc-i-granty (zlecenie N4), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja ed80d5c), karty docs/00-intake/funkcje/W-16.md–W-20.md; W-21 bez karty (kryteria
+# W-21/K1..K7 w specyfikacji).
+#
+# Konwencje:
+# - ID dalej od T12 (cykl M4-n3, docs/cykle/M4-n3-polityki-zapisu/06-zadania/zadania.yaml);
+#   kamień M7 (N3 skończyło na M6).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T13 nie ma zależności.
+# - T13 jest jedynym i ostatnim zadaniem cyklu, więc zawiera dokumentację wydania N4 (plan, „Zarys
+#   zadań”). Jedno zadanie, bo W-16..W-21 zmieniają tę samą migrację i te same pliki testów
+#   (katalog.sql, rpc_pos.sql, anon.test.ts); podział dałby konflikty w katalog.sql i w grantach.
+# - Typ bug: naprawa błędów z raportu M1 (B-111, B-112, B-115..B-118, B-120, B-205..B-207, B-213).
+# - Raport zadania to docs/07-realizacja/T-NR.md z NUMEREM ISSUE nadanym przez shctl task create
+#   (wspólny licznik issue i PR), a nie T-13.md (ten plik należy do issue #13 z cyklu M1).
+# - Akceptacja planu (docs/decyzje.md 2026-12-05): ostrzeżenie db advisors
+#   authenticated_security_definer_function_executable dla funkcji z EXECUTE dla authenticated
+#   (ADR-013) przyjmowane jako znane; worker zapisuje je w raporcie i nie eskaluje.
+# - Asercje B-116 dla konta bez roli są zaostrzane do samej odmowy (W-18/K1, W-21/K1), a nie tylko
+#   zdejmowane z todo: dziś dopuszczają „odmowa albo pusty wynik”.
+# - EXPLAIN przed i po (lista sh-kat-baza pkt 8) dla zapytań zmienianych w get_pos_live_shortages i
+#   safe_dispatch_move jest w kryteriach W-16 i W-18 (uwaga z review N2/N3).
+# - Faza migracji w „Liście migracji” wydania N4: „nie dotyczy (zmiana uprawnień i funkcji, bez zmian
+#   schematu)”, spójnie z wydaniem N3 (migracja jednoetapowa, nic nie dodaje ani nie usuwa ze schematu).
+# - Doświadczenie N2/N3: e2e F-15/K3 bywa niestabilny (nie diagnozować, ponowić przebieg joba e2e);
+#   pnpm typecheck nie obejmuje tests/integracja/ ani e2e/, więc typy zmian w anon.test.ts sprawdza
+#   dopiero job integracja (vitest).
+zadania:
+  - id: T13
+    tytul: "RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4"
+    cel: >-
+      Osoba niezalogowana nie wywoła żadnej funkcji z uprawnieniami właściciela bazy, a trzy RPC
+      sprawdzają wywołującego i jego aktualną rolę: załadunek z Mroźni na auto tylko logistics, driver,
+      admin, ceo z autorem ruchu = wywołujący, sprawdzanie PIN-u pracownika i braki punktu tylko
+      kierownik tego punktu z aktualną rolą pos_leader oraz zarząd, dostępność B2B tylko po
+      zalogowaniu; ekrany wszystkich ról działają jak dziś (W-16, W-17, W-18, W-19, W-20, W-21;
+      scenariusze odbioru O-1..O-8; ADR-013, ADR-014, ADR-015, w granicy wyjątku ADR-005, zasady
+      zdejmowania oznaczeń ADR-003 i wzorca search_path = '' z ADR-007 i ADR-011). Karty:
+      docs/00-intake/funkcje/W-16.md (W-16/K1..K8), W-17.md (W-17/K1..K7), W-18.md (W-18/K1..K6),
+      W-19.md (W-19/K1..K3), W-20.md (W-20/K1..K5); W-21: docs/00-intake/specyfikacja.md, kryteria
+      W-21/K1..K7. Punkty wejścia: PostgREST POST /rest/v1/rpc/safe_dispatch_move,
+      /rest/v1/rpc/verify_employee_pin, /rest/v1/rpc/get_pos_live_shortages,
+      /rest/v1/rpc/get_b2b_availability, /rest/v1/rpc/<funkcja> dla funkcji ról i odczyt/zapis tabel z
+      29 politykami to public (sesje w pgTAP, job baza, i REST w tests/integracja/anon.test.ts, job
+      integracja); edge function POST /functions/v1/update-b2b-order (service_role); triggery zapisów i
+      rejestracji; w UI /logistics „Zamówienia”, /pos licznik i „BRAKI”, /admin „Stan POS”, /b2b
+      „Katalog” bez zmian (job e2e wszystkich paneli). Zmiany: jedna nowa migracja
+      supabase/migrations/<znacznik UTC>_n4_rpc_i_granty.sql po 20261205175255 (ADR-015 pkt 1, kolejność:
+      (a) alter policy … to authenticated dla 29 polityk {public} bez USING i WITH CHECK, (b) create or
+      replace safe_dispatch_move, verify_employee_pin, get_pos_live_shortages z tą samą sygnaturą i
+      typem wyniku, set search_path = '', kontrola auth.uid() (pusty → Not authenticated, także
+      service_role) i aktualnej roli na początku treści przed odczytem i blokadą, _created_by pomijany,
+      extensions.crypt w PIN-ie, braki w plpgsql z #variable_conflict use_column i return query bez
+      zmiany zapytania, (c) revoke execute … from public, anon i grant execute … to authenticated,
+      service_role dla 19 funkcji SECURITY DEFINER z pełnymi sygnaturami, get_b2b_availability tylko
+      granty); testy supabase/tests/rpc_safe_dispatch_move.sql, rpc_pos.sql, rpc_role.sql, rpc_b2b.sql,
+      rpc_triggery.sql (tylko dwie asercje anon funkcji triggerów i nowe asercje), rls_macierz.sql (tylko
+      oczekiwania anon i komentarze), katalog.sql; tests/integracja/anon.test.ts; karty
+      docs/00-analiza/funkcje/F-11.md, F-16.md, F-22.md, F-24.md, F-25.md („Znane problemy”, „Było → ma
+      być” z kryteriami W-16..W-20). Dokumentacja wydania N4 w formie jak N3 (wzór
+      docs/cykle/M4-n3-polityki-zapisu/wydanie/): docs/wydanie/techniczna/wydanie-N4.md (co zmieniono,
+      migracja i zgodność wstecz, granty i kontrola wywołującego, testy i wynik CI, advisors ze znanym
+      ostrzeżeniem authenticated_security_definer_function_executable, lista migracji, uruchomienie
+      lokalne i wdrożenie, rollback = nowa migracja z grant … to public, anon, alter policy … to public i
+      poprzednią treścią trzech funkcji albo revert PR przed zastosowaniem, gdzie migracja działa
+      (niestosowana w chmurze), ryzyko synchronizacji Lovable, przekazanie do eksploatacji) i
+      docs/wydanie/produktowa/N4.md (prostym językiem dla właściciela: co zamknięto, czego nie
+      zatwierdzać w Lovable, co zostaje do nowej bazy produkcyjnej i do N5..N11, limit prób PIN-u poza
+      N4). Raport zadania: docs/07-realizacja/T-NR.md, gdzie NR to numer issue tego zadania nadany
+      przez shctl task create (nie T-13.md). Design: brak, ekrany bez zmian (F-11, F-16, F-17, F-20,
+      F-22, F-24, F-25); W-20 i W-21 bez ekranu. Zadania właściciela: brak przed startem (plan
+      zaakceptowany). Uwagi z N2/N3: e2e F-15/K3 bywa niestabilny, przy jego czerwieni bez związku ze
+      zmianą ponów przebieg joba e2e (gh run rerun --failed) zamiast diagnozować; pnpm typecheck nie
+      obejmuje tests/integracja/ ani e2e/, więc zmiany w anon.test.ts sprawdza dopiero job integracja;
+      review wymaga porównania EXPLAIN przed i po dla zmienianych zapytań (lista sh-kat-baza pkt 8).
+      Poza zakresem: baza w chmurze i publikacja w Lovable, src/, e2e/, edge functions, seed,
+      zależności, istniejące migracje, sygnatury funkcji i wyrażenia polityk (gdy czerwony test pokaże,
+      że ekran albo edge function woła funkcję jako anon albo z roli, która traci dostęp, worker
+      eskaluje zamiast zmieniać), odebranie EXECUTE authenticated albo service_role, alter default
+      privileges, limit prób PIN-u i wejście do panelu sprzedaży (F-24), warunek aktualnej roli w
+      submit_pos_inventory* i politykach point_employees, delivery_points, typy ruchów i lokalizacje w
+      safe_dispatch_move oraz transakcja całego załadunku (N7), zawężenie dostępności B2B i B-114 (N10),
+      inne B-NNN (w tym B-502).
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-015), W-20/K2, W-21/K3: git diff --name-only origin/main w supabase/migrations/ to tylko jeden nowy plik *_n4_rpc_i_granty.sql ze znacznikiem późniejszym niż 20261205175255, istniejące migracje i supabase/seed.sql bez zmian; shctl db reset --projekt lodovato i job baza (supabase db reset od zera, pgTAP, db lint bez nowych błędów, błąd verify_employee_pin B-120 znika) zielone; bez nowych tabel, kolumn i funkcji, bez zmian sygnatur funkcji public, nazw i wyrażeń polityk; katalog.sql: test „EXECUTE dla PUBLIC” i „EXECUTE dla anon” oczekuje pustej listy funkcji SECURITY DEFINER w public (opis bez „luki B-111, B-115..B-118”), 19 funkcji SECURITY DEFINER ma EXECUTE dla authenticated i service_role, 29 polityk ma rolę {authenticated}, suma md5 wyrażeń USING/WITH CHECK tych 29 polityk równa sumie z origin/main, suma reszty obiektów (bez obiektów N2–N4) ta sama wartość na origin/main i po migracji, osobne sumy md5 tylko dla obiektów N4 (trzy funkcje) z komentarzem „N4, ADR-013/ADR-014”"
+      - "Podpięcie i W-16/K1..K8 (ADR-014, safe_dispatch_move): rpc_safe_dispatch_move.sql B-111 bez todo: anon, konto bez roli, pos_leader (K1), warehouse, production_manager, b2b_client (K2, nowe asercje z B-111 w nazwie) i driver z rolą usuniętą w transakcji testu (K5) dostają odmowę (42501 albo NOT_AUTHORIZED) i ruch nie powstaje; logistics, driver, admin, ceo wydają 1 szt. z Mroźni na auto i dostają id ruchu, ilość ponad stan daje „Insufficient stock” (K3); B-112 bez todo: logistics z _created_by konta admin → created_by = konto logistyki (K4); sesja service_role bez sub → „Not authenticated” i brak ruchu (K8, nowa asercja z B-112 w nazwie); anon.test.ts B-205 zwykłe test: REST bez nagłówka i z kluczem anon → 401 i 42501, ruch nie powstaje (K6); e2e F-16 i F-17 zielone bez zmian w e2e/ (K7); raport T-NR.md ma explain (analyze, buffers) zapytania odczytu stanu safe_dispatch_move przed zmianą (origin/main) i po niej, bez nowego Seq Scan na inventory_moves albo z uzasadnieniem (sh-kat-baza pkt 8)"
+      - "W-17/K1..K7 (ADR-014, verify_employee_pin): rpc_pos.sql B-115 i B-120 bez todo: anon bez EXECUTE (42501) i konto bez roli z odmową albo bez danych pracownika (K1); pos_leader punktu Rynek z poprawnym PIN-em testowym z seeda dostaje employee_id, z błędnym NULL (K2); logistics, b2b_client i kierownik innego punktu (fikstura) dostają odmowę albo NULL bez danych pracownika (K3, nowe asercje z B-115 w nazwie); admin i ceo z poprawnym PIN-em dostają employee_id (K4); kierownik Rynku z rolą pos_leader usuniętą w transakcji testu dostaje odmowę (K5, nowa asercja z B-115 w nazwie); anon.test.ts B-206 i B-213 zwykłe test: REST bez nagłówka i z kluczem anon → 401 i 42501, zalogowany lider punktu z seeda z poprawnym PIN-em → pracownik z seeda (K6); e2e F-24 zielony bez zmian (K7); PIN nie trafia do komunikatów, raportu ani dokumentacji"
+      - "W-18/K1..K6 (ADR-014, get_pos_live_shortages): rpc_pos.sql B-116 bez todo i zaostrzone: anon → 42501; konto bez roli → odmowa (P0001 NOT_AUTHORIZED albo 42501) bez alternatywy „pusty wynik”/ok:0 (K1); logistics, b2b_client i kierownik innego punktu → odmowa bez danych (K2, nowe asercje z B-116 w nazwie); kierownik Rynku, admin i ceo → wynik jak dziś (chocolate:2) i results_eq pełnego zbioru wierszy Rynku z wartościami z origin/main (K3); kierownik Rynku z rolą pos_leader usuniętą w transakcji testu → odmowa (K4, nowa asercja z B-116 w nazwie); anon.test.ts B-207 zwykłe test: 401 i 42501 bez danych (K5); e2e F-20, F-22, F-11 zielone (K6); raport T-NR.md ma explain (analyze, buffers) zapytania braków dla punktu Rynek przed zmianą (origin/main, language sql) i po niej (plpgsql, to samo zapytanie), z planem, użytymi indeksami i kosztem (sh-kat-baza pkt 8)"
+      - "W-19/K1..K3 i W-20/K1..K5 (ADR-013): rpc_b2b.sql B-117 bez todo: anon → 42501 permission denied for function get_b2b_availability (W-19/K1); konto bez roli → pusty wynik, asercja B-110 bez zmian (W-19/K2); b2b_client, admin, ceo i service_role → wynik jak przed zmianą, e2e F-25, F-07, F-10 zielone (W-19/K3); rpc_role.sql B-118 bez todo: anon → 42501 dla has_role i is_admin_or_ceo konta admin oraz is_pos_leader_for_location i is_b2b_client_for_location (nowe asercje z B-118 w nazwie) (W-20/K1); 8 ról i konto bez roli: has_role i is_admin_or_ceo dla siebie jak dziś; rls_macierz.sql: komórki 9 tożsamości zalogowanych identyczne z origin/main, anon „nie” we wszystkich komórkach bez błędu funkcji roli (W-20/K3, W-21/K4); rpc_triggery.sql (zapisy 7 ról, zmienione tylko dwie asercje anon funkcji triggerów) i rejestracja.test.ts zielone (W-20/K4); edge-update-b2b-order.test.ts i b2b-wspolbieznosc.test.ts zielone, update-b2b-order jako service_role działa jak dziś (W-20/K5)"
+      - "W-21/K1..K7 i dokumentacja: grep todo z B-111, B-112, B-115, B-116, B-117, B-118, B-120 w supabase/tests/ daje 0 wyników, a asercje z tymi numerami istnieją (K1); anon.test.ts bez test.fails dla B-205, B-206, B-207, B-213, te same oczekiwania (K2); oznaczenia innych błędów (B-114 todo, B-502 test.fail() w e2e F-23 i pozostałe N5–N11) bez zmian względem origin/main (K5); na PR zielone joby lint (bez nowych błędów), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks; raport docs/07-realizacja/T-NR.md (numer issue) ma porównanie listy db advisors z ostatnim przebiegiem joba baza na main: bez nowych ostrzeżeń poza przyjętym jako znane authenticated_security_definer_function_executable (decyzja właściciela 2026-12-05, bez eskalacji), każdy inny nowy wpis to błąd do poprawy (K6); karty F-11, F-16, F-22, F-24, F-25 mają „Było → ma być” z kryteriami W-16..W-20 (K7); docs/wydanie/techniczna/wydanie-N4.md (sekcje jak N3, w tym lista migracji z fazą „nie dotyczy (zmiana uprawnień i funkcji, bez zmian schematu)”, uruchomienie lokalne i wdrożenie, rollback, przekazanie do eksploatacji) i docs/wydanie/produktowa/N4.md istnieją bez danych osobowych i PIN-ów (adresy tylko @example.test); git diff --name-only origin/main tylko w plikach z pola pliki i raporcie zadania"
+    pliki: [supabase/migrations/, supabase/tests/rpc_safe_dispatch_move.sql, supabase/tests/rpc_pos.sql, supabase/tests/rpc_role.sql, supabase/tests/rpc_b2b.sql, supabase/tests/rpc_triggery.sql, supabase/tests/rls_macierz.sql, supabase/tests/katalog.sql, tests/integracja/anon.test.ts, docs/00-analiza/funkcje/F-11.md, docs/00-analiza/funkcje/F-16.md, docs/00-analiza/funkcje/F-22.md, docs/00-analiza/funkcje/F-24.md, docs/00-analiza/funkcje/F-25.md, docs/wydanie/techniczna/wydanie-N4.md, docs/wydanie/produktowa/N4.md]
+    testy: pnpm lint:prog && pnpm typecheck && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M7 RPC i granty
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [supabase]
+    db_migracja: true
