@@ -2,6 +2,7 @@
 
 Status: proponowana
 Data: 2026-12-04
+Pkt 6 (fikstura kont `qa-*`) i zakres zasady „bez napraw” dla zlecenia N1: zastąpione przez ADR-005.
 
 ## Kontekst
 
