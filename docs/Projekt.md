@@ -8,7 +8,7 @@ postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #37"
-ostatnia_synchronizacja: 2026-12-05T12:21:48Z
+ostatnia_synchronizacja: 2026-12-05T13:03:02Z
 ---
 
 # lodovato
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-05T12:21:48Z
 - **Etap:** Realizacja, kamień M5 Dane firmy tylko dla kont z rolą
 - **Cykl:** M3-n2-dane-dla-kont-bez-roli (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 13)
-- **Co się dzieje:** #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 (worker, od 0 min)
+- **Co się dzieje:** #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 (worker, iteracja 2, od 41 min)
 - **Następny krok:** Dokończenie #37
 - **Szacowany czas:** ok. 3 h 13 min pracy agentów (1 zadań, średnio 3 h 13 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,7 +34,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M5 Dane firmy tylko dla kont z rolą | worker | 0 | - | - | 0 min |
+| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M5 Dane firmy tylko dla kont z rolą | worker | 2 | #38 | pass | 41 min |
 
 ### Zrobione w bieżącym zleceniu (0)
 
