@@ -5,10 +5,10 @@ cykl: "M2-n1-funkcje-bez-autoryzacji"
 etap_opis: "Specyfikacja"
 postep_etapy: "1/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap specyfikacja"
-ostatnia_synchronizacja: 2026-12-05T08:08:55Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #28, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T08:10:45Z
 ---
 
 # lodovato
@@ -20,12 +20,13 @@ ostatnia_synchronizacja: 2026-12-05T08:08:55Z
 - **Etap:** Specyfikacja
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap specyfikacja w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap specyfikacja
+- **Co się dzieje:** etap specyfikacja w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #28, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Specyfikacja (PR #28, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #28`
 
 ## Zadania
 
