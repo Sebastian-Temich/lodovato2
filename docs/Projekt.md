@@ -1,13 +1,14 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Zakończony"
-postep_etapy: "4/4"
-postep_zadania: "1/1"
+cykl: "M2-n1-funkcje-bez-autoryzacji"
+etap_opis: "Specyfikacja"
+postep_etapy: "1/6"
+postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-05T08:00:10Z
+nastepny_krok: "Start etapu specyfikacja"
+ostatnia_synchronizacja: 2026-12-05T08:00:48Z
 ---
 
 # lodovato
@@ -16,26 +17,25 @@ ostatnia_synchronizacja: 2026-12-05T08:00:10Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
-- **Postęp:** Etapy 4/4 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Etap:** Specyfikacja
+- **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
+- **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
+- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu specyfikacja
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+Nic. Agenci pracują sami.
 
 ## Zadania
 
 Nic w toku.
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (0)
 
-| Zadanie | Kamień | PR |
-|---|---|---|
-| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - | #17 |
+Jeszcze nic.
 
-Wcześniejsze zlecenia (10 zadań): [Historia](historia.md).
+Wcześniejsze zlecenia (11 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
@@ -46,9 +46,8 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 ## Dokumenty
 
 - [Raport analizy](00-analiza/raport.md)
-- [Lista startowa](00-intake/lista-startowa.md)
-- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
+- Poprzednie cykle: [M1](cykle/M1/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 
 ## Zasady projektu

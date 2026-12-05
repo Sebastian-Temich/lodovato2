@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "2026-12-05 orkiestrator: M1 nie zmienia aplikacji; QA to joby CI zadań i raport #15 (docs/decyzje.md)"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---

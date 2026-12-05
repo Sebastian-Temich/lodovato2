@@ -9,6 +9,8 @@ zadań `scripts/sync-status.sh`.
 
 ## Dziennik etapów
 
+### Cykl M1
+
 - 2026-12-04 `00-analiza`: review
 - 2026-12-04 `04-plan`: in-progress
 - 2026-12-04 `04-plan`: review
@@ -21,22 +23,26 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 `wydanie`: review
 - 2026-12-05 `wydanie`: done
 
+### Cykl M2-n1-funkcje-bez-autoryzacji
+
+- 2026-12-05 cykl `M2-n1-funkcje-bez-autoryzacji`: start (zlecenie_od 2026-12-05T08:00:37Z), cykl M1 w docs/cykle/M1/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
 ## Wszystkie zadania zrobione (11)
 
-| Zadanie | Kamień | PR | Zamknięte |
-|---|---|---|---|
-| #15 Raport z testów M1 i dokumentacja wydania | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 | 2026-12-05 |
-| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 | 2026-12-04 |
-| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #24 | 2026-12-04 |
-| #12 E2E panelu admina (F-02..F-13) | M3 Testy funkcjonalne, weryfikacja kodu i raport | #23 | 2026-12-04 |
-| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M2 Testy bezpieczeństwa | #21 | 2026-12-04 |
-| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M2 Testy bezpieczeństwa | #22 | 2026-12-04 |
-| #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 | 2026-12-04 |
-| #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M1 Szkielet i uruchomienie lokalne | #19 | 2026-12-04 |
-| #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 Szkielet i uruchomienie lokalne | #18 | 2026-12-04 |
-| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - | #17 | 2026-12-04 |
-| #5 Usuń .env z repo przed upublicznieniem | - | #4 | 2026-12-04 |
+| Zadanie | Cykl | Kamień | PR | Zamknięte |
+|---|---|---|---|---|
+| #15 Raport z testów M1 i dokumentacja wydania | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 | 2026-12-05 |
+| #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 | 2026-12-04 |
+| #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #24 | 2026-12-04 |
+| #12 E2E panelu admina (F-02..F-13) | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #23 | 2026-12-04 |
+| #11 Testy integracyjne: rejestracja, wywołania anon i edge functions | M1 | M2 Testy bezpieczeństwa | #21 | 2026-12-04 |
+| #10 Testy bazy: macierz RLS, RPC i triggery (pgTAP) | M1 | M2 Testy bezpieczeństwa | #22 | 2026-12-04 |
+| #9 Weryfikacja kodu: lint, typy, zależności, znane błędy i wątki z rozmów | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #20 | 2026-12-04 |
+| #8 Baza testowa: seed syntetyczny i logowanie każdej roli (F-01) | M1 | M1 Szkielet i uruchomienie lokalne | #19 | 2026-12-04 |
+| #7 Szkielet: pnpm, lokalny Supabase, CI i Playwright | M1 | M1 Szkielet i uruchomienie lokalne | #18 | 2026-12-04 |
+| #16 Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | M1 · S | - | #17 | 2026-12-04 |
+| #5 Usuń .env z repo przed upublicznieniem | M1 · S | - | #4 | 2026-12-04 |
 <!-- historia:end -->
