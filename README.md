@@ -64,6 +64,21 @@ Testy i sprawdzenia:
 | `pnpm test:integracja` | Vitest na lokalnym Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) | CI (`integracja`) |
 | `pnpm test:e2e` | Playwright 1.61.1, chromium i webkit | CI (`e2e`) |
 
+## Środowiska
+
+Stan po M1 (`docs/04-plan/plan.md`, „Środowiska i droga na produkcję”; ADR-002).
+
+| Środowisko | Stan | Opis |
+|---|---|---|
+| LOCAL | jest | Lokalny Supabase przez `shctl db` (porty 55521–55529), Vite na 55526, `.env.local` z `shctl db status`, seed z danymi syntetycznymi. Jedyne środowisko pracy wykonawców; bez bazy w chmurze |
+| CI | jest | GitHub Actions (`.github/workflows/ci.yml`, runner ubuntu-24.04): Supabase CLI w Dockerze runnera, reset bazy od zera z seedem, pgTAP (`baza`), testy integracyjne z `functions serve` (`integracja`), Playwright (`e2e`), lint, typy, testy, build, audit. Pełne testy na PR; push na `main` uruchamia tylko smoke (`scripts/ci-zakres.sh`), pełny przebieg na `main` daje „Run workflow” |
+| PREVIEW | brak | Brak podglądu dla PR. Podgląd edytora Lovable po synchronizacji widzi tylko właściciel |
+| STAGING | brak | Brak środowiska testowego (`staging_url` pusty, brak `STAGING_DB_URL`) |
+| PROD | Lovable | Obecna aplikacja w Lovable z dotychczasową bazą Supabase Cloud, bez zmian z M1 i bez dostępu agentów. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Przeniesienie na nowy projekt Supabase Cloud i Vercel to osobne zlecenie (ADR-002) |
+
+Agenci nie publikują w Lovable, nie zmieniają ustawień projektu Lovable i nie łączą się z bazą w
+chmurze. Synchronizacja Lovable z GitHubem zostaje włączona.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
@@ -126,7 +141,7 @@ This project is built with:
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Publikację w Lovable (Share -> Publish) wykonuje wyłącznie właściciel; zobacz „Środowiska” wyżej.
 
 ## Can I connect a custom domain to my Lovable project?
 
