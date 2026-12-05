@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { hasloStartowe, usunKonta, zalozKonta } from "./fikstury/konta-qa";
+import { hasloStartowe, usunKonta, zalozKonta } from "./fikstury/konta";
 import { HASLO_SEED, klientSerwisowy, SEED, zaloguj, type Sesja } from "./fikstury/srodowisko";
 
 // F-25/K2 (issue #11, karta F-25, „Zachowanie do zachowania”): Given dostępne 3 kuwety smaku, When

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, test } from "vitest";
-import { usunKonta } from "./fikstury/konta-qa";
+import { usunKonta } from "./fikstury/konta";
 import { klientAnon, klientSerwisowy, SEED, type Sesja } from "./fikstury/srodowisko";
 
 // O-6 (issue #11, Z-05, ADR-003 pkt 1–2): obca osoba zakłada konto przez signUp na lokalnym Auth i

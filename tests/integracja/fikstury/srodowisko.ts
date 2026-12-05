@@ -39,7 +39,7 @@ export interface Sesja {
   userId: string;
 }
 
-/** Loguje e-mailem i hasłem; błąd bez adresu w komunikacie (dane kont qa-* nie trafiają do logów). */
+/** Loguje e-mailem i hasłem; błąd bez adresu w komunikacie (adresy kont nie trafiają do logów). */
 export async function zaloguj(email: string, haslo: string, opis: string): Promise<Sesja> {
   const klient = klientAnon();
   const { data, error } = await klient.auth.signInWithPassword({ email, password: haslo });
@@ -59,6 +59,7 @@ export async function czyLoguje(email: string, haslo: string): Promise<boolean> 
 export const HASLO_SEED = "seed-lokalne-haslo-testowe";
 export const SEED = {
   admin: { email: "admin@example.test", id: "a0000000-0000-4000-8000-000000000001" },
+  prezes: { email: "prezes@example.test", id: "a0000000-0000-4000-8000-000000000002" },
   magazyn: { email: "magazyn@example.test", id: "a0000000-0000-4000-8000-000000000004" },
   klientB2b: { email: "klient-b2b@example.test", id: "a0000000-0000-4000-8000-000000000008" },
   liderRynku: { email: "punkt@example.test", id: "a0000000-0000-4000-8000-000000000007" },
@@ -88,7 +89,7 @@ export interface OdpowiedzFunkcji {
 
 /**
  * Wywołuje edge function przez `supabase functions serve` (POST, JSON). Odpowiedzi nie wypisuje:
- * funkcje qa-* zwracają adresy i hasła z kodu, więc asercje idą na status, typy i liczby.
+ * asercje idą na status, typy i liczby, bez adresów kont w komunikatach.
  */
 export async function wywolajFunkcje(
   nazwa: string,

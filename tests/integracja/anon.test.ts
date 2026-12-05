@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, afterEach, beforeEach, describe, expect, it, test } from "vitest";
-import { ADRESY_QA, hasloStartowe, QA, usunKonta, usunKontaQa, zalozKonta } from "./fikstury/konta-qa";
+import { afterAll, afterEach, describe, expect, it, test } from "vitest";
+import { hasloStartowe, nowyAdres, usunKonta, znajdzKonta } from "./fikstury/konta";
 import {
   BEZ_NAGLOWKA,
   HASLO_SEED,
@@ -13,10 +13,11 @@ import {
   zaloguj,
 } from "./fikstury/srodowisko";
 
-// O-5 (issue #11, Z-05, ADR-003 pkt 2): wywołania bez logowania. Każde RPC i każda z 5 edge functions
+// O-5 (issue #11, Z-05, ADR-003 pkt 2): wywołania bez logowania. Każde RPC i każda edge function
 // dostaje żądanie z publicznym kluczem anon (jest w paczce frontendu) i bez nagłówka. Oczekiwane:
 // odmowa bez skutków. To, co dziś przechodzi bez autoryzacji, ma test.fails z B-2NN (bez napraw w M1).
-// Skutki wywołań edge functions sprawdzają szczegółowo pliki edge-*.test.ts.
+// Skutki wywołań edge functions sprawdzają szczegółowo pliki edge-*.test.ts; usunięte funkcje
+// testowe (B-209–B-212, N1, issue #31) sprawdza edge-qa-usuniete.test.ts.
 
 const serwis = klientSerwisowy();
 const anon = klientAnon();
@@ -103,34 +104,21 @@ describe("O-5: RPC bez logowania", () => {
 });
 
 describe("O-5: edge functions bez logowania", () => {
-  const bootstrapEmail = `anon-bootstrap-${randomUUID()}@example.test`;
+  const bootstrapEmail = nowyAdres("anon-bootstrap");
   const bootstrap = {
     action: "bootstrap_users",
     users: [{ email: bootstrapEmail, password: hasloStartowe(), name: "Anon Bootstrap" }],
   };
   const edycjaZamowienia = { orderId: randomUUID(), items: [] };
 
-  beforeEach(async () => {
-    await usunKontaQa();
-    await zalozKonta(Array.from(new Set([...QA.reset.cele, ...QA.sprzatanie.usun])), hasloStartowe());
-  });
-
   afterEach(async () => {
-    await usunKontaQa();
     await usunKonta([bootstrapEmail]);
-  });
-
-  it("fikstura zakłada konta qa-* z adresów w kodzie funkcji", () => {
-    expect(ADRESY_QA.length).toBeGreaterThan(0);
   });
 
   const bezNaglowka: [string, unknown][] = [
     ["admin-users (list_users)", { action: "list_users" }],
     ["admin-users (bootstrap_users)", bootstrap],
     ["update-b2b-order", edycjaZamowienia],
-    ["qa-create-driver", {}],
-    ["qa-cleanup-users", {}],
-    ["qa-reset-passwords", {}],
   ];
 
   for (const [opis, tresc] of bezNaglowka) {
@@ -151,23 +139,9 @@ describe("O-5: edge functions bez logowania", () => {
     expect(odp.status).toBe(401);
   });
 
-  test.fails("B-208: admin-users (bootstrap_users) kluczem anon: 401", async () => {
+  it("B-208: admin-users (bootstrap_users) kluczem anon: 401, konto nie powstaje", async () => {
     const odp = await wywolajFunkcje("admin-users", KLUCZ_ANON, bootstrap);
     expect(odp.status).toBe(401);
-  });
-
-  test.fails("B-209: qa-create-driver kluczem anon: 401", async () => {
-    const odp = await wywolajFunkcje("qa-create-driver", KLUCZ_ANON);
-    expect(odp.status).toBe(401);
-  });
-
-  test.fails("B-210: qa-cleanup-users kluczem anon: 401", async () => {
-    const odp = await wywolajFunkcje("qa-cleanup-users", KLUCZ_ANON);
-    expect(odp.status).toBe(401);
-  });
-
-  test.fails("B-211: qa-reset-passwords kluczem anon: 401", async () => {
-    const odp = await wywolajFunkcje("qa-reset-passwords", KLUCZ_ANON);
-    expect(odp.status).toBe(401);
+    expect((await znajdzKonta([bootstrapEmail])).size).toBe(0);
   });
 });

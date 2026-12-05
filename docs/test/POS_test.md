@@ -4,8 +4,10 @@ Niniejszy dokument prezentuje kompleksowy plan testów manualnych dla użytkowni
 
 ## Dane dostępowe do konta testowego POS
 > **Konto przeznaczone dla Lidera POS do wyegzekwowania poniższych scenariuszy.**
-- **Login (Email):** `pos@lodowato.pl`
-- **Hasło:** `Lodowato123!`
+
+Konto kierownika punktu z lokalnych danych testowych: konto z rolą `pos_leader` z `supabase/seed.sql`
+(lista kont seeda i sposób logowania w nagłówku tego pliku oraz w `README.md`, „Uruchomienie”). Testy
+wykonuje się wyłącznie na lokalnej bazie (`shctl db reset`), nie na bazie w chmurze.
 
 ---
 
