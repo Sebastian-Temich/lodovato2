@@ -64,3 +64,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | review PR #45 | Kolumna „Faza (expand/contract)” w listach migracji: N2 ma „expand”, N3 „nie dotyczy” dla migracji zmieniających tylko uprawnienia; ujednolicić regułę w szablonie wydania. | otwarta |
 | 2026-12-05 | intake N4 (PR #46) | Poza N4: warunek aktualnej roli w `submit_pos_inventory*` i politykach `point_employees`/`delivery_points` (`is_pos_leader_for_location` sprawdza tylko przypisanie); do macierzy uprawnień. | otwarta |
 | 2026-12-05 | intake N4 (PR #46) | Poza N4: limit prób PIN-u pracownika punktu; razem ze zleceniem udostępniającym panel sprzedaży F-24. | otwarta |
+| 2026-12-05 | T-49 | `katalog.sql` przy każdej zmianie wymaga sumy md5 odczytanej z nieudanej asercji pgTAP albo sondy (`diag`); jak w T-43. | otwarta |
+| 2026-12-05 | T-49 | Odmowa z kontroli roli w `safe_dispatch_move` następuje przed `for update` partii, ale po rozwiązaniu argumentów; `_type` spoza enuma dalej daje błąd typu dopiero przy INSERT (zakres N7, W-16 Z2). | otwarta |
