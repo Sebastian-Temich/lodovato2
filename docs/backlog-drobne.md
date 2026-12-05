@@ -45,3 +45,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | T-15 | `README.md`, krok 3 „Uruchomienia” mówi „seed `supabase/seed.sql` (gdy jest)”, a seed już jest (#8). | otwarta |
 | 2026-12-05 | T-15 | `plan.md` zapowiadał dla F-24 test `skip` z `B-NN`; testy F-24/K1–K2 są zielone, a PIN (B-120, B-213) ma testy pgTAP i integracyjne. | otwarta |
 | 2026-12-05 | T-15 | `e2e/logowanie/role.spec.ts` ma w nazwach testów adresy kont seeda (`@example.test`, syntetyczne); raport ich nie powtarza. | otwarta |
+| 2026-12-05 | review PR #29 | ADR-005 pkt 2: B-208 i B-214 po usunięciu bootstrap_users zmieniają się w asercję z pkt 4 (400 „Nieznana akcja”, profil i role bez zmian), a nie w dzisiejszy test przepinania profilu. Do uwzględnienia w T10. | otwarta |
+| 2026-12-05 | review PR #29 | `plan.md` O-2: oczekiwany wynik „401, 401 albo 403” doprecyzować jak w ADR-005 pkt 4 (bez nagłówka 401, anon 401, warehouse 403). Do uwzględnienia w T10. | otwarta |
