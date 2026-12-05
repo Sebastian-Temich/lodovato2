@@ -2,12 +2,12 @@
 projekt: lodovato
 tryb: M
 etap_opis: "Odbiór i wydanie"
-postep_etapy: "3/5"
+postep_etapy: "3/4"
 postep_zadania: "1/1"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-05T07:34:21Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #27, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T07:38:32Z
 ---
 
 # lodovato
@@ -17,13 +17,14 @@ ostatnia_synchronizacja: 2026-12-05T07:34:21Z
 ## Gdzie jesteśmy
 
 - **Etap:** Odbiór i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
+- **Postęp:** Etapy 3/4 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
+- **Co się dzieje:** etap odbiór i wydanie w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #27, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Odbiór i wydanie (PR #27, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #27`
 
 ## Zadania
 
