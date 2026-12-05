@@ -7,8 +7,8 @@ postep_etapy: "2/6"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-05T10:54:56Z
+nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-05T10:59:56Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-05T10:54:56Z
 - **Etap:** Plan
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Review etapu plan, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
