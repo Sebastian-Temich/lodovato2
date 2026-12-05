@@ -10,7 +10,7 @@ dowolnemu kontu, zakłada konta, przepina role) i trzy funkcje testowe `qa-*` (z
 konta i ustawiają im stałe hasła). Funkcje `qa-*` mają w kodzie adresy e-mail kont i stałe hasła, a
 dwa dokumenty w `docs/` zawierają dane logowania kont. Stan obecny opisują: karta
 `docs/00-analiza/funkcje/F-03.md`, eskalacja `docs/07-realizacja/escalations/E-001.md` i raport
-`docs/cykle/M1/wydanie/techniczna/raport-testow-M1.md` (B-605, B-208–B-214, zlecenie N1).
+`docs/cykle/M1/wydanie/techniczna/raport-testow-M1.md` (B-605, B-208–B-212 i B-214, zlecenie N1).
 Poprzedni cykl: `docs/cykle/M1/` (M1 nie zmieniał aplikacji, tylko testował; ADR-003).
 
 Rezultat: kod w repo nie ma już furtki do zmiany haseł bez logowania ani funkcji testowych z danymi
@@ -36,7 +36,7 @@ W zakresie:
 - testy uprawnień wszystkich pozostałych akcji `admin-users` (W-01);
 - usunięcie katalogów `supabase/functions/qa-create-driver`, `qa-cleanup-users`, `qa-reset-passwords`
   i danych logowania kont z dokumentacji repo (W-02);
-- przepisanie testów B-208–B-214 (i B-605, który pokrywają) z oczekiwanej porażki na zwykłe testy,
+- przepisanie testów B-208–B-212 i B-214 (i B-605, który pokrywają) z oczekiwanej porażki na zwykłe testy,
   usunięcie fikstury czytającej dane z kodu `qa-*` (W-03).
 
 Poza zakresem:
@@ -76,7 +76,7 @@ kont, aby z bieżącego kodu nie dało się ich wdrożyć ani odczytać.
 - Given dokumentacja w `docs/`, when szukamy danych logowania kont, then żaden plik nie zawiera hasła
   konta ani adresu e-mail konta z funkcji `qa-*`.
 
-### W-03: Testy B-208–B-214 jako zwykłe testy regresji (musi) (bez karty: wymaganie testowe, kryteria tutaj)
+### W-03: Testy B-208–B-212 i B-214 jako zwykłe testy regresji (musi) (bez karty: wymaganie testowe, kryteria tutaj)
 
 Jako właściciel chcę, żeby testy luk z E-001 były zwykłymi zielonymi testami, aby powrót luki
 czerwienił CI.
@@ -116,7 +116,7 @@ dokumentacji.
 | Konsekwencja | Ustalenie |
 |---|---|
 | Narzędzia testowe | Vitest integracyjny przeciw `supabase functions serve` na lokalnym Supabase (job CI `integracja`); regresja e2e F-03 (Playwright, job `e2e`) |
-| Dodatkowe punkty DoD | Brak `test.fails` z B-605, B-208–B-214; gitleaks zielony; brak danych logowania w `docs/` |
+| Dodatkowe punkty DoD | Brak `test.fails` z B-605, B-208–B-212 i B-214; gitleaks zielony; brak danych logowania w `docs/` |
 | Ograniczenia runnera | Testy integracyjne i e2e tylko w CI (sandbox); lokalnie lint, typy, testy jednostkowe |
 | Kroki ręczne właściciela | Checkpoint specyfikacji i odbiór; żadnych działań w chmurze ani Lovable |
 
