@@ -28,6 +28,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 cykl `M2-n1-funkcje-bez-autoryzacji`: start (zlecenie_od 2026-12-05T08:00:37Z), cykl M1 w docs/cykle/M1/
 - 2026-12-05 `00-intake`: in-progress
 - 2026-12-05 `00-intake`: review
+- 2026-12-05 `00-intake`: iteracja 2 (FAIL review PR #28)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
