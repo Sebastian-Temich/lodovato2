@@ -81,6 +81,10 @@ istniejących wpisów (lista polityk): SELECT i UPDATE `b2b_orders`, SELECT `b2b
 `delivery_points`. Możliwy wpis o funkcji SECURITY DEFINER `private.zamowienia_kierowcy` (schemat
 `private` nie jest wystawiony przez API, EXECUTE tylko `authenticated`). Każdy inny nowy wpis to błąd.
 
+Wynik na PR #56 (run 47583860147 wobec 47563999235): 133 → 138 wpisów, nowe są dokładnie te 5
+wpisów INSERT, opisy czterech wpisów zmienione jak wyżej, wpisu o `zamowienia_kierowcy` brak. `db lint`
+bez nowych wpisów.
+
 ## Lista migracji
 
 | Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
