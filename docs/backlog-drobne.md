@@ -57,3 +57,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | review PR #39 | `wydanie-N2.md` „Lista migracji”: faza „expand” dla migracji N2 myląca; to jednoetapowe zawężenie uprawnień, lepiej „nie dotyczy (zmiana uprawnień, bez zmian schematu)”. | otwarta |
 | 2026-12-05 | intake N3 (PR #40) | Poza N3: klient hurtowy zmienia dowolne kolumny własnego zamówienia w statusie „złożone” (polityka UPDATE `b2b_orders`); kandydat do N5. | otwarta |
 | 2026-12-05 | intake N3 (PR #40) | Poza N3: kierownik punktu zapisuje ruchy magazynowe dla cudzej lokalizacji; typy ruchów per rola do macierzy uprawnień (mapa w karcie W-09). | otwarta |
+| 2026-12-05 | review PR #41 | ADR-011: asercja obecności `pg_advisory_xact_lock` w `prosrc` to „asercja strukturalna”, nie „deterministyczny dowód serializacji”; poprawić określenie. | otwarta |
