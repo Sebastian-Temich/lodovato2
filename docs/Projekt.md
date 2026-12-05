@@ -5,10 +5,10 @@ cykl: "M3-n2-dane-dla-kont-bez-roli"
 etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/5"
 postep_zadania: "1/1"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Review etapu odbiór i wydanie, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T13:42:57Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #39, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T13:43:55Z
 ---
 
 # lodovato
@@ -21,11 +21,12 @@ ostatnia_synchronizacja: 2026-12-05T13:42:57Z
 - **Cykl:** M3-n2-dane-dla-kont-bez-roli (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md)
 - **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 13)
 - **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Review etapu odbiór i wydanie, potem Twoja akceptacja
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #39, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Odbiór i wydanie (PR #39, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #39`
 
 ## Zadania
 
