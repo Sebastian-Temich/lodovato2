@@ -8,6 +8,10 @@
 -- N2 (issue #37, ADR-007 pkt 5, 6 i 8): submit_b2b_order odmawia każdej tożsamości poza b2b_client,
 -- admin i ceo (NOT_AUTHORIZED, bez nowych wierszy zamówienia), a get_b2b_availability daje pusty
 -- wynik zalogowanemu bez roli. B-110 i B-113 są zwykłymi testami regresji (W-08).
+--
+-- N4 (issue #49, ADR-013, W-19): get_b2b_availability bez EXECUTE dla PUBLIC i anon (42501), treść bez
+-- zmian; B-117 to zwykła asercja regresji. b2b_client, admin, ceo i service_role dostają ten sam
+-- zbiór wierszy co właściciel funkcji (wynik jak przed zmianą, W-19/K3).
 begin;
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
@@ -32,9 +36,9 @@ declare
   _szczegoly text;
 begin
   begin
-    if _kto = 'anon' then
-      perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-      perform set_config('role', 'anon', true);
+    if _kto in ('anon', 'service_role') then
+      perform set_config('request.jwt.claims', json_build_object('role', _kto)::text, true);
+      perform set_config('role', _kto, true);
     else
       perform set_config('request.jwt.claims',
         json_build_object('sub', pg_temp.uid(_kto), 'role', 'authenticated')::text, true);
@@ -116,7 +120,19 @@ begin
 end
 $$;
 
-select plan(16);
+-- Pełny wynik get_b2b_availability w jednym tekście (kolejność po smaku), do porównania tożsamości.
+create function pg_temp.dostepnosc() returns text language sql immutable as $$
+  select $q$select string_agg(format('%s|%s|%s|%s|%s', flavor_id, freezer_qty, visible_qty, reserved_qty, available_qty), ';' order by flavor_id) from public.get_b2b_availability()$q$
+$$;
+create function pg_temp.dostepnosc_wlasciciela() returns text language plpgsql as $$
+declare _w text;
+begin
+  execute pg_temp.dostepnosc() into _w;
+  return 'ok:' || coalesce(_w, '<null>');
+end
+$$;
+
+select plan(21);
 
 -- Argumenty wywołania są poprawne: właściciel bazy (bez RLS) widzi smak B2B.
 select isnt(
@@ -126,10 +142,12 @@ select isnt(
 );
 
 -- submit_b2b_order
+-- N4 (ADR-013 pkt 1, W-20/K2): anon nie ma EXECUTE na submit_b2b_order, więc odmowa przychodzi przed
+-- treścią funkcji (do N4: P0001 „Not authenticated” z kontroli w treści).
 select is(
   pg_temp.wartosc('anon', pg_temp.zamowienie(1)),
-  'blad:P0001:Not authenticated',
-  'submit_b2b_order: anon nie składa zamówienia (Not authenticated)'
+  'blad:42501:permission denied for function submit_b2b_order',
+  'submit_b2b_order: anon nie składa zamówienia (brak EXECUTE, N4)'
 );
 -- B-113, W-06/K1, W-06/K2: każda tożsamość spoza {b2b_client, admin, ceo} dostaje odmowę z kontroli
 -- roli i nie zostawia wierszy zamówienia, pozycji ani rezerwacji.
@@ -166,8 +184,7 @@ select ok(
   'B-114: submit_b2b_order odmawia zamówienia ponad alokację klienta (Śmietanka 10 na tydzień)'
 );
 
--- get_b2b_availability
-select todo('B-117', 1);
+-- get_b2b_availability (W-19/K1: anon bez EXECUTE)
 select is(
   pg_temp.wartosc('anon', $q$select count(*)::text from public.get_b2b_availability()$q$),
   'blad:42501:permission denied for function get_b2b_availability',
@@ -182,6 +199,17 @@ select ok(
   pg_temp.wartosc('b2b_client', $q$select count(*)::text from public.get_b2b_availability()$q$) ~ '^ok:[1-9]',
   'get_b2b_availability: klient B2B widzi dostępność smaków B2B (F-25)'
 );
+-- W-19/K3: wynik dla b2b_client, admin, ceo i service_role taki sam jak u właściciela funkcji.
+select ok(pg_temp.dostepnosc_wlasciciela() ~ '^ok:[0-9a-f-]{36}\|',
+  'get_b2b_availability: właściciel funkcji widzi niepusty wynik (punkt odniesienia W-19/K3)');
+select is(pg_temp.wartosc('b2b_client', pg_temp.dostepnosc()), pg_temp.dostepnosc_wlasciciela(),
+  'get_b2b_availability: klient B2B dostaje pełny wynik jak przed N4 (W-19/K3)');
+select is(pg_temp.wartosc('admin', pg_temp.dostepnosc()), pg_temp.dostepnosc_wlasciciela(),
+  'get_b2b_availability: admin dostaje pełny wynik jak przed N4 (W-19/K3)');
+select is(pg_temp.wartosc('ceo', pg_temp.dostepnosc()), pg_temp.dostepnosc_wlasciciela(),
+  'get_b2b_availability: ceo dostaje pełny wynik jak przed N4 (W-19/K3)');
+select is(pg_temp.wartosc('service_role', pg_temp.dostepnosc()), pg_temp.dostepnosc_wlasciciela(),
+  'get_b2b_availability: service_role (fikstury e2e F-07, F-10) dostaje pełny wynik jak przed N4 (W-19/K3)');
 
 select * from finish();
 rollback;

@@ -15,9 +15,11 @@ import {
 
 // O-5 (issue #11, Z-05, ADR-003 pkt 2): wywołania bez logowania. Każde RPC i każda edge function
 // dostaje żądanie z publicznym kluczem anon (jest w paczce frontendu) i bez nagłówka. Oczekiwane:
-// odmowa bez skutków. To, co dziś przechodzi bez autoryzacji, ma test.fails z B-2NN (bez napraw w M1).
+// odmowa bez skutków. To, co przechodziło bez autoryzacji, miało test.fails z B-2NN (bez napraw w M1).
 // Skutki wywołań edge functions sprawdzają szczegółowo pliki edge-*.test.ts; usunięte funkcje
 // testowe (B-209–B-212, N1, issue #31) sprawdza edge-qa-usuniete.test.ts.
+// N4 (issue #49, ADR-013, ADR-014): RPC SECURITY DEFINER bez EXECUTE dla anon i z kontrolą
+// wywołującego; B-205, B-206, B-207 i B-213 są zwykłymi testami regresji z tymi samymi oczekiwaniami.
 
 const serwis = klientSerwisowy();
 const anon = klientAnon();
@@ -59,30 +61,31 @@ describe("O-5: RPC bez logowania", () => {
   });
 
   // Lokalne API przepuszcza żądanie bez apikey i Authorization jako rolę anon (CI run 47339035568:
-  // safe_dispatch_move 200), więc „bez nagłówka” to ten sam błąd co klucz anon.
-  test.fails("B-205: safe_dispatch_move bez nagłówka: API odrzuca żądanie (401), ruch nie powstaje", async () => {
+  // safe_dispatch_move 200 przed N4), więc „bez nagłówka” to ta sama ścieżka co klucz anon; po N4
+  // PostgREST zamienia 42501 dla anon na 401.
+  test("B-205: safe_dispatch_move bez nagłówka: API odrzuca żądanie (401), ruch nie powstaje", async () => {
     expect(await rpcBezNaglowka("safe_dispatch_move", ruch)).toBe(401);
     expect(await liczbaRuchowTestu()).toBe(0);
   });
 
-  test.fails("B-205: safe_dispatch_move kluczem anon kończy się odmową (42501), ruch nie powstaje", async () => {
+  test("B-205: safe_dispatch_move kluczem anon kończy się odmową (42501), ruch nie powstaje", async () => {
     const { error } = await anon.rpc("safe_dispatch_move", ruch);
     expect(error?.code).toBe("42501");
     expect(await liczbaRuchowTestu()).toBe(0);
   });
 
-  // Bez nagłówka i kluczem anon RPC wchodzi do treści funkcji i wywraca się na crypt (HTTP 404 =
-  // 42883, CI run 47339035568), a nie na braku uprawnień.
-  test.fails("B-206: verify_employee_pin bez nagłówka: API odrzuca żądanie (401)", async () => {
+  // Przed N4 bez nagłówka i kluczem anon RPC wchodziło do treści funkcji i wywracało się na crypt
+  // (HTTP 404 = 42883, CI run 47339035568, B-120), a nie na braku uprawnień.
+  test("B-206: verify_employee_pin bez nagłówka: API odrzuca żądanie (401)", async () => {
     expect(await rpcBezNaglowka("verify_employee_pin", { _location_id: SEED.punktRynek, _pin: "0000" })).toBe(401);
   });
 
-  test.fails("B-206: verify_employee_pin kluczem anon kończy się odmową (42501)", async () => {
+  test("B-206: verify_employee_pin kluczem anon kończy się odmową (42501)", async () => {
     const { error } = await anon.rpc("verify_employee_pin", { _location_id: SEED.punktRynek, _pin: "0000" });
     expect(error?.code).toBe("42501");
   });
 
-  test.fails("B-213: verify_employee_pin dla lidera punktu z poprawnym PIN-em zwraca pracownika (F-24)", async () => {
+  test("B-213: verify_employee_pin dla lidera punktu z poprawnym PIN-em zwraca pracownika (F-24)", async () => {
     const lider = await zaloguj(SEED.liderRynku.email, HASLO_SEED, "lider punktu z seeda");
     const { data, error } = await lider.klient.rpc("verify_employee_pin", {
       _location_id: SEED.punktRynek,
@@ -92,11 +95,11 @@ describe("O-5: RPC bez logowania", () => {
     expect((data as { employee_name?: string } | null)?.employee_name).toBe("Seed Sprzedawca");
   });
 
-  test.fails("B-207: get_pos_live_shortages bez nagłówka: API odrzuca żądanie (401)", async () => {
+  test("B-207: get_pos_live_shortages bez nagłówka: API odrzuca żądanie (401)", async () => {
     expect(await rpcBezNaglowka("get_pos_live_shortages", { _location_id: SEED.punktRynek })).toBe(401);
   });
 
-  test.fails("B-207: get_pos_live_shortages kluczem anon kończy się odmową (42501) bez danych", async () => {
+  test("B-207: get_pos_live_shortages kluczem anon kończy się odmową (42501) bez danych", async () => {
     const { data, error } = await anon.rpc("get_pos_live_shortages", { _location_id: SEED.punktRynek });
     expect(error?.code).toBe("42501");
     expect(data ?? []).toHaveLength(0);

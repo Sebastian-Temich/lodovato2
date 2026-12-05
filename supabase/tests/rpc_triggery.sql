@@ -71,10 +71,12 @@ $$;
 select plan(23);
 
 -- check_negative_stock / block_negative_stock
+-- N4 (issue #49, ADR-013 pkt 2, W-20): anon nie ma EXECUTE funkcji triggerów, więc wywołanie wprost
+-- kończy się 42501 przed sprawdzeniem kontekstu triggera (do N4: 0A000).
 select is(
   pg_temp.wartosc('anon', $q$select public.check_negative_stock()::text$q$),
-  'blad:0A000:trigger functions can only be called as triggers',
-  'check_negative_stock: anon nie wywoła funkcji triggera wprost'
+  'blad:42501:permission denied for function check_negative_stock',
+  'check_negative_stock: anon nie wywoła funkcji triggera wprost (bez EXECUTE, W-20)'
 );
 select ok(
   pg_temp.wartosc('anon', pg_temp.wydanie_ponad_stan())
@@ -132,8 +134,8 @@ select ok(
 -- handle_new_user
 select is(
   pg_temp.wartosc('anon', $q$select public.handle_new_user()::text$q$),
-  'blad:0A000:trigger functions can only be called as triggers',
-  'handle_new_user: anon nie wywoła funkcji triggera wprost'
+  'blad:42501:permission denied for function handle_new_user',
+  'handle_new_user: anon nie wywoła funkcji triggera wprost (bez EXECUTE, N4, W-20)'
 );
 select is(
   pg_temp.wartosc('bez_roli', $q$select public.handle_new_user()::text$q$),

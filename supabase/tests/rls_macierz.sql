@@ -23,6 +23,11 @@
 -- wartości (`set name = name`) strażnicy przepuszczają, więc komórki UPDATE odbiorców i klienta
 -- zostają „tak” (ograniczenia kolumn: B-105 i B-106 w rls_luki.sql).
 --
+-- N4 (issue #49, ADR-013 pkt 3, W-20/K3, W-21/K4): 29 polityk `to public` ma rolę `authenticated`, a
+-- funkcje ról nie mają EXECUTE dla anon. Komórki 9 tożsamości zalogowanych bez zmian; anon „nie” we
+-- wszystkich komórkach i żadna próba anon nie kończy się błędem „permission denied for function”
+-- (anon nie ma polityk tych tabel, więc funkcje ról nie są wołane).
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -400,7 +405,7 @@ begin
 end
 $$;
 
-select plan(6 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
+select plan(7 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
 
 select set_eq(
   $$select distinct tabela from macierz$$,
@@ -426,6 +431,15 @@ select is(
 );
 
 select * from pg_temp.sprawdz_macierz();
+
+-- N4 (W-20/K3, W-21/K4): odmowa anon pochodzi z braku polityki, nie z błędu funkcji roli w polityce.
+select set_eq(
+  $$select m.tabela || ' ' || m.operacja || ': ' || pg_temp.proba('anon', m.zapytanie, m.operacja = 'SELECT')
+    from macierz m
+    where pg_temp.proba('anon', m.zapytanie, m.operacja = 'SELECT') like 'blad:42501:permission denied for function%'$$,
+  array[]::text[],
+  'N4: anon w żadnej komórce macierzy nie dostaje błędu „permission denied for function” (W-21/K4)'
+);
 
 -- N3 (ADR-010 pkt 5, W-14): zarząd zapisuje raporty punktu dla dowolnego punktu.
 select is(

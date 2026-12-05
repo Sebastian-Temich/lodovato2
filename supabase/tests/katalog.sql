@@ -5,9 +5,6 @@
 -- USING/WITH CHECK), funkcji (definicja, SECURITY DEFINER, proconfig) albo grantów czerwieni go:
 -- zmiana musi przyjść razem z aktualizacją tego pliku i testów macierzy (rls_*.sql, rpc_*.sql).
 -- Sumy md5 liczone z pg_policies i pg_get_functiondef po `shctl db reset` (2026-12-04).
--- Granty EXECUTE dla PUBLIC i anon na funkcjach SECURITY DEFINER to luki B-111, B-115..B-118
--- (docs/07-realizacja/T-10.md); tu są zapisane jako stan obecny, oczekiwane zachowanie opisują
--- todo w rpc_*.sql.
 --
 -- N2 (issue #37, ADR-007): listy polityk, funkcji public i grantów bez zmian; sumy md5 rozdzielone na
 -- obiekty spoza N2 (wartość jak przed migracją) i 13 polityk oraz 2 funkcje zmienione w N2.
@@ -17,8 +14,16 @@
 -- search_path check_negative_stock; sumy „reszty” liczone bez obiektów N2 i N3 mają tę samą wartość
 -- przed migracją N3 i po niej; obiekty N3 (3 polityki, check_negative_stock, 2 funkcje private i 2
 -- triggery) mają osobne sumy z komentarzem „N3, ADR-010/ADR-011”.
+--
+-- N4 (issue #49, ADR-015 pkt 3): 29 polityk zmienia rolę z {public} na {authenticated} (nazwy,
+-- operacje, wyrażenia i liczba polityk bez zmian); trzy RPC (safe_dispatch_move, verify_employee_pin,
+-- get_pos_live_shortages) mają pusty search_path; 19 funkcji SECURITY DEFINER w public nie ma EXECUTE
+-- dla PUBLIC ani anon, a ma dla authenticated i service_role. Sumy „reszty” liczone bez obiektów N2, N3
+-- i N4 mają tę samą wartość na origin/main i po migracji N4; obiekty N4 mają osobne sumy z komentarzem
+-- „N4, ADR-013/ADR-014”. Trzy polityki wspólne z N2/N3 („Clients create orders”, „POS leader manages
+-- own reports”, „POS leader manages shortage reports”) są liczone w asercji N4.
 begin;
-select plan(18);
+select plan(22);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -46,21 +51,21 @@ select set_eq(
     ('alerts', 'Admins can manage alerts', 'INSERT', '{authenticated}'),
     ('alerts', 'Admins can update alerts', 'UPDATE', '{authenticated}'),
     ('alerts', 'Staff can read alerts', 'SELECT', '{authenticated}'),
-    ('b2b_allocations', 'Admins delete allocations', 'DELETE', '{public}'),
-    ('b2b_allocations', 'Admins manage allocations', 'INSERT', '{public}'),
-    ('b2b_allocations', 'Admins update allocations', 'UPDATE', '{public}'),
-    ('b2b_allocations', 'Clients read own allocations', 'SELECT', '{public}'),
-    ('b2b_order_items', 'Admins manage order items', 'ALL', '{public}'),
+    ('b2b_allocations', 'Admins delete allocations', 'DELETE', '{authenticated}'),
+    ('b2b_allocations', 'Admins manage allocations', 'INSERT', '{authenticated}'),
+    ('b2b_allocations', 'Admins update allocations', 'UPDATE', '{authenticated}'),
+    ('b2b_allocations', 'Clients read own allocations', 'SELECT', '{authenticated}'),
+    ('b2b_order_items', 'Admins manage order items', 'ALL', '{authenticated}'),
     ('b2b_order_items', 'Clients view own order items', 'SELECT', '{authenticated}'),
-    ('b2b_order_items', 'Warehouse can view order items', 'SELECT', '{public}'),
-    ('b2b_orders', 'Admins delete orders', 'DELETE', '{public}'),
-    ('b2b_orders', 'Admins manage all orders', 'UPDATE', '{public}'),
-    ('b2b_orders', 'Admins view all orders', 'SELECT', '{public}'),
-    ('b2b_orders', 'Clients create orders', 'INSERT', '{public}'),
+    ('b2b_order_items', 'Warehouse can view order items', 'SELECT', '{authenticated}'),
+    ('b2b_orders', 'Admins delete orders', 'DELETE', '{authenticated}'),
+    ('b2b_orders', 'Admins manage all orders', 'UPDATE', '{authenticated}'),
+    ('b2b_orders', 'Admins view all orders', 'SELECT', '{authenticated}'),
+    ('b2b_orders', 'Clients create orders', 'INSERT', '{authenticated}'),
     ('b2b_orders', 'Clients update submitted orders', 'UPDATE', '{authenticated}'),
-    ('b2b_orders', 'Clients view own orders', 'SELECT', '{public}'),
+    ('b2b_orders', 'Clients view own orders', 'SELECT', '{authenticated}'),
     ('b2b_orders', 'Warehouse can update order status', 'UPDATE', '{authenticated}'),
-    ('b2b_orders', 'Warehouse can view orders', 'SELECT', '{public}'),
+    ('b2b_orders', 'Warehouse can view orders', 'SELECT', '{authenticated}'),
     ('b2b_reservations', 'Admins manage reservations', 'ALL', '{authenticated}'),
     ('b2b_reservations', 'Clients update own reservations', 'UPDATE', '{authenticated}'),
     ('b2b_reservations', 'Clients view own reservations', 'SELECT', '{authenticated}'),
@@ -69,12 +74,12 @@ select set_eq(
     ('delivery_items', 'POS/B2B can read delivery items', 'SELECT', '{authenticated}'),
     ('delivery_items', 'Read delivery items', 'SELECT', '{authenticated}'),
     ('delivery_points', 'Admins can delete deliveries', 'DELETE', '{authenticated}'),
-    ('delivery_points', 'Admins can view all deliveries', 'SELECT', '{public}'),
+    ('delivery_points', 'Admins can view all deliveries', 'SELECT', '{authenticated}'),
     ('delivery_points', 'Admins/Warehouse can manage deliveries', 'INSERT', '{authenticated}'),
     ('delivery_points', 'B2B client can confirm delivery receipt', 'UPDATE', '{authenticated}'),
     ('delivery_points', 'B2B client can view location deliveries', 'SELECT', '{authenticated}'),
-    ('delivery_points', 'Drivers can update own deliveries', 'UPDATE', '{public}'),
-    ('delivery_points', 'Drivers can view own deliveries', 'SELECT', '{public}'),
+    ('delivery_points', 'Drivers can update own deliveries', 'UPDATE', '{authenticated}'),
+    ('delivery_points', 'Drivers can view own deliveries', 'SELECT', '{authenticated}'),
     ('delivery_points', 'POS leader can confirm delivery receipt', 'UPDATE', '{authenticated}'),
     ('delivery_points', 'POS leader can view location deliveries', 'SELECT', '{authenticated}'),
     ('dry_products', 'Admin can manage dry products', 'ALL', '{authenticated}'),
@@ -92,7 +97,7 @@ select set_eq(
     ('flavors', 'Production can add flavors', 'INSERT', '{authenticated}'),
     ('ice_classics', 'Admin can manage ice_classics', 'ALL', '{authenticated}'),
     ('ice_classics', 'Authenticated can read ice_classics', 'SELECT', '{authenticated}'),
-    ('inventory_moves', 'Only admins can delete moves', 'DELETE', '{public}'),
+    ('inventory_moves', 'Only admins can delete moves', 'DELETE', '{authenticated}'),
     ('inventory_moves', 'Operational roles can insert moves', 'INSERT', '{authenticated}'),
     ('inventory_moves', 'Operational roles can read moves', 'SELECT', '{authenticated}'),
     ('inventory_moves', 'Production can update own production moves', 'UPDATE', '{authenticated}'),
@@ -101,13 +106,13 @@ select set_eq(
     ('location_stocks', 'Warehouse/Admin can manage stocks', 'INSERT', '{authenticated}'),
     ('location_stocks', 'Warehouse/Admin can update stocks', 'UPDATE', '{authenticated}'),
     ('point_employees', 'Admins and POS leaders can read point employees', 'SELECT', '{authenticated}'),
-    ('point_employees', 'Admins delete point employees', 'DELETE', '{public}'),
-    ('point_employees', 'Admins manage point employees', 'INSERT', '{public}'),
-    ('point_employees', 'Admins update point employees', 'UPDATE', '{public}'),
+    ('point_employees', 'Admins delete point employees', 'DELETE', '{authenticated}'),
+    ('point_employees', 'Admins manage point employees', 'INSERT', '{authenticated}'),
+    ('point_employees', 'Admins update point employees', 'UPDATE', '{authenticated}'),
     ('pos_classic_optimal_levels', 'Admin can manage pos_classic_optimal_levels', 'ALL', '{authenticated}'),
     ('pos_classic_optimal_levels', 'Authenticated can read pos_classic_optimal_levels', 'SELECT', '{authenticated}'),
-    ('pos_daily_reports', 'Admins view all reports', 'SELECT', '{public}'),
-    ('pos_daily_reports', 'POS leader manages own reports', 'ALL', '{public}'),
+    ('pos_daily_reports', 'Admins view all reports', 'SELECT', '{authenticated}'),
+    ('pos_daily_reports', 'POS leader manages own reports', 'ALL', '{authenticated}'),
     ('pos_dry_optimal_levels', 'Admin can manage pos_dry_optimal_levels', 'ALL', '{authenticated}'),
     ('pos_dry_optimal_levels', 'Authenticated can read pos_dry_optimal_levels', 'SELECT', '{authenticated}'),
     ('pos_ice_optimal_levels', 'Admin can manage pos_ice_optimal_levels', 'ALL', '{authenticated}'),
@@ -136,8 +141,8 @@ select set_eq(
     ('pos_requests', 'Admin/CEO/Logistics can view all requests', 'SELECT', '{authenticated}'),
     ('pos_requests', 'POS leader can create own requests', 'INSERT', '{authenticated}'),
     ('pos_requests', 'POS leader can view own location requests', 'SELECT', '{authenticated}'),
-    ('pos_shortage_reports', 'Admins view all shortage reports', 'SELECT', '{public}'),
-    ('pos_shortage_reports', 'POS leader manages shortage reports', 'ALL', '{public}'),
+    ('pos_shortage_reports', 'Admins view all shortage reports', 'SELECT', '{authenticated}'),
+    ('pos_shortage_reports', 'POS leader manages shortage reports', 'ALL', '{authenticated}'),
     ('pos_shortage_results', 'Admin/Logistics can view all shortage results', 'SELECT', '{authenticated}'),
     ('pos_shortage_results', 'POS leader can create shortage results', 'INSERT', '{authenticated}'),
     ('pos_shortage_results', 'POS leader can view own shortage results', 'SELECT', '{authenticated}'),
@@ -145,11 +150,11 @@ select set_eq(
     ('production_batches', 'Authenticated can read batches', 'SELECT', '{authenticated}'),
     ('production_batches', 'Production/Admin can create batches', 'INSERT', '{authenticated}'),
     ('production_batches', 'Production/Warehouse/Admin can update batches', 'UPDATE', '{authenticated}'),
-    ('profiles', 'Admins can manage all profiles', 'ALL', '{public}'),
-    ('profiles', 'Admins can view all profiles', 'SELECT', '{public}'),
+    ('profiles', 'Admins can manage all profiles', 'ALL', '{authenticated}'),
+    ('profiles', 'Admins can view all profiles', 'SELECT', '{authenticated}'),
     ('profiles', 'Operational roles can view profiles', 'SELECT', '{authenticated}'),
-    ('profiles', 'Users can update own profile', 'UPDATE', '{public}'),
-    ('profiles', 'Users can view own profile', 'SELECT', '{public}'),
+    ('profiles', 'Users can update own profile', 'UPDATE', '{authenticated}'),
+    ('profiles', 'Users can view own profile', 'SELECT', '{authenticated}'),
     ('transfer_order_items', 'Admins can delete transfer items', 'DELETE', '{authenticated}'),
     ('transfer_order_items', 'Authenticated can read transfer items', 'SELECT', '{authenticated}'),
     ('transfer_order_items', 'Warehouse/Admin can create transfer items', 'INSERT', '{authenticated}'),
@@ -157,9 +162,9 @@ select set_eq(
     ('transfer_orders', 'Authenticated can read transfers', 'SELECT', '{authenticated}'),
     ('transfer_orders', 'Warehouse/Admin can create transfers', 'INSERT', '{authenticated}'),
     ('transfer_orders', 'Warehouse/Admin can update transfers', 'UPDATE', '{authenticated}'),
-    ('user_roles', 'Admins can manage all roles', 'ALL', '{public}'),
-    ('user_roles', 'Users can view own role', 'SELECT', '{public}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”'
+    ('user_roles', 'Admins can manage all roles', 'ALL', '{authenticated}'),
+    ('user_roles', 'Users can view own role', 'SELECT', '{authenticated}')$$,
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -189,45 +194,94 @@ insert into polityki_n3 values
   ('b2b_order_items', 'Clients create order items', true),
   ('b2b_reservations', 'Clients create reservations', true);
 
--- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2 i
--- N3. Wartość taka sama na origin/main (przed migracją N3) i po niej: pozostałe polityki bez zmian.
--- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; N3 wyłącza też swoje 5 nazw.)
+-- N4, ADR-013/ADR-014 (ADR-013 pkt 3): 29 polityk, które do N4 miały rolę {public}; `alter policy … to
+-- authenticated` bez USING i WITH CHECK.
+create temp table polityki_n4 (tablename text, policyname text);
+insert into polityki_n4 values
+  ('b2b_allocations', 'Admins delete allocations'),
+  ('b2b_allocations', 'Admins manage allocations'),
+  ('b2b_allocations', 'Admins update allocations'),
+  ('b2b_allocations', 'Clients read own allocations'),
+  ('b2b_order_items', 'Admins manage order items'),
+  ('b2b_order_items', 'Warehouse can view order items'),
+  ('b2b_orders', 'Admins delete orders'),
+  ('b2b_orders', 'Admins manage all orders'),
+  ('b2b_orders', 'Admins view all orders'),
+  ('b2b_orders', 'Clients create orders'),
+  ('b2b_orders', 'Clients view own orders'),
+  ('b2b_orders', 'Warehouse can view orders'),
+  ('delivery_points', 'Admins can view all deliveries'),
+  ('delivery_points', 'Drivers can update own deliveries'),
+  ('delivery_points', 'Drivers can view own deliveries'),
+  ('inventory_moves', 'Only admins can delete moves'),
+  ('point_employees', 'Admins delete point employees'),
+  ('point_employees', 'Admins manage point employees'),
+  ('point_employees', 'Admins update point employees'),
+  ('pos_daily_reports', 'Admins view all reports'),
+  ('pos_daily_reports', 'POS leader manages own reports'),
+  ('pos_shortage_reports', 'Admins view all shortage reports'),
+  ('pos_shortage_reports', 'POS leader manages shortage reports'),
+  ('profiles', 'Admins can manage all profiles'),
+  ('profiles', 'Admins can view all profiles'),
+  ('profiles', 'Users can update own profile'),
+  ('profiles', 'Users can view own profile'),
+  ('user_roles', 'Admins can manage all roles'),
+  ('user_roles', 'Users can view own role');
+
+-- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2, N3
+-- i N4. Wartość taka sama na origin/main (przed migracją N4) i po niej: pozostałe polityki bez zmian.
+-- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; do N3 suma bez N2 i N3:
+-- d89f76d49fcfa3cbb9b0faf739242c7e; N4 wyłącza też swoje 29 nazw.)
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
    from pg_policies p where schemaname = 'public'
      and not exists (select 1 from polityki_n2 n where n.tablename = p.tablename and n.policyname = p.policyname)
-     and not exists (select 1 from polityki_n3 n where n.tablename = p.tablename and n.policyname = p.policyname)),
-  'd89f76d49fcfa3cbb9b0faf739242c7e',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2 i N3 bez zmian (md5)'
+     and not exists (select 1 from polityki_n3 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     and not exists (select 1 from polityki_n4 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+  'b78c8ae2b186f6f1f3b2c37dcf9abff8',
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2, N3 i N4 bez zmian (md5)'
 );
 
--- N3, ADR-010/ADR-011: nowa treść 3 polityk zmienionych w N3 (md5 z operacji, ról, USING i WITH CHECK).
+-- N4, ADR-013/ADR-014: 29 polityk ma rolę {authenticated}, a suma md5 z tabeli, nazwy, operacji, USING
+-- i WITH CHECK (bez ról) jest równa sumie policzonej na origin/main przed migracją N4 (wyrażenia bez
+-- zmian bit w bit).
+select is(
+  (select array[count(*)::text,
+     count(*) filter (where p.roles = '{authenticated}')::text,
+     md5(string_agg(format('%s|%s|%s|%s|%s', p.tablename, p.policyname, p.cmd,
+       coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
+   from pg_policies p join polityki_n4 n on n.tablename = p.tablename and n.policyname = p.policyname
+   where p.schemaname = 'public'),
+  array['29', '29', 'c16b5a264f736e79d823aa21f79cd61a'],
+  'N4, ADR-013/ADR-014: 29 polityk z rolą {authenticated} i wyrażeniami bez zmian (md5 jak na origin/main)'
+);
+
+-- N3, ADR-010/ADR-011: nowa treść polityk zmienionych w N3 (md5 z operacji, ról, USING i WITH CHECK).
+-- Dwie polityki raportów punktu są też w N4 (rola), więc liczy je asercja N4.
 select set_eq(
   $$select p.tablename::text, p.policyname::text, md5(format('%s|%s|%s|%s', cmd, roles::text,
         coalesce(qual, '-'), coalesce(with_check, '-')))
     from pg_policies p join polityki_n3 n on n.tablename = p.tablename and n.policyname = p.policyname
-    where p.schemaname = 'public'$$,
+    where p.schemaname = 'public'
+      and not exists (select 1 from polityki_n4 n4 where n4.tablename = p.tablename and n4.policyname = p.policyname)$$,
   $$values
     -- N3, ADR-010/ADR-011 pkt 1: INSERT ruchów bez b2b_client.
-    ('inventory_moves', 'Operational roles can insert moves', '1f8c6415b08076ec12aa2043642b6bf6'),
-    -- N3, ADR-010/ADR-011 pkt 5: zapis raportów punktu tylko kierownik punktu z rolą albo zarząd.
-    ('pos_daily_reports', 'POS leader manages own reports', '7d79256056d52ecec66b9e5e237aa109'),
-    ('pos_shortage_reports', 'POS leader manages shortage reports', '7d79256056d52ecec66b9e5e237aa109')$$,
-  'pg_policies: treść 3 polityk zmienionych w N3 (ADR-010/ADR-011, md5)'
+    ('inventory_moves', 'Operational roles can insert moves', '1f8c6415b08076ec12aa2043642b6bf6')$$,
+  'pg_policies: treść polityki zmienionej w N3 spoza N4 (ADR-010/ADR-011, md5)'
 );
 
--- N2, ADR-007: nowa treść 13 polityk (md5 z operacji, ról, USING i WITH CHECK każdej polityki).
+-- N2, ADR-007: nowa treść polityk N2 (md5 z operacji, ról, USING i WITH CHECK każdej polityki).
+-- „Clients create orders” jest też w N4 (rola), więc liczy ją asercja N4.
 select set_eq(
   $$select p.tablename::text, p.policyname::text, md5(format('%s|%s|%s|%s', cmd, roles::text,
         coalesce(qual, '-'), coalesce(with_check, '-')))
     from pg_policies p join polityki_n2 n on n.tablename = p.tablename and n.policyname = p.policyname
-    where p.schemaname = 'public'$$,
+    where p.schemaname = 'public'
+      and not exists (select 1 from polityki_n4 n4 where n4.tablename = p.tablename and n4.policyname = p.policyname)$$,
   $$values
     -- N2, ADR-007 pkt 3: odczyt alertów tylko admin i ceo.
     ('alerts', 'Staff can read alerts', '4c99f70bd3ce889056beaba557542e6d'),
-    -- N2, ADR-007 pkt 4: INSERT zamówienia tylko b2b_client, admin i ceo.
-    ('b2b_orders', 'Clients create orders', '098e8cbb63c9374e4da6e1136fef1ef6'),
     -- N2, ADR-007 pkt 2: odczyt 11 tabel z W-04 tylko konto z rolą ((select private.has_any_role())).
     ('dry_products', 'Authenticated can read dry products', '9b6ccd9698389090314fdfeef1e00161'),
     ('flavors', 'Authenticated can read flavors', '9b6ccd9698389090314fdfeef1e00161'),
@@ -240,7 +294,7 @@ select set_eq(
     ('production_batches', 'Authenticated can read batches', '9b6ccd9698389090314fdfeef1e00161'),
     ('transfer_order_items', 'Authenticated can read transfer items', '9b6ccd9698389090314fdfeef1e00161'),
     ('transfer_orders', 'Authenticated can read transfers', '9b6ccd9698389090314fdfeef1e00161')$$,
-  'pg_policies: treść 13 polityk zmienionych w N2 (ADR-007, md5)'
+  'pg_policies: treść 12 polityk zmienionych w N2 spoza N4 (ADR-007, md5)'
 );
 
 -- Funkcje public: SECURITY DEFINER (prosecdef) i proconfig (search_path).
@@ -254,14 +308,15 @@ select set_eq(
     ('check_negative_stock', '', true, '{"search_path=\"\""}'),
     ('deactivate_reservations_on_order_status', '', true, '{search_path=public}'),
     ('get_b2b_availability', '', true, '{search_path=public}'),
-    ('get_pos_live_shortages', '_location_id uuid', true, '{search_path=public}'),
+    -- N4, ADR-014 pkt 1: trzy RPC z pustym search_path.
+    ('get_pos_live_shortages', '_location_id uuid', true, '{"search_path=\"\""}'),
     ('guard_archive_columns', '', true, '{search_path=public}'),
     ('handle_new_user', '', true, '{search_path=public}'),
     ('has_role', '_user_id uuid, _role app_role', true, '{search_path=public}'),
     ('is_admin_or_ceo', '_user_id uuid', true, '{search_path=public}'),
     ('is_b2b_client_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
     ('is_pos_leader_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
-    ('safe_dispatch_move', '_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid', true, '{search_path=public}'),
+    ('safe_dispatch_move', '_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid', true, '{"search_path=\"\""}'),
     ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{search_path=public}'),
     ('submit_pos_inventory', '_location_id uuid, _ice_items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
     ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
@@ -269,19 +324,36 @@ select set_eq(
     ('to_date_immutable', 'ts timestamp with time zone', false, '{search_path=public}'),
     ('update_updated_at_column', '', false, '{search_path=public}'),
     ('validate_production_move_to_warehouse', '', true, '{search_path=public}'),
-    ('verify_employee_pin', '_location_id uuid, _pin text', true, '{search_path=public}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: tylko check_negative_stock)'
+    ('verify_employee_pin', '_location_id uuid, _pin text', true, '{"search_path=\"\""}')$$,
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
--- zmienionych w N2 i check_negative_stock (N3). Wartość taka sama na origin/main (przed migracją N3)
--- i po niej. (Do N2 suma bez funkcji N2: 9b4d51d8e2f9931d2a161994b74b0618.)
+-- zmienionych w N2, check_negative_stock (N3) i trzech RPC N4. Wartość taka sama na origin/main (przed
+-- migracją N4) i po niej (granty nie wchodzą do pg_get_functiondef). (Do N2 suma bez funkcji N2:
+-- 9b4d51d8e2f9931d2a161994b74b0618; do N3 suma bez N2 i N3: ac73f772b7267ebfd5f77cccf5de1309.)
 select is(
   (select md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
    from pg_proc p where p.pronamespace = 'public'::regnamespace
-     and p.proname not in ('submit_b2b_order', 'get_b2b_availability', 'check_negative_stock')),
-  'ac73f772b7267ebfd5f77cccf5de1309',
-  'pg_proc: definicje funkcji public spoza N2 i N3 bez zmian (md5)'
+     and p.proname not in ('submit_b2b_order', 'get_b2b_availability', 'check_negative_stock',
+                           'safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages')),
+  '865ef2b3faa5b344d8c9176d28db04cf',
+  'pg_proc: definicje funkcji public spoza N2, N3 i N4 bez zmian (md5)'
+);
+
+-- N4, ADR-013/ADR-014: nowa treść trzech RPC (md5 pg_get_functiondef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages')$$,
+  $$values
+    -- N4, ADR-014 pkt 4: kontrola wywołującego, plpgsql z return query.
+    ('get_pos_live_shortages', '0ec68c1530fba8b190d361dd9af1ef20'),
+    -- N4, ADR-014 pkt 2: kontrola wywołującego, created_by = auth.uid().
+    ('safe_dispatch_move', 'b7507d60cf1b01a6e3d3b30b1a267945'),
+    -- N4, ADR-014 pkt 3: kontrola wywołującego, extensions.crypt.
+    ('verify_employee_pin', '4c47f3ded172bd49abf8a85bdfe1a348')$$,
+  'N4, ADR-013/ADR-014: definicje safe_dispatch_move, verify_employee_pin i get_pos_live_shortages (md5)'
 );
 
 -- N3, ADR-011: nowa treść check_negative_stock (md5 pg_get_functiondef).
@@ -359,42 +431,45 @@ select is(
   'private.has_any_role(): EXECUTE i USAGE schematu tylko authenticated (bez PUBLIC i anon)'
 );
 
--- Granty EXECUTE: dziś każda funkcja public jest wykonywalna przez PUBLIC i anon (bez REVOKE).
+-- Granty EXECUTE (N4, ADR-013 pkt 1, W-20/K2): jedynymi funkcjami public z EXECUTE dla PUBLIC i anon są
+-- dwie funkcje SECURITY INVOKER (poza zakresem N4).
 select set_eq(
   $$select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
     from pg_proc p where p.pronamespace = 'public'::regnamespace
       and exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
                   where a.grantee = 0 and a.privilege_type = 'EXECUTE')$$,
-  $$select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
-    from pg_proc p where p.pronamespace = 'public'::regnamespace$$,
-  'EXECUTE dla PUBLIC: wszystkie 21 funkcji public (stan obecny, luki B-111, B-115..B-118)'
+  $$values
+    ('to_date_immutable(ts timestamp with time zone)'),
+    ('update_updated_at_column()')$$,
+  'EXECUTE dla PUBLIC: tylko dwie funkcje SECURITY INVOKER (N4)'
 );
 select set_eq(
   $$select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
     from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'EXECUTE')$$,
   $$values
-    ('adjust_freezer_inventory_bulk(_items jsonb, _reason text, _force boolean)'),
-    ('adjust_freezer_stock(_flavor_id uuid, _batch_type text, _mode text, _value integer, _reason text, _force boolean)'),
-    ('check_negative_stock()'),
-    ('deactivate_reservations_on_order_status()'),
-    ('get_b2b_availability()'),
-    ('get_pos_live_shortages(_location_id uuid)'),
-    ('guard_archive_columns()'),
-    ('handle_new_user()'),
-    ('has_role(_user_id uuid, _role app_role)'),
-    ('is_admin_or_ceo(_user_id uuid)'),
-    ('is_b2b_client_for_location(_user_id uuid, _location_id uuid)'),
-    ('is_pos_leader_for_location(_user_id uuid, _location_id uuid)'),
-    ('safe_dispatch_move(_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid)'),
-    ('submit_b2b_order(_items jsonb, _notes text, _delivery_date date, _client_request_id uuid)'),
-    ('submit_pos_inventory(_location_id uuid, _ice_items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid)'),
-    ('submit_pos_inventory_v2(_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid)'),
-    ('submit_pos_inventory_v2(_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer)'),
     ('to_date_immutable(ts timestamp with time zone)'),
-    ('update_updated_at_column()'),
-    ('validate_production_move_to_warehouse()'),
-    ('verify_employee_pin(_location_id uuid, _pin text)')$$,
-  'EXECUTE dla anon: lista funkcji public bez zmian'
+    ('update_updated_at_column()')$$,
+  'EXECUTE dla anon: tylko dwie funkcje SECURITY INVOKER (N4)'
+);
+-- N4, ADR-013/ADR-014: żadna funkcja SECURITY DEFINER w public nie ma EXECUTE dla PUBLIC ani anon.
+select set_eq(
+  $$select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
+    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef
+      and (has_function_privilege('anon', p.oid, 'EXECUTE')
+           or exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                      where a.grantee = 0 and a.privilege_type = 'EXECUTE'))$$,
+  array[]::text[],
+  'N4, ADR-013/ADR-014: funkcje SECURITY DEFINER w public bez EXECUTE dla PUBLIC i anon (W-20/K2)'
+);
+-- N4, ADR-013/ADR-014: wszystkie 19 funkcji SECURITY DEFINER w public ma EXECUTE dla authenticated i
+-- service_role.
+select is(
+  (select array[count(*)::int,
+     count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
+                        and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
+   from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
+  array[19, 19],
+  'N4, ADR-013/ADR-014: 19 funkcji SECURITY DEFINER z EXECUTE dla authenticated i service_role'
 );
 
 select * from finish();
