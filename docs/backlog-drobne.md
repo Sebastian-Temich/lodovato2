@@ -66,3 +66,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | intake N4 (PR #46) | Poza N4: limit prób PIN-u pracownika punktu; razem ze zleceniem udostępniającym panel sprzedaży F-24. | otwarta |
 | 2026-12-05 | T-49 | `katalog.sql` przy każdej zmianie wymaga sumy md5 odczytanej z nieudanej asercji pgTAP albo sondy (`diag`); jak w T-43. | otwarta |
 | 2026-12-05 | T-49 | Odmowa z kontroli roli w `safe_dispatch_move` następuje przed `for update` partii, ale po rozwiązaniu argumentów; `_type` spoza enuma dalej daje błąd typu dopiero przy INSERT (zakres N7, W-16 Z2). | otwarta |
+| 2026-12-06 | intake N5 (PR #52) | Poza N5: magazyn (`warehouse`) zmienia dowolne kolumny każdego zamówienia B2B (polityka UPDATE `b2b_orders`); do macierzy uprawnień. | otwarta |
+| 2026-12-06 | review PR #52 | Specyfikacja N5: drugie kryterium W-22 bez wyjątku dla kierowcy i jego punktu trasy; W-24 przypadek brzegowy: lista kierowców (`useDriversWithTrucks`) pokazuje liderów aut bez roli driver/logistics, przypisanie dostanie odmowę. Uwzględnić w planie. | otwarta |
