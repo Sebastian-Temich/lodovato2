@@ -77,6 +77,7 @@ zadań `scripts/sync-status.sh`.
 ### Cykl M5-n4-rpc-i-granty
 
 - 2026-12-05 cykl `M5-n4-rpc-i-granty`: start (zlecenie_od 2026-12-05T19:01:18Z), cykl M4-n3-polityki-zapisu w docs/cykle/M4-n3-polityki-zapisu/
+- 2026-12-05 `00-intake`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
