@@ -83,7 +83,11 @@ Porównanie `supabase db advisors --local` z ostatnim przebiegiem joba `baza` na
 `docs/07-realizacja/T-49.md`. Znane ostrzeżenie przyjęte decyzją właściciela 2026-12-05 (bez
 eskalacji): `authenticated_security_definer_function_executable`, czyli funkcje SECURITY DEFINER w
 `public` wykonywalne przez `authenticated`. To skutek ADR-013: funkcje ról są wołane w politykach z
-uprawnieniami zalogowanego, a trzy RPC sprawdzają wywołującego w treści.
+uprawnieniami zalogowanego, a trzy RPC sprawdzają wywołującego w treści. Lokalny advisors (CLI
+2.121.0) tego ostrzeżenia nie zgłasza; na PR #50 nie ma nowych wpisów, ubyło 32
+`multiple_permissive_policies` dla ról innych niż `authenticated`. `db lint`: zniknął błąd
+`verify_employee_pin` (B-120), doszło zamierzone „unused parameter `_created_by`” w
+`safe_dispatch_move`.
 
 ## Lista migracji
 
