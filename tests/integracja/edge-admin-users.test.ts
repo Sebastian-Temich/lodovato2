@@ -16,6 +16,7 @@ import {
   czyLoguje,
   HASLO_SEED,
   KLUCZ_ANON,
+  klientSerwisowy,
   SEED,
   sesja,
   wywolajFunkcje,
@@ -201,6 +202,25 @@ describe("admin-users: akcje F-03 sesją uprawnioną (W-01/K3)", () => {
     expect(nowe?.id).toBe(odp.dane?.userId);
     expect(await czyLoguje(adresNowy, hasloNowe)).toBe(true);
     expect(await roleKonta(nowe?.id ?? "")).toEqual(["driver"]);
+  });
+
+  it("W-07/K3: create_user sesją admina: e-mail w profilu równy adresowi konta Auth", async () => {
+    const adresNowy = adresDoSprzatania("create-email");
+    const odp = await wywolajFunkcje("admin-users", sesja(admin), {
+      action: "create_user",
+      email: adresNowy,
+      password: hasloStartowe(),
+      name: "Konto E-mail",
+      role: "driver",
+    });
+    expect(odp.status).toBe(200);
+    const userId = String(odp.dane?.userId ?? "");
+    // Odczyt kluczem service_role; porównanie jako wartość logiczna, żeby adresy nie trafiły do logu.
+    const { data, error } = await klientSerwisowy().auth.admin.getUserById(userId);
+    expect(error).toBeNull();
+    const profil = await profilKonta(userId);
+    expect(typeof data.user?.email).toBe("string");
+    expect(profil?.email === data.user?.email).toBe(true);
   });
 
   it("reset_password sesją admina: 200, konto loguje się nowym hasłem, a starym nie", async () => {

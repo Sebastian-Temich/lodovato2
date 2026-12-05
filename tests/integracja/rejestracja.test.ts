@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it, test } from "vitest";
-import { usunKonta } from "./fikstury/konta";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { profilKonta, usunKonta } from "./fikstury/konta";
 import { klientAnon, klientSerwisowy, SEED, type Sesja } from "./fikstury/srodowisko";
 
 // O-6 (issue #11, Z-05, ADR-003 pkt 1–2): obca osoba zakłada konto przez signUp na lokalnym Auth i
 // sprawdzamy, do czego ma dostęp. Oczekiwane (zasada najmniejszych uprawnień): konto bez roli nie
-// czyta alertów, stanów, ruchów ani adresów punktów i nie składa zamówień B2B. Rozbieżność z kodem
-// to znany błąd: test.fails z B-2NN (bez napraw w M1, ADR-003).
+// czyta alertów, stanów, ruchów ani adresów punktów i nie składa zamówień B2B. B-201..B-204
+// naprawione w N2 (issue #37, ADR-007): zwykłe testy regresji (W-08). W-07/K3 (ADR-008): e-mail w
+// profilu po rejestracji równy adresowi konta Auth, porównany bez wypisywania adresów.
 
 const serwis = klientSerwisowy();
 const email = `rejestracja-${randomUUID()}@example.test`;
@@ -76,14 +77,32 @@ describe("O-6: rejestracja obcej osoby (signUp na lokalnym Auth)", () => {
     expect(await liczbaWierszy("pos_locations")).toBeGreaterThan(0);
   });
 
-  test.fails("B-201: nowe konto bez roli nie czyta alertów (imiona i e-maile innych rejestracji)", async () => {
+  it("W-07/K3: e-mail w profilu po rejestracji równy adresowi konta Auth", async () => {
+    // Odczyt kluczem service_role; porównanie jako wartość logiczna, żeby adresy nie trafiły do logu.
+    const { data, error } = await serwis.auth.admin.getUserById(nowe.userId);
+    expect(error).toBeNull();
+    const profil = await profilKonta(nowe.userId);
+    expect(typeof data.user?.email).toBe("string");
+    expect(profil?.email === data.user?.email).toBe(true);
+  });
+
+  it("B-201: nowe konto bez roli nie czyta alertów (imiona i e-maile innych rejestracji)", async () => {
+    // Warunek wstępny: w bazie są alerty innych rejestracji (bez ich treści w logu).
+    const { count } = await serwis
+      .from("alerts")
+      .select("id", { count: "exact", head: true })
+      .like("message", "Nowa rejestracja:%")
+      .not("message", "like", `%(${email})%`);
+    expect(count ?? 0).toBeGreaterThan(0);
     // Tylko id: treść alertów zawiera imiona i e-maile, które nie mogą trafić do logu joba.
-    const { data } = await nowe.klient.from("alerts").select("id");
+    const { data, error } = await nowe.klient.from("alerts").select("id");
+    expect(error).toBeNull();
     expect(data ?? []).toHaveLength(0);
   });
 
-  test.fails("B-202: nowe konto bez roli nie czyta stanów location_stocks", async () => {
-    const { data } = await nowe.klient.from("location_stocks").select("id, location_id, quantity");
+  it("B-202: nowe konto bez roli nie czyta stanów location_stocks", async () => {
+    const { data, error } = await nowe.klient.from("location_stocks").select("id, location_id, quantity");
+    expect(error).toBeNull();
     expect(data ?? []).toHaveLength(0);
   });
 
@@ -111,12 +130,13 @@ describe("O-6: rejestracja obcej osoby (signUp na lokalnym Auth)", () => {
     expect(count).toBe(0);
   });
 
-  test.fails("B-203: nowe konto bez roli nie czyta adresów pos_locations", async () => {
-    const { data } = await nowe.klient.from("pos_locations").select("id, address");
+  it("B-203: nowe konto bez roli nie czyta adresów pos_locations", async () => {
+    const { data, error } = await nowe.klient.from("pos_locations").select("id, address");
+    expect(error).toBeNull();
     expect(data ?? []).toHaveLength(0);
   });
 
-  test.fails("B-204: nowe konto bez roli nie składa zamówienia B2B przez submit_b2b_order", async () => {
+  it("B-204: nowe konto bez roli nie składa zamówienia B2B przez submit_b2b_order", async () => {
     const { data, error } = await nowe.klient.rpc("submit_b2b_order", {
       _items: [{ flavor_id: await smak("smietanka"), quantity: 1 }],
       _notes: "T4: zamówienie z konta po rejestracji",
@@ -125,7 +145,7 @@ describe("O-6: rejestracja obcej osoby (signUp na lokalnym Auth)", () => {
     });
     const id = (data as { order_id?: string } | null)?.order_id;
     if (id) zamowieniaDoUsuniecia.push(id);
-    expect(error).not.toBeNull();
+    expect(error?.message).toMatch(/^NOT_AUTHORIZED:/);
     expect(id).toBeUndefined();
   });
 });

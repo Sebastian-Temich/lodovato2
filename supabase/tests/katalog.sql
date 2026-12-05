@@ -8,8 +8,11 @@
 -- Granty EXECUTE dla PUBLIC i anon na funkcjach SECURITY DEFINER to luki B-111, B-115..B-118
 -- (docs/07-realizacja/T-10.md); tu są zapisane jako stan obecny, oczekiwane zachowanie opisują
 -- todo w rpc_*.sql.
+--
+-- N2 (issue #37, ADR-007): listy polityk, funkcji public i grantów bez zmian; sumy md5 rozdzielone na
+-- obiekty spoza N2 (wartość jak przed migracją) i 13 polityk oraz 2 funkcje zmienione w N2.
 begin;
-select plan(9);
+select plan(13);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -155,13 +158,58 @@ select set_eq(
   'pg_policies: lista polityk public (tabela, nazwa, operacja, role) bez zmian'
 );
 
--- Treść polityk: suma md5 z USING i WITH CHECK wszystkich polityk w kolejności (tabela, nazwa).
+-- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
+create temp table polityki_n2 (tablename text, policyname text);
+insert into polityki_n2 values
+  ('alerts', 'Staff can read alerts'),
+  ('b2b_orders', 'Clients create orders'),
+  ('dry_products', 'Authenticated can read dry products'),
+  ('flavors', 'Authenticated can read flavors'),
+  ('ice_classics', 'Authenticated can read ice_classics'),
+  ('location_stocks', 'Authenticated can read stocks'),
+  ('pos_classic_optimal_levels', 'Authenticated can read pos_classic_optimal_levels'),
+  ('pos_dry_optimal_levels', 'Authenticated can read pos_dry_optimal_levels'),
+  ('pos_ice_optimal_levels', 'Authenticated can read pos_ice_optimal_levels'),
+  ('pos_locations', 'Authenticated can read locations'),
+  ('production_batches', 'Authenticated can read batches'),
+  ('transfer_order_items', 'Authenticated can read transfer items'),
+  ('transfer_orders', 'Authenticated can read transfers');
+
+-- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2.
+-- Wartość taka sama na origin/main (przed migracją N2) i po niej: pozostałe polityki bez zmian.
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
-   from pg_policies where schemaname = 'public'),
-  'eae87f9b8c9e588e7bd0853df528aff4',
-  'pg_policies: treść USING i WITH CHECK polityk public bez zmian (md5)'
+   from pg_policies p where schemaname = 'public'
+     and not exists (select 1 from polityki_n2 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+  '5dc5b8fe1e3b08844426953e74fc5e99',
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2 bez zmian (md5)'
+);
+
+-- N2, ADR-007: nowa treść 13 polityk (md5 z operacji, ról, USING i WITH CHECK każdej polityki).
+select set_eq(
+  $$select p.tablename::text, p.policyname::text, md5(format('%s|%s|%s|%s', cmd, roles::text,
+        coalesce(qual, '-'), coalesce(with_check, '-')))
+    from pg_policies p join polityki_n2 n on n.tablename = p.tablename and n.policyname = p.policyname
+    where p.schemaname = 'public'$$,
+  $$values
+    -- N2, ADR-007 pkt 3: odczyt alertów tylko admin i ceo.
+    ('alerts', 'Staff can read alerts', '4c99f70bd3ce889056beaba557542e6d'),
+    -- N2, ADR-007 pkt 4: INSERT zamówienia tylko b2b_client, admin i ceo.
+    ('b2b_orders', 'Clients create orders', '098e8cbb63c9374e4da6e1136fef1ef6'),
+    -- N2, ADR-007 pkt 2: odczyt 11 tabel z W-04 tylko konto z rolą ((select private.has_any_role())).
+    ('dry_products', 'Authenticated can read dry products', '9b6ccd9698389090314fdfeef1e00161'),
+    ('flavors', 'Authenticated can read flavors', '9b6ccd9698389090314fdfeef1e00161'),
+    ('ice_classics', 'Authenticated can read ice_classics', '9b6ccd9698389090314fdfeef1e00161'),
+    ('location_stocks', 'Authenticated can read stocks', '9b6ccd9698389090314fdfeef1e00161'),
+    ('pos_classic_optimal_levels', 'Authenticated can read pos_classic_optimal_levels', '9b6ccd9698389090314fdfeef1e00161'),
+    ('pos_dry_optimal_levels', 'Authenticated can read pos_dry_optimal_levels', '9b6ccd9698389090314fdfeef1e00161'),
+    ('pos_ice_optimal_levels', 'Authenticated can read pos_ice_optimal_levels', '9b6ccd9698389090314fdfeef1e00161'),
+    ('pos_locations', 'Authenticated can read locations', '9b6ccd9698389090314fdfeef1e00161'),
+    ('production_batches', 'Authenticated can read batches', '9b6ccd9698389090314fdfeef1e00161'),
+    ('transfer_order_items', 'Authenticated can read transfer items', '9b6ccd9698389090314fdfeef1e00161'),
+    ('transfer_orders', 'Authenticated can read transfers', '9b6ccd9698389090314fdfeef1e00161')$$,
+  'pg_policies: treść 13 polityk zmienionych w N2 (ADR-007, md5)'
 );
 
 -- Funkcje public: SECURITY DEFINER (prosecdef) i proconfig (search_path).
@@ -193,12 +241,47 @@ select set_eq(
   'pg_proc: funkcje public, SECURITY DEFINER i search_path bez zmian'
 );
 
--- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty).
+-- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
+-- zmienionych w N2. Wartość taka sama na origin/main (przed migracją N2) i po niej.
 select is(
   (select md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
-   from pg_proc p where p.pronamespace = 'public'::regnamespace),
-  'c7f03b611227c4c1f2fd7ade9d5dbf3e',
-  'pg_proc: definicje funkcji public bez zmian (md5)'
+   from pg_proc p where p.pronamespace = 'public'::regnamespace
+     and p.proname not in ('submit_b2b_order', 'get_b2b_availability')),
+  '9b4d51d8e2f9931d2a161994b74b0618',
+  'pg_proc: definicje funkcji public spoza N2 bez zmian (md5)'
+);
+
+-- N2, ADR-007 pkt 5 i 6: nowa treść submit_b2b_order i get_b2b_availability (md5 pg_get_functiondef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('submit_b2b_order', 'get_b2b_availability')$$,
+  $$values
+    -- N2, ADR-007 pkt 5: kontrola roli zaraz po „Not authenticated”.
+    ('submit_b2b_order', '895da2e9b5844ebe81a2cc244355fa06'),
+    -- N2, ADR-007 pkt 6: pusty wynik dla zalogowanego bez roli.
+    ('get_b2b_availability', 'bc5502a91bbd6be76abe30e094249955')$$,
+  'pg_proc: definicje submit_b2b_order i get_b2b_availability po N2 (ADR-007, md5)'
+);
+
+-- N2, ADR-007 pkt 1: private.has_any_role() poza API, SECURITY DEFINER z pustym search_path,
+-- wykonywalna tylko przez authenticated (bez PUBLIC i anon).
+select set_eq(
+  $$select p.proname::text, pg_get_function_identity_arguments(p.oid), p.prosecdef, coalesce(p.proconfig::text, '-')
+    from pg_proc p where p.pronamespace = 'private'::regnamespace$$,
+  $$values ('has_any_role', '', true, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma tylko has_any_role() (SECURITY DEFINER, search_path pusty)'
+);
+select is(
+  (select array[
+     has_function_privilege('anon', 'private.has_any_role()', 'EXECUTE'),
+     exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+             where p.oid = 'private.has_any_role()'::regprocedure and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.has_any_role()', 'EXECUTE'),
+     has_schema_privilege('anon', 'private', 'USAGE'),
+     has_schema_privilege('authenticated', 'private', 'USAGE')]),
+  array[false, false, true, false, true],
+  'private.has_any_role(): EXECUTE i USAGE schematu tylko authenticated (bez PUBLIC i anon)'
 );
 
 -- Granty EXECUTE: dziś każda funkcja public jest wykonywalna przez PUBLIC i anon (bez REVOKE).
