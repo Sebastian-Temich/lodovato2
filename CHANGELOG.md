@@ -14,3 +14,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #12: E2E panelu admina (F-02..F-13) (PR #23)
 - #13: E2E produkcji, magazynu i logistyki (F-14..F-19) (PR #24)
 - #14: E2E punktu sprzedaży i klienta B2B (F-20..F-26) (PR #25)
+- #15: Raport z testów M1 i dokumentacja wydania (PR #26)

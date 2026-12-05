@@ -41,3 +41,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-04 | T-14 | Toast „{n} braków zgłoszonych” i „Wykryto N braków” nie odmieniają liczebnika („1 braków”). | otwarta |
 | 2026-12-04 | T-14 | `pnpm typecheck` obejmuje tylko `src/`, więc pliki `e2e/` sprawdza dopiero Playwright przy uruchomieniu. | otwarta |
 | 2026-12-04 | review PR #25 | Test B-505 nie wywołuje hooka, tylko powtarza jego aktualizację b2b_orders przez ustawStatusZamowieniaSesja. Jeśli B-505 zostanie naprawiony w samym useConfirmReceipt (np. przez RPC albo zmianę ścieżki), ten test go nie wykryje. Po naprawie B-504 warto przenieść asercję statusu do przebiegu przez UI. (`e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts:236`) | otwarta |
+| 2026-12-05 | T-15 | `docs/wydanie/DoD.md` wymaga listy migracji i planu rollbacku w `techniczna/` oraz `CHANGELOG.md`; issue #15 ich nie obejmuje (poza zakresem: dokumentacja produkcji), więc do decyzji orkiestratora przy odbiorze etapu. | otwarta |
+| 2026-12-05 | T-15 | `README.md`, krok 3 „Uruchomienia” mówi „seed `supabase/seed.sql` (gdy jest)”, a seed już jest (#8). | otwarta |
+| 2026-12-05 | T-15 | `plan.md` zapowiadał dla F-24 test `skip` z `B-NN`; testy F-24/K1–K2 są zielone, a PIN (B-120, B-213) ma testy pgTAP i integracyjne. | otwarta |
+| 2026-12-05 | T-15 | `e2e/logowanie/role.spec.ts` ma w nazwach testów adresy kont seeda (`@example.test`, syntetyczne); raport ich nie powtarza. | otwarta |
