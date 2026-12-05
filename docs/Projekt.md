@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M4-n3-polityki-zapisu"
-etap_opis: "Realizacja, kamień M6 Polityki zapisu ról"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/6"
-postep_zadania: "0/1"
+postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #43"
-ostatnia_synchronizacja: 2026-12-05T18:35:22Z
+nastepny_krok: "Start etapu odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-05T18:55:47Z
 ---
 
 # lodovato
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-05T18:35:22Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M6 Polityki zapisu ról
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M4-n3-polityki-zapisu (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 14)
-- **Co się dzieje:** #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (worker, iteracja 2, od 46 min)
-- **Następny krok:** Dokończenie #43
-- **Szacowany czas:** ok. 3 h 4 min pracy agentów (1 zadań, średnio 3 h 4 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 1/1 w bieżącym zleceniu (łącznie 14)
+- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,15 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | M6 Polityki zapisu ról | worker | 2 | #44 | pass | 46 min |
+### Zrobione w bieżącym zleceniu (1)
 
-### Zrobione w bieżącym zleceniu (0)
-
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | M6 Polityki zapisu ról | #44 |
 
 Wcześniejsze zlecenia (13 zadań): [Historia](historia.md).
 

@@ -58,3 +58,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | intake N3 (PR #40) | Poza N3: klient hurtowy zmienia dowolne kolumny własnego zamówienia w statusie „złożone” (polityka UPDATE `b2b_orders`); kandydat do N5. | otwarta |
 | 2026-12-05 | intake N3 (PR #40) | Poza N3: kierownik punktu zapisuje ruchy magazynowe dla cudzej lokalizacji; typy ruchów per rola do macierzy uprawnień (mapa w karcie W-09). | otwarta |
 | 2026-12-05 | review PR #41 | ADR-011: asercja obecności `pg_advisory_xact_lock` w `prosrc` to „asercja strukturalna”, nie „deterministyczny dowód serializacji”; poprawić określenie. | otwarta |
+| 2026-12-05 | T-43 | Job `baza` nie uruchamia się na pushu do `main` (`zakres` go pomija), więc „ostatni przebieg na main” to ostatni przebieg na PR zmieniającym `supabase/` (#38, run 47520503604), jak w T-37. | otwarta |
+| 2026-12-05 | T-43 | Raport zamyka drugi commit PR (po odczycie CI, żeby porównanie advisors miało numer przebiegu). | otwarta |
+| 2026-12-05 | T-43 | `rls_macierz.sql`: UPDATE `delivery_points` dla `admin`/`ceo` jest „nie” (brak polityki UPDATE zarządu), choć strażnik dostawy ma wyjątek dla zarządu; wyjątek nie zmienia dziś zachowania. | otwarta |

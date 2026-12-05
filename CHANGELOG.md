@@ -17,3 +17,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #15: Raport z testów M1 i dokumentacja wydania (PR #26)
 - #31: Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 (PR #32)
 - #37: Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 (PR #38)
+- #43: Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (PR #44)
