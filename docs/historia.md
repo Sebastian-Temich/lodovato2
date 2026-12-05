@@ -45,6 +45,8 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 cykl `M3-n2-dane-dla-kont-bez-roli`: start (zlecenie_od 2026-12-05T11:52:30Z), cykl M2-n1-funkcje-bez-autoryzacji w docs/cykle/M2-n1-funkcje-bez-autoryzacji/
 - 2026-12-05 `00-intake`: in-progress
 - 2026-12-05 `00-intake`: review
+- 2026-12-05 `00-intake`: done
+- 2026-12-05 `04-plan`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
