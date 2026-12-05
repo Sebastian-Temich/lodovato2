@@ -4,10 +4,21 @@
 -- b2b_allocations (🟡). get_b2b_availability (SECURITY DEFINER): GRANT dla authenticated bez REVOKE
 -- z PUBLIC, więc wywołuje go anon (🟡). Każda funkcja: anon, zalogowany bez roli, właściwa rola.
 -- Luki jako todo z B-1NN (docs/07-realizacja/T-10.md).
+--
+-- N2 (issue #37, ADR-007 pkt 5, 6 i 8): submit_b2b_order odmawia każdej tożsamości poza b2b_client,
+-- admin i ceo (NOT_AUTHORIZED, bez nowych wierszy zamówienia), a get_b2b_availability daje pusty
+-- wynik zalogowanemu bez roli. B-110 i B-113 są zwykłymi testami regresji (W-08).
 begin;
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
   select (case _kto
+    when 'admin' then 'a0000000-0000-4000-8000-000000000001'
+    when 'ceo' then 'a0000000-0000-4000-8000-000000000002'
+    when 'production_manager' then 'a0000000-0000-4000-8000-000000000003'
+    when 'warehouse' then 'a0000000-0000-4000-8000-000000000004'
+    when 'logistics' then 'a0000000-0000-4000-8000-000000000005'
+    when 'driver' then 'a0000000-0000-4000-8000-000000000006'
+    when 'pos_leader' then 'a0000000-0000-4000-8000-000000000007'
     when 'b2b_client' then 'a0000000-0000-4000-8000-000000000008'
     when 'bez_roli' then 'a0000000-0000-4000-8000-000000000009'
   end)::uuid
@@ -57,7 +68,55 @@ create function pg_temp.odmowa(_wynik text, _funkcja text) returns boolean langu
     || '|P0001:(Not authenticated|NOT_AUTHENTICATED|Not authorized.*|NOT_AUTHORIZED.*))$')
 $$;
 
-select plan(9);
+-- Wiersze zamówień B2B (odczyt właściciela bazy, bez RLS).
+create function pg_temp.wiersze_b2b() returns bigint language sql as $$
+  select (select count(*) from public.b2b_orders)
+       + (select count(*) from public.b2b_order_items)
+       + (select count(*) from public.b2b_reservations)
+$$;
+
+-- Skutek zamówienia 1 szt. Śmietanki jako tożsamość: wynik wywołania (jak pg_temp.wartosc, przy
+-- odmowie z kontroli roli: 'odmowa NOT_AUTHORIZED') i liczba nowych wierszy w b2b_orders,
+-- b2b_order_items i b2b_reservations policzona przed wycofaniem próby.
+create function pg_temp.skutek_zamowienia(_kto text) returns text language plpgsql as $$
+declare
+  _sql text := pg_temp.zamowienie(1);
+  _rola text := current_user;
+  _przed bigint := pg_temp.wiersze_b2b();
+  _w text;
+  _stan text;
+  _komunikat text;
+  _szczegoly text;
+begin
+  begin
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', pg_temp.uid(_kto), 'role', 'authenticated')::text, true);
+    perform set_config('role', 'authenticated', true);
+    begin
+      execute _sql into _w;
+      _w := 'ok:' || coalesce(_w, '<null>');
+    exception when others then
+      get stacked diagnostics _stan = returned_sqlstate, _komunikat = message_text;
+      _w := 'blad:' || _stan || ':' || _komunikat;
+    end;
+    perform set_config('role', _rola, true);
+    raise exception using errcode = 'PT001', message = 'proba-koniec',
+      detail = (pg_temp.wiersze_b2b() - _przed)::text;
+  exception when others then
+    get stacked diagnostics _stan = returned_sqlstate, _komunikat = message_text, _szczegoly = pg_exception_detail;
+    if _stan <> 'PT001' then
+      return 'blad-proby:' || _stan || ':' || _komunikat;
+    end if;
+  end;
+  return case
+      when _w like 'blad:P0001:NOT_AUTHORIZED:%' and pg_temp.odmowa(_w, 'submit_b2b_order') then 'odmowa NOT_AUTHORIZED'
+      when _w like 'ok:{"order_id": %' then 'ok order_id'
+      else _w
+    end || ', nowe wiersze: ' || _szczegoly;
+end
+$$;
+
+select plan(16);
 
 -- Argumenty wywołania są poprawne: właściciel bazy (bez RLS) widzi smak B2B.
 select isnt(
@@ -72,11 +131,25 @@ select is(
   'blad:P0001:Not authenticated',
   'submit_b2b_order: anon nie składa zamówienia (Not authenticated)'
 );
-select todo('B-113', 1);
-select ok(
-  pg_temp.odmowa(pg_temp.wartosc('bez_roli', pg_temp.zamowienie(1)), 'submit_b2b_order'),
-  'B-113: submit_b2b_order odmawia zalogowanemu bez roli b2b_client'
-);
+-- B-113, W-06/K1, W-06/K2: każda tożsamość spoza {b2b_client, admin, ceo} dostaje odmowę z kontroli
+-- roli i nie zostawia wierszy zamówienia, pozycji ani rezerwacji.
+select is(pg_temp.skutek_zamowienia('production_manager'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia production_manager (NOT_AUTHORIZED, bez nowych wierszy)');
+select is(pg_temp.skutek_zamowienia('warehouse'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia warehouse (NOT_AUTHORIZED, bez nowych wierszy)');
+select is(pg_temp.skutek_zamowienia('logistics'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia logistics (NOT_AUTHORIZED, bez nowych wierszy)');
+select is(pg_temp.skutek_zamowienia('driver'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia driver (NOT_AUTHORIZED, bez nowych wierszy)');
+select is(pg_temp.skutek_zamowienia('pos_leader'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia pos_leader (NOT_AUTHORIZED, bez nowych wierszy)');
+select is(pg_temp.skutek_zamowienia('bez_roli'), 'odmowa NOT_AUTHORIZED, nowe wiersze: 0',
+  'B-113: submit_b2b_order odmawia zalogowanemu bez roli (NOT_AUTHORIZED, bez nowych wierszy)');
+-- W-06/K4: zarząd składa zamówienie jak dziś (zamówienie, pozycja i rezerwacja).
+select is(pg_temp.skutek_zamowienia('admin'), 'ok order_id, nowe wiersze: 3',
+  'submit_b2b_order: admin składa zamówienie (W-06/K4)');
+select is(pg_temp.skutek_zamowienia('ceo'), 'ok order_id, nowe wiersze: 3',
+  'submit_b2b_order: ceo składa zamówienie (W-06/K4)');
 select ok(
   pg_temp.wartosc('b2b_client', pg_temp.zamowienie(1)) like 'ok:{"order_id": %',
   'submit_b2b_order: klient B2B składa zamówienie (F-25)'
@@ -100,11 +173,10 @@ select is(
   'blad:42501:permission denied for function get_b2b_availability',
   'B-117: anon nie ma EXECUTE na get_b2b_availability'
 );
-select todo('B-110', 1);
-select ok(
-  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$) = 'ok:0'
-    or pg_temp.odmowa(pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$), 'get_b2b_availability'),
-  'B-110: zalogowany bez roli nie widzi dostępności B2B (pusty wynik albo odmowa)'
+select is(
+  pg_temp.wartosc('bez_roli', $q$select count(*)::text from public.get_b2b_availability()$q$),
+  'ok:0',
+  'B-110: zalogowany bez roli nie widzi dostępności B2B (pusty wynik, W-04/K2)'
 );
 select ok(
   pg_temp.wartosc('b2b_client', $q$select count(*)::text from public.get_b2b_availability()$q$) ~ '^ok:[1-9]',

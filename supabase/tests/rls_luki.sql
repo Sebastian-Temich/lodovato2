@@ -5,6 +5,8 @@
 -- cudzej lokalizacji, dane osobowe w alerts i adresy punktów. Asercje opisują zachowanie
 -- oczekiwane; luki są w blokach todo z B-1NN (opisy w docs/07-realizacja/T-10.md). Kontrole
 -- własności (BOLA) i eskalacji ról, które dziś działają, są zwykłymi asercjami.
+-- N2 (issue #37, ADR-007, ADR-008): B-101, B-107 i B-108 naprawione, ich asercje są zwykłymi
+-- testami regresji (W-08); nowa asercja W-07/K4: admin i ceo nie zmieniają e-maila cudzego profilu.
 begin;
 
 -- Fikstury: zamówienie i rezerwacja innego klienta (konto bez roli jako client_id).
@@ -72,12 +74,11 @@ language sql as $$
   from (select pg_temp.proba(_kto, _sql, _select) as w) x
 $$;
 
-select plan(30);
+select plan(32);
 
 -- ---------------------------------------------------------------------------------------------
 -- alerts (B-101): dane osobowe z rejestracji
 -- ---------------------------------------------------------------------------------------------
-select todo('B-101', 1);
 select is(
   pg_temp.dostep('bez_roli', $q$select 1 from public.alerts where message like 'Nowa rejestracja:%' and message like '%@example.test%'$q$, true),
   'nie',
@@ -194,11 +195,12 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- profiles (B-107): e-mail w profilu
 -- ---------------------------------------------------------------------------------------------
-select todo('B-107', 1);
-select is(
-  pg_temp.dostep('pos_leader', $q$update public.profiles set email = 'inny-adres@example.test' where user_id = auth.uid()$q$),
-  'nie',
-  'B-107: użytkownik nie zmienia e-maila we własnym profilu (e-mail pochodzi z Auth)'
+-- Grant kolumnowy (ADR-008): authenticated ma UPDATE tylko kolumny name, więc zmiana email kończy
+-- się odmową uprawnień 42501, a nie cichym brakiem zmienionych wierszy.
+select matches(
+  pg_temp.proba('pos_leader', $q$update public.profiles set email = 'inny-adres@example.test' where user_id = auth.uid()$q$),
+  '^blad:42501:',
+  'B-107: użytkownik nie zmienia e-maila we własnym profilu (e-mail pochodzi z Auth, odmowa 42501)'
 );
 select is(
   pg_temp.dostep('pos_leader', $q$update public.profiles set name = 'Nowa nazwa' where user_id = auth.uid()$q$),
@@ -211,6 +213,16 @@ select is(
   'użytkownik nie zmienia cudzego profilu'
 );
 select is(
+  pg_temp.dostep('admin', $q$update public.profiles set email = 'inny-adres@example.test' where user_id = 'a0000000-0000-4000-8000-000000000007'$q$),
+  'nie',
+  'W-07/K4: admin nie zmienia e-maila cudzego profilu'
+);
+select is(
+  pg_temp.dostep('ceo', $q$update public.profiles set email = 'inny-adres@example.test' where user_id = 'a0000000-0000-4000-8000-000000000007'$q$),
+  'nie',
+  'W-07/K4: ceo nie zmienia e-maila cudzego profilu'
+);
+select is(
   pg_temp.dostep('bez_roli', $q$select 1 from public.profiles where user_id <> auth.uid()$q$, true),
   'nie',
   'konto bez roli widzi tylko własny profil'
@@ -219,7 +231,6 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- pos_locations (B-108): adresy punktów
 -- ---------------------------------------------------------------------------------------------
-select todo('B-108', 1);
 select is(
   pg_temp.dostep('bez_roli', $q$select address from public.pos_locations where address <> ''$q$, true),
   'nie',

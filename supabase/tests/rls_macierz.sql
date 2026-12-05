@@ -11,6 +11,11 @@
 -- (ADR-003 pkt 1): oczekiwana porażka nie czerwieni CI, a naprawa daje „unexpected TODO pass”.
 -- Opisy B-1NN: docs/07-realizacja/T-10.md.
 --
+-- N2 (issue #37, ADR-007, ADR-009): `dostep` opisuje stan po migracji
+-- *_n2_dane_dla_kont_bez_roli.sql: SELECT 11 tabel z W-04 bez `bez_roli` (komórki 8 ról bez
+-- zmian), SELECT alerts tylko {admin,ceo}, INSERT b2b_orders tylko {admin,ceo,b2b_client}; wpisy
+-- B-101, B-108, B-110 i B-113 zniknęły z tabeli `luki` (zwykłe asercje regresji, W-08).
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -169,8 +174,7 @@ insert into role_testowe values
 create temp table macierz (lp serial, tabela text, operacja text, zapytanie text, dostep text[]);
 insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- alerts
-  ('alerts', 'SELECT', $q$select 1 from public.alerts$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+  ('alerts', 'SELECT', $q$select 1 from public.alerts$q$, '{admin,ceo}'),
   ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('info', 'rls-proba', 'Test')$q$, '{admin,ceo}'),
   ('alerts', 'UPDATE', $q$update public.alerts set is_resolved = is_resolved$q$, '{admin,ceo}'),
   ('alerts', 'DELETE', $q$delete from public.alerts where message = 'rls-fiksura'$q$, '{admin,ceo}'),
@@ -187,7 +191,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- b2b_orders
   ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,b2b_client}'),
   ('b2b_orders', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,b2b_client}'),
   ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set notes = notes$q$, '{admin,ceo,warehouse,b2b_client}'),
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
@@ -207,7 +211,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('delivery_points', 'DELETE', $q$delete from public.delivery_points where id = '7e570000-0000-4000-8000-000000000007'$q$, '{admin,ceo}'),
   -- dry_products
   ('dry_products', 'SELECT', $q$select 1 from public.dry_products$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('dry_products', 'INSERT', $q$insert into public.dry_products (name) values ('Próba RLS')$q$, '{admin,ceo}'),
   ('dry_products', 'UPDATE', $q$update public.dry_products set name = name$q$, '{admin,ceo}'),
   ('dry_products', 'DELETE', $q$delete from public.dry_products where id = '7e570000-0000-4000-8000-000000000008'$q$, '{admin,ceo}'),
@@ -223,13 +227,13 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('dry_stock_reports', 'DELETE', $q$delete from public.dry_stock_reports where id = '7e570000-0000-4000-8000-000000000010'$q$, '{}'),
   -- flavors
   ('flavors', 'SELECT', $q$select 1 from public.flavors$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('flavors', 'INSERT', $q$insert into public.flavors (slug, name) values ('rls-proba', 'Próba RLS')$q$, '{admin,ceo,production_manager}'),
   ('flavors', 'UPDATE', $q$update public.flavors set name = name$q$, '{admin,ceo}'),
   ('flavors', 'DELETE', $q$delete from public.flavors where id = '7e570000-0000-4000-8000-000000000011'$q$, '{admin,ceo}'),
   -- ice_classics
   ('ice_classics', 'SELECT', $q$select 1 from public.ice_classics$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('ice_classics', 'INSERT', $q$insert into public.ice_classics (flavor_id, classic_type) values ('7e570000-0000-4000-8000-000000000011', 'chocolate')$q$, '{admin,ceo}'),
   ('ice_classics', 'UPDATE', $q$update public.ice_classics set classic_type = classic_type$q$, '{admin,ceo}'),
   ('ice_classics', 'DELETE', $q$delete from public.ice_classics where id = '7e570000-0000-4000-8000-000000000012'$q$, '{admin,ceo}'),
@@ -242,7 +246,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('inventory_moves', 'DELETE', $q$delete from public.inventory_moves where id = '7e570000-0000-4000-8000-000000000013'$q$, '{admin,ceo}'),
   -- location_stocks
   ('location_stocks', 'SELECT', $q$select 1 from public.location_stocks$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('location_stocks', 'INSERT', $q$insert into public.location_stocks (location_id, flavor_id, quantity) values ('b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse}'),
   ('location_stocks', 'UPDATE', $q$update public.location_stocks set quantity = quantity$q$, '{admin,ceo,warehouse}'),
   ('location_stocks', 'DELETE', $q$delete from public.location_stocks where id = '7e570000-0000-4000-8000-000000000014'$q$, '{admin,ceo}'),
@@ -253,7 +257,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('point_employees', 'DELETE', $q$delete from public.point_employees where id = '7e570000-0000-4000-8000-000000000015'$q$, '{admin,ceo}'),
   -- pos_classic_optimal_levels
   ('pos_classic_optimal_levels', 'SELECT', $q$select 1 from public.pos_classic_optimal_levels$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('pos_classic_optimal_levels', 'INSERT', $q$insert into public.pos_classic_optimal_levels (pos_id, classic_type, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'cream', 1)$q$, '{admin,ceo}'),
   ('pos_classic_optimal_levels', 'UPDATE', $q$update public.pos_classic_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
   ('pos_classic_optimal_levels', 'DELETE', $q$delete from public.pos_classic_optimal_levels where id = '7e570000-0000-4000-8000-000000000016'$q$, '{admin,ceo}'),
@@ -265,13 +269,13 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_daily_reports', 'DELETE', $q$delete from public.pos_daily_reports where id = '7e570000-0000-4000-8000-000000000017'$q$, '{pos_leader}'),
   -- pos_dry_optimal_levels
   ('pos_dry_optimal_levels', 'SELECT', $q$select 1 from public.pos_dry_optimal_levels$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('pos_dry_optimal_levels', 'INSERT', $q$insert into public.pos_dry_optimal_levels (pos_id, dry_product_id, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'c0000000-0000-4000-8000-000000000001', 1)$q$, '{admin,ceo}'),
   ('pos_dry_optimal_levels', 'UPDATE', $q$update public.pos_dry_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
   ('pos_dry_optimal_levels', 'DELETE', $q$delete from public.pos_dry_optimal_levels where id = '7e570000-0000-4000-8000-000000000018'$q$, '{admin,ceo}'),
   -- pos_ice_optimal_levels
   ('pos_ice_optimal_levels', 'SELECT', $q$select 1 from public.pos_ice_optimal_levels$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('pos_ice_optimal_levels', 'INSERT', $q$insert into public.pos_ice_optimal_levels (pos_id, category, optimal_qty) values ('b0000000-0000-4000-8000-000000000007', 'Klasyczne', 1)$q$, '{admin,ceo}'),
   ('pos_ice_optimal_levels', 'UPDATE', $q$update public.pos_ice_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
   ('pos_ice_optimal_levels', 'DELETE', $q$delete from public.pos_ice_optimal_levels where id = '7e570000-0000-4000-8000-000000000019'$q$, '{admin,ceo}'),
@@ -292,7 +296,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_inventory_items', 'DELETE', $q$delete from public.pos_inventory_items where id = '7e570000-0000-4000-8000-000000000022'$q$, '{}'),
   -- pos_locations
   ('pos_locations', 'SELECT', $q$select 1 from public.pos_locations$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('pos_locations', 'INSERT', $q$insert into public.pos_locations (name, address) values ('Próba RLS', 'ul. Testowa 8, 00-001 Testowo')$q$, '{admin,ceo}'),
   ('pos_locations', 'UPDATE', $q$update public.pos_locations set name = name$q$, '{admin,ceo}'),
   ('pos_locations', 'DELETE', $q$delete from public.pos_locations where id = '7e570000-0000-4000-8000-000000000023'$q$, '{admin,ceo}'),
@@ -324,7 +328,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_shortage_results', 'DELETE', $q$delete from public.pos_shortage_results where id = '7e570000-0000-4000-8000-000000000028'$q$, '{}'),
   -- production_batches
   ('production_batches', 'SELECT', $q$select 1 from public.production_batches$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('production_batches', 'INSERT', $q$insert into public.production_batches (batch_number, flavor_id, quantity) values ('LOD-RLS-PROBA', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,production_manager}'),
   ('production_batches', 'UPDATE', $q$update public.production_batches set quantity = quantity$q$, '{admin,ceo,production_manager,warehouse}'),
   ('production_batches', 'DELETE', $q$delete from public.production_batches where id = '7e570000-0000-4000-8000-000000000029'$q$, '{admin,ceo}'),
@@ -337,13 +341,13 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('profiles', 'DELETE', $q$delete from public.profiles where user_id = '7e570000-0000-4000-8000-000000000030'$q$, '{admin,ceo}'),
   -- transfer_order_items
   ('transfer_order_items', 'SELECT', $q$select 1 from public.transfer_order_items$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('transfer_order_items', 'INSERT', $q$insert into public.transfer_order_items (transfer_order_id, batch_id, flavor_name, quantity) values ('91000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000036', 'Próba RLS', 1)$q$, '{admin,ceo,warehouse}'),
   ('transfer_order_items', 'UPDATE', $q$update public.transfer_order_items set quantity = quantity$q$, '{}'),
   ('transfer_order_items', 'DELETE', $q$delete from public.transfer_order_items where id = '7e570000-0000-4000-8000-000000000032'$q$, '{admin,ceo}'),
   -- transfer_orders
   ('transfer_orders', 'SELECT', $q$select 1 from public.transfer_orders$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name) values ('pos', 'Próba RLS')$q$, '{admin,ceo,warehouse}'),
   ('transfer_orders', 'UPDATE', $q$update public.transfer_orders set recipient_name = recipient_name$q$, '{admin,ceo,warehouse}'),
   ('transfer_orders', 'DELETE', $q$delete from public.transfer_orders where id = '7e570000-0000-4000-8000-000000000033'$q$, '{admin,ceo}'),
@@ -358,30 +362,15 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
 -- Luki z analizy: komórki, w których stan obecny różni się od zachowania oczekiwanego.
 -- ---------------------------------------------------------------------------------------------
 create temp table luki (tabela text, operacja text, rola text, oczekiwane text, blad text);
+-- B-101, B-108, B-110 i B-113 naprawione w N2 (issue #37): ich komórki są w kolumnie `dostep`.
 insert into luki
--- B-101: alerts (z imieniem i e-mailem nowych rejestracji) czyta każdy zalogowany; oczekiwane:
--- tylko admin i ceo (pulpit administratora, F-02).
-select 'alerts', 'SELECT', r, 'nie', 'B-101: alerts z danymi osobowymi czyta każdy zalogowany, oczekiwany odczyt tylko admin/ceo'
-from unnest('{production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'::text[]) r
-union all
 -- B-102: klient B2B zapisuje ruchy magazynowe (dowolny typ, skąd, dokąd).
 select 'inventory_moves', 'INSERT', 'b2b_client', 'nie', 'B-102: klient B2B zapisuje inventory_moves, oczekiwany brak zapisu'
-union all
--- B-113: zamówienie B2B zakłada każdy zalogowany jako client_id = uid, nie tylko b2b_client.
-select 'b2b_orders', 'INSERT', r, 'nie', 'B-113: zamówienie B2B zakłada konto bez roli b2b_client'
-from unnest('{production_manager,warehouse,logistics,driver,pos_leader,bez_roli}'::text[]) r
 union all
 -- B-109: raport dzienny i raport braków punktu dla lokalizacji, której zapisujący nie prowadzi.
 select t, 'INSERT', r, 'nie', 'B-109: raport punktu dla lokalizacji spoza kierownika punktu'
 from unnest('{pos_daily_reports,pos_shortage_reports}'::text[]) t,
-     unnest('{production_manager,warehouse,logistics,driver,b2b_client,bez_roli}'::text[]) r
-union all
--- B-108: adresy punktów (pos_locations.address) czyta konto bez roli (otwarta rejestracja).
-select 'pos_locations', 'SELECT', 'bez_roli', 'nie', 'B-108: pos_locations z adresami czyta konto bez roli'
-union all
--- B-110: konto bez roli (otwarta rejestracja, czeka na rolę) czyta dane operacyjne firmy.
-select t, 'SELECT', 'bez_roli', 'nie', 'B-110: konto bez roli czyta dane operacyjne firmy'
-from unnest('{dry_products,flavors,ice_classics,location_stocks,pos_classic_optimal_levels,pos_dry_optimal_levels,pos_ice_optimal_levels,production_batches,transfer_order_items,transfer_orders}'::text[]) t;
+     unnest('{production_manager,warehouse,logistics,driver,b2b_client,bez_roli}'::text[]) r;
 
 create function pg_temp.sprawdz_macierz() returns setof text language plpgsql as $$
 declare
