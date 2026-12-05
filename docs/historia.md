@@ -91,6 +91,10 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 `wydanie`: review
 - 2026-12-05 `wydanie`: done
 
+### Cykl M6-n5-logistyka-b2b
+
+- 2026-12-05 cykl `M6-n5-logistyka-b2b`: start (zlecenie_od 2026-12-05T20:44:15Z), cykl M5-n4-rpc-i-granty w docs/cykle/M5-n4-rpc-i-granty/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
