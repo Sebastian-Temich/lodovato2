@@ -46,6 +46,18 @@ kodzie z `main` (172 → 171 wpisów, ubyło `auth_rls_initplan` dla „Clients 
 porównanie w raporcie T-37. CI na PR #38 (run 47520503604) zielone we wszystkich jobach. Nowe polityki używają `(select …)`, więc nie dodają
 `auth_rls_initplan`; `private.has_any_role()` ma stały `search_path`.
 
+## Lista migracji
+
+| Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
+|---|---|---|---|
+| `20261205122310_n2_dane_dla_kont_bez_roli.sql` | schemat `private` i `has_any_role()`, polityki SELECT 11 tabel i `alerts`, INSERT `b2b_orders`, treść `submit_b2b_order` i `get_b2b_availability`, grant kolumnowy `profiles` | tak (zawęża dostęp, bez zmian kolumn, sygnatur i nazw polityk) | expand |
+
+## Uruchomienie lokalne i wdrożenie
+
+Uruchomienie bez zmian: `README.md`, „Uruchomienie” (`shctl db reset` stosuje nową migrację).
+Wdrożenia w N2 nie ma; produkcję wdraża wyłącznie właściciel przez `scripts/deploy-prod.sh`, przy
+zleceniu nowej bazy produkcyjnej.
+
 ## Rollback
 
 - Przed zastosowaniem migracji w jakiejkolwiek bazie: revert PR.
@@ -64,3 +76,11 @@ produkcyjnej.
 
 Migracja trafi do projektu Lovable przez synchronizację GitHuba. Jeśli Lovable zaproponuje jej
 zastosowanie w bazie, właściciel nie zatwierdza tego bez osobnej decyzji (ADR-009 pkt 4).
+
+## Przekazanie do eksploatacji
+
+- Właściciel: publikacja w Lovable i decyzja o zastosowaniu migracji (tylko przy nowej bazie
+  produkcyjnej), zgoda na kolejne zlecenie (N3 według „Kolejności napraw” raportu M1).
+- Orkiestrator: utrzymanie CI; testy N2 w jobach `baza` i `integracja` są regresją dla polityk.
+- Nowa baza produkcyjna: migracje z repo w kolejności, w tym N2; bez funkcji `qa-*` (N1).
+- Znane: test e2e `F-15/K3` bywa niestabilny (backlog), niezwiązany z N2.
