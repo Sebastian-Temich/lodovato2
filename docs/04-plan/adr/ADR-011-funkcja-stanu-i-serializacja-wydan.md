@@ -3,6 +3,9 @@
 Status: proponowana
 Data: 2026-12-05
 
+Granty EXECUTE (pkt 1 „Granty EXECUTE bez zmian”) i konsekwencja o ostrzeżeniu advisors zastąpione
+przez [ADR-013](ADR-013-granty-funkcji-security-definer-n4.md) (N4, decyzja właściciela 2026-12-05).
+
 ## Kontekst
 
 - `check_negative_stock()` (`20260414220306_prevent_negative_stock.sql`): `language plpgsql`, SECURITY
