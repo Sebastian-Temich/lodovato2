@@ -17,7 +17,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #15 | Raport z testów M1 i dokumentacja wydania | done | 1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 merged | pass |
 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | done | 0 | - | #17 merged | pass |
 | #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | done | 1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | #32 merged | pass |
-| #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | in-progress | 2 | M5 Dane firmy tylko dla kont z rolą | #38 open | pass |
+| #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | done | 2 | M5 Dane firmy tylko dla kont z rolą | #38 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

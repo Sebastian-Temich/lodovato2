@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M3-n2-dane-dla-kont-bez-roli"
-etap_opis: "Realizacja, kamień M5 Dane firmy tylko dla kont z rolą"
-postep_etapy: "4/6"
-postep_zadania: "0/1"
+etap_opis: "Odbiór i wydanie"
+postep_etapy: "4/5"
+postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #37"
-ostatnia_synchronizacja: 2026-12-05T13:03:02Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-05T13:42:11Z
 ---
 
 # lodovato
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-05T13:03:02Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M5 Dane firmy tylko dla kont z rolą
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M3-n2-dane-dla-kont-bez-roli (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 13)
-- **Co się dzieje:** #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 (worker, iteracja 2, od 41 min)
-- **Następny krok:** Dokończenie #37
-- **Szacowany czas:** ok. 3 h 13 min pracy agentów (1 zadań, średnio 3 h 13 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 13)
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,15 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M5 Dane firmy tylko dla kont z rolą | worker | 2 | #38 | pass | 41 min |
+### Zrobione w bieżącym zleceniu (1)
 
-### Zrobione w bieżącym zleceniu (0)
-
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M5 Dane firmy tylko dla kont z rolą | #38 |
 
 Wcześniejsze zlecenia (12 zadań): [Historia](historia.md).
 

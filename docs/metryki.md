@@ -16,6 +16,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M | 1h 4min | 1 | 2 | 0 | PR #25 |
 | #15 Raport z testów M1 i dokumentacja wydania | M | 11h 37min | 1 | 1 | 0 | PR #26 |
 | #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M | 36min | 1 | 1 | 0 | PR #32 |
+| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M | 1h 19min | 1 | 2 | 0 | PR #38 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -33,3 +34,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #21 (#11 Testy integracyjne: rejestracja, wywołania anon i edge functions) | 0 | 0 | 1 | 0 | 0 |
 | review PR #24 (#13 E2E produkcji, magazynu i logistyki (F-14..F-19)) | 0 | 0 | 1 | 0 | 0 |
 | review PR #25 (#14 E2E punktu sprzedaży i klienta B2B (F-20..F-26)) | 0 | 0 | 2 | 0 | 0 |
+| review PR #38 (#37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2) | 0 | 1 | 3 | 0 | 0 |
