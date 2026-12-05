@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M5-n4-rpc-i-granty"
-etap_opis: "Specyfikacja"
-postep_etapy: "1/6"
+etap_opis: "Plan"
+postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #46, review PASS)"
-ostatnia_synchronizacja: 2026-12-05T19:17:25Z
+nastepny_krok: "Start etapu plan"
+ostatnia_synchronizacja: 2026-12-05T19:38:43Z
 ---
 
 # lodovato
@@ -17,16 +17,15 @@ ostatnia_synchronizacja: 2026-12-05T19:17:25Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Specyfikacja
+- **Etap:** Plan
 - **Cykl:** M5-n4-rpc-i-granty (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md)
-- **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 14)
-- **Co się dzieje:** etap specyfikacja w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #46, review PASS)
+- **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 14)
+- **Co się dzieje:** etap plan jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu plan
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Specyfikacja (PR #46, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #46`
+Nic. Agenci pracują sami.
 
 ## Zadania
 
@@ -47,7 +46,10 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 ## Dokumenty
 
 - [Raport analizy](00-analiza/raport.md)
+- [Specyfikacja](00-intake/specyfikacja.md)
+- [Lista startowa](00-intake/lista-startowa.md)
 - [Decyzje](decyzje.md)
+- Karty funkcji: [W-16](00-intake/funkcje/W-16.md), [W-17](00-intake/funkcje/W-17.md), [W-18](00-intake/funkcje/W-18.md), [W-19](00-intake/funkcje/W-19.md), [W-20](00-intake/funkcje/W-20.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 

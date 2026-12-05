@@ -62,3 +62,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | T-43 | Raport zamyka drugi commit PR (po odczycie CI, żeby porównanie advisors miało numer przebiegu). | otwarta |
 | 2026-12-05 | T-43 | `rls_macierz.sql`: UPDATE `delivery_points` dla `admin`/`ceo` jest „nie” (brak polityki UPDATE zarządu), choć strażnik dostawy ma wyjątek dla zarządu; wyjątek nie zmienia dziś zachowania. | otwarta |
 | 2026-12-05 | review PR #45 | Kolumna „Faza (expand/contract)” w listach migracji: N2 ma „expand”, N3 „nie dotyczy” dla migracji zmieniających tylko uprawnienia; ujednolicić regułę w szablonie wydania. | otwarta |
+| 2026-12-05 | intake N4 (PR #46) | Poza N4: warunek aktualnej roli w `submit_pos_inventory*` i politykach `point_employees`/`delivery_points` (`is_pos_leader_for_location` sprawdza tylko przypisanie); do macierzy uprawnień. | otwarta |
+| 2026-12-05 | intake N4 (PR #46) | Poza N4: limit prób PIN-u pracownika punktu; razem ze zleceniem udostępniającym panel sprzedaży F-24. | otwarta |
