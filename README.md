@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
 # 2. Lokalny Supabase (porty 55521–55529: API 55521, DB 55522, Studio 55523, Mailpit 55524)
 shctl db start --projekt lodovato
 
-# 3. Baza od zera: migracje z supabase/migrations i seed supabase/seed.sql (gdy jest)
+# 3. Baza od zera: migracje z supabase/migrations i seed supabase/seed.sql (dane syntetyczne)
 shctl db reset --projekt lodovato
 
 # 4. Adres API i lokalne klucze do .env.local
