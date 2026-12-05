@@ -7,8 +7,8 @@ postep_etapy: "4/5"
 postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-05T18:56:14Z
+nastepny_krok: "Review etapu odbiór i wydanie, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-05T18:57:12Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-05T18:56:14Z
 - **Etap:** Odbiór i wydanie
 - **Cykl:** M4-n3-polityki-zapisu (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md)
 - **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 14)
-- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
+- **Co się dzieje:** etap odbiór i wydanie w review
+- **Następny krok:** Review etapu odbiór i wydanie, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
