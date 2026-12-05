@@ -5,10 +5,10 @@ cykl: "M4-n3-polityki-zapisu"
 etap_opis: "Plan"
 postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T17:02:05Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #41, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T17:03:50Z
 ---
 
 # lodovato
@@ -21,11 +21,12 @@ ostatnia_synchronizacja: 2026-12-05T17:02:05Z
 - **Cykl:** M4-n3-polityki-zapisu (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 13)
 - **Co się dzieje:** etap plan w review
-- **Następny krok:** Review etapu plan, potem Twoja akceptacja
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #41, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Plan (PR #41, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję plan PR #41`
 
 ## Zadania
 
