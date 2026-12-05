@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M5-n4-rpc-i-granty"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "3/6"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień M7 RPC i granty"
+postep_etapy: "4/6"
+postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T19:54:10Z
+nastepny_krok: "Start #49"
+ostatnia_synchronizacja: 2026-12-05T19:55:43Z
 ---
 
 # lodovato
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-05T19:54:10Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień M7 RPC i granty
 - **Cykl:** M5-n4-rpc-i-granty (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 14)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 15)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #49
+- **Szacowany czas:** ok. 2 h 56 min pracy agentów (1 zadań, średnio 2 h 56 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M7 RPC i granty | brak |
 
 ### Zrobione w bieżącym zleceniu (0)
 
