@@ -157,6 +157,8 @@ Jako właściciel chcę, żeby raport dzienny i raport braków punktu zapisywał
 - Given kierownik punktu, when zapisuje raport dla punktu, którego nie prowadzi, albo przenosi swój
   raport na cudzy punkt, then odmowa; Given kierownik punktu, when zapisuje raport swojego punktu,
   then działa jak dziś.
+- Given konto wpisane jako kierownik punktu, któremu odebrano rolę kierownika punktu, when zapisuje
+  albo poprawia raport tego punktu, then odmowa (liczy się aktualna rola razem z przypisaniem).
 
 ### W-15: Testy N3 jako zwykłe testy regresji (musi) (bez karty: wymaganie testowe, kryteria tutaj)
 
@@ -235,7 +237,7 @@ hurtowego działają jak w F-14–F-26; właściciel nic nie dostarcza do `docs/
 
 | Obszar | Ocena (tak, nie, do ustalenia) | Skutek |
 |---|---|---|
-| Auth i RLS, role użytkowników | tak | Minimum M. ADR w 04-plan: polityki zapisu N3 (ruchy, pozycje, rezerwacje, dostawy, raporty punktu) i trigger stanu. Wiadomo: INSERT `inventory_moves` dopuszcza `b2b_client` (migracja „BUG-015”, dziś nieużywane przez ekrany); `b2b_order_items` i `b2b_reservations` mają INSERT/UPDATE klienta przez własność zamówienia; `delivery_points` ma UPDATE odbiorcy bez ograniczenia kolumn, a kierowca i odbiorca są tą samą rolą Postgres (`authenticated`), więc sam grant kolumnowy ograniczyłby też kierowcę; raporty punktu mają politykę ALL `reported_by = auth.uid()`; `check_negative_stock` jest INVOKER bez `search_path`. Plan rozstrzyga: mechanizm per tabela (wyrażenie polityki, trigger BEFORE UPDATE czy grant), zachowanie testów „bez zmian” (no-op UPDATE w macierzy, F-26 zwolnienie rezerwacji, F-23 potwierdzenie odbiorcy), blokadę równoległych wydań (blokada wiersza albo `pg_advisory_xact_lock`), nowe sumy `katalog.sql`, dowód „bez regresji” (macierz ról, e2e wszystkich paneli) |
+| Auth i RLS, role użytkowników | tak | Minimum M. ADR w 04-plan: polityki zapisu N3 (ruchy, pozycje, rezerwacje, dostawy, raporty punktu) i trigger stanu. Wiadomo: INSERT `inventory_moves` dopuszcza `b2b_client` (migracja „BUG-015”, dziś nieużywane przez ekrany); `b2b_order_items` i `b2b_reservations` mają INSERT/UPDATE klienta przez własność zamówienia; `delivery_points` ma UPDATE odbiorcy bez ograniczenia kolumn, a kierowca i odbiorca są tą samą rolą Postgres (`authenticated`), więc sam grant kolumnowy ograniczyłby też kierowcę; raporty punktu mają politykę ALL `reported_by = auth.uid()`, a `is_pos_leader_for_location` sprawdza tylko przypisanie do punktu, nie aktualną rolę; `check_negative_stock` jest INVOKER bez `search_path`. Plan rozstrzyga: mechanizm per tabela (wyrażenie polityki, trigger BEFORE UPDATE czy grant), zachowanie testów „bez zmian” (no-op UPDATE w macierzy, F-26 zwolnienie rezerwacji, F-23 potwierdzenie odbiorcy), blokadę równoległych wydań (blokada wiersza albo `pg_advisory_xact_lock`), nowe sumy `katalog.sql`, dowód „bez regresji” (macierz ról, e2e wszystkich paneli) |
 | Płatności | nie | — (cena pozycji B-103 to dane zamówienia, nie płatność) |
 | Dane osobowe | nie | Zmiana tylko zawęża zapis; podpis odbiorcy w dostawie przestaje być zmienialny przez odbiorcę, nowego przetwarzania nie ma |
 | AI przetwarzające dane użytkowników | nie | — |
@@ -277,5 +279,6 @@ dla nich trybu M bez podziału na S.
 | 8 | W-13 (Z2) | Czy odbiorca może cofnąć potwierdzenie odbioru? | Jak dziś (N3 ogranicza kolumny, nie zmienia reguł wartości); reguły potwierdzenia rozstrzyga N6 po W-T31 | luka bez pytania (zdecyduj sam) |
 | 9 | W-09 (Z2), W-11 (Z2), W-12 (Z3), W-13 (Z3) | Komunikat odrzuconego zapisu | Ogólna odmowa z bazy bez nowego tekstu na ekranie; ekrany nie wykonują odrzucanych zapisów | luka bez pytania (zdecyduj sam) |
 | 10 | W-14 (Z2) | Zmiana istniejącego raportu | Te same zasady co zapis: raport nie może trafić na punkt, którego zapisujący nie prowadzi | luka bez pytania (zdecyduj sam) |
+| 13 | W-14 (Z3) | Konto, któremu odebrano rolę kierownika punktu, a które nadal jest wpisane przy punkcie | Nie zapisuje ani nie poprawia raportów: warunek to aktualna rola kierownika punktu i przypisanie do punktu jednocześnie; zarząd według aktualnej roli | luka bez pytania (zdecyduj sam) |
 | 11 | W-15 | Karty stanu obecnego nie opisują tych luk | Zadanie dopisuje „Było → ma być” w F-23, F-24, F-25, F-26 | luka bez pytania (zdecyduj sam) |
 | 12 | specyfikacja | Numer pierwszej karty N3 | W-09, bo W-08 jest wymaganiem testowym N2 z kryteriami w zamkniętym zadaniu #37 | luka bez pytania (zdecyduj sam) |
