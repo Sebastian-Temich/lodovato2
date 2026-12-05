@@ -93,10 +93,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     page,
     dane,
   }) => {
-    test.fail(
-      true,
-      "B-406: rola logistics nie ma UPDATE na b2b_orders (RLS); zmiana statusu zamówienia B2B po dostawie przepada bez błędu",
-    );
+    // B-406 naprawiony w N5 (issue #55, ADR-016/ADR-017): logistics zapisuje in_route → delivered.
     const klient = await dane.konto("b2b_client", "Klient K1");
     const odbiorca = await dane.lokalizacja("b2b_virtual", "Klient B2B K1", klient.id);
     const smakZamowienia = await dane.smak("Zamówienie K1");

@@ -3,16 +3,14 @@ import { MROZNIA_ID, dzisUtc, expect, karta, otworzLogistyke, test } from "../fi
 // F-16: Logistyka – kolejka zamówień, kompletacja, załadunek na auto i przypisanie kierowcy
 // (docs/00-analiza/funkcje/F-16.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Zamówienia,
 // konto logistyka z własnym autem. Zamówienia B2B tworzy fikstura dla konta klienta B2B testu.
-
-const B402 =
-  "B-402: rola logistics nie ma SELECT ani UPDATE na b2b_orders (RLS), więc zamówienia B2B nie trafiają do kolejki „Zamówienia”";
+// N5 (issue #55, ADR-016/ADR-017): polityki logistyki naprawiają B-402, B-403 i B-404, więc K1–K4 nie mają
+// już oznaczenia oczekiwanej porażki; oczekiwania bez zmian.
 
 test.describe("F-16 Logistyka: kompletacja", () => {
   test("F-16/K1: logistyk przyjmuje zamówienie B2B submitted → status accepted i „Zamówienie przyjęte do realizacji”", async ({
     page,
     dane,
   }) => {
-    test.fail(true, B402);
     const smak = await dane.smak("Kompletacja K1");
     const klient = await dane.konto("b2b_client", "Klient K1");
     const zamowienie = await dane.zamowienieB2b(klient.id, "submitted", [{ smak, ilosc: 2 }]);
@@ -33,7 +31,6 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     page,
     dane,
   }) => {
-    test.fail(true, B402);
     const smak = await dane.smak("Kompletacja K2");
     const partia = await dane.partia(smak, { ilosc: 3, wiekGodzin: 72 });
     const klient = await dane.konto("b2b_client", "Klient K2");
@@ -57,10 +54,6 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     page,
     dane,
   }) => {
-    test.fail(
-      true,
-      `${B402}; B-403: INSERT do alerts ma tylko admin/ceo, więc alert logistyka o dojrzewaniu ginie (błąd połknięty)`,
-    );
     const smak = await dane.smak("Kompletacja K3");
     await dane.partia(smak, { ilosc: 4, wiekGodzin: 2 });
     const klient = await dane.konto("b2b_client", "Klient K3");
@@ -88,10 +81,6 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     page,
     dane,
   }) => {
-    test.fail(
-      true,
-      "B-404: rola logistics nie ma INSERT na transfer_orders ani delivery_points (RLS); „Przypisz” kończy się błędem i punkt trasy nie powstaje",
-    );
     const kategoria = dane.nazwa("Kategoria");
     const smak = await dane.smak("Kompletacja K4", { kategoria });
     const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
