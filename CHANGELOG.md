@@ -15,3 +15,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #13: E2E produkcji, magazynu i logistyki (F-14..F-19) (PR #24)
 - #14: E2E punktu sprzedaży i klienta B2B (F-20..F-26) (PR #25)
 - #15: Raport z testów M1 i dokumentacja wydania (PR #26)
+- #31: Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 (PR #32)

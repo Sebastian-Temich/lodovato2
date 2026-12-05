@@ -15,6 +15,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M | 1h 3min | 1 | 2 | 0 | PR #24 |
 | #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M | 1h 4min | 1 | 2 | 0 | PR #25 |
 | #15 Raport z testów M1 i dokumentacja wydania | M | 11h 37min | 1 | 1 | 0 | PR #26 |
+| #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M | 36min | 1 | 1 | 0 | PR #32 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

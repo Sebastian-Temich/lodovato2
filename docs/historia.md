@@ -36,14 +36,16 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 `06-zadania`: in-progress
 - 2026-12-05 `06-zadania`: review
 - 2026-12-05 `06-zadania`: done
+- 2026-12-05 `wydanie`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (11)
+## Wszystkie zadania zrobione (12)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M2-n1-funkcje-bez-autoryzacji | M4 Usługa kont bez furtki i repo bez funkcji qa-* | #32 | 2026-12-05 |
 | #15 Raport z testów M1 i dokumentacja wydania | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 | 2026-12-05 |
 | #14 E2E punktu sprzedaży i klienta B2B (F-20..F-26) | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 | 2026-12-04 |
 | #13 E2E produkcji, magazynu i logistyki (F-14..F-19) | M1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #24 | 2026-12-04 |

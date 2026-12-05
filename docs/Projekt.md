@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M2-n1-funkcje-bez-autoryzacji"
-etap_opis: "Realizacja, kamień M4 Usługa kont bez furtki i repo bez funkcji qa-*"
-postep_etapy: "4/6"
-postep_zadania: "0/1"
+etap_opis: "Odbiór i wydanie"
+postep_etapy: "4/5"
+postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #31"
-ostatnia_synchronizacja: 2026-12-05T11:10:03Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-05T11:46:49Z
 ---
 
 # lodovato
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-05T11:10:03Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M4 Usługa kont bez furtki i repo bez funkcji qa-*
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 12)
-- **Co się dzieje:** #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 (worker, od 0 min)
-- **Następny krok:** Dokończenie #31
-- **Szacowany czas:** ok. 3 h 27 min pracy agentów (1 zadań, średnio 3 h 27 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 12)
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,15 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | worker | 0 | - | - | 0 min |
+### Zrobione w bieżącym zleceniu (1)
 
-### Zrobione w bieżącym zleceniu (0)
-
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | #32 |
 
 Wcześniejsze zlecenia (11 zadań): [Historia](historia.md).
 
