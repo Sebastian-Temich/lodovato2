@@ -69,3 +69,7 @@ Brak w M1. Stan repozytorium pilnuje CI (`.github/workflows/ci.yml`): pełne tes
   (E-001). Repo jest publiczne; ryzyko przyjął właściciel 2026-12-05 (`docs/decyzje.md`).
 - Bazy w chmurze nie badano; ustalenia dotyczą stanu z repo.
 - E2E uruchamia tylko CI; lokalnie lint, typy, testy jednostkowe i build.
+- Pełny przebieg CI na `main` (wszystkie 224 testy e2e naraz, `raport-testow-M1.md`, „Ostatni
+  przebieg CI”) nie był uruchomiony: push na `main` robi tylko smoke, a `gh workflow` jest
+  zablokowane w profilach agentów. Każdy job przeszedł na scalonych PR (#22, #24, #25). Pełny
+  przebieg uruchamia właściciel: GitHub › Actions › CI › „Run workflow” na `main`.
