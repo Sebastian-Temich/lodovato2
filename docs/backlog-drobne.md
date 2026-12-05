@@ -61,3 +61,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-05 | T-43 | Job `baza` nie uruchamia się na pushu do `main` (`zakres` go pomija), więc „ostatni przebieg na main” to ostatni przebieg na PR zmieniającym `supabase/` (#38, run 47520503604), jak w T-37. | otwarta |
 | 2026-12-05 | T-43 | Raport zamyka drugi commit PR (po odczycie CI, żeby porównanie advisors miało numer przebiegu). | otwarta |
 | 2026-12-05 | T-43 | `rls_macierz.sql`: UPDATE `delivery_points` dla `admin`/`ceo` jest „nie” (brak polityki UPDATE zarządu), choć strażnik dostawy ma wyjątek dla zarządu; wyjątek nie zmienia dziś zachowania. | otwarta |
+| 2026-12-05 | review PR #45 | Kolumna „Faza (expand/contract)” w listach migracji: N2 ma „expand”, N3 „nie dotyczy” dla migracji zmieniających tylko uprawnienia; ujednolicić regułę w szablonie wydania. | otwarta |
