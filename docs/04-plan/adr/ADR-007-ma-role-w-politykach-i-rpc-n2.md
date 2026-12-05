@@ -63,8 +63,17 @@ Data: 2026-12-05
    SELECT 11 tabel bez `bez_roli`, dla `alerts` SELECT `{admin,ceo}`, dla `b2b_orders` INSERT
    `{admin,ceo,b2b_client}`; z tabeli `luki` znikają wpisy B-101, B-108, B-110, B-113 (inne, np. B-102,
    B-109, zostają). Komórki 8 ról dla 11 tabel z W-04 bez zmian (W-04/K4). `rls_luki.sql` (B-101, B-108)
-   i `rpc_b2b.sql` (B-110, B-113) bez `todo` dla tych numerów; nowa asercja W-06/K4: `submit_b2b_order`
-   sesją `admin` składa zamówienie. `rejestracja.test.ts`: B-201–B-204 jako zwykłe testy.
+   i `rpc_b2b.sql` (B-110, B-113) bez `todo` dla tych numerów. `rejestracja.test.ts`: B-201–B-204 jako
+   zwykłe testy.
+8. **Testy `submit_b2b_order` dla każdej roli (`rpc_b2b.sql`).** RPC jest SECURITY DEFINER i omija RLS,
+   więc komórka INSERT `b2b_orders` w macierzy nie dowodzi kontroli roli w RPC. `rpc_b2b.sql` dostaje
+   asercje wywołania RPC z poprawnym koszykiem dla każdej tożsamości z enum `app_role` i poza nim:
+   - odmowa `blad:P0001:NOT_AUTHORIZED:…` (zgodna z `pg_temp.odmowa`) i brak nowych wierszy w
+     `b2b_orders`, `b2b_order_items`, `b2b_reservations` dla `production_manager`, `warehouse`,
+     `logistics`, `driver`, `pos_leader` i `bez_roli` (B-113, W-06/K1);
+   - `anon`: „Not authenticated” jak dziś;
+   - sukces (`ok:{"order_id": …`) dla `b2b_client` (W-06/K3), `admin` i `ceo` (W-06/K4).
+   Liczba w `plan(…)` rośnie odpowiednio. Scenariusz odbioru O-5.
    `katalog.sql`: nowe sumy md5 polityk i funkcji `public` z komentarzem „N2, ADR-007”, reszta bez
    zmian. Regresja: joby `baza`, `integracja` i `e2e` (wszystkie panele, w tym F-01, F-02, F-03/K2,
    F-07, F-10, F-25) zielone.

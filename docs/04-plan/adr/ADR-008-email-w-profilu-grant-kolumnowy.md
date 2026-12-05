@@ -30,8 +30,11 @@ Data: 2026-12-05
    (uprawnienia kolumn dotyczą listy `set`, nie zmian w triggerze).
 2. **Dowody.** `rls_luki.sql`: B-107 bez `todo` (W-07/K1), istniejące asercje „nazwa własna tak, cudzy
    profil nie” zielone (W-07/K2), nowa asercja W-07/K4: sesja `admin` i `ceo` nie zmienia `email`
-   cudzego profilu („nie”). W-07/K3: `rejestracja.test.ts` i `edge-admin-users.test.ts` zielone (profil
-   ma e-mail konta logowania po rejestracji i po `create_user`).
+   cudzego profilu („nie”). W-07/K3: jawne porównanie `profiles.email` z adresem konta Auth (odczyt
+   kluczem `service_role`: `auth.admin.getUserById` i wiersz `profiles` tego `user_id`) po obu
+   ścieżkach tworzenia konta: rejestracji (`tests/integracja/rejestracja.test.ts`) i akcji
+   `create_user` usługi kont (`tests/integracja/edge-admin-users.test.ts`). Asercja porównuje wartości
+   bez wypisywania ich w komunikacie (adresy `@example.test`).
 3. **Logi bez danych osobowych.** Testy alertów czytają tylko `id` (jak dziś w B-201); asercje i
    komunikaty testów nie zawierają treści alertów ani adresów z profili; adresy w testach tylko
    `@example.test`. Raport zadania i dokumentacja wydania opisują alerty ogólnie.

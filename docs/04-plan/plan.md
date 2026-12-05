@@ -56,7 +56,10 @@ Bez zmian i bez nowych usług.
   dzisiejszy odczyt danych firmy (odpowiedź 2). `anon` i `service_role` bez zmian (B-117 w N4).
 - **Dowody:** testy uprawnień pozytywne i negatywne każdej z 8 ról i konta bez roli w
   `rls_macierz.sql` (stan po zmianie, komórki 8 ról dla tabel z W-04 bez zmian), `rls_luki.sql`,
-  `rpc_b2b.sql` (w tym `submit_b2b_order` sesją admina), `rejestracja.test.ts` (świeża rejestracja);
+  `rpc_b2b.sql` (`submit_b2b_order` dla każdej tożsamości: odmowa dla 5 ról operacyjnych, `bez_roli` i
+  `anon`, sukces dla `b2b_client`, `admin`, `ceo`, bo RPC SECURITY DEFINER omija RLS),
+  `rejestracja.test.ts` (świeża rejestracja) i porównanie `profiles.email` z kontem Auth po rejestracji i
+  po `create_user` (`edge-admin-users.test.ts`);
   regresja e2e wszystkich paneli i `/oczekiwanie`.
 - **Dane osobowe (ADR-008):** alerty z imionami i e-mailami rejestracji tylko dla zarządu; e-mail w
   profilu zmienia tylko system (grant kolumnowy); testy czytają z alertów tylko `id`, adresy w testach
@@ -152,8 +155,8 @@ dokumentacji wydania.
 | O-2 | Role czytają dane firmy jak dziś | Job `baza`: komórki 8 ról w `rls_macierz.sql` dla tabel z W-04; job `e2e`: panele wszystkich ról | Komórki 8 ról bez zmian względem `main`; e2e wszystkich paneli zielone (chromium, webkit) | W-04/K4, W-04/K6 | M5 |
 | O-3 | Ekran oczekiwania i nadanie roli działają | Job `e2e`: F-01 (`/oczekiwanie` z imieniem i e-mailem) i F-03/K2 (nadanie roli, „SPRAWDŹ STATUS”) | Konto bez roli trafia na `/oczekiwanie`, po nadaniu roli przechodzi do panelu bez ponownego logowania | W-04/K5 | M5 |
 | O-4 | Alerty tylko dla zarządu | Job `baza`: `alerts` SELECT w macierzy i B-101; job `integracja`: B-201; job `e2e`: F-02 i F-01 (alert o rejestracji w panelu admina) | 6 ról i konto bez roli: 0 wierszy; `admin`, `ceo` widzą alerty; panel zarządzania pokazuje alert jak dziś | W-05/K1–K3 | M5 |
-| O-5 | Zamówienie hurtowe tylko klient hurtowy i zarząd | Job `baza`: B-113 w `rpc_b2b.sql` i macierzy, `submit_b2b_order` sesją admina; job `integracja`: B-204, `b2b-wspolbieznosc`; job `e2e`: F-25 | Konto bez roli i 5 ról operacyjnych: odmowa bez wierszy w `b2b_orders`, `b2b_order_items`, `b2b_reservations`; `b2b_client`, `admin`, `ceo` składają zamówienie jak dziś | W-06/K1–K4 | M5 |
-| O-6 | E-mail w profilu zmienia tylko system | Job `baza`: B-107 i nowa asercja admin/ceo w `rls_luki.sql`; job `integracja`: `rejestracja.test.ts`, `edge-admin-users.test.ts` | UPDATE `email` własnego i cudzego profilu odrzucony (także `admin`, `ceo`); zmiana imienia działa; profil po rejestracji i `create_user` ma e-mail konta logowania | W-07/K1–K4 | M5 |
+| O-5 | Zamówienie hurtowe tylko klient hurtowy i zarząd | Job `baza`: `rpc_b2b.sql` wywołuje `submit_b2b_order` jako każda tożsamość (`production_manager`, `warehouse`, `logistics`, `driver`, `pos_leader`, `bez_roli`, `anon`, `b2b_client`, `admin`, `ceo`; ADR-007 pkt 8), B-113 w macierzy INSERT `b2b_orders`; job `integracja`: B-204, `b2b-wspolbieznosc`; job `e2e`: F-25 | Konto bez roli i 5 ról operacyjnych: odmowa `NOT_AUTHORIZED` bez wierszy w `b2b_orders`, `b2b_order_items`, `b2b_reservations`; `anon`: „Not authenticated”; `b2b_client`, `admin`, `ceo` składają zamówienie jak dziś (RPC i INSERT) | W-06/K1–K4 | M5 |
+| O-6 | E-mail w profilu zmienia tylko system | Job `baza`: B-107 i nowa asercja admin/ceo w `rls_luki.sql`; job `integracja`: `rejestracja.test.ts` i `edge-admin-users.test.ts` porównują `profiles.email` z adresem konta Auth (ADR-008 pkt 2) | UPDATE `email` własnego i cudzego profilu odrzucony (także `admin`, `ceo`); zmiana imienia działa; po rejestracji i po `create_user` `profiles.email` jest równy adresowi konta Auth | W-07/K1–K4 | M5 |
 | O-7 | Luki N2 pilnowane przez CI | `grep` oznaczeń w `supabase/tests/` i `tests/integracja/`; tabela `luki`; pełny przebieg CI na PR `T11`; log advisors | Brak `todo` z B-101, B-107, B-108, B-110, B-113 i `test.fails` z B-201–B-204; oznaczenia innych błędów bez zmian; joby `lint`, `typecheck`, `test`, `baza`, `integracja`, `e2e`, `gitleaks` zielone; advisors bez nowych ostrzeżeń względem `main` | W-08/K1–K5 | M5 |
 
 ## Zakres autoryzacji
@@ -163,7 +166,8 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
 - Na co: kamień M5 cyklu `M3-n2-dane-dla-kont-bez-roli` (zadanie `T11` i QA kamienia).
 - Zakres: W-04–W-08 w granicy ADR-005, ADR-007, ADR-008 i ADR-009. Zmiany wyłącznie w: jednej nowej
   migracji `supabase/migrations/<znacznik>_n2_dane_dla_kont_bez_roli.sql`; `supabase/tests/`
-  (`rls_macierz.sql`, `rls_luki.sql`, `rpc_b2b.sql`, `katalog.sql`); `tests/integracja/rejestracja.test.ts`;
+  (`rls_macierz.sql`, `rls_luki.sql`, `rpc_b2b.sql`, `katalog.sql`); `tests/integracja/rejestracja.test.ts` i
+  `tests/integracja/edge-admin-users.test.ts` (tylko asercja e-maila profilu po `create_user`, W-07/K3);
   kartach `docs/00-analiza/funkcje/F-01.md`, `F-02.md`, `F-25.md`; dokumentacji wydania N2
   (`docs/wydanie/techniczna/wydanie-N2.md`, `docs/wydanie/produktowa/N2.md`) i raporcie zadania
   `docs/07-realizacja/T-NR.md`. Zdejmowane oznaczenia: tylko B-101, B-107, B-108, B-110, B-113,
