@@ -30,6 +30,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-05 `00-intake`: review
 - 2026-12-05 `00-intake`: iteracja 2 (FAIL review PR #28)
 - 2026-12-05 `00-intake`: done
+- 2026-12-05 `04-plan`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
