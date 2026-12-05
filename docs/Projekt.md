@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-05T07:33:31Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-05T07:34:21Z
 ---
 
 # lodovato
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-05T07:33:31Z
 
 - **Etap:** Odbiór i wydanie
 - **Postęp:** Etapy 3/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu odbiór i wydanie
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
