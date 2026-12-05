@@ -7,8 +7,8 @@ postep_etapy: "3/6"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu rozpisanie zadań"
-ostatnia_synchronizacja: 2026-12-05T11:04:03Z
+nastepny_krok: "Agent przygotowuje etap rozpisanie zadań"
+ostatnia_synchronizacja: 2026-12-05T11:04:22Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-05T11:04:03Z
 - **Etap:** Rozpisanie zadań
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap rozpisanie zadań jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu rozpisanie zadań
+- **Co się dzieje:** etap rozpisanie zadań w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap rozpisanie zadań
 
 ## Czeka na Ciebie
 
