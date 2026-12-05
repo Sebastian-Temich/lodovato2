@@ -42,7 +42,8 @@ authenticated` cofnęłaby blokadę e-maila; test B-107 w jobie `baza` to wykryj
 ## Advisors
 
 `supabase db advisors --local` bez nowych ostrzeżeń względem ostatniego przebiegu joba `baza` na
-kodzie z `main`; porównanie w raporcie T-37. Nowe polityki używają `(select …)`, więc nie dodają
+kodzie z `main` (172 → 171 wpisów, ubyło `auth_rls_initplan` dla „Clients create orders”);
+porównanie w raporcie T-37. CI na PR #38 (run 47520503604) zielone we wszystkich jobach. Nowe polityki używają `(select …)`, więc nie dodają
 `auth_rls_initplan`; `private.has_any_role()` ma stały `search_path`.
 
 ## Rollback
