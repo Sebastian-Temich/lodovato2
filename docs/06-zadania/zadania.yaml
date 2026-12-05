@@ -1,0 +1,68 @@
+# Plan: rewizja 4559bad (docs/04-plan/plan.md, ADR-007, ADR-008, ADR-009), rozpisano 2026-12-05T13:10Z (UTC)
+#
+# Cykl M3-n2-dane-dla-kont-bez-roli (zlecenie N2), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 60b6c46), karty docs/00-intake/funkcje/W-04.md–W-07.md; W-08 bez karty (kryteria w
+# specyfikacji, tu oznaczone W-08/K1..K5 w kolejności punktów specyfikacji, jak w planie).
+#
+# Konwencje:
+# - ID dalej od T10 (cykl M2-n1, docs/cykle/M2-n1-funkcje-bez-autoryzacji/06-zadania/zadania.yaml);
+#   kamień M5 (N1 skończyło na M4).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T11 nie ma zależności.
+# - T11 jest jedynym i ostatnim zadaniem cyklu, więc zawiera dokumentację wydania N2 (plan, „Kamienie
+#   milowe”). Jedno zadanie, bo W-04..W-08 zmieniają tę samą migrację i te same pliki testów
+#   (rls_macierz.sql, katalog.sql); podział dałby konflikty.
+# - Typ bug: naprawa błędów z raportu M1 (B-101, B-107, B-108, B-110, B-113, B-201..B-204).
+# - Raport zadania to docs/07-realizacja/T-NR.md z NUMEREM ISSUE nadanym przez shctl task create (wspólny
+#   licznik issue i PR), a nie T-11.md (ten plik to raport issue #11 = T4 z cyklu M1 i się nie zmienia).
+# - Akceptacja planu (docs/decyzje.md 2026-12-05): nazwa polityki alerts bez zmian, B-117 zostaje w N4,
+#   grant kolumnowy profiles także dla zarządu.
+# - Dane osobowe (ADR-008): testy alertów czytają tylko id, adresy tylko @example.test, raport i
+#   dokumentacja bez treści alertów i adresów.
+zadania:
+  - id: T11
+    tytul: "Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2"
+    cel: >-
+      Konto bez roli (otwarta rejestracja) nie czyta danych firmy ani alertów i nie składa zamówień
+      hurtowych, e-mail w profilu zmienia tylko system, a wszystkie role pracują jak dziś (W-04, W-05,
+      W-06, W-07, W-08; scenariusze odbioru O-1..O-7; ADR-007, ADR-008, ADR-009, w granicy wyjątku
+      ADR-005 i zasady zdejmowania oznaczeń ADR-003). Karty: docs/00-intake/funkcje/W-04.md
+      (W-04/K1..K6), W-05.md (W-05/K1..K3), W-06.md (W-06/K1..K4), W-07.md (W-07/K1..K4); W-08:
+      docs/00-intake/specyfikacja.md, kryteria W-08/K1..K5. Punkty wejścia: PostgREST GET /rest/v1/{11
+      tabel z W-04}, GET /rest/v1/alerts, POST /rest/v1/b2b_orders, PATCH /rest/v1/profiles, POST
+      /rest/v1/rpc/get_b2b_availability i /rpc/submit_b2b_order (sesje w pgTAP, job baza, i w testach
+      integracyjnych, job integracja), POST /functions/v1/admin-users (create_user); w UI /oczekiwanie,
+      /admin i /b2b bez zmian (job e2e wszystkich paneli). Zmiany: jedna nowa migracja
+      supabase/migrations/<znacznik UTC>_n2_dane_dla_kont_bez_roli.sql (ADR-009 pkt 1: schemat private i
+      private.has_any_role(), alter policy SELECT 11 tabel, alerts i INSERT b2b_orders, create or
+      replace submit_b2b_order i get_b2b_availability z treścią z ostatnich migracji bez zmian poza
+      nowym warunkiem, grant kolumnowy update (name) na profiles); testy supabase/tests/rls_macierz.sql,
+      rls_luki.sql, rpc_b2b.sql, katalog.sql; tests/integracja/rejestracja.test.ts i
+      edge-admin-users.test.ts (tylko asercja e-maila profilu po create_user); karty
+      docs/00-analiza/funkcje/F-01.md, F-02.md, F-25.md („Znane problemy”, „Było → ma być” z kryteriami
+      W-04..W-07). Dokumentacja wydania N2 w krótkiej formie: docs/wydanie/techniczna/wydanie-N2.md (co
+      zmieniono, migracja i jej zgodność wstecz, testy i wynik CI, advisors, rollback = nowa migracja
+      odwracająca albo revert PR przed zastosowaniem, migracja niestosowana w chmurze, ryzyko
+      synchronizacji Lovable) i docs/wydanie/produktowa/N2.md (prostym językiem dla właściciela: co
+      zamknięto, czego nie zatwierdzać w Lovable, co zostaje do nowej bazy produkcyjnej). Raport
+      zadania: docs/07-realizacja/T-NR.md, gdzie NR to numer issue tego zadania nadany przez shctl
+      task create (nie T-11.md). Design: brak, ekrany bez zmian (F-01, F-02, F-25), W-07 bez ekranu.
+      Zadania właściciela: brak przed startem (plan zaakceptowany). Poza zakresem: baza w chmurze i
+      publikacja w Lovable, src/, e2e/, edge functions, seed, zależności i istniejące migracje (zmiana
+      wymaga nowej decyzji właściciela, worker eskaluje), zawężanie dostępu ról poza W-05 i W-06,
+      zapis alertów przez logistykę (B-403, N5), alokacje i zapisy klienta hurtowego (B-114, N3), RPC
+      bez logowania i granty anon, w tym B-117 (N4), inne B-NNN.
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-009): git diff --name-only origin/main w supabase/migrations/ to tylko jeden nowy plik *_n2_dane_dla_kont_bez_roli.sql ze znacznikiem późniejszym niż 20260513062910, istniejące migracje i supabase/seed.sql bez zmian; shctl db reset --projekt lodovato i job baza (supabase db reset od zera, pgTAP, db lint bez nowych błędów) zielone; bez zmian kolumn, tabel, sygnatur funkcji i nazw polityk: katalog.sql ma te same listy polityk, funkcji i grantów public, a nowe sumy md5 tylko dla zmienionych polityk i funkcji z komentarzem „N2, ADR-007”"
+      - "Podpięcie i W-04/K1, W-04/K2, W-04/K3, W-04/K4 (ADR-007 pkt 1, 2, 6, 7): sesja authenticated bez roli w pgTAP czyta każdą z 11 tabel (dry_products, flavors, ice_classics, location_stocks, pos_classic_optimal_levels, pos_dry_optimal_levels, pos_ice_optimal_levels, production_batches, transfer_order_items, transfer_orders, pos_locations) i dostaje 0 wierszy (rls_macierz.sql i rls_luki.sql, B-108 i B-110 bez todo), get_b2b_availability() daje pusty wynik (rpc_b2b.sql, B-110 bez todo), a anon i service_role bez zmian (B-117 dalej todo); tests/integracja/rejestracja.test.ts: świeża rejestracja przez Auth czyta location_stocks i pos_locations przez PostgREST i dostaje 0 wierszy (B-202, B-203 zwykłe testy); komórki 8 ról (admin, ceo, production_manager, warehouse, logistics, driver, pos_leader, b2b_client) dla tych tabel w rls_macierz.sql identyczne z origin/main"
+      - "W-05/K1, W-05/K2, W-05/K3 i W-04/K5 (ADR-007 pkt 3, ADR-008 pkt 3): rls_macierz.sql ma dla alerts SELECT dostęp tylko {admin,ceo}, 6 pozostałych ról i bez_roli dostają 0 wierszy, rls_luki.sql B-101 bez todo; rejestracja.test.ts: świeże konto bez roli przy alertach innych rejestracji w bazie czyta alerts i dostaje 0 wierszy (B-201 zwykły test, odczyt tylko id); job e2e: F-01 (konto bez roli trafia na /oczekiwanie z imieniem i e-mailem, alert o rejestracji w panelu admina), F-02 (lista alertów i zamykanie przez admina) i F-03/K2 („SPRAWDŹ STATUS” po nadaniu roli przenosi do panelu bez ponownego logowania) zielone bez zmian w e2e/"
+      - "W-06/K1, W-06/K2, W-06/K3, W-06/K4 (ADR-007 pkt 4, 5, 8): rpc_b2b.sql wywołuje submit_b2b_order z poprawnym koszykiem jako każda tożsamość: production_manager, warehouse, logistics, driver, pos_leader i bez_roli dostają blad:P0001:NOT_AUTHORIZED:… (pg_temp.odmowa) i brak nowych wierszy w b2b_orders, b2b_order_items, b2b_reservations (B-113 bez todo); anon dostaje „Not authenticated”; b2b_client, admin i ceo dostają ok z order_id; istniejące testy OVERBOOK i idempotencji zielone, liczba w plan(…) zgodna; sprawdzenie roli w treści RPC stoi zaraz po „Not authenticated”, a reszta treści jest identyczna z 20260430113738; rls_macierz.sql: INSERT b2b_orders dostęp {admin,ceo,b2b_client}, wiersze B-113 bez todo; rejestracja.test.ts B-204 zwykły test; b2b-wspolbieznosc.test.ts i e2e F-25 zielone"
+      - "W-07/K1, W-07/K2, W-07/K3, W-07/K4 (ADR-008 pkt 1, 2): rls_luki.sql: pos_leader UPDATE własnego profiles.email odrzucony 42501 (B-107 bez todo), UPDATE własnego name działa, UPDATE cudzego profilu odrzucony, nowa asercja: admin i ceo nie zmieniają email cudzego profilu („nie”); rejestracja.test.ts po rejestracji i edge-admin-users.test.ts po create_user (POST /functions/v1/admin-users sesją admina) porównują profiles.email z adresem konta Auth (odczyt kluczem service_role: auth.admin.getUserById i wiersz profiles tego user_id) bez wypisywania adresów w komunikatach, adresy tylko @example.test"
+      - "W-08/K1..K5, W-04/K6 i dokumentacja: grep todo z B-101, B-107, B-108, B-110, B-113 w supabase/tests/ i test.fails z B-201..B-204 w tests/integracja/ daje 0 wyników, tabela luki w rls_macierz.sql bez wpisów B-101, B-108, B-110, B-113; oznaczenia innych błędów (np. B-102, B-109, B-114, B-117) bez zmian względem origin/main; na PR zielone joby lint (bez nowych błędów), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks; raport docs/07-realizacja/T-NR.md (numer issue) ma porównanie listy db advisors z ostatnim przebiegiem joba baza na main bez nowych ostrzeżeń (w tym auth_rls_initplan); karty F-01, F-02, F-25 zaktualizowane; docs/wydanie/techniczna/wydanie-N2.md i docs/wydanie/produktowa/N2.md istnieją bez treści alertów i adresów; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie zadania"
+    pliki: [supabase/migrations/, supabase/tests/rls_macierz.sql, supabase/tests/rls_luki.sql, supabase/tests/rpc_b2b.sql, supabase/tests/katalog.sql, tests/integracja/rejestracja.test.ts, tests/integracja/edge-admin-users.test.ts, docs/00-analiza/funkcje/F-01.md, docs/00-analiza/funkcje/F-02.md, docs/00-analiza/funkcje/F-25.md, docs/wydanie/techniczna/wydanie-N2.md, docs/wydanie/produktowa/N2.md]
+    testy: pnpm lint:prog && pnpm typecheck && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M5 Dane firmy tylko dla kont z rolą
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [supabase]
+    db_migracja: true
