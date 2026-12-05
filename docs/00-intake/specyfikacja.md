@@ -37,9 +37,13 @@ czytają tabel), a edge functions działają jako `service_role`, więc odebrani
 `anon` nie dotyka żadnego ekranu, o ile `authenticated` i `service_role` zachowają je tam, gdzie są
 używane.
 
-Rezultat: żadna funkcja SECURITY DEFINER w `public` nie jest wykonywalna bez logowania; cztery RPC z
-zakresu sprawdzają w treści `auth.uid()` i aktualną rolę (dla kierownika punktu: rola i przypisanie do
-punktu jednocześnie); ruch z załadunku podpisuje wywołujący; sprawdzanie PIN-u działa. Ekrany
+Rezultat: żadna funkcja SECURITY DEFINER w `public` nie jest wykonywalna bez logowania. Trzy RPC
+(`safe_dispatch_move`, `verify_employee_pin`, `get_pos_live_shortages`; W-16–W-18) sprawdzają w treści
+`auth.uid()` i aktualną rolę (dla kierownika punktu: rola i przypisanie do punktu jednocześnie);
+pusty `auth.uid()` daje odmowę także dla `service_role`, bo nic go tak nie woła. `get_b2b_availability`
+(W-19) zmienia tylko granty: treść z N2 bez zmian, `authenticated` i `service_role` (fikstury e2e
+F-07, F-10) zachowują EXECUTE i dzisiejszy wynik. Ruch z załadunku podpisuje wywołujący; sprawdzanie
+PIN-u działa. Ekrany
 wszystkich ról działają jak dziś, a testy, które w M1 dokumentowały te luki jako oczekiwane porażki,
 są zwykłymi zielonymi testami regresji.
 
@@ -75,7 +79,7 @@ M”: numeracja dalej, bo kryteria `W-NN/Kn` w zamkniętych issue zostają).
 | Logistyka, kierowca | Kompletacja i załadunek w panelu „Logistyka” | Załadunek z Mroźni jak dziś (pytanie 1); braki punktów i PIN: nie (żaden ich ekran) |
 | Kierownik punktu | Braki swojego punktu, przyszły panel sprzedaży z PIN-em | Braki i PIN tylko swojego punktu, z aktualną rolą (pytania 2 i 4); załadunek: nie |
 | Klient hurtowy | Katalog z dostępnością | Dostępność B2B jak dziś; pozostałe funkcje: nie |
-| Produkcja, magazyn | Panele produkcji i magazynu | Bez dostępu do tych czterech funkcji (żaden ich ekran); pozostałe ekrany jak dziś |
+| Produkcja, magazyn | Panele produkcji i magazynu | Bez dostępu do załadunku, PIN-u i braków (żaden ich ekran); dostępność B2B jak dziś (konto z rolą, N2); pozostałe ekrany jak dziś |
 | Konto bez roli | Ekran oczekiwania na rolę | Załadunek, PIN, braki: odmowa; dostępność B2B: pusta lista jak po N2 |
 | Osoba niezalogowana | Ekran logowania | Żadnej funkcji SECURITY DEFINER (brak EXECUTE) |
 
@@ -89,7 +93,8 @@ W zakresie:
   działająca funkcja `crypt` z pustym albo jawnym `search_path` (W-17, B-115, B-206, B-120, B-213);
 - braki punktu (`get_pos_live_shortages`): kierownik punktu z aktualną rolą i zarząd (W-18, B-116,
   B-207);
-- dostępność B2B (`get_b2b_availability`): bez EXECUTE dla PUBLIC i `anon` (W-19, B-117);
+- dostępność B2B (`get_b2b_availability`): tylko granty, bez EXECUTE dla PUBLIC i `anon`; treść z N2
+  bez zmian, bez kontroli `auth.uid()`, `authenticated` i `service_role` zachowują EXECUTE (W-19, B-117);
 - wszystkie funkcje SECURITY DEFINER w `public` bez EXECUTE dla PUBLIC i `anon`, w tym funkcje ról z
   polityk (B-118) i funkcje triggerów; `authenticated` i `service_role` zachowują EXECUTE tam, gdzie
   są używane (W-20, pytanie 5);
@@ -174,7 +179,8 @@ CI, a regresja ról była widoczna.
 
 - W-21/K1: Given `supabase/tests/`, when szukamy `todo` z B-111, B-112, B-115, B-116, B-117, B-118,
   B-120, then nie ma żadnego, a asercje z tymi numerami istnieją jako zwykłe testy i są zielone w
-  jobie `baza`.
+  jobie `baza`; asercje B-116 dla konta bez roli są zaostrzone do samej odmowy (bez wariantu „pusty
+  wynik”, W-18/K1).
 - W-21/K2: Given `tests/integracja/anon.test.ts`, when zmiana jest gotowa, then testy B-205, B-206,
   B-207, B-213 są zwykłymi `test` (bez `test.fails`), z tymi samymi oczekiwaniami (401, `42501`,
   pracownik z seeda) i są zielone w jobie `integracja`.
@@ -224,7 +230,7 @@ kartach stanu obecnego.
 
 | | Wybór | Uzasadnienie |
 |---|---|---|
-| Rekomendacja | Bez zmian: kontrakt z `AGENTS.md`; jedna nowa migracja SQL: `create or replace` czterech RPC z tymi samymi sygnaturami (kontrola `auth.uid()` i aktualnej roli przez `has_role`/`is_admin_or_ceo`/`is_pos_leader_for_location`, `search_path` pusty albo jawny, `extensions.crypt`), `revoke execute … from public, anon` dla funkcji SECURITY DEFINER w `public` i jawne `grant execute … to authenticated, service_role` tam, gdzie są używane | Zgodne z raportem M1 („revoke execute … from public, anon; auth.uid() i rola w treści; set search_path = ''”) i z wzorcem N2/N3 (ADR-007, ADR-009, ADR-012); frontend bez zmian, bo sygnatury i parametry zostają |
+| Rekomendacja | Bez zmian: kontrakt z `AGENTS.md`; jedna nowa migracja SQL: `create or replace` trzech RPC z W-16–W-18 z tymi samymi sygnaturami (kontrola `auth.uid()`, także pustego dla `service_role`, i aktualnej roli przez `has_role`/`is_admin_or_ceo`/`is_pos_leader_for_location`, `search_path` pusty albo jawny, `extensions.crypt`); `get_b2b_availability` (W-19) bez zmiany treści, tylko granty; `revoke execute … from public, anon` dla funkcji SECURITY DEFINER w `public` i jawne `grant execute … to authenticated, service_role` tam, gdzie są używane (`get_b2b_availability`: oba) | Zgodne z raportem M1 („revoke execute … from public, anon; auth.uid() i rola w treści; set search_path = ''”) i z wzorcem N2/N3 (ADR-007, ADR-009, ADR-012); frontend bez zmian, bo sygnatury i parametry zostają |
 | Alternatywa | Przeniesienie funkcji do schematu `private` z cienkimi wrapperami w `public` albo przepisanie ekranów na edge functions z `service_role` | Zmienia sygnatury i typy `src/integrations/supabase/types.ts` albo hooki frontendu, co przy zakazie zmian w Lovable i braku zmian ekranów jest większym ryzykiem regresji; sensowne przy nowej bazie produkcyjnej |
 
 ## Hosting
@@ -249,7 +255,7 @@ działają jak w F-11, F-16, F-22, F-25; właściciel nic nie dostarcza do `docs
 
 | Obszar | Ocena (tak, nie, do ustalenia) | Skutek |
 |---|---|---|
-| Auth i RLS, role użytkowników | tak | Minimum M. ADR w 04-plan: granty i kontrola ról funkcji SECURITY DEFINER N4. Wiadomo: 19 funkcji SECURITY DEFINER w `public`, każda z EXECUTE dla PUBLIC i `anon` (`katalog.sql`); `revoke … from public` odbiera też `authenticated`, jeśli nie ma jawnego grantu, a funkcje ról są wołane z wyrażeń polityk w imieniu zalogowanego; 29 polityk jest `to public`; `is_pos_leader_for_location` sprawdza tylko przypisanie, więc nowe warunki kierownika punktu łączą je z `has_role(…,'pos_leader')`; `get_pos_live_shortages` i `get_b2b_availability` są `language sql`; `pgcrypto` jest w `extensions`; edge function `update-b2b-order` woła `is_admin_or_ceo` jako `service_role`; N3 nadał strażnikom EXECUTE dla `authenticated`. Plan rozstrzyga: role i kolejność warunków w każdej z czterech RPC (odpowiedzi 1, 2, 4), mechanizm dla polityk `to public` (`to authenticated` albo sam revoke), EXECUTE funkcji triggerów (pytanie 5), `search_path` i schemat `crypt`, sposób odmowy w funkcjach `language sql`, nowe sumy `katalog.sql` i dowód „bez regresji” (macierz ról, e2e wszystkich paneli, advisors) |
+| Auth i RLS, role użytkowników | tak | Minimum M. ADR w 04-plan: granty i kontrola ról funkcji SECURITY DEFINER N4. Wiadomo: 19 funkcji SECURITY DEFINER w `public`, każda z EXECUTE dla PUBLIC i `anon` (`katalog.sql`); `revoke … from public` odbiera też `authenticated`, jeśli nie ma jawnego grantu, a funkcje ról są wołane z wyrażeń polityk w imieniu zalogowanego; 29 polityk jest `to public`; `is_pos_leader_for_location` sprawdza tylko przypisanie, więc nowe warunki kierownika punktu łączą je z `has_role(…,'pos_leader')`; `get_pos_live_shortages` i `get_b2b_availability` są `language sql`; `pgcrypto` jest w `extensions`; edge function `update-b2b-order` woła `is_admin_or_ceo` jako `service_role`; N3 nadał strażnikom EXECUTE dla `authenticated`. Plan rozstrzyga: role i kolejność warunków w każdej z trzech RPC W-16–W-18 (odpowiedzi 1, 2, 4; `get_b2b_availability` tylko granty), mechanizm dla polityk `to public` (`to authenticated` albo sam revoke), EXECUTE funkcji triggerów (pytanie 5), `search_path` i schemat `crypt`, sposób odmowy w funkcjach `language sql`, nowe sumy `katalog.sql` i dowód „bez regresji” (macierz ról, e2e wszystkich paneli, advisors) |
 | Płatności | nie | — |
 | Dane osobowe | tak | Minimum M. ADR w 04-plan: ten sam ADR N4. Wiadomo: `verify_employee_pin` zwraca imię pracownika i porównuje skrót PIN-u; po naprawie B-120 funkcja zacznie działać, więc bez kontroli dostępu umożliwiłaby zgadywanie czterocyfrowych PIN-ów. Plan rozstrzyga: kontrolę przed odczytem `point_employees`, brak PIN-u w komunikatach i logach, limit prób według odpowiedzi 3 |
 | AI przetwarzające dane użytkowników | nie | — |
@@ -292,7 +298,7 @@ obszary ryzyka, a proces wymaga dla nich trybu M bez podziału na S.
 | 5 | W-20 (Z1) | Czy odbieramy EXECUTE od PUBLIC i `anon` wszystkim 19 funkcjom SECURITY DEFINER, także `check_negative_stock` (w N3 „bez odbierania grantów”) | Tak, wszystkim; zalogowani i `service_role` zachowują dostęp tam, gdzie są używane; ostrzeżenie advisors przyjęte w N3 znika | pytanie 5 |
 | 6 | W-16 (Z2) | Ograniczenie typu ruchu i lokalizacji w załadunku | Nie w N4: uprawnione role i tak zapisują ruchy wprost (polityka N3) | zdecyduj sam |
 | 7 | W-16 (Z3) | Autor ruchu podany przez aplikację | Pomijany; `created_by` = wywołujący; parametr zostaje w sygnaturze (zgodność wstecz frontendu) | zdecyduj sam |
-| 8 | W-16 (Z4), W-17 (Z3), W-18 (Z2) | Odpowiedź dla osoby bez uprawnień | Niezalogowana: brak EXECUTE (REST 401); zalogowana bez prawa: ogólna odmowa z bazy (NOT_AUTHORIZED) bez nowego tekstu na ekranie; braki: odmowa, nie pusta lista | zdecyduj sam |
+| 8 | W-16 (Z4), W-17 (Z3), W-18 (Z2) | Odpowiedź dla osoby bez uprawnień | Niezalogowana: brak EXECUTE (REST 401); zalogowana bez prawa: ogólna odmowa z bazy (NOT_AUTHORIZED) bez nowego tekstu na ekranie; braki: odmowa, nie pusta lista, także dla konta bez roli (asercje B-116 zaostrzone, W-18/K1) | zdecyduj sam |
 | 9 | W-16–W-18 | Rola sprawdzana w chwili wywołania | Aktualna rola z `user_roles` (`has_role`); kierownik punktu: rola `pos_leader` i przypisanie do punktu jednocześnie; zarząd: `is_admin_or_ceo` | zdecyduj sam (wymóg review N3) |
 | 10 | W-19 (Z1) | Kto widzi dostępność B2B | Jak po N2: konto z rolą widzi, bez roli pusta lista, niezalogowany odmowa; zawężenie do klienta i zarządu poza N4 | zdecyduj sam |
 | 11 | W-20 (Z2) | Polityki `to public` przy odebraniu funkcji ról od `anon` | Plan wybiera `to authenticated` (wyrażenia bez zmian) albo sam revoke; kryterium: macierz zalogowanych bez zmian, `anon` bez danych | zdecyduj sam |
@@ -300,3 +306,4 @@ obszary ryzyka, a proces wymaga dla nich trybu M bez podziału na S.
 | 13 | W-17 | Co z panelem PIN po naprawie | Nadal bez wejścia; naprawa przywraca działanie funkcji, nie ekranu (raport M1 „B-120 naprawia PIN (F-24)” dotyczy funkcji) | luka bez pytania |
 | 14 | W-21 | Karty stanu obecnego nie opisują tych luk | Zadanie dopisuje „Było → ma być” w F-11, F-16, F-22, F-24, F-25 | luka bez pytania |
 | 15 | specyfikacja | Numer pierwszej karty N4 | W-16, bo W-15 jest wymaganiem testowym N3 z kryteriami w zamkniętym zadaniu #43 | luka bez pytania |
+| 16 | W-16 (Z5), W-17, W-18 | Wywołanie z pustym `auth.uid()` jako `service_role` | Odmowa (NOT_AUTHENTICATED) w trzech RPC W-16–W-18: nic w `src/`, `supabase/functions/`, `e2e/` ani `tests/` nie woła ich jako `service_role`, a ruch musi mieć autora (W-16/K8); `get_b2b_availability` dla `service_role` jak dziś (fikstury e2e) | zdecyduj sam (review PR #46) |
