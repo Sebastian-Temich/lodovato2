@@ -1,13 +1,13 @@
 ---
 projekt: lodovato
 tryb: M
-etap_opis: "Odbiór i wydanie"
-postep_etapy: "3/4"
+etap_opis: "Zakończony"
+postep_etapy: "4/4"
 postep_zadania: "1/1"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #27, review PASS)"
-ostatnia_synchronizacja: 2026-12-05T07:38:32Z
+nastepny_krok: "Brak, zlecenie zakończone"
+ostatnia_synchronizacja: 2026-12-05T08:00:10Z
 ---
 
 # lodovato
@@ -16,15 +16,14 @@ ostatnia_synchronizacja: 2026-12-05T07:38:32Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
-- **Postęp:** Etapy 3/4 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #27, review PASS)
+- **Etap:** Zakończony
+- **Postęp:** Etapy 4/4 · Zadania 1/1 w bieżącym zleceniu (łącznie 11)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Brak, zlecenie zakończone
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #27, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #27`
+Nic. Projekt zakończony.
 
 ## Zadania
 
