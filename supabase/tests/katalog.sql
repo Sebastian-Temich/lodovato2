@@ -11,8 +11,14 @@
 --
 -- N2 (issue #37, ADR-007): listy polityk, funkcji public i grantów bez zmian; sumy md5 rozdzielone na
 -- obiekty spoza N2 (wartość jak przed migracją) i 13 polityk oraz 2 funkcje zmienione w N2.
+--
+-- N3 (issue #43, ADR-012 pkt 3): lista polityk traci dokładnie „Clients create order items” i
+-- „Clients create reservations”; lista funkcji public i granty bez zmian poza SECURITY DEFINER i
+-- search_path check_negative_stock; sumy „reszty” liczone bez obiektów N2 i N3 mają tę samą wartość
+-- przed migracją N3 i po niej; obiekty N3 (3 polityki, check_negative_stock, 2 funkcje private i 2
+-- triggery) mają osobne sumy z komentarzem „N3, ADR-010/ADR-011”.
 begin;
-select plan(13);
+select plan(18);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -45,7 +51,6 @@ select set_eq(
     ('b2b_allocations', 'Admins update allocations', 'UPDATE', '{public}'),
     ('b2b_allocations', 'Clients read own allocations', 'SELECT', '{public}'),
     ('b2b_order_items', 'Admins manage order items', 'ALL', '{public}'),
-    ('b2b_order_items', 'Clients create order items', 'INSERT', '{authenticated}'),
     ('b2b_order_items', 'Clients view own order items', 'SELECT', '{authenticated}'),
     ('b2b_order_items', 'Warehouse can view order items', 'SELECT', '{public}'),
     ('b2b_orders', 'Admins delete orders', 'DELETE', '{public}'),
@@ -57,7 +62,6 @@ select set_eq(
     ('b2b_orders', 'Warehouse can update order status', 'UPDATE', '{authenticated}'),
     ('b2b_orders', 'Warehouse can view orders', 'SELECT', '{public}'),
     ('b2b_reservations', 'Admins manage reservations', 'ALL', '{authenticated}'),
-    ('b2b_reservations', 'Clients create reservations', 'INSERT', '{authenticated}'),
     ('b2b_reservations', 'Clients update own reservations', 'UPDATE', '{authenticated}'),
     ('b2b_reservations', 'Clients view own reservations', 'SELECT', '{authenticated}'),
     ('delivery_items', 'Admin/Warehouse can manage delivery items', 'INSERT', '{authenticated}'),
@@ -155,7 +159,7 @@ select set_eq(
     ('transfer_orders', 'Warehouse/Admin can update transfers', 'UPDATE', '{authenticated}'),
     ('user_roles', 'Admins can manage all roles', 'ALL', '{public}'),
     ('user_roles', 'Users can view own role', 'SELECT', '{public}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role) bez zmian'
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -175,15 +179,42 @@ insert into polityki_n2 values
   ('transfer_order_items', 'Authenticated can read transfer items'),
   ('transfer_orders', 'Authenticated can read transfers');
 
--- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2.
--- Wartość taka sama na origin/main (przed migracją N2) i po niej: pozostałe polityki bez zmian.
+-- Polityki N3 (issue #43, ADR-010): trzy zmienione `alter policy` (ta sama nazwa i rola) i dwie
+-- usunięte (`drop policy`; ich brak sprawdza lista polityk wyżej).
+create temp table polityki_n3 (tablename text, policyname text, usunieta boolean);
+insert into polityki_n3 values
+  ('inventory_moves', 'Operational roles can insert moves', false),
+  ('pos_daily_reports', 'POS leader manages own reports', false),
+  ('pos_shortage_reports', 'POS leader manages shortage reports', false),
+  ('b2b_order_items', 'Clients create order items', true),
+  ('b2b_reservations', 'Clients create reservations', true);
+
+-- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2 i
+-- N3. Wartość taka sama na origin/main (przed migracją N3) i po niej: pozostałe polityki bez zmian.
+-- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; N3 wyłącza też swoje 5 nazw.)
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
    from pg_policies p where schemaname = 'public'
-     and not exists (select 1 from polityki_n2 n where n.tablename = p.tablename and n.policyname = p.policyname)),
-  '5dc5b8fe1e3b08844426953e74fc5e99',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2 bez zmian (md5)'
+     and not exists (select 1 from polityki_n2 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     and not exists (select 1 from polityki_n3 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+  'd89f76d49fcfa3cbb9b0faf739242c7e',
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2 i N3 bez zmian (md5)'
+);
+
+-- N3, ADR-010/ADR-011: nowa treść 3 polityk zmienionych w N3 (md5 z operacji, ról, USING i WITH CHECK).
+select set_eq(
+  $$select p.tablename::text, p.policyname::text, md5(format('%s|%s|%s|%s', cmd, roles::text,
+        coalesce(qual, '-'), coalesce(with_check, '-')))
+    from pg_policies p join polityki_n3 n on n.tablename = p.tablename and n.policyname = p.policyname
+    where p.schemaname = 'public'$$,
+  $$values
+    -- N3, ADR-010/ADR-011 pkt 1: INSERT ruchów bez b2b_client.
+    ('inventory_moves', 'Operational roles can insert moves', '1f8c6415b08076ec12aa2043642b6bf6'),
+    -- N3, ADR-010/ADR-011 pkt 5: zapis raportów punktu tylko kierownik punktu z rolą albo zarząd.
+    ('pos_daily_reports', 'POS leader manages own reports', '7d79256056d52ecec66b9e5e237aa109'),
+    ('pos_shortage_reports', 'POS leader manages shortage reports', '7d79256056d52ecec66b9e5e237aa109')$$,
+  'pg_policies: treść 3 polityk zmienionych w N3 (ADR-010/ADR-011, md5)'
 );
 
 -- N2, ADR-007: nowa treść 13 polityk (md5 z operacji, ról, USING i WITH CHECK każdej polityki).
@@ -219,7 +250,8 @@ select set_eq(
   $$values
     ('adjust_freezer_inventory_bulk', '_items jsonb, _reason text, _force boolean', true, '{search_path=public}'),
     ('adjust_freezer_stock', '_flavor_id uuid, _batch_type text, _mode text, _value integer, _reason text, _force boolean', true, '{search_path=public}'),
-    ('check_negative_stock', '', false, '-'),
+    -- N3, ADR-011 pkt 1: SECURITY DEFINER z pustym search_path (B-119).
+    ('check_negative_stock', '', true, '{"search_path=\"\""}'),
     ('deactivate_reservations_on_order_status', '', true, '{search_path=public}'),
     ('get_b2b_availability', '', true, '{search_path=public}'),
     ('get_pos_live_shortages', '_location_id uuid', true, '{search_path=public}'),
@@ -238,17 +270,25 @@ select set_eq(
     ('update_updated_at_column', '', false, '{search_path=public}'),
     ('validate_production_move_to_warehouse', '', true, '{search_path=public}'),
     ('verify_employee_pin', '_location_id uuid, _pin text', true, '{search_path=public}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path bez zmian'
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: tylko check_negative_stock)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
--- zmienionych w N2. Wartość taka sama na origin/main (przed migracją N2) i po niej.
+-- zmienionych w N2 i check_negative_stock (N3). Wartość taka sama na origin/main (przed migracją N3)
+-- i po niej. (Do N2 suma bez funkcji N2: 9b4d51d8e2f9931d2a161994b74b0618.)
 select is(
   (select md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
    from pg_proc p where p.pronamespace = 'public'::regnamespace
-     and p.proname not in ('submit_b2b_order', 'get_b2b_availability')),
-  '9b4d51d8e2f9931d2a161994b74b0618',
-  'pg_proc: definicje funkcji public spoza N2 bez zmian (md5)'
+     and p.proname not in ('submit_b2b_order', 'get_b2b_availability', 'check_negative_stock')),
+  'ac73f772b7267ebfd5f77cccf5de1309',
+  'pg_proc: definicje funkcji public spoza N2 i N3 bez zmian (md5)'
+);
+
+-- N3, ADR-011: nowa treść check_negative_stock (md5 pg_get_functiondef).
+select is(
+  (select md5(pg_get_functiondef('public.check_negative_stock()'::regprocedure))),
+  '947905d2af0e29000da471ba4390b386',
+  'pg_proc: definicja check_negative_stock po N3 (ADR-011, md5)'
 );
 
 -- N2, ADR-007 pkt 5 i 6: nowa treść submit_b2b_order i get_b2b_availability (md5 pg_get_functiondef).
@@ -266,11 +306,46 @@ select set_eq(
 
 -- N2, ADR-007 pkt 1: private.has_any_role() poza API, SECURITY DEFINER z pustym search_path,
 -- wykonywalna tylko przez authenticated (bez PUBLIC i anon).
+-- N3, ADR-010 pkt 3–4: dwie funkcje strażników (SECURITY INVOKER, search_path pusty).
 select set_eq(
   $$select p.proname::text, pg_get_function_identity_arguments(p.oid), p.prosecdef, coalesce(p.proconfig::text, '-')
     from pg_proc p where p.pronamespace = 'private'::regnamespace$$,
-  $$values ('has_any_role', '', true, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma tylko has_any_role() (SECURITY DEFINER, search_path pusty)'
+  $$values ('has_any_role', '', true, '{"search_path=\"\""}'),
+           ('straz_odbiorcy_dostawy', '', false, '{"search_path=\"\""}'),
+           ('straz_rezerwacji_klienta', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2) i dwie funkcje strażników N3 (search_path pusty)'
+);
+select is(
+  (select array[
+     has_function_privilege('anon', 'private.straz_rezerwacji_klienta()', 'EXECUTE'),
+     has_function_privilege('anon', 'private.straz_odbiorcy_dostawy()', 'EXECUTE'),
+     exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+             where p.pronamespace = 'private'::regnamespace and p.proname like 'straz_%'
+               and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.straz_rezerwacji_klienta()', 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.straz_odbiorcy_dostawy()', 'EXECUTE')]),
+  array[false, false, false, true, true],
+  'N3, ADR-010: funkcje strażników wykonywalne tylko przez authenticated (bez PUBLIC i anon)'
+);
+
+-- N3, ADR-010/ADR-011: treść funkcji strażników (md5 pg_get_functiondef) i definicje dwóch nowych
+-- triggerów BEFORE UPDATE (md5 pg_get_triggerdef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'private'::regnamespace and p.proname like 'straz_%'$$,
+  $$values
+    ('straz_odbiorcy_dostawy', '89e3b4a700b0b7ac31ff7b17acb8cfc6'),
+    ('straz_rezerwacji_klienta', '027a74be83e6e3c97d912db7afbe97ec')$$,
+  'pg_proc: definicje funkcji strażników N3 (ADR-010, md5)'
+);
+select set_eq(
+  $$select c.relname::text, t.tgname::text, md5(pg_get_triggerdef(t.oid))
+    from pg_trigger t join pg_class c on c.oid = t.tgrelid
+    where c.relnamespace = 'public'::regnamespace and not t.tgisinternal and t.tgname like 'straz_%'$$,
+  $$values
+    ('b2b_reservations', 'straz_rezerwacji_klienta', '47dc73352853f2513d8ac9e4d4475033'),
+    ('delivery_points', 'straz_odbiorcy_dostawy', '44f58c85b7f4f748323f7c92a2303265')$$,
+  'pg_trigger: dwa nowe triggery strażników N3 na tabelach public (ADR-010, md5)'
 );
 select is(
   (select array[
