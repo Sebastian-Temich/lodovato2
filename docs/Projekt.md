@@ -8,7 +8,7 @@ postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #43"
-ostatnia_synchronizacja: 2026-12-05T17:49:23Z
+ostatnia_synchronizacja: 2026-12-05T18:35:22Z
 ---
 
 # lodovato
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-05T17:49:23Z
 - **Etap:** Realizacja, kamień M6 Polityki zapisu ról
 - **Cykl:** M4-n3-polityki-zapisu (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 14)
-- **Co się dzieje:** #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (worker, od 0 min)
+- **Co się dzieje:** #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (worker, iteracja 2, od 46 min)
 - **Następny krok:** Dokończenie #43
 - **Szacowany czas:** ok. 3 h 4 min pracy agentów (1 zadań, średnio 3 h 4 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,7 +34,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | M6 Polityki zapisu ról | worker | 0 | - | - | 0 min |
+| #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | M6 Polityki zapisu ról | worker | 2 | #44 | pass | 46 min |
 
 ### Zrobione w bieżącym zleceniu (0)
 
