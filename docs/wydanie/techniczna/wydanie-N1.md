@@ -68,6 +68,17 @@ Brak migracji i zmian seeda.
 Bez zmian. Regresję pilnuje CI: job `integracja` (testy B-605, B-208–B-212, B-214 i uprawnień
 `admin-users`), job `e2e` (F-03) i job `gitleaks`.
 
+## Przekazanie do eksploatacji
+
+- Właściciel: publikacja w Lovable (synchronizacja przeniesie usunięcie funkcji `qa-*` i zmianę
+  `admin-users` do projektu Lovable; publikację wykonuje wyłącznie właściciel), decyzja o kolejnym
+  zleceniu (N2: dane firmy widoczne dla kont bez roli) i o nowej bazie produkcyjnej.
+- Orkiestrator: utrzymanie CI; testy uprawnień `admin-users` i `edge-qa-usuniete` są regresją, więc
+  każda zmiana usługi kont przechodzi przez nie w jobie `integracja`.
+- Nowa baza produkcyjna (osobne zlecenie): wdrażać tylko funkcje z `supabase/functions/`
+  (`admin-users`, `update-b2b-order`), bez funkcji `qa-*` i bez 8 kont technicznych z migracji
+  `20260423124558`.
+
 ## Znane ograniczenia
 
 - Stara baza w chmurze poza N1: wdrożona tam wersja `admin-users` z furtką i funkcje testowe działają
