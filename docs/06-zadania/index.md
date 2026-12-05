@@ -17,6 +17,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #15 | Raport z testów M1 i dokumentacja wydania | done | 1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 merged | pass |
 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | done | 0 | - | #17 merged | pass |
 | #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | done | 1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | #32 merged | pass |
+| #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | todo | 0 | M5 Dane firmy tylko dla kont z rolą | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -38,4 +39,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T9 | #15 | Raport z testów M1 i dokumentacja wydania | #7, #8, #10, #11, #12, #13, #14, #9 |
 | P-02 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | - |
 | T10 | #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | - |
+| T11 | #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | - |
 <!-- shctl:mapa:end -->

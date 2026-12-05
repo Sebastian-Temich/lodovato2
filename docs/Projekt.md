@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M3-n2-dane-dla-kont-bez-roli"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "3/6"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień M5 Dane firmy tylko dla kont z rolą"
+postep_etapy: "4/6"
+postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T12:19:39Z
+nastepny_krok: "Start #37"
+ostatnia_synchronizacja: 2026-12-05T12:21:28Z
 ---
 
 # lodovato
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-05T12:19:39Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień M5 Dane firmy tylko dla kont z rolą
 - **Cykl:** M3-n2-dane-dla-kont-bez-roli (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 12)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 13)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #37
+- **Szacowany czas:** ok. 3 h 13 min pracy agentów (1 zadań, średnio 3 h 13 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M5 Dane firmy tylko dla kont z rolą | brak |
 
 ### Zrobione w bieżącym zleceniu (0)
 
