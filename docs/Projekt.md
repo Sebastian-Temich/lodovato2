@@ -8,7 +8,7 @@ postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #49"
-ostatnia_synchronizacja: 2026-12-05T19:56:02Z
+ostatnia_synchronizacja: 2026-12-05T20:26:45Z
 ---
 
 # lodovato
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-05T19:56:02Z
 - **Etap:** Realizacja, kamień M7 RPC i granty
 - **Cykl:** M5-n4-rpc-i-granty (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 15)
-- **Co się dzieje:** #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 (worker, od 0 min)
+- **Co się dzieje:** #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 (review, od 30 min)
 - **Następny krok:** Dokończenie #49
 - **Szacowany czas:** ok. 2 h 56 min pracy agentów (1 zadań, średnio 2 h 56 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,7 +34,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M7 RPC i granty | worker | 0 | - | - | 0 min |
+| #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M7 RPC i granty | review | 1 | #50 | pending | 30 min |
 
 ### Zrobione w bieżącym zleceniu (0)
 

@@ -19,7 +19,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | done | 1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | #32 merged | pass |
 | #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | done | 2 | M5 Dane firmy tylko dla kont z rolą | #38 merged | pass |
 | #43 | Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | done | 2 | M6 Polityki zapisu ról | #44 merged | pass |
-| #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | in-progress | 0 | M7 RPC i granty | - | - |
+| #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | review | 1 | M7 RPC i granty | #50 open | pending |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
