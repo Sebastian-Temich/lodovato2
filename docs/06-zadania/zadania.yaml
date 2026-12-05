@@ -1,0 +1,56 @@
+# Plan: rewizja 40740d0 (docs/04-plan/plan.md, ADR-005, ADR-006), rozpisano 2026-12-05T11:05Z (UTC)
+#
+# Cykl M2-n1-funkcje-bez-autoryzacji (zlecenie N1), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 6289167), karty docs/00-intake/funkcje/W-01.md i W-02.md; W-03 bez karty (kryteria w
+# specyfikacji, tu oznaczone W-03/K1..K5 w kolejności punktów specyfikacji).
+#
+# Konwencje:
+# - ID dalej od T9 (cykl M1, docs/cykle/M1/06-zadania/zadania.yaml); kamień M4 (M1 skończył na M3).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T10 nie ma zależności.
+# - T10 jest jedynym i ostatnim zadaniem cyklu, więc zawiera dokumentację wydania N1 (akceptacja planu,
+#   docs/decyzje.md 2026-12-05).
+# - Numer issue nadaje GitHub przy shctl task create (wspólny licznik issue i PR, np. T1 = #7), więc
+#   raport zadania to docs/07-realizacja/T-NR.md z NUMEREM ISSUE, a nie T-10.md (ten plik to raport
+#   issue #10 = T3 z cyklu M1 i się nie zmienia).
+# - Typ T10: plan podawał „typ: fix”, którego shctl nie zna (feature, bug, qa, docs, cr); T10 to
+#   naprawa błędów E-001 (B-208..B-212, B-214, B-605), więc „typ: bug”.
+# - Dane logowania (ADR-006): adresy e-mail i hasła z kodu qa-*, bootstrap_users, docs/tested_users.md
+#   i docs/test/POS_test.md nie trafiają do tego pliku, issue, commitów, PR, raportu ani dokumentacji.
+zadania:
+  - id: T10
+    tytul: "Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1"
+    cel: >-
+      Administrator i Prezes zarządzają kontami w /admin › Użytkownicy jak dziś, a nikt inny nie zmieni
+      konta przez usługę kont; repo nie ma funkcji testowych qa-* ani danych logowania kont (W-01, W-02,
+      W-03; scenariusze O-1..O-6; ADR-005, ADR-006). Karty: docs/00-intake/funkcje/W-01.md (W-01/K1..K5)
+      i docs/00-intake/funkcje/W-02.md (W-02/K1..K4); W-03: docs/00-intake/specyfikacja.md, kryteria
+      W-03/K1..K5. Punkt wejścia: endpoint POST /functions/v1/admin-users (supabase functions serve w
+      jobie integracja) i /admin › Użytkownicy (src/components/admin/UsersList.tsx, bez zmian). Zmiany:
+      usunięcie bloku bootstrap_users z supabase/functions/admin-users/index.ts (reszta bez zmian),
+      usunięcie katalogów qa-create-driver, qa-cleanup-users, qa-reset-passwords i docs/tested_users.md,
+      w docs/test/POS_test.md sekcja danych dostępowych odsyła do konta pos_leader z supabase/seed.sql,
+      neutralna fikstura tests/integracja/fikstury/konta.ts zamiast konta-qa.ts (ADR-005 pkt 3), testy
+      uprawnień każdej akcji (ADR-005 pkt 4–5), aktualizacja karty docs/00-analiza/funkcje/F-03.md
+      („Znane problemy”, „Było → ma być”). Dokumentacja wydania N1 w krótkiej formie:
+      docs/wydanie/techniczna/wydanie-N1.md (co zmieniono, testy i wynik CI, brak migracji i wdrożenia,
+      rollback = revert PR, stan starej bazy w chmurze poza N1) i docs/wydanie/produktowa/N1.md
+      (prostym językiem dla właściciela: co zamknięto, co zostaje do zlecenia nowej bazy). Raport
+      zadania: docs/07-realizacja/T-NR.md, gdzie NR to numer issue tego zadania (nie T-10.md).
+      Design: brak, ekran bez zmian (F-03). Zadania właściciela: brak. Poza zakresem: stara baza w
+      chmurze i hasła kont, historia git, publikacja w Lovable, src/, polityki, RPC, migracje, seed,
+      zależności, N2–N11 (w tym update-b2b-order i B-213), zmiana ról z dostępem do usługi kont.
+    kryteria:
+      - "Podpięcie i W-01/K1, W-01/K4: tests/integracja/edge-admin-users.test.ts wywołuje endpoint POST /functions/v1/admin-users serwowany w jobie integracja; grep bootstrap_users w supabase/functions/admin-users/index.ts daje 0 wystąpień; bootstrap_users z adresem konta fikstury i nowym hasłem bez nagłówka → 401, kluczem anon → 401, sesją warehouse → 403, sesją admina → 400 „Nieznana akcja”, a konto loguje się hasłem startowym, user_roles, profiles i lista kont w Auth bez zmian (odczyt kluczem service_role); testy B-208 i B-214 to te asercje (B-214: profil i role konta bez zmian), bez testu przepinania profilu"
+      - "W-01/K2 i W-01/K3 (dowód Auth, ADR-005 pkt 4): każda akcja list_users, create_user, delete_user, reset_password, update_role bez nagłówka → 401, kluczem anon → 401, sesją warehouse → 403, bez skutku (konto nie powstaje, nie znika, logowanie starym hasłem działa, rola bez zmian); sesją admina create_user, reset_password, update_role, delete_user na koncie fikstury → 200 i skutek w bazie (konto powstaje, loguje się nowym hasłem, ma nową rolę, znika); sesją ceo list_users → 200"
+      - "W-02/K1, W-02/K2, W-03/K4: ls supabase/functions/ daje tylko admin-users i update-b2b-order; grep nazw qa-create-driver, qa-cleanup-users, qa-reset-passwords w src/, supabase/, tests/, e2e/, .github/ trafia tylko w testy B-209–B-212; B-209–B-211: każda usunięta funkcja kluczem anon i sesją admina → 404, bez nagłówka odpowiedź nie 2xx, żadne konto fikstury nie zmienia hasła ani roli i nie powstaje nowe konto; B-212: brak katalogów supabase/functions/qa-* i pliku docs/tested_users.md, bez wartości haseł, adresów ani ich skrótów w repo"
+      - "W-03/K1–K3: grep test.fails z B-605, B-208, B-209, B-210, B-211, B-212, B-214 w tests/integracja/ daje 0 wyników, testy z tymi numerami są zwykłymi testami; testy „skutek B-208…B-211” usunięte; tests/integracja/fikstury/konta-qa.ts usunięta, konta.ts zakłada konta @example.test kluczem service_role i nie czyta plików z supabase/functions/; anon, rejestracja i b2b-wspolbieznosc używają konta.ts; pozostałe oznaczenia (np. B-213) bez zmian; komunikaty i logi testów bez adresów spoza fikstury"
+      - "W-02/K3 (sprawdzenie ręczne w review, decyzja właściciela 2026-12-05) i dokumentacja: docs/tested_users.md usunięty, docs/test/POS_test.md bez loginu i hasła z odwołaniem do konta pos_leader z supabase/seed.sql; karta F-03 zaktualizowana; docs/wydanie/techniczna/wydanie-N1.md i docs/wydanie/produktowa/N1.md istnieją w krótkiej formie bez danych logowania; raport docs/07-realizacja/T-NR.md (numer issue)"
+      - "W-01/K5, W-02/K4, W-03/K5: na PR zielone joby lint (bez nowych błędów), typecheck, test, integracja, e2e (w tym e2e/admin/F-03-uzytkownicy.spec.ts bez zmian) i gitleaks; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie zadania"
+    pliki: [supabase/functions/admin-users/index.ts, supabase/functions/qa-create-driver/, supabase/functions/qa-cleanup-users/, supabase/functions/qa-reset-passwords/, tests/integracja/, docs/tested_users.md, docs/test/POS_test.md, docs/00-analiza/funkcje/F-03.md, docs/wydanie/techniczna/wydanie-N1.md, docs/wydanie/produktowa/N1.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test:integracja
+    zaleznosci: []
+    milestone: M4 Usługa kont bez furtki i repo bez funkcji qa-*
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [supabase]
+    db_migracja: false
