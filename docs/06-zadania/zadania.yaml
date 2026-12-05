@@ -1,0 +1,89 @@
+# Plan: rewizja b4d4cbe (docs/04-plan/plan.md, ADR-010, ADR-011, ADR-012), rozpisano 2026-12-05T17:40Z (UTC)
+#
+# Cykl M4-n3-polityki-zapisu (zlecenie N3), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 8b0db29), karty docs/00-intake/funkcje/W-09.md–W-14.md; W-15 bez karty (kryteria
+# W-15/K1..K6 w specyfikacji).
+#
+# Konwencje:
+# - ID dalej od T11 (cykl M3-n2, docs/cykle/M3-n2-dane-dla-kont-bez-roli/06-zadania/zadania.yaml);
+#   kamień M6 (N2 skończyło na M5).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T12 nie ma zależności.
+# - T12 jest jedynym i ostatnim zadaniem cyklu, więc zawiera dokumentację wydania N3 (plan, „Zarys
+#   zadań”). Jedno zadanie, bo W-09..W-15 zmieniają tę samą migrację i te same pliki testów
+#   (rls_macierz.sql, rls_luki.sql, katalog.sql); podział dałby konflikty.
+# - Typ bug: naprawa błędów z raportu M1 (B-102..B-106, B-109, B-119, B-609).
+# - Raport zadania to docs/07-realizacja/T-NR.md z NUMEREM ISSUE nadanym przez shctl task create
+#   (wspólny licznik issue i PR), a nie T-12.md (ten plik należy do issue #12 z cyklu M1).
+# - Akceptacja planu (docs/decyzje.md 2026-12-05): ostrzeżenie db advisors dla SECURITY DEFINER
+#   check_negative_stock przyjmowane jako znane, bez odbierania grantów; worker zapisuje je w raporcie
+#   i nie eskaluje (zastępuje „eskalację pytania” z tabeli ryzyk planu).
+# - Nowy test współbieżności ma stałą nazwę tests/integracja/wydania-wspolbieznosc-B-609.test.ts
+#   (plan: <nazwa>-B-609.test.ts).
+# - Doświadczenie N2: e2e F-15/K3 bywa niestabilny (nie diagnozować, ponowić przebieg joba e2e);
+#   pnpm typecheck nie obejmuje tests/integracja/ ani e2e/, więc typy nowego testu sprawdza dopiero
+#   job integracja (vitest).
+zadania:
+  - id: T12
+    tytul: "Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3"
+    cel: >-
+      Każda rola zapisuje tylko to, czego używają jej ekrany, a ekrany wszystkich ról działają jak
+      dziś: klient hurtowy nie zapisuje ruchów magazynowych, pozycji ani rezerwacji wprost i tylko
+      zwalnia rezerwacje, odbiorca dostawy zmienia tylko potwierdzenie odbioru, raporty punktu zapisuje
+      tylko kierownik tego punktu z aktualną rolą i zarząd, a blokada ujemnego stanu liczy pełną
+      ewidencję i szereguje równoległe wydania (W-09, W-10, W-11, W-12, W-13, W-14, W-15; scenariusze
+      odbioru O-1..O-8; ADR-010, ADR-011, ADR-012, w granicy wyjątku ADR-005 i zasady zdejmowania
+      oznaczeń ADR-003, schemat private z ADR-007). Karty: docs/00-intake/funkcje/W-09.md
+      (W-09/K1..K4), W-10.md (W-10/K1..K4), W-11.md (W-11/K1..K4), W-12.md (W-12/K1..K5), W-13.md
+      (W-13/K1..K5), W-14.md (W-14/K1..K6); W-15: docs/00-intake/specyfikacja.md, kryteria
+      W-15/K1..K6. Punkty wejścia: PostgREST POST /rest/v1/inventory_moves, POST
+      /rest/v1/b2b_order_items, POST i PATCH /rest/v1/b2b_reservations, PATCH
+      /rest/v1/delivery_points, POST i PATCH /rest/v1/pos_daily_reports i /rest/v1/pos_shortage_reports,
+      POST /rest/v1/rpc/submit_b2b_order, POST /functions/v1/update-b2b-order (sesje w pgTAP, job baza,
+      i w testach integracyjnych, job integracja); trigger block_negative_stock na inventory_moves; w UI
+      /production, /warehouse, /logistics, /pos, /b2b i /admin bez zmian (job e2e wszystkich paneli).
+      Zmiany: jedna nowa migracja supabase/migrations/<znacznik UTC>_n3_polityki_zapisu.sql (ADR-010:
+      alter policy "Operational roles can insert moves" bez b2b_client, drop policy "Clients create
+      order items" i "Clients create reservations", strażnicy BEFORE UPDATE
+      private.straz_rezerwacji_klienta() i private.straz_odbiorcy_dostawy() tylko dla current_user =
+      'authenticated', alter policy WITH CHECK raportów punktu z has_role pos_leader i
+      is_pos_leader_for_location albo zarząd; ADR-011: create or replace check_negative_stock SECURITY
+      DEFINER, set search_path = '', pg_advisory_xact_lock per (partia, lokalizacja wydania)); testy
+      supabase/tests/rls_macierz.sql, rls_luki.sql, rls_wlasnosc.sql, rpc_triggery.sql, katalog.sql;
+      nowy test tests/integracja/wydania-wspolbieznosc-B-609.test.ts (wzorzec b2b-wspolbieznosc.test.ts;
+      fikstury w tests/integracja/fikstury/ tylko przez dopisanie nowych funkcji, bez zmiany
+      istniejących); karty docs/00-analiza/funkcje/F-23.md, F-24.md, F-25.md, F-26.md („Znane
+      problemy”, „Było → ma być” z kryteriami W-09..W-14). Dokumentacja wydania N3 w krótkiej formie
+      jak N2 (wzór docs/cykle/M3-n2-dane-dla-kont-bez-roli/wydanie/): docs/wydanie/techniczna/wydanie-N3.md
+      (co zmieniono, migracja i zgodność wstecz, strażnicy i blokada wydań, testy i wynik CI, advisors
+      ze znanym ostrzeżeniem check_negative_stock, rollback = nowa migracja odwracająca z poprzednią
+      treścią funkcji albo revert PR przed zastosowaniem, migracja niestosowana w chmurze, ryzyko
+      synchronizacji Lovable) i docs/wydanie/produktowa/N3.md (prostym językiem dla właściciela: co
+      zamknięto, czego nie zatwierdzać w Lovable, co zostaje do nowej bazy produkcyjnej i do N4..N7).
+      Raport zadania: docs/07-realizacja/T-NR.md, gdzie NR to numer issue tego zadania nadany przez
+      shctl task create (nie T-12.md). Design: brak, ekrany bez zmian (F-14..F-19, F-23, F-25, F-26,
+      F-09), W-10 i W-14 bez ekranu. Zadania właściciela: brak przed startem (plan zaakceptowany).
+      Uwagi z N2: e2e F-15/K3 bywa niestabilny, przy jego czerwieni bez związku ze zmianą ponów przebieg
+      joba e2e (gh run rerun --failed) zamiast diagnozować; pnpm typecheck nie obejmuje
+      tests/integracja/ ani e2e/, więc nowy test integracyjny sprawdza dopiero job integracja.
+      Poza zakresem: baza w chmurze i publikacja w Lovable, src/, e2e/, edge functions, seed,
+      zależności, istniejące migracje i funkcja is_pos_leader_for_location (zmiana wymaga nowej decyzji
+      właściciela; gdy czerwony test pokaże, że ekran wykonuje odrzucany zapis, worker eskaluje), typy
+      ruchów per rola i lokalizacja, odebranie grantów check_negative_stock, przepływ potwierdzenia
+      odbioru (B-502, B-614, N6), zmiany zamówienia klienta i logistyki (N5), RPC SECURITY DEFINER bez
+      kontroli roli w tym safe_dispatch_move (N4), transakcje operacji wieloetapowych i B-615 (N7),
+      inne B-NNN.
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-012): git diff --name-only origin/main w supabase/migrations/ to tylko jeden nowy plik *_n3_polityki_zapisu.sql ze znacznikiem późniejszym niż 20261205122310, istniejące migracje i supabase/seed.sql bez zmian; shctl db reset --projekt lodovato i job baza (supabase db reset od zera, pgTAP, db lint bez nowych błędów) zielone; bez nowych tabel i kolumn i bez zmian sygnatur funkcji public; katalog.sql: suma reszty obiektów bez zmian, lista polityk traci dokładnie 2 nazwy (Clients create order items, Clients create reservations), nowe sumy md5 tylko dla obiektów N3 (zmienione polityki, check_negative_stock, nowe funkcje private i triggery) z komentarzem „N3, ADR-010/ADR-011”"
+      - "Podpięcie, W-09/K1..K4 i W-11/K1..K4 (ADR-010 pkt 1, 2): rls_luki.sql B-102, B-103, B-104 bez todo (b2b_client: INSERT inventory_moves typu correction z Mroźni odrzucony; INSERT b2b_order_items do własnego zamówienia submitted z ceną inną niż cena smaku i do zamówienia delivered odrzucony); rls_macierz.sql: INSERT inventory_moves „tak” dla admin, ceo, production_manager, warehouse, logistics, driver, pos_leader i „nie” dla b2b_client, bez_roli, anon (wiersz luki B-102 usunięty), INSERT b2b_order_items „tak” tylko admin i ceo; rpc_b2b.sql (submit_b2b_order zapisuje pozycje z ceną smaku), edge-update-b2b-order.test.ts (admin 200), b2b-wspolbieznosc.test.ts i e2e F-14..F-19, F-23, F-25, F-26 zielone bez zmian w e2e/"
+      - "W-10/K1..K4 (ADR-011): rpc_triggery.sql, testy z B-119 w nazwie bez todo: każda z 7 ról z zapisem ruchów (admin, ceo, production_manager, warehouse, logistics, driver, pos_leader) wydając 9999 szt. partii LOD-2026-9001 z Mroźni dostaje P0001 „Niewystarczający stan magazynowy…”, także przy restrykcyjnej polityce SELECT na inventory_moves w transakcji testu (zerowa widoczność); asercja katalogu: check_negative_stock jest SECURITY DEFINER z search_path pustym i ma pg_advisory_xact_lock w treści; wywołanie wprost przez anon i bez_roli dalej kończy się „trigger functions can only be called as triggers”; wydanie 1 szt. daje ok:1; rpc_pos_inventory.sql i rpc_safe_dispatch_move.sql zielone; tests/integracja/wydania-wspolbieznosc-B-609.test.ts (zwykły test, bez test.fails): dwie sesje równocześnie wydają po N szt. partii z N szt., w każdym z co najmniej 5 powtórzeń jedno przechodzi, drugie dostaje „Niewystarczający stan magazynowy”, suma ruchów partii w lokalizacji = 0; job integracja i e2e F-15/K3, F-17 zielone"
+      - "W-12/K1..K5 i W-13/K1..K5 (ADR-010 pkt 3, 4): rls_luki.sql B-105 i B-106 bez todo: b2b_client zmienia quantity rezerwacji własnego zamówienia submitted, a ilość bez zmian (odmowa strażnika), ustawia is_active = true rezerwacji anulowanego zamówienia, a rezerwacja zostaje nieaktywna; anulowanie w dwóch krokach (status cancelled, potem is_active = false) bez błędu i rezerwacje nieaktywne; rls_wlasnosc.sql: INSERT rezerwacji przez b2b_client „nie” z odwołaniem do W-12; komórki admin, ceo, logistics dla INSERT, UPDATE, DELETE b2b_reservations identyczne z origin/main; b2b_client zmienia driver_id, pos_leader zmienia signature_data, odbiorca zmienia status, location_id, address dostawy do swojej lokalizacji: odmowa i wiersz bez zmian (nowe asercje z B-106 w nazwie); istniejące asercje F-23 potwierdzenia odbioru pos_leader i b2b_client oraz dostarczenia przez kierowcę z podpisem „tak”; e2e F-17, F-18, F-23 (B-502 test.fail() bez zmian), F-26 zielone"
+      - "W-14/K1..K6 (ADR-010 pkt 5): rls_luki.sql B-109 bez todo: pos_leader INSERT raportu dziennego i raportu braków dla punktu, którego nie prowadzi, odrzucony; UPDATE własnego raportu z location_id cudzego punktu odrzucony (nowa asercja z B-109); rls_macierz.sql: INSERT pos_daily_reports i pos_shortage_reports dla punktu kierownika z testu „tak” tylko admin, ceo, pos_leader, „nie” dla pozostałych 5 ról, bez_roli i anon (wiersze luki B-109 usunięte); admin i ceo INSERT dla dowolnego punktu „tak”; konto kierownika z usuniętą w podtransakcji testu rolą pos_leader (nadal leader_id punktu): INSERT w obu tabelach odrzucony, UPDATE wcześniejszego raportu dziennego i raportu braków bez zmiany punktu odrzucony i raport bez zmian, po przywróceniu roli ten sam UPDATE „tak” (nowe asercje z B-109); rls_wlasnosc.sql UPDATE własnego raportu bez zmiany punktu „tak”"
+      - "W-15/K1..K6 i dokumentacja: grep todo z B-102, B-103, B-104, B-105, B-106, B-109, B-119 w supabase/tests/ daje 0 wyników, a asercje z tymi numerami istnieją; tabela luki w rls_macierz.sql pusta; oznaczenia innych błędów (np. B-502 test.fail() w e2e F-23, B-114, B-117, B-120) bez zmian względem origin/main; na PR zielone joby lint (bez nowych błędów), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks; raport docs/07-realizacja/T-NR.md (numer issue) ma porównanie listy db advisors z ostatnim przebiegiem joba baza na main: bez nowych ostrzeżeń poza przyjętym jako znane ostrzeżeniem dla SECURITY DEFINER check_negative_stock (decyzja właściciela 2026-12-05, bez odbierania grantów i bez eskalacji); karty F-23, F-24, F-25, F-26 mają „Było → ma być” z kryteriami W-09..W-14; docs/wydanie/techniczna/wydanie-N3.md i docs/wydanie/produktowa/N3.md istnieją bez danych osobowych (adresy tylko @example.test); git diff --name-only origin/main tylko w plikach z pola pliki i raporcie zadania"
+    pliki: [supabase/migrations/, supabase/tests/rls_macierz.sql, supabase/tests/rls_luki.sql, supabase/tests/rls_wlasnosc.sql, supabase/tests/rpc_triggery.sql, supabase/tests/katalog.sql, tests/integracja/wydania-wspolbieznosc-B-609.test.ts, tests/integracja/fikstury/, docs/00-analiza/funkcje/F-23.md, docs/00-analiza/funkcje/F-24.md, docs/00-analiza/funkcje/F-25.md, docs/00-analiza/funkcje/F-26.md, docs/wydanie/techniczna/wydanie-N3.md, docs/wydanie/produktowa/N3.md]
+    testy: pnpm lint:prog && pnpm typecheck && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M6 Polityki zapisu ról
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [supabase]
+    db_migracja: true
