@@ -60,6 +60,7 @@ zadań `scripts/sync-status.sh`.
 ### Cykl M4-n3-polityki-zapisu
 
 - 2026-12-05 cykl `M4-n3-polityki-zapisu`: start (zlecenie_od 2026-12-05T16:30:44Z), cykl M3-n2-dane-dla-kont-bez-roli w docs/cykle/M3-n2-dane-dla-kont-bez-roli/
+- 2026-12-05 `00-intake`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
