@@ -64,7 +64,13 @@ as triggers”, W-10/K2).
 
 | Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
 |---|---|---|---|
-| `20261205175255_n3_polityki_zapisu.sql` | `check_negative_stock` (SECURITY DEFINER, blokada), WITH CHECK 3 polityk, `drop` 2 polityk INSERT klienta, 2 funkcje strażników w `private` i 2 triggery | tak (zawęża zapisy nieużywane przez ekrany, bez zmian tabel, kolumn, sygnatur i nazw zostających polityk) | expand |
+| `20261205175255_n3_polityki_zapisu.sql` | `check_negative_stock` (SECURITY DEFINER, blokada), WITH CHECK 3 polityk, `drop` 2 polityk INSERT klienta, 2 funkcje strażników w `private` i 2 triggery | tak (zawęża zapisy nieużywane przez ekrany, bez zmian tabel, kolumn, sygnatur i nazw zostających polityk) | nie dotyczy (jednoetapowa zmiana uprawnień i funkcji, bez zmian schematu) |
+
+## Uruchomienie lokalne i wdrożenie
+
+Uruchomienie bez zmian: `README.md`, „Uruchomienie” (`shctl db reset` stosuje nową migrację po
+migracji N2). Wdrożenia w N3 nie ma; produkcję wdraża wyłącznie właściciel przez
+`scripts/deploy-prod.sh`, przy zleceniu nowej bazy produkcyjnej.
 
 ## Rollback
 
