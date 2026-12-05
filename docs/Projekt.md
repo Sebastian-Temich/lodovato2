@@ -5,10 +5,10 @@ cykl: "M3-n2-dane-dla-kont-bez-roli"
 etap_opis: "Plan"
 postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-05T12:12:52Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #35, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T12:15:24Z
 ---
 
 # lodovato
@@ -20,12 +20,13 @@ ostatnia_synchronizacja: 2026-12-05T12:12:52Z
 - **Etap:** Plan
 - **Cykl:** M3-n2-dane-dla-kont-bez-roli (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 12)
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #35, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Plan (PR #35, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję plan PR #35`
 
 ## Zadania
 
