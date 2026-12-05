@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M2-n1-funkcje-bez-autoryzacji"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "3/6"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień M4 Usługa kont bez furtki i repo bez funkcji qa-*"
+postep_etapy: "4/6"
+postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T11:07:27Z
+nastepny_krok: "Start #31"
+ostatnia_synchronizacja: 2026-12-05T11:09:31Z
 ---
 
 # lodovato
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-05T11:07:27Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień M4 Usługa kont bez furtki i repo bez funkcji qa-*
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 12)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #31
+- **Szacowany czas:** ok. 3 h 27 min pracy agentów (1 zadań, średnio 3 h 27 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #31 Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | brak |
 
 ### Zrobione w bieżącym zleceniu (0)
 
