@@ -20,7 +20,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #37 | Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | done | 2 | M5 Dane firmy tylko dla kont z rolą | #38 merged | pass |
 | #43 | Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | done | 2 | M6 Polityki zapisu ról | #44 merged | pass |
 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | done | 1 | M7 RPC i granty | #50 merged | pass |
-| #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | todo | 0 | M8 Logistyka a zamówienia B2B | - | - |
+| #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | in-progress | 0 | M8 Logistyka a zamówienia B2B | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
