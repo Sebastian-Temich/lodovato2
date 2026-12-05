@@ -16,7 +16,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #14 | E2E punktu sprzedaży i klienta B2B (F-20..F-26) | done | 2 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #25 merged | pass |
 | #15 | Raport z testów M1 i dokumentacja wydania | done | 1 | M3 Testy funkcjonalne, weryfikacja kodu i raport | #26 merged | pass |
 | #16 | Oznacz publiczny klucz anon w historii jako znany (.gitleaksignore) | done | 0 | - | #17 merged | pass |
-| #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | todo | 0 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | - | - |
+| #31 | Usługa kont bez bootstrap_users, repo bez funkcji qa-* i dokumentacja wydania N1 | in-progress | 0 | M4 Usługa kont bez furtki i repo bez funkcji qa-* | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
