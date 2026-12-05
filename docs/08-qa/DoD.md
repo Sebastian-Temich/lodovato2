@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "2026-12-05 orkiestrator: N1 to jedno zadanie, scenariusze O-1..O-6 w CI PR #32 i review PASS (docs/decyzje.md)"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---

@@ -1,6 +1,6 @@
 ---
 etap: 06-zadania
-status: done
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
@@ -9,22 +9,22 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue
+- [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue
 
 ## Funkcjonalność
 
-- [x] Każdy kamień planu ma zadania z celem i kryteriami akceptacji
-- [x] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu
-- [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie
-- [-] Zadania z UI wskazują konkretne pliki designu (nie dotyczy: N1 nie zmienia UI, ekran F-03 bez zmian; brak designu zapisany w celu T10)
-- [x] Kamienie milowe są założone jako GitHub Milestones
+- [ ] Każdy kamień planu ma zadania z celem i kryteriami akceptacji
+- [ ] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu
+- [ ] Zadania są grube: jedna funkcja albo strona to jedno zadanie
+- [ ] Zadania z UI wskazują konkretne pliki designu
+- [ ] Kamienie milowe są założone jako GitHub Milestones
 
 ## Checklisty jakości
 
-- [x] Zadania mają kategorię i stack (warstwy skilli workera)
-- [-] Zadania z migracją mają `db:migracja` (nie dotyczy: N1 bez migracji, T10 ma `db_migracja: false`)
-- [x] Zadania mają rozłączne zakresy plików albo jawną zależność
+- [ ] Zadania mają kategorię i stack (warstwy skilli workera)
+- [ ] Zadania z migracją mają `db:migracja`
+- [ ] Zadania mają rozłączne zakresy plików albo jawną zależność
 
 ## Checkpoint
 
-- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
