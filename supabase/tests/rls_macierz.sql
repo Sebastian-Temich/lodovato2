@@ -16,6 +16,13 @@
 -- zmian), SELECT alerts tylko {admin,ceo}, INSERT b2b_orders tylko {admin,ceo,b2b_client}; wpisy
 -- B-101, B-108, B-110 i B-113 zniknęły z tabeli `luki` (zwykłe asercje regresji, W-08).
 --
+-- N3 (issue #43, ADR-010): `dostep` opisuje stan po migracji *_n3_polityki_zapisu.sql: INSERT
+-- inventory_moves bez b2b_client, INSERT b2b_order_items {admin,ceo}, INSERT b2b_reservations
+-- {admin,ceo,logistics}, INSERT pos_daily_reports i pos_shortage_reports {admin,ceo,pos_leader} (dla
+-- punktu kierownika z testu); wpisy B-102 i B-109 zniknęły z tabeli `luki`. UPDATE bez zmiany
+-- wartości (`set name = name`) strażnicy przepuszczają, więc komórki UPDATE odbiorców i klienta
+-- zostają „tak” (ograniczenia kolumn: B-105 i B-106 w rls_luki.sql).
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -185,7 +192,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_allocations', 'DELETE', $q$delete from public.b2b_allocations where id = '7e570000-0000-4000-8000-000000000002'$q$, '{admin,ceo}'),
   -- b2b_order_items
   ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,b2b_client}'),
-  ('b2b_order_items', 'INSERT', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0)$q$, '{admin,ceo,b2b_client}'),
+  ('b2b_order_items', 'INSERT', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0)$q$, '{admin,ceo}'),
   ('b2b_order_items', 'UPDATE', $q$update public.b2b_order_items set quantity = quantity$q$, '{admin,ceo}'),
   ('b2b_order_items', 'DELETE', $q$delete from public.b2b_order_items where id = '7e570000-0000-4000-8000-000000000003'$q$, '{admin,ceo}'),
   -- b2b_orders
@@ -196,7 +203,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
   ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
-  ('b2b_reservations', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,logistics,b2b_client}'),
+  ('b2b_reservations', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,logistics}'),
   ('b2b_reservations', 'UPDATE', $q$update public.b2b_reservations set quantity = quantity$q$, '{admin,ceo,logistics,b2b_client}'),
   ('b2b_reservations', 'DELETE', $q$delete from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000005'$q$, '{admin,ceo,logistics}'),
   -- delivery_items
@@ -241,7 +248,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('inventory_moves', 'SELECT', $q$select 1 from public.inventory_moves$q$,
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader}'),
   ('inventory_moves', 'INSERT', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', '4e26573c-b007-4136-aea4-c2ba110dcda2', 1, 'production', auth.uid())$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader}'),
   ('inventory_moves', 'UPDATE', $q$update public.inventory_moves set notes = notes$q$, '{production_manager}'),
   ('inventory_moves', 'DELETE', $q$delete from public.inventory_moves where id = '7e570000-0000-4000-8000-000000000013'$q$, '{admin,ceo}'),
   -- location_stocks
@@ -264,7 +271,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- pos_daily_reports
   ('pos_daily_reports', 'SELECT', $q$select 1 from public.pos_daily_reports$q$, '{admin,ceo,pos_leader}'),
   ('pos_daily_reports', 'INSERT', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,pos_leader}'),
   ('pos_daily_reports', 'UPDATE', $q$update public.pos_daily_reports set notes = notes$q$, '{pos_leader}'),
   ('pos_daily_reports', 'DELETE', $q$delete from public.pos_daily_reports where id = '7e570000-0000-4000-8000-000000000017'$q$, '{pos_leader}'),
   -- pos_dry_optimal_levels
@@ -318,7 +325,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- pos_shortage_reports
   ('pos_shortage_reports', 'SELECT', $q$select 1 from public.pos_shortage_reports$q$, '{admin,ceo,pos_leader}'),
   ('pos_shortage_reports', 'INSERT', $q$insert into public.pos_shortage_reports (location_id, flavor_id, system_quantity, actual_quantity, reported_by) values ('b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1, 1, auth.uid())$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client,bez_roli}'),
+    '{admin,ceo,pos_leader}'),
   ('pos_shortage_reports', 'UPDATE', $q$update public.pos_shortage_reports set actual_quantity = actual_quantity$q$, '{pos_leader}'),
   ('pos_shortage_reports', 'DELETE', $q$delete from public.pos_shortage_reports where id = '7e570000-0000-4000-8000-000000000027'$q$, '{pos_leader}'),
   -- pos_shortage_results
@@ -363,14 +370,8 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
 -- ---------------------------------------------------------------------------------------------
 create temp table luki (tabela text, operacja text, rola text, oczekiwane text, blad text);
 -- B-101, B-108, B-110 i B-113 naprawione w N2 (issue #37): ich komórki są w kolumnie `dostep`.
-insert into luki
--- B-102: klient B2B zapisuje ruchy magazynowe (dowolny typ, skąd, dokąd).
-select 'inventory_moves', 'INSERT', 'b2b_client', 'nie', 'B-102: klient B2B zapisuje inventory_moves, oczekiwany brak zapisu'
-union all
--- B-109: raport dzienny i raport braków punktu dla lokalizacji, której zapisujący nie prowadzi.
-select t, 'INSERT', r, 'nie', 'B-109: raport punktu dla lokalizacji spoza kierownika punktu'
-from unnest('{pos_daily_reports,pos_shortage_reports}'::text[]) t,
-     unnest('{production_manager,warehouse,logistics,driver,b2b_client,bez_roli}'::text[]) r;
+-- B-102 i B-109 naprawione w N3 (issue #43, ADR-010): INSERT inventory_moves bez b2b_client, INSERT
+-- raportów punktu tylko {admin,ceo,pos_leader}; tabela `luki` jest pusta.
 
 create function pg_temp.sprawdz_macierz() returns setof text language plpgsql as $$
 declare
@@ -399,7 +400,7 @@ begin
 end
 $$;
 
-select plan(3 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
+select plan(6 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
 
 select set_eq(
   $$select distinct tabela from macierz$$,
@@ -418,7 +419,25 @@ select is(
   'każda luka wskazuje komórkę macierzy'
 );
 
+select is(
+  (select count(*)::int from luki),
+  0,
+  'N3 (W-15): tabela luk pusta, wszystkie komórki macierzy to stan oczekiwany'
+);
+
 select * from pg_temp.sprawdz_macierz();
+
+-- N3 (ADR-010 pkt 5, W-14): zarząd zapisuje raporty punktu dla dowolnego punktu.
+select is(
+  pg_temp.dostep('admin', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000003', auth.uid())$q$),
+  'tak',
+  'pos_daily_reports INSERT jako admin dla punktu bez kierownika: ma dostęp (W-14)'
+);
+select is(
+  pg_temp.dostep('ceo', $q$insert into public.pos_shortage_reports (location_id, flavor_id, system_quantity, actual_quantity, reported_by) values ('b0000000-0000-4000-8000-000000000003', '7e570000-0000-4000-8000-000000000035', 1, 1, auth.uid())$q$),
+  'tak',
+  'pos_shortage_reports INSERT jako ceo dla punktu bez kierownika: ma dostęp (W-14)'
+);
 
 select * from finish();
 rollback;

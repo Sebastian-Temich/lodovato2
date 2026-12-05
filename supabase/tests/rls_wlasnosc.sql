@@ -10,7 +10,9 @@
 --   - A: UPDATE przepisujący własny wiersz na B (właściciel albo lokalizacja) tam, gdzie rola ma UPDATE („nie”),
 --   - B: odczyt własnego wiersza („tak”), żeby „nie” u A nie wynikało z niewidocznej fikstury.
 -- Wszystko to stan obecny polityk (dziś poprawny). Luki właścicielskie znane z analizy są w
--- rls_luki.sql jako todo z B-1NN (np. B-109: raport dla cudzej lokalizacji).
+-- rls_luki.sql jako oczekiwane porażki z numerem B-1NN (raport dla cudzej lokalizacji naprawiony w N3).
+-- N3 (issue #43, ADR-010 pkt 3): INSERT rezerwacji przez klienta B2B zmienia oczekiwanie na „nie”
+-- (W-12); pozostałe próby bez zmian.
 --
 -- Właściciele A z seeda T2: kierownik Rynku …07, klient B2B …08 (Kawiarnia Testowa), kierowca …06,
 -- kierownik produkcji …03. Właściciele B to fikstury tego pliku: kierownik Parku …60, klient B2B
@@ -292,7 +294,7 @@ insert into proby (tabela, kto, operacja, zapytanie, oczekiwane, opis) values
   ('b2b_reservations', 'b2b_client', 'SELECT', $q$select 1 from public.b2b_reservations where id = '7e570000-0000-4000-8000-00000000008e'$q$, 'tak', 'klient B2B widzi rezerwację swojego zamówienia'),
   ('b2b_reservations', 'b2b_client', 'SELECT', $q$select 1 from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000080'$q$, 'nie', 'klient B2B nie widzi rezerwacji zamówienia innego klienta'),
   ('b2b_reservations', 'b2b_client_b', 'SELECT', $q$select 1 from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000080'$q$, 'tak', 'klient B widzi rezerwację swojego zamówienia'),
-  ('b2b_reservations', 'b2b_client', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) select 'e0000000-0000-4000-8000-000000000001', id, 1 from public.flavors where slug = 'smietanka'$q$, 'tak', 'klient B2B rezerwuje do swojego zamówienia'),
+  ('b2b_reservations', 'b2b_client', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) select 'e0000000-0000-4000-8000-000000000001', id, 1 from public.flavors where slug = 'smietanka'$q$, 'nie', 'W-12 (N3, ADR-010 pkt 3): klient B2B nie tworzy rezerwacji wprost, także do swojego zamówienia (rezerwacje zapisuje submit_b2b_order)'),
   ('b2b_reservations', 'b2b_client', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) select '7e570000-0000-4000-8000-00000000007e', id, 1 from public.flavors where slug = 'smietanka'$q$, 'nie', 'klient B2B nie rezerwuje do zamówienia innego klienta'),
   ('b2b_reservations', 'b2b_client', 'UPDATE', $q$update public.b2b_reservations set is_active = false where id = '7e570000-0000-4000-8000-000000000080'$q$, 'nie', 'klient B2B nie zmienia rezerwacji innego klienta B2B'),
   ('b2b_reservations', 'b2b_client', 'UPDATE', $q$update public.b2b_reservations set order_id = '7e570000-0000-4000-8000-00000000007e' where id = '7e570000-0000-4000-8000-00000000008e'$q$, 'nie', 'klient B2B nie przepisuje swojej rezerwacji na zamówienie innego klienta'),

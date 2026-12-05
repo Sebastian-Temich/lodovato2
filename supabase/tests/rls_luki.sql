@@ -7,6 +7,9 @@
 -- własności (BOLA) i eskalacji ról, które dziś działają, są zwykłymi asercjami.
 -- N2 (issue #37, ADR-007, ADR-008): B-101, B-107 i B-108 naprawione, ich asercje są zwykłymi
 -- testami regresji (W-08); nowa asercja W-07/K4: admin i ceo nie zmieniają e-maila cudzego profilu.
+-- N3 (issue #43, ADR-010): B-102, B-103, B-104, B-105, B-106 i B-109 naprawione (zwykłe asercje); nowe
+-- asercje z numerem w nazwie: B-105 (wiersz nieaktywny, anulowanie w dwóch krokach), B-106 (status,
+-- location_id, address), B-109 (przeniesienie raportu, konto z odebraną rolą pos_leader).
 begin;
 
 -- Fikstury: zamówienie i rezerwacja innego klienta (konto bez roli jako client_id).
@@ -14,6 +17,16 @@ insert into public.b2b_orders (id, client_id, status) values
   ('7e570000-0000-4000-8000-000000000040', 'a0000000-0000-4000-8000-000000000009', 'submitted');
 insert into public.b2b_reservations (id, order_id, flavor_id, quantity)
 select '7e570000-0000-4000-8000-000000000041', '7e570000-0000-4000-8000-000000000040', id, 1
+from public.flavors where slug = 'smietanka';
+-- N3: drugie lokalizacje kierownika punktu (…07) i klienta B2B (…08), cel przeniesienia dostawy (B-106).
+insert into public.pos_locations (id, name, address, type, leader_id) values
+  ('7e570000-0000-4000-8000-000000000042', 'Punkt Drugi RLS', 'ul. Testowa 11, 00-001 Testowo', 'pos', 'a0000000-0000-4000-8000-000000000007'),
+  ('7e570000-0000-4000-8000-000000000043', 'Kawiarnia Druga RLS', 'ul. Testowa 12, 00-001 Testowo', 'b2b_virtual', 'a0000000-0000-4000-8000-000000000008');
+-- N3: raporty kierownika punktu (…07) do poprawki bez zmiany punktu (B-109, W-14/K6).
+insert into public.pos_daily_reports (id, location_id, reported_by, report_date, notes) values
+  ('7e570000-0000-4000-8000-000000000044', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007', current_date - 2, 'przed');
+insert into public.pos_shortage_reports (id, location_id, flavor_id, system_quantity, actual_quantity, reported_by)
+select '7e570000-0000-4000-8000-000000000045', 'b0000000-0000-4000-8000-000000000002', id, 5, 5, 'a0000000-0000-4000-8000-000000000007'
 from public.flavors where slug = 'smietanka';
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
@@ -64,6 +77,37 @@ begin
 end
 $$;
 
+-- Anulowanie zamówienia jak useCancelB2BOrder (F-26) jako klient B2B: krok 1 status cancelled (trigger
+-- zwalnia rezerwacje), krok 2 is_active = false na wszystkich rezerwacjach zamówienia; _razy > 1 to
+-- podwójne „Anuluj”. Wynik 'ok:N' (N aktywnych rezerwacji zamówienia po anulowaniu) albo 'blad:…'.
+create function pg_temp.anulowanie_dwa_kroki(_zamowienie uuid, _razy int default 1) returns text
+language plpgsql as $$
+declare
+  _n bigint;
+  _stan text;
+  _komunikat text;
+  _szczegoly text;
+begin
+  begin
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', pg_temp.uid('b2b_client'), 'role', 'authenticated')::text, true);
+    perform set_config('role', 'authenticated', true);
+    for _i in 1.._razy loop
+      update public.b2b_orders set status = 'cancelled' where id = _zamowienie;
+      update public.b2b_reservations set is_active = false where order_id = _zamowienie;
+    end loop;
+    select count(*) into _n from public.b2b_reservations where order_id = _zamowienie and is_active;
+    raise exception using errcode = 'PT001', message = 'proba-koniec', detail = _n::text;
+  exception when others then
+    get stacked diagnostics _stan = returned_sqlstate, _komunikat = message_text, _szczegoly = pg_exception_detail;
+    if _stan = 'PT001' then
+      return 'ok:' || _szczegoly;
+    end if;
+    return 'blad:' || _stan || ':' || _komunikat;
+  end;
+end
+$$;
+
 create function pg_temp.dostep(_kto text, _sql text, _select boolean default false) returns text
 language sql as $$
   select case
@@ -74,7 +118,7 @@ language sql as $$
   from (select pg_temp.proba(_kto, _sql, _select) as w) x
 $$;
 
-select plan(32);
+select plan(53);
 
 -- ---------------------------------------------------------------------------------------------
 -- alerts (B-101): dane osobowe z rejestracji
@@ -93,7 +137,6 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- inventory_moves (B-102): zapis klienta B2B
 -- ---------------------------------------------------------------------------------------------
-select todo('B-102', 1);
 select is(
   pg_temp.dostep('b2b_client', $q$insert into public.inventory_moves (batch_id, from_location, quantity, type, created_by)
     select id, '4e26573c-b007-4136-aea4-c2ba110dcda2', 1, 'correction', auth.uid() from public.production_batches where batch_number = 'LOD-2026-9001'$q$),
@@ -104,14 +147,12 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- b2b_order_items (B-103, B-104): cena i status zamówienia
 -- ---------------------------------------------------------------------------------------------
-select todo('B-103', 1);
 select is(
   pg_temp.dostep('b2b_client', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price)
     select 'e0000000-0000-4000-8000-000000000001', id, 1, price + 999 from public.flavors where slug = 'smietanka'$q$),
   'nie',
   'B-103: klient B2B nie dopisuje pozycji z ceną inną niż cena smaku'
 );
-select todo('B-104', 1);
 select is(
   pg_temp.dostep('b2b_client', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price)
     select 'e0000000-0000-4000-8000-000000000005', id, 1, price from public.flavors where slug = 'smietanka'$q$),
@@ -128,16 +169,42 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- b2b_reservations (B-105): dowolne kolumny rezerwacji
 -- ---------------------------------------------------------------------------------------------
-select todo('B-105', 2);
-select is(
-  pg_temp.dostep('b2b_client', $q$update public.b2b_reservations set quantity = 999 where order_id = 'e0000000-0000-4000-8000-000000000001'$q$),
-  'nie',
-  'B-105: klient B2B nie zmienia ilości rezerwacji własnego zamówienia'
+-- Strażnik private.straz_rezerwacji_klienta (ADR-010 pkt 3): odmowa 42501, a proba wycofuje zmiany;
+-- „wiersz bez zmian” sprawdza osobny odczyt właściciela po próbie.
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.b2b_reservations set quantity = 999 where order_id = 'e0000000-0000-4000-8000-000000000001'$q$),
+  '^blad:42501:',
+  'B-105: klient B2B nie zmienia ilości rezerwacji własnego zamówienia submitted (odmowa strażnika 42501)'
 );
 select is(
-  pg_temp.dostep('b2b_client', $q$update public.b2b_reservations set is_active = true where order_id = 'e0000000-0000-4000-8000-000000000006'$q$),
-  'nie',
-  'B-105: klient B2B nie wznawia rezerwacji anulowanego zamówienia'
+  (select count(*)::int from public.b2b_reservations where order_id = 'e0000000-0000-4000-8000-000000000001' and quantity = 999),
+  0,
+  'B-105: po odmowie ilość rezerwacji zamówienia submitted bez zmian'
+);
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.b2b_reservations set is_active = true where order_id = 'e0000000-0000-4000-8000-000000000006'$q$),
+  '^blad:42501:',
+  'B-105: klient B2B nie wznawia rezerwacji anulowanego zamówienia (odmowa strażnika 42501)'
+);
+select is(
+  (select bool_or(is_active) from public.b2b_reservations where order_id = 'e0000000-0000-4000-8000-000000000006'),
+  false,
+  'B-105: po odmowie rezerwacja anulowanego zamówienia zostaje nieaktywna'
+);
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.b2b_reservations set quantity = 999 where order_id = 'e0000000-0000-4000-8000-000000000006'$q$),
+  '^blad:42501:',
+  'B-105: klient B2B nie zmienia ilości nieaktywnej rezerwacji anulowanego zamówienia'
+);
+select is(
+  pg_temp.anulowanie_dwa_kroki('e0000000-0000-4000-8000-000000000001'),
+  'ok:0',
+  'B-105: anulowanie w dwóch krokach (status cancelled, potem is_active = false) bez błędu, rezerwacje nieaktywne (W-12/K4)'
+);
+select is(
+  pg_temp.anulowanie_dwa_kroki('e0000000-0000-4000-8000-000000000001', 2),
+  'ok:0',
+  'B-105: podwójne „Anuluj” (krok 2 na rezerwacjach już zwolnionych) bez błędu'
 );
 select is(
   pg_temp.dostep('b2b_client', $q$update public.b2b_reservations set is_active = false where order_id = 'e0000000-0000-4000-8000-000000000001'$q$),
@@ -153,7 +220,8 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- delivery_points (B-106): kolumny, które zmienia odbiorca i kierowca
 -- ---------------------------------------------------------------------------------------------
-select todo('B-106', 2);
+-- Strażnik private.straz_odbiorcy_dostawy (ADR-010 pkt 4): odbiorca zmienia tylko potwierdzenie
+-- odbioru; każda inna kolumna to odmowa 42501, a wiersz zostaje bez zmian.
 select is(
   pg_temp.dostep('b2b_client', $q$update public.delivery_points set driver_id = auth.uid() where id = '92000000-0000-4000-8000-000000000001'$q$),
   'nie',
@@ -163,6 +231,44 @@ select is(
   pg_temp.dostep('pos_leader', $q$update public.delivery_points set signature_data = 'podpis-podrobiony' where id = '92000000-0000-4000-8000-000000000002'$q$),
   'nie',
   'B-106: kierownik punktu nie zmienia podpisu dostawy (podpis zbiera kierowca)'
+);
+select matches(
+  pg_temp.proba('pos_leader', $q$update public.delivery_points set status = 'delivered' where id = '92000000-0000-4000-8000-000000000002'$q$),
+  '^blad:42501:',
+  'B-106: kierownik punktu nie zmienia statusu dostawy do swojego punktu (odmowa strażnika 42501)'
+);
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.delivery_points set status = 'delivered' where id = '92000000-0000-4000-8000-000000000001'$q$),
+  '^blad:42501:',
+  'B-106: klient B2B nie zmienia statusu dostawy do swojej lokalizacji (odmowa strażnika 42501)'
+);
+-- Cel przeniesienia to druga lokalizacja tego samego odbiorcy (fikstury …42 i …43): polityka odbiorcy
+-- przepuściłaby nowy wiersz, więc odmowa pochodzi od strażnika.
+select matches(
+  pg_temp.proba('pos_leader', $q$update public.delivery_points set location_id = '7e570000-0000-4000-8000-000000000042' where id = '92000000-0000-4000-8000-000000000002'$q$),
+  '^blad:42501:',
+  'B-106: kierownik punktu nie zmienia location_id dostawy na inny swój punkt (odmowa strażnika 42501)'
+);
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.delivery_points set location_id = '7e570000-0000-4000-8000-000000000043' where id = '92000000-0000-4000-8000-000000000001'$q$),
+  '^blad:42501:',
+  'B-106: klient B2B nie zmienia location_id dostawy na inną swoją lokalizację (odmowa strażnika 42501)'
+);
+select matches(
+  pg_temp.proba('pos_leader', $q$update public.delivery_points set address = 'ul. Podmieniona 1, 00-001 Testowo' where id = '92000000-0000-4000-8000-000000000002'$q$),
+  '^blad:42501:',
+  'B-106: kierownik punktu nie zmienia adresu dostawy do swojego punktu (odmowa strażnika 42501)'
+);
+select matches(
+  pg_temp.proba('b2b_client', $q$update public.delivery_points set address = 'ul. Podmieniona 1, 00-001 Testowo' where id = '92000000-0000-4000-8000-000000000001'$q$),
+  '^blad:42501:',
+  'B-106: klient B2B nie zmienia adresu dostawy do swojej lokalizacji (odmowa strażnika 42501)'
+);
+select is(
+  (select status || '|' || address || '|' || location_id::text || '|' || coalesce(driver_id::text, '-') || '|' || coalesce(signature_data, '-')
+   from public.delivery_points where id = '92000000-0000-4000-8000-000000000002'),
+  'pending|ul. Testowa 2, 00-001 Testowo|b0000000-0000-4000-8000-000000000002|a0000000-0000-4000-8000-000000000006|-',
+  'B-106: po odmowach dostawa do punktu kierownika bez zmian (status, adres, lokalizacja, kierowca, podpis)'
 );
 -- Polityka kierowcy nie ma WITH CHECK, więc Postgres sprawdza nowy wiersz warunkiem USING
 -- (driver_id = auth.uid()): przepięcie na innego kierowcę jest odrzucane już dziś.
@@ -240,7 +346,6 @@ select is(
 -- ---------------------------------------------------------------------------------------------
 -- pos_daily_reports, pos_shortage_reports (B-109): raport dla cudzej lokalizacji
 -- ---------------------------------------------------------------------------------------------
-select todo('B-109', 2);
 select is(
   pg_temp.dostep('pos_leader', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000003', auth.uid())$q$),
   'nie',
@@ -256,6 +361,59 @@ select is(
   pg_temp.dostep('pos_leader', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$),
   'tak',
   'kierownik punktu zapisuje raport dzienny swojego punktu'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_daily_reports set location_id = 'b0000000-0000-4000-8000-000000000003' where id = '7e570000-0000-4000-8000-000000000044'$q$),
+  'nie',
+  'B-109: kierownik punktu nie przenosi swojego raportu dziennego na punkt, którego nie prowadzi (W-14/K3)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_shortage_reports set location_id = 'b0000000-0000-4000-8000-000000000003' where id = '7e570000-0000-4000-8000-000000000045'$q$),
+  'nie',
+  'B-109: kierownik punktu nie przenosi swojego raportu braków na punkt, którego nie prowadzi (W-14/K3)'
+);
+
+-- W-14/K5, K6: konto nadal leader_id punktu, ale bez roli pos_leader (rola usunięta w transakcji
+-- testu, przywrócona niżej).
+delete from public.user_roles where user_id = 'a0000000-0000-4000-8000-000000000007' and role = 'pos_leader';
+select is(
+  pg_temp.dostep('pos_leader', $q$insert into public.pos_daily_reports (location_id, reported_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$),
+  'nie',
+  'B-109: konto kierownika bez roli pos_leader nie zapisuje raportu dziennego swojego punktu (W-14/K5)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$insert into public.pos_shortage_reports (location_id, flavor_id, system_quantity, actual_quantity, reported_by)
+    select 'b0000000-0000-4000-8000-000000000002', id, 1, 0, auth.uid() from public.flavors where slug = 'smietanka'$q$),
+  'nie',
+  'B-109: konto kierownika bez roli pos_leader nie zapisuje raportu braków swojego punktu (W-14/K5)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_daily_reports set notes = 'po' where id = '7e570000-0000-4000-8000-000000000044'$q$),
+  'nie',
+  'B-109: konto kierownika bez roli pos_leader nie poprawia wcześniejszego raportu dziennego (W-14/K6)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_shortage_reports set actual_quantity = 4 where id = '7e570000-0000-4000-8000-000000000045'$q$),
+  'nie',
+  'B-109: konto kierownika bez roli pos_leader nie poprawia wcześniejszego raportu braków (W-14/K6)'
+);
+select is(
+  (select r.notes || '|' || s.actual_quantity::text
+   from public.pos_daily_reports r, public.pos_shortage_reports s
+   where r.id = '7e570000-0000-4000-8000-000000000044' and s.id = '7e570000-0000-4000-8000-000000000045'),
+  'przed|5',
+  'B-109: po odmowie raport dzienny i raport braków bez zmian (W-14/K6)'
+);
+insert into public.user_roles (user_id, role) values ('a0000000-0000-4000-8000-000000000007', 'pos_leader');
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_daily_reports set notes = 'po' where id = '7e570000-0000-4000-8000-000000000044'$q$),
+  'tak',
+  'B-109: po przywróceniu roli pos_leader kierownik poprawia raport dzienny bez zmiany punktu (W-14/K6)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$update public.pos_shortage_reports set actual_quantity = 4 where id = '7e570000-0000-4000-8000-000000000045'$q$),
+  'tak',
+  'B-109: po przywróceniu roli pos_leader kierownik poprawia raport braków bez zmiany punktu (W-14/K6)'
 );
 
 -- ---------------------------------------------------------------------------------------------
