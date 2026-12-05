@@ -36,7 +36,7 @@ Bez nowych zmiennych.
 | `pnpm lint:prog` | lokalnie zielone: 203 błędy przy progu 204 (o 1 mniej niż w stanie wyjściowym) |
 | `pnpm typecheck` | lokalnie zielone |
 | `pnpm test` | lokalnie zielone, 20 testów |
-| CI na PR zadania #31: `lint`, `typecheck`, `test`, `integracja`, `e2e`, `gitleaks` | wynik w raporcie `docs/07-realizacja/T-31.md`, „Testy” |
+| CI na PR #32 (run CI 47513598776, SH 47513598711) | wszystkie joby zielone: `lint`, `typecheck`, `test`, `build`, `audit`, `baza`, `integracja` (69 testów), `e2e` (chromium, webkit, w tym F-03), `check-dod`, `gitleaks` |
 
 ## Wdrożenie
 
