@@ -5,10 +5,10 @@ cykl: "M2-n1-funkcje-bez-autoryzacji"
 etap_opis: "Plan"
 postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-05T10:59:56Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #29, review PASS)"
+ostatnia_synchronizacja: 2026-12-05T11:01:30Z
 ---
 
 # lodovato
@@ -21,11 +21,12 @@ ostatnia_synchronizacja: 2026-12-05T10:59:56Z
 - **Cykl:** M2-n1-funkcje-bez-autoryzacji (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 11)
 - **Co się dzieje:** etap plan w review
-- **Następny krok:** Review etapu plan, potem Twoja akceptacja
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #29, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Plan (PR #29, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję plan PR #29`
 
 ## Zadania
 
