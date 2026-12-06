@@ -1,6 +1,6 @@
 ---
 etap: 06-zadania
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
@@ -9,7 +9,7 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T20 w M11)
+- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T20 w M11)
 
 ## Funkcjonalność
 
@@ -17,7 +17,7 @@ akceptacja_wlasciciela: false
 - [x] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu (T20, kryterium 4: e2e F-14..F-18 i F-25 wchodzą od /production, /logistics, /warehouse, /b2b)
 - [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie (jedno zadanie: ekran, seed i fikstury muszą wejść razem, plan „Zarys zadań”)
 - [-] Zadania z UI wskazują konkretne pliki designu (nie dotyczy: N8 zmienia obliczenie daty w hookach bez zmian wyglądu, tekstów i tras; brak designu zapisany w celu T20, ekrany F-14..F-18, F-25 bez zmian)
-- [ ] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadanie wskazuje „M11 Data dziś i data dostawy w Europe/Warsaw”)
+- [x] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadanie wskazuje „M11 Data dziś i data dostawy w Europe/Warsaw”)
 
 ## Checklisty jakości
 
@@ -27,4 +27,4 @@ akceptacja_wlasciciela: false
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)

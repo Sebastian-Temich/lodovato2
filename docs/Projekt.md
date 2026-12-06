@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M9-n8-data-lokalna"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "3/6"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień M11 Data dziś i data dostawy w Europe/Warsaw"
+postep_etapy: "4/6"
+postep_zadania: "0/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-06T16:31:24Z
+nastepny_krok: "Start #79"
+ostatnia_synchronizacja: 2026-12-06T16:33:09Z
 ---
 
 # lodovato
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-06T16:31:24Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień M11 Data dziś i data dostawy w Europe/Warsaw
 - **Cykl:** M9-n8-data-lokalna (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 21)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 22)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #79
+- **Szacowany czas:** ok. 2 h 14 min pracy agentów (1 zadań, średnio 2 h 14 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M11 Data dziś i data dostawy w Europe/Warsaw | brak |
 
 ### Zrobione w bieżącym zleceniu (0)
 
