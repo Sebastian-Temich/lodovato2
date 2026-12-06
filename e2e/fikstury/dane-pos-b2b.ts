@@ -467,6 +467,27 @@ export async function zapotrzebowaniaPunktu(
   ) as { id: string; status: string; notes: string | null; created_at: string }[];
 }
 
+/** Pozycje braków otwartych (submitted) zapotrzebowań punktu (N9, B-121, W-46/K7). */
+export async function pozycjeZapotrzebowaniaPunktu(
+  scena: Scena,
+  punktId: string,
+): Promise<{ shortage_type: string; reference_key: string; quantity: number }[]> {
+  const otwarte = (await zapotrzebowaniaPunktu(scena, punktId)).filter((z) => z.status === "submitted");
+  if (otwarte.length === 0) return [];
+  return sprawdz(
+    await scena.db
+      .from("pos_request_shortage_items")
+      .select("shortage_type, reference_key, quantity")
+      .in(
+        "request_id",
+        otwarte.map((z) => z.id),
+      )
+      .order("shortage_type")
+      .order("reference_key"),
+    "odczyt pozycji zapotrzebowania",
+  ) as { shortage_type: string; reference_key: string; quantity: number }[];
+}
+
 export async function statusZapotrzebowania(scena: Scena, id: string): Promise<string> {
   const z = sprawdz(
     await scena.db.from("pos_requests").select("status").eq("id", id).single(),

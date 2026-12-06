@@ -1,4 +1,4 @@
-import { MROZNIA_ID, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+import { MROZNIA_ID, PRODUKT_SUCHY_SEED, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // F-16: Logistyka – kolejka zamówień, kompletacja, załadunek na auto i przypisanie kierowcy
@@ -144,6 +144,50 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const zaladunek = (await dane.ruchy(partia.id)).filter((r) => r.type === "dispatch");
     expect(zaladunek).toHaveLength(1);
     expect(zaladunek[0]).toMatchObject({ from_location: MROZNIA_ID, to_location: autoLogistyka.id, quantity: 2 });
+    await expect
+      .poll(async () => (await dane.wiersz<{ status: string }>("pos_requests", zapotrzebowanie, "status")).status)
+      .toBe("ready_for_dispatch");
+  });
+
+  // N9 (issue #85, ADR-027 pkt 4; W-46/K6, R6, R7): braki lodów w kompletacji, produkt suchy tylko jako
+  // informacja, załadunek od jednej kuwety.
+  test("W-46/K6: kompletacja od jednej kuwety, produkt suchy jako informacja „Brakuje 1 szt. — produkt suchy, poza kompletacją z mroźni”", async ({
+    page,
+    dane,
+  }) => {
+    const kategoria = dane.nazwa("Kategoria");
+    const smak = await dane.smak("Kompletacja N9", { kategoria });
+    const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
+    const punkt = await dane.lokalizacja("pos", "Punkt N9");
+    const { konto: logistyk, auto: autoLogistyka } = await dane.kontoZAutem("logistics", "Logistyk");
+    const zapotrzebowanie = await dane.zapotrzebowanie(punkt, logistyk.id, "accepted", [
+      { typ: "category", klucz: kategoria, ilosc: 2 },
+      { typ: "dry", klucz: PRODUKT_SUCHY_SEED.id, ilosc: 1 },
+    ]);
+    await otworzLogistyke(page, logistyk, "Zamówienia");
+
+    await karta(page, punkt.nazwa).getByRole("button", { name: "Skompletuj" }).click();
+    const kompletacja = page.getByRole("dialog", { name: `Kompletacja: ${punkt.nazwa}` });
+    const przycisk = kompletacja.getByRole("button", { name: "Załaduj na pojazd" });
+
+    await expect(kompletacja.getByText("0/2", { exact: true })).toBeVisible();
+    await expect(kompletacja.getByText(PRODUKT_SUCHY_SEED.nazwa, { exact: true })).toBeVisible();
+    await expect(
+      kompletacja.getByText("Brakuje 1 szt. — produkt suchy, poza kompletacją z mroźni", { exact: true }),
+    ).toBeVisible();
+    await expect(kompletacja.getByText("0/2 szt.", { exact: true })).toBeVisible();
+    await expect(przycisk).toBeDisabled();
+
+    const wierszSmaku = kompletacja.locator("div.py-1").filter({ hasText: smak.nazwa });
+    await wierszSmaku.locator("button:has(svg.lucide-plus)").click();
+    await expect(kompletacja.getByText("1/2", { exact: true })).toBeVisible();
+    await expect(kompletacja.getByText("1/2 szt.", { exact: true })).toBeVisible();
+    await expect(przycisk).toBeEnabled();
+    await przycisk.click();
+
+    await expect(page.getByText("Towar skompletowany i załadowany")).toBeVisible();
+    await expect.poll(() => dane.stan(partia.id, autoLogistyka.id)).toBe(1);
+    expect(await dane.stan(partia.id, MROZNIA_ID)).toBe(3);
     await expect
       .poll(async () => (await dane.wiersz<{ status: string }>("pos_requests", zapotrzebowanie, "status")).status)
       .toBe("ready_for_dispatch");

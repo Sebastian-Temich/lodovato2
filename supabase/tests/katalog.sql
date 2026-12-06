@@ -431,7 +431,8 @@ select set_eq(
     ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{search_path=public}'),
     ('submit_pos_inventory', '_location_id uuid, _ice_items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
     ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
-    ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer', true, '{search_path=public}'),
+    -- N9, ADR-027 pkt 2: sześcioargumentowe przeciążenie z pustym search_path.
+    ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer', true, '{"search_path=\"\""}'),
     ('to_date_immutable', 'ts timestamp with time zone', false, '{search_path=public}'),
     ('update_updated_at_column', '', false, '{search_path=public}'),
     ('validate_production_move_to_warehouse', '', true, '{search_path=public}'),
@@ -472,8 +473,13 @@ select is(
                            -- N7, ADR-022 (T18)
                            'potwierdz_dostawe', 'potwierdz_odbior',
                            -- N7, ADR-022 (T19)
-                           'zamien_pozycje_zamowienia_b2b')),
-  'bcba4e685b500a1e2aba4f3a0a3cb4fa',
+                           'zamien_pozycje_zamowienia_b2b')
+     -- N9, ADR-027: sześcioargumentowe submit_pos_inventory_v2 poza sumą (nowa treść w N9). Wartość
+     -- taka sama na origin/main z tym wyłączeniem i po migracji N9; poprzednia wartość (bez wyłączenia,
+     -- do N9): bcba4e685b500a1e2aba4f3a0a3cb4fa.
+     and not (p.proname = 'submit_pos_inventory_v2'
+              and pg_get_function_identity_arguments(p.oid) = '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer')),
+  '615699cd8ecad8b0c48bf8052f4e44d5',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
 

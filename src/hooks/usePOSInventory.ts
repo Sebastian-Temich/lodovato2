@@ -228,6 +228,8 @@ export function useSubmitInventory() {
           optimal_qty: s.optimal_qty,
           current_qty: s.current_qty,
           shortage_qty: s.shortage_qty,
+          // N9, ADR-027 pkt 3 (B-121): obecna baza w chmurze czyta ilość pozycji z quantity.
+          quantity: s.shortage_qty,
         })),
         _client_request_id: clientRequestId ?? null,
         _empty_containers: Math.max(0, emptyContainers ?? 0),
