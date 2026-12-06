@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { zamienPozycjeZamowienia, type PozycjaZamowienia } from "./zamiana-pozycji.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,45 +56,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // BUG-022: Atomic DELETE+INSERT in a single transaction via raw SQL
-    // Using service role for admin operations
-    const itemValues = items
-      .map((i: any) => `('${orderId}', '${i.flavorId}', ${i.quantity}, ${i.price})`)
-      .join(",\n");
-
-    const resValues = items
-      .map((i: any) => `('${orderId}', '${i.flavorId}', ${i.quantity}, true)`)
-      .join(",\n");
-
-    // Execute as a transaction
-    // 1. Delete old items
-    await supabaseAdmin.from("b2b_order_items").delete().eq("order_id", orderId);
-    // 2. Delete old reservations  
-    await supabaseAdmin.from("b2b_reservations").delete().eq("order_id", orderId);
-    
-    // 3. Insert new items
-    if (items.length > 0) {
-      const { error: insErr } = await supabaseAdmin.from("b2b_order_items").insert(
-        items.map((i: any) => ({
-          order_id: orderId,
-          flavor_id: i.flavorId,
-          quantity: i.quantity,
-          price: i.price,
-        }))
-      );
-      if (insErr) throw insErr;
-
-      // 4. Insert new reservations
-      const { error: resErr } = await supabaseAdmin.from("b2b_reservations").insert(
-        items.map((i: any) => ({
-          order_id: orderId,
-          flavor_id: i.flavorId,
-          quantity: i.quantity,
-          is_active: true,
-        }))
-      );
-      if (resErr) throw resErr;
-    }
+    // N7 (T19, W-40, B-615; ADR-022 pkt 3, ADR-024 pkt 5): pozycje i rezerwacje w jednej operacji bazy,
+    // wołanej klientem z tokenem użytkownika; na starej bazie (PGRST202) zapis jak dziś kluczem
+    // service_role z kontrolą błędu każdego kroku. Dane żądania tylko jako parametry.
+    await zamienPozycjeZamowienia(supabaseUser, supabaseAdmin, orderId, items as PozycjaZamowienia[]);
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

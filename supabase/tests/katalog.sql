@@ -61,8 +61,13 @@
 -- potwierdz_odbior (SECURITY INVOKER, pusty search_path, EXECUTE tylko dla authenticated); obie mają
 -- osobną sumę md5 i asercję grantów. Funkcje wcześniejszych cykli bez zmian; suma „reszty” bez N2–N7
 -- bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa), liczba funkcji SECURITY DEFINER bez zmian (20).
+--
+-- N7 T19 (issue #70, ADR-022 pkt 3–4): lista polityk bez zmian. Lista funkcji public dostaje
+-- zamien_pozycje_zamowienia_b2b (SECURITY DEFINER, 21. funkcja DEFINER w public, pusty search_path,
+-- EXECUTE tylko dla authenticated, bez service_role); osobna suma md5 i asercja grantów. Funkcje
+-- wcześniejszych cykli bez zmian; suma „reszty” bez N2–N7 bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa).
 begin;
-select plan(37);
+select plan(39);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -442,8 +447,10 @@ select set_eq(
     ('lista_kierowcow', '', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 (T18): potwierdzenie dostawy i odbioru (INVOKER).
     ('potwierdz_dostawe', '_point_id uuid, _status text, _truck_id uuid, _items jsonb, _signature_data text', false, '{"search_path=\"\""}'),
-    ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER i lista_kierowcow)'
+    ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}'),
+    -- N7, ADR-022 pkt 3 (T19): zamiana pozycji zamówienia hurtowego (DEFINER).
+    ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}')$$,
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
@@ -463,7 +470,9 @@ select is(
                            'wydaj_z_mrozni', 'zaladuj_zamowienie_b2b', 'skompletuj_zapotrzebowanie',
                            'przypisz_trase', 'lista_kierowcow',
                            -- N7, ADR-022 (T18)
-                           'potwierdz_dostawe', 'potwierdz_odbior')),
+                           'potwierdz_dostawe', 'potwierdz_odbior',
+                           -- N7, ADR-022 (T19)
+                           'zamien_pozycje_zamowienia_b2b')),
   'bcba4e685b500a1e2aba4f3a0a3cb4fa',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
@@ -528,6 +537,24 @@ select is(
      and p.proname in ('potwierdz_dostawe', 'potwierdz_odbior')),
   array['potwierdz_dostawe|f|f|t', 'potwierdz_odbior|f|f|t'],
   'N7, ADR-022: funkcje N7 T18 bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
+);
+
+-- N7, ADR-022 pkt 3 (T19): treść zamiany pozycji zamówienia hurtowego (md5 pg_get_functiondef) i granty:
+-- bez EXECUTE dla PUBLIC, anon i service_role, z EXECUTE dla authenticated (ADR-022 pkt 4).
+select is(
+  md5(pg_get_functiondef('public.zamien_pozycje_zamowienia_b2b(uuid, jsonb)'::regprocedure)),
+  '4c26491499ff16e13e44601982e4803c',
+  'N7, ADR-022: definicja zamien_pozycje_zamowienia_b2b (md5)'
+);
+select is(
+  (select format('%s|%s|%s|%s', has_function_privilege('anon', p.oid, 'EXECUTE'),
+            exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                    where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('service_role', p.oid, 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+   from pg_proc p where p.oid = 'public.zamien_pozycje_zamowienia_b2b(uuid, jsonb)'::regprocedure),
+  'f|f|f|t',
+  'N7, ADR-022: zamien_pozycje_zamowienia_b2b bez EXECUTE dla PUBLIC, anon i service_role, z EXECUTE dla authenticated'
 );
 
 -- N4, ADR-013/ADR-014: nowa treść dwóch RPC (md5 pg_get_functiondef); safe_dispatch_move w sumie N7 T17.
@@ -777,14 +804,15 @@ select set_eq(
   'N4, ADR-013/ADR-014: funkcje SECURITY DEFINER w public bez EXECUTE dla PUBLIC i anon (W-20/K2)'
 );
 -- N4, ADR-013/ADR-014: wszystkie funkcje SECURITY DEFINER w public mają EXECUTE dla authenticated i
--- service_role (19 do N7 T16; N7, ADR-022: 20 z lista_kierowcow).
+-- service_role (19 do N7 T16; N7, ADR-022: 20 z lista_kierowcow). N7 T19, ADR-022 pkt 4: 21. funkcja
+-- DEFINER zamien_pozycje_zamowienia_b2b ma EXECUTE tylko dla authenticated (bez service_role).
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[20, 20],
-  'N4, ADR-013/ADR-014, N7 ADR-022: 20 funkcji SECURITY DEFINER z EXECUTE dla authenticated i service_role'
+  array[21, 20],
+  'N4, ADR-013/ADR-014, N7 ADR-022: 21 funkcji SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, ADR-022 pkt 4)'
 );
 
 select * from finish();
