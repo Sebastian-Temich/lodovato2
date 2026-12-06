@@ -24,6 +24,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M | 1h 4min | 1 | 2 | 0 | PR #71 |
 | #68 Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | M | 46min | 1 | 1 | 0 | PR #72 |
 | #69 Potwierdzenie dostawy i odbioru w jednej operacji | M | 42min | 1 | 1 | 0 | PR #73 |
+| #70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | M | 38min | 1 | 1 | 0 | PR #74 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -48,3 +49,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #71 (#67 Partie i korekty mroźni w jednej operacji z numerem z bazy) | 1 | 4 | 0 | 0 | 0 |
 | review PR #72 (#68 Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą) | 0 | 3 | 0 | 0 | 0 |
 | review PR #73 (#69 Potwierdzenie dostawy i odbioru w jednej operacji) | 0 | 1 | 0 | 0 | 0 |
+| review PR #74 (#70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7) | 0 | 2 | 1 | 0 | 0 |
