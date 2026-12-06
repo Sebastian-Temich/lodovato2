@@ -143,10 +143,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (19)
+## Wszystkie zadania zrobione (20)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #69 Potwierdzenie dostawy i odbioru w jednej operacji | M8-n7-operacje-wieloetapowe | M10 Operacje wieloetapowe i numeracja partii | #73 | 2026-12-06 |
 | #68 Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | M8-n7-operacje-wieloetapowe | M10 Operacje wieloetapowe i numeracja partii | #72 | 2026-12-06 |
 | #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M8-n7-operacje-wieloetapowe | M10 Operacje wieloetapowe i numeracja partii | #71 | 2026-12-06 |
 | #61 Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | M7-n6-dostawy | M9 Dostawy i potwierdzanie odbioru | #62 | 2026-12-06 |

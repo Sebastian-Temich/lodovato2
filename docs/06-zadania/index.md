@@ -24,7 +24,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | done | 2 | M9 Dostawy i potwierdzanie odbioru | #62 merged | pass |
 | #67 | Partie i korekty mroźni w jednej operacji z numerem z bazy | done | 2 | M10 Operacje wieloetapowe i numeracja partii | #71 merged | pass |
 | #68 | Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #72 merged | pass |
-| #69 | Potwierdzenie dostawy i odbioru w jednej operacji | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
+| #69 | Potwierdzenie dostawy i odbioru w jednej operacji | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #73 merged | pass |
 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
 <!-- sync-status:end -->
 
