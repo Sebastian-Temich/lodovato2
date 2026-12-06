@@ -49,8 +49,15 @@
 -- „reszty” funkcji public liczona bez N2–N7 ma tę samą wartość na origin/main i po migracji N7
 -- (bcba4e685b500a1e2aba4f3a0a3cb4fa). Nowe asercje N7: sumy md5 czterech funkcji public, dwóch funkcji
 -- private i triggera, granty nowych funkcji.
+--
+-- N7 T17 (issue #68, ADR-022): lista polityk bez zmian. Lista funkcji public dostaje wydaj_z_mrozni,
+-- zaladuj_zamowienie_b2b, skompletuj_zapotrzebowanie i przypisz_trase (SECURITY INVOKER) oraz
+-- lista_kierowcow (SECURITY DEFINER, 20. funkcja DEFINER w public), wszystkie z pustym search_path i
+-- EXECUTE tylko dla authenticated. safe_dispatch_move (create or replace z kontrolą _type) przechodzi z
+-- sumy N4 do sumy N7 T17 (wartość przed N7: b7507d60cf1b01a6e3d3b30b1a267945). Suma „reszty” bez N2–N7
+-- bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa).
 begin;
-select plan(33);
+select plan(35);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -421,8 +428,14 @@ select set_eq(
     ('verify_employee_pin', '_location_id uuid, _pin text', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 1–2 (T16): operacje partii, SECURITY INVOKER z pustym search_path.
     ('zarejestruj_partie', '_flavor_id uuid, _quantity integer, _batch_type text, _weight_net_total numeric, _notes text', false, '{"search_path=\"\""}'),
-    ('zmien_ilosc_partii', '_batch_id uuid, _new_quantity integer', false, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: dwie funkcje INVOKER)'
+    ('zmien_ilosc_partii', '_batch_id uuid, _new_quantity integer', false, '{"search_path=\"\""}'),
+    -- N7, ADR-022 (T17): wydanie, załadunek, kompletacja i przypisanie trasy (INVOKER), lista kierowców (DEFINER).
+    ('wydaj_z_mrozni', '_batch_id uuid, _quantity integer, _recipient_id uuid, _recipient_name text, _recipient_type text, _recipient_address text, _driver_id uuid, _truck_id uuid, _delivery_date date', false, '{"search_path=\"\""}'),
+    ('zaladuj_zamowienie_b2b', '_order_id uuid, _truck_id uuid, _items jsonb', false, '{"search_path=\"\""}'),
+    ('skompletuj_zapotrzebowanie', '_request_id uuid, _truck_id uuid, _items jsonb, _moves jsonb', false, '{"search_path=\"\""}'),
+    ('przypisz_trase', '_source text, _order_id uuid, _driver_id uuid, _truck_id uuid, _items jsonb, _recipient_name text, _lat double precision, _lng double precision, _delivery_date date', false, '{"search_path=\"\""}'),
+    ('lista_kierowcow', '', true, '{"search_path=\"\""}')$$,
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: sześć funkcji INVOKER i lista_kierowcow)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
@@ -437,7 +450,10 @@ select is(
                            'safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages',
                            -- N7, ADR-023 (T16)
                            'adjust_freezer_stock', 'adjust_freezer_inventory_bulk',
-                           'zarejestruj_partie', 'zmien_ilosc_partii')),
+                           'zarejestruj_partie', 'zmien_ilosc_partii',
+                           -- N7, ADR-022 (T17)
+                           'wydaj_z_mrozni', 'zaladuj_zamowienie_b2b', 'skompletuj_zapotrzebowanie',
+                           'przypisz_trase', 'lista_kierowcow')),
   'bcba4e685b500a1e2aba4f3a0a3cb4fa',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
@@ -460,19 +476,38 @@ select set_eq(
   'N7, ADR-022/ADR-023: definicje adjust_freezer_stock, adjust_freezer_inventory_bulk, zarejestruj_partie i zmien_ilosc_partii (md5)'
 );
 
--- N4, ADR-013/ADR-014: nowa treść trzech RPC (md5 pg_get_functiondef).
+-- N7, ADR-022 (T17): treść czterech operacji, listy kierowców i safe_dispatch_move (md5 pg_get_functiondef).
 select set_eq(
   $$select p.proname::text, md5(pg_get_functiondef(p.oid))
     from pg_proc p where p.pronamespace = 'public'::regnamespace
-      and p.proname in ('safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages')$$,
+      and p.proname in ('wydaj_z_mrozni', 'zaladuj_zamowienie_b2b', 'skompletuj_zapotrzebowanie', 'przypisz_trase',
+                        'lista_kierowcow', 'safe_dispatch_move')$$,
+  $$values
+    -- N7, ADR-022 pkt 1: wydanie z mroźni w jednej transakcji (W-37).
+    ('wydaj_z_mrozni', '0ec97942a034f92661eba9a4d0835d24'),
+    -- N7, ADR-022 pkt 1: załadunek, kompletacja i przypisanie trasy w jednej transakcji (W-38).
+    ('zaladuj_zamowienie_b2b', 'e44a7ffc9ac693d784538ac7ea37d868'),
+    ('skompletuj_zapotrzebowanie', '4be133c35946b91b896fa8ab8e1fd228'),
+    ('przypisz_trase', 'fa5973ddb5aac6e749b7d8fae5c4d2d1'),
+    -- N7, ADR-022 pkt 3: lista kierowców z aktualną rolą (W-38/K5).
+    ('lista_kierowcow', '049e39d5f3459a418c88292c7c4a7f3d'),
+    -- N7, ADR-022 (T17): kontrola _type → 22023 (W-38/K7); wartość przed N7 (N4, ADR-014 pkt 2):
+    -- b7507d60cf1b01a6e3d3b30b1a267945.
+    ('safe_dispatch_move', '53f957e0799d7bb47d95adb506b0428c')$$,
+  'N7, ADR-022: definicje wydaj_z_mrozni, zaladuj_zamowienie_b2b, skompletuj_zapotrzebowanie, przypisz_trase, lista_kierowcow i safe_dispatch_move (md5)'
+);
+
+-- N4, ADR-013/ADR-014: nowa treść dwóch RPC (md5 pg_get_functiondef); safe_dispatch_move w sumie N7 T17.
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('verify_employee_pin', 'get_pos_live_shortages')$$,
   $$values
     -- N4, ADR-014 pkt 4: kontrola wywołującego, plpgsql z return query.
     ('get_pos_live_shortages', '0ec68c1530fba8b190d361dd9af1ef20'),
-    -- N4, ADR-014 pkt 2: kontrola wywołującego, created_by = auth.uid().
-    ('safe_dispatch_move', 'b7507d60cf1b01a6e3d3b30b1a267945'),
     -- N4, ADR-014 pkt 3: kontrola wywołującego, extensions.crypt.
     ('verify_employee_pin', '4c47f3ded172bd49abf8a85bdfe1a348')$$,
-  'N4, ADR-013/ADR-014: definicje safe_dispatch_move, verify_employee_pin i get_pos_live_shortages (md5)'
+  'N4, ADR-013/ADR-014: definicje verify_employee_pin i get_pos_live_shortages (md5)'
 );
 
 -- N3, ADR-011: nowa treść check_negative_stock (md5 pg_get_functiondef).
@@ -554,6 +589,19 @@ select is(
      has_function_privilege('authenticated', 'private.nadaj_numer_partii()', 'EXECUTE')]),
   array[false, false, false, false, false, true, true, true, true],
   'N7, ADR-022/ADR-023: funkcje N7 T16 bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
+);
+
+-- N7, ADR-022 pkt 4 (T17): nowe funkcje bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated.
+select is(
+  (select array_agg(format('%s|%s|%s|%s', p.proname, has_function_privilege('anon', p.oid, 'EXECUTE'),
+            exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                    where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE')) order by p.proname)
+   from pg_proc p where p.pronamespace = 'public'::regnamespace
+     and p.proname in ('wydaj_z_mrozni', 'zaladuj_zamowienie_b2b', 'skompletuj_zapotrzebowanie', 'przypisz_trase', 'lista_kierowcow')),
+  array['lista_kierowcow|f|f|t', 'przypisz_trase|f|f|t', 'skompletuj_zapotrzebowanie|f|f|t',
+        'wydaj_z_mrozni|f|f|t', 'zaladuj_zamowienie_b2b|f|f|t'],
+  'N7, ADR-022: funkcje N7 T17 bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
 );
 select is(
   (select array[
@@ -695,15 +743,15 @@ select set_eq(
   array[]::text[],
   'N4, ADR-013/ADR-014: funkcje SECURITY DEFINER w public bez EXECUTE dla PUBLIC i anon (W-20/K2)'
 );
--- N4, ADR-013/ADR-014: wszystkie 19 funkcji SECURITY DEFINER w public ma EXECUTE dla authenticated i
--- service_role.
+-- N4, ADR-013/ADR-014: wszystkie funkcje SECURITY DEFINER w public mają EXECUTE dla authenticated i
+-- service_role (19 do N7 T16; N7, ADR-022: 20 z lista_kierowcow).
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[19, 19],
-  'N4, ADR-013/ADR-014: 19 funkcji SECURITY DEFINER z EXECUTE dla authenticated i service_role'
+  array[20, 20],
+  'N4, ADR-013/ADR-014, N7 ADR-022: 20 funkcji SECURITY DEFINER z EXECUTE dla authenticated i service_role'
 );
 
 select * from finish();

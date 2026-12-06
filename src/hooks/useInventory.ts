@@ -3,6 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
 export interface StockItem {
   location_id: string;
   batch_id: string;
@@ -81,6 +86,24 @@ export function useTransferOut() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
+      // N7 (W-37, B-612, ADR-022): wydanie z mroźni w jednej transakcji bazy (zlecenie, pozycja, ruch,
+      // punkt trasy i jego pozycja). Mroźnia źródłowa jest w funkcji (jedyny wołający: TransferForm z
+      // MROZNIA_ID). Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis krok po kroku jak dziś.
+      const deliveryDate = new Date().toISOString().split('T')[0];
+      const { data: orderId, error: rpcError } = await supabase.rpc('wydaj_z_mrozni', {
+        _batch_id: batchId,
+        _quantity: quantity,
+        _recipient_id: toLocationId,
+        _recipient_name: recipientName,
+        _recipient_type: recipientType,
+        _recipient_address: recipientAddress,
+        _driver_id: driverId,
+        _truck_id: truckLocationId,
+        _delivery_date: deliveryDate,
+      });
+      if (!rpcError) return { id: orderId as string };
+      if (!czyBrakFunkcjiBazy(rpcError)) throw rpcError;
+
       // 1. Create transfer order
       const { data: order, error: orderError } = await supabase
         .from('transfer_orders')
@@ -96,11 +119,13 @@ export function useTransferOut() {
       if (orderError) throw orderError;
 
       // 2. Get batch info for flavor_name
-      const { data: batch } = await supabase
+      const { data: batch, error: batchError } = await supabase
         .from('production_batches')
         .select('*, flavors(name)')
         .eq('id', batchId)
         .single();
+
+      if (batchError) throw batchError;
 
       // 3. Create transfer order item
       const { error: itemError } = await supabase
@@ -136,7 +161,7 @@ export function useTransferOut() {
           name: recipientName,
           address: recipientAddress,
           location_id: toLocationId,
-          delivery_date: new Date().toISOString().split('T')[0],
+          delivery_date: deliveryDate,
           transfer_order_id: order.id,
         })
         .select()

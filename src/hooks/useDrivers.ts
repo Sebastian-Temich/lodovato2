@@ -8,10 +8,28 @@ export interface DriverWithTruck {
   truckName: string;
 }
 
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
 export function useDriversWithTrucks() {
   return useQuery({
     queryKey: ['drivers-with-trucks'],
     queryFn: async () => {
+      // N7 (W-38/K5, T-55, ADR-022 pkt 3): tylko konta z aktualną rolą driver albo logistics, które
+      // prowadzą auto. Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): lista jak dziś.
+      const { data: lista, error: rpcErr } = await supabase.rpc('lista_kierowcow');
+      if (!rpcErr) {
+        return (lista || []).map((k): DriverWithTruck => ({
+          userId: k.user_id,
+          name: k.name || 'Kierowca',
+          truckId: k.truck_id,
+          truckName: k.truck_name,
+        }));
+      }
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
+
       // Get all truck locations with leader_id (driver)
       const { data: trucks, error: truckErr } = await supabase
         .from('pos_locations')
