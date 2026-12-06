@@ -109,7 +109,7 @@ B-611–B-615) do zlecenia nowej bazy produkcyjnej; nowy kod niczego tam nie psu
 - Oznaczenia oczekiwanych porażek innych błędów (B-114, B-121, B-301, B-320–B-322, B-340, B-401,
   B-501, B-602, B-603) bez zmian względem `main` przed N7 (W-41/K5).
 - Przebiegi CI: T16 PR #71 (47650881307, 47650881385), T17 PR #72 (47657161830, 47657161834), T18 PR
-  #73 (47661275617, 47661275601), T19: raport `T-70.md`, sekcja „Testy”.
+  #73 (47661275617, 47661275601), T19 PR #74 (47665424627, 47665424635); wszystkie joby zielone.
 
 ## Advisors
 
@@ -117,8 +117,10 @@ Punkt odniesienia: ostatni job `baza` przed N7 (PR #62, przebieg 47642106904): 1
 `auth_rls_initplan`, `multiple_permissive_policies` i `duplicate_index`. Przyjęte w planie (2026-12-06)
 możliwe nowe wpisy: `public.lista_kierowcow`, `public.zamien_pozycje_zamowienia_b2b`,
 `private.nastepny_numer_partii` (funkcje SECURITY DEFINER z kontrolą wołającego). Każdy inny nowy wpis
-to błąd. Wynik: T16–T18 po 139 wpisów bez nowych (raporty T-67, T-68, T-69); T19 i całość N7: raport
-`T-70.md`, sekcja „Testy”.
+to błąd. Wynik: T16–T18 po 139 wpisów bez nowych (raporty T-67, T-68, T-69); T19 (PR #74, przebieg
+47665424627): 139 wpisów (103 `auth_rls_initplan`, 35 `multiple_permissive_policies`, 1
+`duplicate_index`), bez wpisów dla trzech funkcji DEFINER N7. Całe N7 nie dodało żadnego wpisu
+advisors.
 
 ## Uruchomienie lokalne
 
