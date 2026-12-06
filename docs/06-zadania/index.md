@@ -21,6 +21,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #43 | Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | done | 2 | M6 Polityki zapisu ról | #44 merged | pass |
 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | done | 1 | M7 RPC i granty | #50 merged | pass |
 | #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | done | 1 | M8 Logistyka a zamówienia B2B | #56 merged | pass |
+| #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | todo | 0 | M9 Dostawy i potwierdzanie odbioru | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -46,4 +47,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T12 | #43 | Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | - |
 | T13 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | - |
 | T14 | #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | - |
+| T15 | #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | - |
 <!-- shctl:mapa:end -->
