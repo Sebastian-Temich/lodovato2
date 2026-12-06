@@ -9,11 +9,16 @@ function czyBrakFunkcjiBazy(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === 'PGRST202';
 }
 
-// W-35 R3/R4: waga korekty proporcjonalna do zmienionych sztuk, ze znakiem różnicy; bez wagi partii
-// (albo przy ilości 0 przed zmianą) pusta.
-function wagaKorekty(wagaPartii: number | null | undefined, iloscPrzed: number, roznica: number): number | null {
-  if (wagaPartii === null || wagaPartii === undefined || iloscPrzed === 0) return null;
-  return (Math.sign(roznica) * wagaPartii * Math.abs(roznica)) / iloscPrzed;
+// W-35 R3/R4: waga korekty = waga sztuki z ruchu production (waga / ilość production) × zmienione
+// sztuki, ze znakiem różnicy; jak w funkcji bazy zmien_ilosc_partii, więc kolejne zmiany ilości tej
+// samej partii dają wagę zmienionych sztuk. Ruch bez wagi (albo z ilością 0): pusta.
+function wagaKorekty(
+  wagaProdukcji: number | null | undefined,
+  iloscProdukcji: number | null | undefined,
+  roznica: number,
+): number | null {
+  if (wagaProdukcji === null || wagaProdukcji === undefined || !iloscProdukcji) return null;
+  return (Math.sign(roznica) * wagaProdukcji * Math.abs(roznica)) / iloscProdukcji;
 }
 
 export function useTodayBatches() {
@@ -200,7 +205,7 @@ export function useUpdateBatchQuantity() {
       // 2.5 Get original move attributes
       const { data: origMove, error: origMoveErr } = await supabase
         .from('inventory_moves')
-        .select('batch_type, weight_net_total')
+        .select('batch_type, weight_net_total, quantity')
         .eq('batch_id', batchId)
         .eq('type', 'production')
         .maybeSingle();
@@ -216,7 +221,7 @@ export function useUpdateBatchQuantity() {
           quantity: Math.abs(diff),
           type: 'correction',
           batch_type: origMove?.batch_type || 'full',
-          weight_net_total: wagaKorekty(origMove?.weight_net_total, batch.quantity, diff),
+          weight_net_total: wagaKorekty(origMove?.weight_net_total, origMove?.quantity, diff),
           created_by: user.id,
           notes: `Korekta ilości partii: ${batch.quantity} → ${newQuantity}`,
         });

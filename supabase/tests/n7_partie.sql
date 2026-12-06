@@ -15,7 +15,7 @@
 -- Tożsamości (seed): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05, driver
 -- …06, pos_leader …07, b2b_client …08, bez_roli …09; anon bez JWT użytkownika.
 begin;
-select plan(54);
+select plan(58);
 
 -- ---------------------------------------------------------------------------------------------
 -- Fikstury (tylko w tej transakcji). Prefiks UUID 7e570000-…-0000000007NN, smaki z prefiksem n7-.
@@ -354,7 +354,7 @@ select is(
   (select format('%s|%s|%s|%s|%s|%s|%s', b.quantity, m.quantity, m.from_location, coalesce(m.to_location::text, '-'),
             m.batch_type, m.weight_net_total::numeric(12, 2), m.notes)
      from public.production_batches b join public.inventory_moves m on m.batch_id = b.id and m.type = 'correction'
-     where b.id = '7e570000-0000-4000-8000-000000000711'),
+     where b.id = '7e570000-0000-4000-8000-000000000711' and m.notes = 'Korekta ilości partii: 3 → 2'),
   '2|1|4e26573c-b007-4136-aea4-c2ba110dcda2|-|full|-4000.00|Korekta ilości partii: 3 → 2',
   'W-35/K1 B-610: partia 3 szt./12000 g zmieniona na 2 daje korektę 1 szt. z Mroźni z wagą -4000 g'
 );
@@ -365,7 +365,8 @@ select is(
 );
 select is(
   (select format('%s|%s|%s|%s', m.quantity, coalesce(m.from_location::text, '-'), m.to_location, m.weight_net_total::numeric(12, 2))
-     from public.inventory_moves m where m.batch_id = '7e570000-0000-4000-8000-000000000715' and m.type = 'correction'),
+     from public.inventory_moves m where m.batch_id = '7e570000-0000-4000-8000-000000000715' and m.type = 'correction'
+       and m.notes = 'Korekta ilości partii: 1 → 3'),
   '2|-|4e26573c-b007-4136-aea4-c2ba110dcda2|8000.00',
   'W-35 R3 B-610: partia 1 szt./4000 g zmieniona na 3 daje korektę +2 szt. do Mroźni z wagą 8000 g'
 );
@@ -384,6 +385,35 @@ select is(
   pg_temp.skutek('production_manager', pg_temp.zmiana('7e570000-0000-4000-8000-000000000711', 2)),
   'ok | nowe wiersze: 0 | dane: bez zmian',
   'W-35 R2: ta sama ilość co dotąd: bez zapisu'
+);
+
+-- W-35 R3 (B-610, review iteracji 1): druga zmiana ilości tej samej partii liczy wagę ze sztuki ruchu
+-- production (waga / ilość production), nie z bieżącej ilości partii po wcześniejszej korekcie.
+select is(
+  pg_temp.wykonaj('production_manager', pg_temp.zmiana('7e570000-0000-4000-8000-000000000711', 1)),
+  'ok:1',
+  'W-35 R3: druga zmiana ilości tej samej partii 2 → 1'
+);
+select is(
+  (select format('%s|%s|%s', m.quantity, m.from_location, m.weight_net_total::numeric(12, 2))
+     from public.inventory_moves m
+     where m.batch_id = '7e570000-0000-4000-8000-000000000711' and m.type = 'correction'
+       and m.notes = 'Korekta ilości partii: 2 → 1'),
+  '1|4e26573c-b007-4136-aea4-c2ba110dcda2|-4000.00',
+  'W-35 R3 B-610: partia 3 szt./12000 g po zmianach 3 → 2 → 1 daje drugą korektę 1 szt. z wagą -4000 g (nie -6000 g)'
+);
+select is(
+  pg_temp.wykonaj('production_manager', pg_temp.zmiana('7e570000-0000-4000-8000-000000000715', 2)),
+  'ok:2',
+  'W-35 R3: druga zmiana ilości tej samej partii 3 → 2'
+);
+select is(
+  (select format('%s|%s|%s', m.quantity, m.from_location, m.weight_net_total::numeric(12, 2))
+     from public.inventory_moves m
+     where m.batch_id = '7e570000-0000-4000-8000-000000000715' and m.type = 'correction'
+       and m.notes = 'Korekta ilości partii: 3 → 2'),
+  '1|4e26573c-b007-4136-aea4-c2ba110dcda2|-4000.00',
+  'W-35 R3 B-610: partia 1 szt./4000 g po zmianach 1 → 3 → 2 daje drugą korektę 1 szt. z wagą -4000 g (nie -1333 g)'
 );
 
 -- W-35/K3 (B-611): partia 713 ma w Mroźni 1 szt. (2 z 3 wydane); zmiana 3 → 1 schodzi poniżej zera.

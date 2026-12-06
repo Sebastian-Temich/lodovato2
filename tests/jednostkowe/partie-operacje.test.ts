@@ -33,7 +33,7 @@ const zapisy = (tabela: string, metoda: "insert" | "update") =>
 
 interface StanStarejBazy {
   iloscPartii?: number;
-  ruchProdukcji?: { batch_type: string; weight_net_total: number | null } | null;
+  ruchProdukcji?: { batch_type: string; weight_net_total: number | null; quantity: number } | null;
   bladInsertPartii?: boolean;
   bladInsertRuchu?: boolean;
   bladUpdatePartii?: boolean;
@@ -214,7 +214,9 @@ describe("useUpdateBatchQuantity: zmiana ilości w jednej operacji bazy (W-35, B
 
   test("W-35/K5 B-610: PGRST202 → zapis zapasowy: 3 szt./12000 g na 2 daje korektę 1 szt. z Mroźni z wagą -4000 g", async () => {
     atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
-    atrapa.ustawOdpowiedzi(tabeleStarejBazy({ iloscPartii: 3, ruchProdukcji: { batch_type: "full", weight_net_total: 12000 } }));
+    atrapa.ustawOdpowiedzi(
+      tabeleStarejBazy({ iloscPartii: 3, ruchProdukcji: { batch_type: "full", weight_net_total: 12000, quantity: 3 } }),
+    );
     const hook = hookIlosci();
     await act(() => hook.current.mutateAsync({ batchId: "partia-1", newQuantity: 2 }));
 
@@ -236,7 +238,9 @@ describe("useUpdateBatchQuantity: zmiana ilości w jednej operacji bazy (W-35, B
 
   test("W-35/K5 B-610: PGRST202 → partia 1 szt./4000 g na 3 daje korektę +2 szt. do Mroźni z wagą 8000 g", async () => {
     atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
-    atrapa.ustawOdpowiedzi(tabeleStarejBazy({ iloscPartii: 1, ruchProdukcji: { batch_type: "full", weight_net_total: 4000 } }));
+    atrapa.ustawOdpowiedzi(
+      tabeleStarejBazy({ iloscPartii: 1, ruchProdukcji: { batch_type: "full", weight_net_total: 4000, quantity: 1 } }),
+    );
     const hook = hookIlosci();
     await act(() => hook.current.mutateAsync({ batchId: "partia-1", newQuantity: 3 }));
 
@@ -245,9 +249,30 @@ describe("useUpdateBatchQuantity: zmiana ilości w jednej operacji bazy (W-35, B
     ]);
   });
 
+  test.each([
+    ["3 szt./12000 g po korekcie 3 → 2, potem 2 → 1", 2, 1, { weight_net_total: 12000, quantity: 3 }, -4000],
+    ["1 szt./4000 g po korekcie 1 → 3, potem 3 → 2", 3, 2, { weight_net_total: 4000, quantity: 1 }, -4000],
+  ])(
+    "W-35/K5 B-610: PGRST202 → druga zmiana ilości tej samej partii (%s) liczy wagę ze sztuki ruchu production",
+    async (_opis, iloscPartii, nowaIlosc, ruch, waga) => {
+      atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
+      atrapa.ustawOdpowiedzi(tabeleStarejBazy({ iloscPartii, ruchProdukcji: { batch_type: "full", ...ruch } }));
+      const hook = hookIlosci();
+      await act(() => hook.current.mutateAsync({ batchId: "partia-1", newQuantity: nowaIlosc }));
+
+      const odczytRuchu = zapytaniaDo("inventory_moves").find((z) => z.operacje.some((o) => o.metoda === "select"));
+      expect(String(argumentyOperacji(odczytRuchu!, "select")[0][0])).toContain("quantity");
+      expect(zapisy("inventory_moves", "insert")).toEqual([
+        expect.objectContaining({ from_location: MROZNIA_ID, to_location: null, quantity: 1, weight_net_total: waga }),
+      ]);
+    },
+  );
+
   test("W-35/K5 B-610: PGRST202 → partia bez wagi daje korektę z pustą wagą (nie -0)", async () => {
     atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
-    atrapa.ustawOdpowiedzi(tabeleStarejBazy({ iloscPartii: 3, ruchProdukcji: { batch_type: "leftover", weight_net_total: null } }));
+    atrapa.ustawOdpowiedzi(
+      tabeleStarejBazy({ iloscPartii: 3, ruchProdukcji: { batch_type: "leftover", weight_net_total: null, quantity: 3 } }),
+    );
     const hook = hookIlosci();
     await act(() => hook.current.mutateAsync({ batchId: "partia-1", newQuantity: 2 }));
 
@@ -268,7 +293,9 @@ describe("useUpdateBatchQuantity: zmiana ilości w jednej operacji bazy (W-35, B
 
   test("W-35/K5: PGRST202 i błąd zmiany ilości → błąd bez korekty", async () => {
     atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
-    atrapa.ustawOdpowiedzi(tabeleStarejBazy({ bladUpdatePartii: true, ruchProdukcji: { batch_type: "full", weight_net_total: 12000 } }));
+    atrapa.ustawOdpowiedzi(
+      tabeleStarejBazy({ bladUpdatePartii: true, ruchProdukcji: { batch_type: "full", weight_net_total: 12000, quantity: 3 } }),
+    );
     const hook = hookIlosci();
     await expect(act(() => hook.current.mutateAsync({ batchId: "partia-1", newQuantity: 2 }))).rejects.toMatchObject({
       code: "42501",

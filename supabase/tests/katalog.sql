@@ -456,7 +456,7 @@ select set_eq(
     -- N7, ADR-022 pkt 1: partia i ruch production w jednej transakcji (W-34).
     ('zarejestruj_partie', '54f730774f9b9b95baf72a5f0c7c8841'),
     -- N7, ADR-022 pkt 1: ilość partii i korekta z wagą proporcjonalną w jednej transakcji (W-35).
-    ('zmien_ilosc_partii', '9fa3a2b6df7de4013db654f2628f9f99')$$,
+    ('zmien_ilosc_partii', '259522d130230c1ebc0311f94a89516e')$$,
   'N7, ADR-022/ADR-023: definicje adjust_freezer_stock, adjust_freezer_inventory_bulk, zarejestruj_partie i zmien_ilosc_partii (md5)'
 );
 

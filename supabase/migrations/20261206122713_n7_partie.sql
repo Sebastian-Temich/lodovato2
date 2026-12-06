@@ -401,8 +401,9 @@ grant execute on function public.zarejestruj_partie(uuid, integer, text, numeric
 -- (e) Zmiana ilości partii w jednej operacji (ADR-022 pkt 1, W-35, B-611, B-610). SECURITY INVOKER.
 -- Blokada wiersza partii (for update: druga równoległa zmiana liczy różnicę od wyniku pierwszej), ruch
 -- production (brak: P0001), UPDATE quantity (0 wierszy: 42501), korekta o różnicę z wagą
--- waga × |różnica| / ilość_przed ze znakiem różnicy albo NULL (W-35 R3, R4; partia bez wagi albo z
--- ilością 0 przed zmianą: NULL, bez dzielenia przez zero). Ta sama ilość: bez zapisu
+-- waga_production / ilość_production × |różnica| ze znakiem różnicy albo NULL (W-35 R3, R4; waga
+-- sztuki z ruchu production, więc kolejne zmiany ilości tej samej partii dają wagę zmienionych sztuk;
+-- ruch bez wagi albo z ilością 0: NULL, bez dzielenia przez zero). Ta sama ilość: bez zapisu
 -- (W-35 R2). Trigger stanu odrzuca zejście poniżej zera i wycofuje też UPDATE (W-35/K3).
 -- ---------------------------------------------------------------------------------------------
 create or replace function public.zmien_ilosc_partii(_batch_id uuid, _new_quantity integer)
@@ -436,7 +437,7 @@ begin
     return _partia;
   end if;
 
-  select m.batch_type, m.weight_net_total into _ruch
+  select m.batch_type, m.weight_net_total, m.quantity into _ruch
   from public.inventory_moves m
   where m.batch_id = _batch_id and m.type = 'production'
   order by m.created_at
@@ -460,8 +461,8 @@ begin
     abs(_roznica),
     'correction',
     coalesce(_ruch.batch_type, 'full'),
-    case when _ruch.weight_net_total is null or _partia.quantity = 0 then null
-         else (case when _roznica < 0 then -1 else 1 end) * _ruch.weight_net_total * abs(_roznica) / _partia.quantity end,
+    case when _ruch.weight_net_total is null or coalesce(_ruch.quantity, 0) = 0 then null
+         else (case when _roznica < 0 then -1 else 1 end) * _ruch.weight_net_total * abs(_roznica) / _ruch.quantity end,
     _uid,
     'Korekta ilości partii: ' || _partia.quantity || ' → ' || _new_quantity
   );
