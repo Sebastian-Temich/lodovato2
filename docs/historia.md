@@ -163,6 +163,8 @@ zadań `scripts/sync-status.sh`.
 
 - 2026-12-06 cykl `M10-n9-inwentaryzacja-punktu`: start (zlecenie_od 2026-12-06T21:06:18Z), cykl M9-n8-data-lokalna w docs/cykle/M9-n8-data-lokalna/
 - 2026-12-06 `00-intake`: in-progress
+- 2026-12-06 `00-intake`: review
+- 2026-12-06 `00-intake`: iteracja 2 (FAIL review PR #82)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
