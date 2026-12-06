@@ -1,7 +1,7 @@
 ---
 etap: 04-plan
 status: in-progress
-iteracja: 0
+iteracja: 2
 akceptacja_wlasciciela: true
 ---
 
