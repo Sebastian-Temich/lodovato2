@@ -1,0 +1,61 @@
+# Plan: rewizja b2cfdb3 (docs/04-plan/plan.md, ADR-027; PR #83), rozpisano 2026-12-06T21:47Z (UTC)
+#
+# Cykl N9 (inwentaryzacja punktu: B-121, B-501), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 8d79b80), karty docs/00-intake/funkcje/W-46.md (K1..K8) i W-47.md (K1..K4); W-48 bez karty
+# (kryteria W-48/K1..K8 w specyfikacji). Scenariusze odbioru O-1..O-8 w planie.
+#
+# Konwencje:
+# - ID dalej od T20 (cykl M9-n8-data-lokalna); kamień M12 (N8 skończyło na M11).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T21 nie ma zależności.
+# - Jedno grube zadanie (plan, „Zarys zadań”): zdjęcie todo('B-121') wymaga migracji, e2e W-46/K6
+#   wymaga nowego okna kompletacji, a katalog.sql zmienia się razem z treścią funkcji; B-501 nie jest
+#   wydzielone, bo dzieliłoby F-21-inwentaryzacja.spec.ts i kartę F-21 z drugim PR.
+# - Typ bug: naprawa B-121 (baza i ekran) i B-501. Zdejmowane oznaczenia tylko todo('B-121', 1) w
+#   supabase/tests/rpc_pos_inventory.sql i test.fail(true, "B-501") w F-21-inwentaryzacja.spec.ts;
+#   numery zostają w nazwach testów, oznaczenia innych błędów bez zmian.
+# - db_migracja: true, bo jest jedna nowa migracja (create or replace sześcioargumentowej
+#   submit_pos_inventory_v2, ADR-027 pkt 1–2). W pliki katalog supabase/migrations/, jak w N4 i N7;
+#   kryterium dopuszcza w nim dokładnie jeden nowy plik *_n9_inwentaryzacja.sql.
+# - Pole pliki to dokładnie „Zakres autoryzacji” planu; raport docs/07-realizacja/T-NR.md (NR = numer
+#   issue nadany przez shctl task create) jest poza listą, jak w N7 i N8. Inny plik: eskalacja.
+# - Design: brak; formularz i okno kompletacji bez zmian wyglądu, jedyny nowy tekst to informacja o
+#   produktach suchych (ADR-027 pkt 4).
+# - Wszystkie kryteria sprawdzalne testem, komendą w CI albo review diffu („Kryteria do
+#   potwierdzenia”: brak; decyzja 2026-12-05: odbiór na CI). Doświadczenie N2..N8: e2e F-09/K3 i
+#   F-15/K3 bywają niestabilne (ponowić przebieg joba e2e i opisać w raporcie); pnpm typecheck nie
+#   obejmuje tests/integracja/ ani e2e/.
+zadania:
+  - id: T21
+    tytul: "Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9"
+    cel: >-
+      Kierownik punktu po inwentaryzacji wysyła logistyce zapotrzebowanie z prawdziwymi ilościami braków
+      (na nowej bazie i na obecnej po publikacji ekranu), logistyk kompletuje je od jednej kuwety z
+      produktami suchymi jako informacją, a formularz bez żadnego smaku nie zapisuje się; testy B-121 i
+      B-501 stają się zwykłą regresją, a zlecenie N9 kończy dokumentacja wydania z macierzą zgodności
+      (W-46, W-47, W-48; ADR-027; naprawa B-121, B-501). Karty: docs/00-intake/funkcje/W-46.md
+      (K1..K8), W-47.md (K1..K4); W-48/K1..K8 w specyfikacji; scenariusze O-1..O-8 planu. Punkty
+      wejścia: /pos → kafelek „INWENTARYZACJA” → „Zapisz inwentaryzację” (InventoryForm.tsx →
+      useSubmitInventory) oraz /logistics → zakładka „Zamówienia” → „Skompletuj” przy zapotrzebowaniu
+      punktu → okno „Kompletacja: nazwa punktu” (POSOrderResolver.tsx → skompletuj_zapotrzebowanie bez
+      zmian). Design: brak, formularz i okno bez zmian wyglądu (F-21, F-16); jedyny nowy tekst to
+      „Brakuje N szt. — produkt suchy, poza kompletacją z mroźni”. Pliki wyłącznie z pola pliki
+      (dokładnie „Zakres autoryzacji” planu) i raport; inny plik albo zmiana bazy poza ADR-027:
+      eskalacja. Poza zakresem: korekta dawnych zapotrzebowań (odp. 4), pusta inwentaryzacja w bazie
+      (odp. 5), punkt bez lodów (odp. 6), liczenie braków w bazie, wydawanie produktów suchych w
+      kompletacji, ręczna zmiana ilości, wersja pięcioargumentowa i v1, inne B-NNN, baza w chmurze,
+      Lovable.
+    kryteria:
+      - "Migracja i baza (W-46/K1, K2, K3, K5, W-48/K5; ADR-027 pkt 1, 2, 6, 9; O-1, O-3): w supabase/migrations/ dokładnie jeden nowy plik *_n9_inwentaryzacja.sql ze znacznikiem UTC późniejszym niż 20261206145955, zawierający wyłącznie create or replace function public.submit_pos_inventory_v2(_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid default null, _empty_containers integer default 0) z tą samą sygnaturą, wartościami domyślnymi, wynikiem jsonb, językiem i SECURITY DEFINER, z search_path = '' i pełnymi nazwami obiektów, bez instrukcji grant/revoke, z komentarzem cofnięcia w nagłówku (poprzednia treść z 20260421104304_8df17e89-…sql:69-252); w treści tylko trzy zmiany: ilość pozycji coalesce((s->>'shortage_qty')::integer, 0) przy tym samym filtrze shortage_qty > 0 i wykryciu _has_shortages, dzień anulowania jako zakres created_at od północy do północy Europe/Warsaw, search_path; supabase/tests/rpc_pos_inventory.sql: todo('B-121', 1) zdjęte, test B-121 (shortage_qty 2 bez quantity → ilość 2) zielony, nowe testy: shortage_qty 2 i quantity 5 → ilość 2; jedyna pozycja z quantity 3 bez shortage_qty → has_shortages fałszywe, brak zapotrzebowania i pozycji; braki 0 i 4 → jedna pozycja z ilością 4; brak braków → brak zapotrzebowania; dzień polski parą zapotrzebowań submitted z created_at = północ dnia polskiego -30 min i +30 min → „dziś 00:30” cancelled, „wczoraj 23:30” submitted, jedno nowe otwarte dzisiejsze, powtórzone z set local timezone to 'America/New_York'; istniejące testy (uprawnienia, idempotencja, DUPLICATE_FLAVOR) bez zmiany oczekiwań, plan(N) według liczby testów; shctl db reset --projekt lodovato i shctl db test --projekt lodovato zielone, job baza (supabase db reset od zera, pgTAP, db lint bez nowych błędów) zielony; migracja niestosowana w żadnej bazie w chmurze (raport to potwierdza)"
+      - "Ilość przesyłana przez ekran (W-46/K4, W-48/K7 dowód wiersza „nowy ekran / stara baza”; ADR-027 pkt 3; O-2): useSubmitInventory w src/hooks/usePOSInventory.ts dodaje do każdej pozycji _shortages pole quantity: s.shortage_qty, pozostałe pola, argumenty rpc('submit_pos_inventory_v2') i obsługa błędów bez zmian; nowy tests/jednostkowe/inwentaryzacja-ilosc.test.ts (B-121 w nazwie) z atrapą rpc: każda pozycja _shortages ma quantity równe shortage_qty, pozostałe pola i argumenty jak przed zmianą; tests/jednostkowe/pomocnicze/atrapa-supabase.ts zmieniona tylko, gdy potrzebne, bez zmiany zachowania istniejących testów; pnpm test zielony"
+      - "Okno kompletacji i podpięcie (W-46/K6; ADR-027 pkt 4; O-4; /logistics → „Zamówienia” → „Skompletuj” → „Kompletacja: nazwa punktu”): POSOrderResolver.tsx dzieli braki na lody (classic, category) i produkty suche (dry); „Postęp kompletacji” sumuje tylko braki lodów; „Załaduj na pojazd” aktywny, gdy wybrano ≥ 1 kuwetę i nic się nie zapisuje; pozycja dry bez listy smaków i odznaki, z nazwą z useDryProducts (bez zmian useDryStorage.ts; bez nazwy reference_key) i tekstem dokładnie „Brakuje N szt. — produkt suchy, poza kompletacją z mroźni”; nowy test w e2e/operacje/F-16-logistyka-kompletacja.spec.ts wchodzi od /logistics przez zakładkę „Zamówienia” i „Skompletuj”: zapotrzebowanie z brakiem kategorii 2 i produktu suchego 1 (fikstura e2e/fikstury/dane-operacje.ts z typem dry) pokazuje „0/2” przy kategorii, „Brakuje 1 szt. — produkt suchy, poza kompletacją z mroźni”, „0/2 szt.” i nieaktywny przycisk, a po wyborze jednej kuwety przycisk jest aktywny i po kliknięciu widać „Towar skompletowany i załadowany”; istniejące F-16/K1..K4 zielone bez zmiany oczekiwań; job e2e w chromium i webkit zielony"
+      - "Inwentaryzacja w przeglądarce i pusta inwentaryzacja (W-46/K7, W-47/K1..K4, W-48/K1; ADR-027 pkt 5; O-5, O-6; /pos → „INWENTARYZACJA” → „Zapisz inwentaryzację”): w e2e/pos-b2b/F-21-inwentaryzacja.spec.ts nowy test (B-121 w nazwie) wchodzi od /pos, kierownik zapisuje inwentaryzację z brakiem, a pozycja zapotrzebowania w bazie (odczyt przez e2e/fikstury/dane-pos-b2b.ts) ma ilość równą brakowi z podglądu; w „F-21/K4 B-501: …” zdjęte test.fail(true, \"B-501\"), test zielony („Pusta inwentaryzacja”, liczba inwentaryzacji punktu bez zmian); F-21/K1..K4 zielone bez zmiany oczekiwań; w InventoryForm.tsx git diff origin/main zmienia tylko warunek pustej inwentaryzacji na order.length === 0, tekst komunikatu bez zmian; job e2e w chromium i webkit zielony"
+      - "Katalog, granice i regresja (W-46/K8, W-48/K2, K3, K4, K8; ADR-027 pkt 7; O-7, O-8): supabase/tests/katalog.sql zmienia tylko test sumy definicji (warunek and not (p.proname = 'submit_pos_inventory_v2' and pg_get_function_identity_arguments(p.oid) = '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer') z komentarzem „N9, ADR-027”, nowa suma równa sumie policzonej na origin/main z tym samym wyłączeniem, poprzednia wartość w komentarzu) i wiersz search_path tego przeciążenia na {\"search_path=\\\"\\\"\"} z komentarzem „N9, ADR-027 pkt 2”; obie wartości sumy (origin/main z wyłączeniem i po migracji) w raporcie; listy grantów i SECURITY DEFINER bez zmian; git diff origin/main -- supabase/functions/ supabase/seed.sql supabase/config.toml supabase/tests/rls_macierz.sql tests/integracja/ src/integrations/ src/hooks/useDryStorage.ts src/hooks/useLogistics.ts e2e/fikstury/dane-admin.ts e2e/fikstury/konta.ts playwright.config.ts package.json pnpm-lock.yaml pusty, istniejące migracje bez zmian, w src/ zmienione tylko trzy pliki z pola pliki; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie; grep test.fail/test.fails/todo w tests/, e2e/, supabase/tests/: brak oznaczeń B-121 i B-501, pozostałe (B-114, B-301, B-320..B-322, B-340, B-401) bez zmian względem origin/main, testy N7 (W-41) i N8 (W-45) zielone; na PR zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks, lista db advisors identyczna jak w ostatnim przebiegu joba baza na main; raport zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, git diff --name-only origin/main, wyniki grep oznaczeń, wartości sum katalog.sql) i numery przebiegów CI, a nie tylko opis słowny"
+      - "Karty i dokumentacja wydania N9 (W-48/K6, K7; ADR-027 pkt 8, 10): docs/00-analiza/funkcje/F-21.md i F-16.md mają „Było → ma być” z kryteriami W-46 i W-47; docs/wydanie/techniczna/wydanie-N9.md (co zmieniono: migracja N9 i trzy pliki src/; macierz zgodności stary/nowy ekran × stara/nowa baza z dowodem każdego wiersza, w tym „nowy ekran / stara baza” przez test jednostkowy W-46/K4; testy i CI; advisors; uruchomienie lokalne; cofnięcie migracją z poprzednią treścią i rewertem PR; skutki publikacji w Lovable, w tym dzień anulowania na starej bazie nadal UTC) i docs/wydanie/produktowa/N9.md (prostym językiem: co się zmienia dla kierownika punktu i logistyka, czego nie publikować w Lovable bez decyzji i nie zatwierdzać migracji w Lovable, co zostaje poza N9: odp. 4, 5, 6) bez danych osobowych, haseł, PIN-ów i e-maili"
+    pliki: [supabase/migrations/, src/hooks/usePOSInventory.ts, src/components/logistics/POSOrderResolver.tsx, src/components/pos/InventoryForm.tsx, supabase/tests/rpc_pos_inventory.sql, supabase/tests/katalog.sql, tests/jednostkowe/inwentaryzacja-ilosc.test.ts, tests/jednostkowe/pomocnicze/atrapa-supabase.ts, e2e/pos-b2b/F-21-inwentaryzacja.spec.ts, e2e/operacje/F-16-logistyka-kompletacja.spec.ts, e2e/fikstury/dane-operacje.ts, e2e/fikstury/dane-pos-b2b.ts, docs/00-analiza/funkcje/F-21.md, docs/00-analiza/funkcje/F-16.md, docs/wydanie/techniczna/wydanie-N9.md, docs/wydanie/produktowa/N9.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M12 Inwentaryzacja punktu
+    typ: bug
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
