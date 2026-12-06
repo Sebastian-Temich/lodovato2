@@ -8,7 +8,7 @@ postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Agent przygotowuje etap specyfikacja"
-ostatnia_synchronizacja: 2026-12-06T00:39:36Z
+ostatnia_synchronizacja: 2026-12-06T00:51:26Z
 ---
 
 # lodovato

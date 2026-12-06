@@ -111,6 +111,8 @@ zadań `scripts/sync-status.sh`.
 
 - 2026-12-06 cykl `M7-n6-dostawy`: start (zlecenie_od 2026-12-06T00:39:08Z), cykl M6-n5-logistyka-b2b w docs/cykle/M6-n5-logistyka-b2b/
 - 2026-12-06 `00-intake`: in-progress
+- 2026-12-06 `00-intake`: review
+- 2026-12-06 `00-intake`: iteracja 2 (FAIL review PR #58)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
