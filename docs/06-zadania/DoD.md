@@ -1,6 +1,6 @@
 ---
 etap: 06-zadania
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
@@ -9,7 +9,7 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T21 w M12)
+- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T21 w M12)
 
 ## Funkcjonalność
 
@@ -17,7 +17,7 @@ akceptacja_wlasciciela: false
 - [x] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu (T21, kryterium 3: e2e F-16 wchodzi od /logistics → „Zamówienia” → „Skompletuj” → okno „Kompletacja: nazwa punktu”; kryterium 4: e2e F-21 wchodzi od /pos → „INWENTARYZACJA” → „Zapisz inwentaryzację”)
 - [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie (jedno zadanie: migracja, ekran i testy muszą wejść razem, plan „Zarys zadań”)
 - [-] Zadania z UI wskazują konkretne pliki designu (nie dotyczy: N9 nie zmienia wyglądu formularza ani okna kompletacji; brak designu zapisany w celu T21, jedyny nowy tekst „Brakuje N szt. — produkt suchy, poza kompletacją z mroźni” z ADR-027 pkt 4)
-- [ ] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadanie wskazuje „M12 Inwentaryzacja punktu”)
+- [x] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadanie wskazuje „M12 Inwentaryzacja punktu”)
 
 ## Checklisty jakości
 
@@ -27,4 +27,4 @@ akceptacja_wlasciciela: false
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)

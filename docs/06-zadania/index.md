@@ -27,6 +27,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #69 | Potwierdzenie dostawy i odbioru w jednej operacji | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #73 merged | pass |
 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #74 merged | pass |
 | #79 | Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | done | 1 | M11 Data dziś i data dostawy w Europe/Warsaw | #80 merged | pass |
+| #85 | Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | todo | 0 | M12 Inwentaryzacja punktu | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -58,4 +59,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T18 | #69 | Potwierdzenie dostawy i odbioru w jednej operacji | #68 |
 | T19 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | #69 |
 | T20 | #79 | Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | - |
+| T21 | #85 | Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | - |
 <!-- shctl:mapa:end -->
