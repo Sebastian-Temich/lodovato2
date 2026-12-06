@@ -130,6 +130,7 @@ zadań `scripts/sync-status.sh`.
 
 - 2026-12-06 cykl `M8-n7-operacje-wieloetapowe`: start (zlecenie_od 2026-12-06T11:24:33Z), cykl M7-n6-dostawy w docs/cykle/M7-n6-dostawy/
 - 2026-12-06 `00-intake`: in-progress
+- 2026-12-06 `00-intake`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

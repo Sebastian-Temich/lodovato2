@@ -72,7 +72,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-06 | review PR #53 | ADR-016 odsyła do sekcji „Decyzje do rejestru” planu, której nie ma w plan.md; poprawić odwołanie. | otwarta |
 | 2026-12-06 | review PR #54 | `zadania.yaml` T14: pole `cel` ma kilkadziesiąt linii i miesza cel z zakresem, ryzykiem i dokumentacją; w kolejnych zleceniach zostawić 2–3 zdania celu, resztę w osobnych polach. | otwarta |
 | 2026-12-06 | T-55 | Lista kierowców w „Przypisz do kierowcy” (`useDrivers`) nie filtruje po roli; konto bez roli `driver` i `logistics` dostaje odmowę punktu trasy już po przeniesieniu towaru na auto (B-613, N7). Propozycja wpisu do backlogu (zmiana ekranu). | otwarta |
-| 2026-12-06 | T-55 | `useIncomingDeliveries` (odbiorca B2B ustawia `delivered`) nadal daje 0 wierszy jak dziś (B-505): polityka klienta obejmuje tylko zamówienia złożone. | otwarta |
+| 2026-12-06 | T-55 | `useIncomingDeliveries` (odbiorca B2B ustawia `delivered`) nadal daje 0 wierszy jak dziś (B-505): polityka klienta obejmuje tylko zamówienia złożone. | zamknięta (N6, PR #62) |
 | 2026-12-06 | N6 #62 | e2e F-09/K3 (B-322, webkit) z test.fail czasem przechodzi („Expected to fail, but passed”) — niestabilne oczekiwane niepowodzenie, jak F-15/K3; naprawa przy N-zleceniu z B-322 albo stabilizacja testu | otwarta |
 | 2026-12-06 | T-61 | `useB2BLocation` pomija `error` zapytania (klient przy błędzie zobaczy „Brak przypisanej lokalizacji B2B”); propozycja do backlogu. | otwarta |
 | 2026-12-06 | T-61 | `scripts/lint-prog.mjs` podpowiada obniżenie progu z 204 do 200 (plik wspólny dla wszystkich zadań, nie zmieniany w N6). | otwarta |
