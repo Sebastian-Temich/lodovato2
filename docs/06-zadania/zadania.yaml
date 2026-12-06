@@ -1,0 +1,56 @@
+# Plan: rewizja 868a803 (docs/04-plan/plan.md, ADR-025, ADR-026; PR #77), rozpisano 2026-12-06T16:29Z (UTC)
+#
+# Cykl M9-n8-data-lokalna (zlecenie N8), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 514f0ab), karty docs/00-intake/funkcje/W-42.md–W-44.md; W-45 bez karty (kryteria
+# W-45/K1..K9 w specyfikacji).
+#
+# Konwencje:
+# - ID dalej od T19 (cykl M8-n7-operacje-wieloetapowe); kamień M11 (N7 skończyło na M10).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T20 nie ma zależności.
+# - Jedno grube zadanie (plan, „Zarys zadań”): ekran, seed i fikstury e2e muszą wejść razem, inaczej e2e
+#   czerwienieją w oknie 22:00–24:00 UTC; T20 zawiera też dokumentację wydania N8 i kryteria W-45 dla
+#   całego zlecenia.
+# - Typ bug: naprawa B-602 (odczyt i zapis) i B-603. Zdejmowane oznaczenia tylko B-602 (4 × test.fails w
+#   tests/jednostkowe/dzis-utc.test.ts) i B-603 (1 × w data-dostawy-b2b.test.ts); oznaczenia innych
+#   błędów bez zmian.
+# - db_migracja: true, bo zmienia się supabase/seed.sql (job baza, supabase db reset od zera). Bez
+#   migracji schematu: supabase/migrations/, funkcje bazy, polityki, granty i types.ts bez zmian
+#   (ADR-025 pkt 5, ADR-026 pkt 1).
+# - Pole pliki to dokładnie „Zakres autoryzacji” planu; raport docs/07-realizacja/T-NR.md (NR = numer
+#   issue nadany przez shctl task create) jest poza listą, jak w N7. Inny plik: eskalacja.
+# - Design: brak, ekrany, teksty i trasy bez zmian (F-14..F-18, F-25).
+# - Wszystkie kryteria sprawdzalne testem, komendą w CI albo review diffu („Kryteria do
+#   potwierdzenia”: brak; decyzja 2026-12-05: odbiór na CI). Doświadczenie N2..N7: e2e F-09/K3 i F-15/K3
+#   bywają niestabilne (ponowić przebieg joba e2e i opisać w raporcie); pnpm typecheck nie obejmuje
+#   tests/integracja/ ani e2e/.
+zadania:
+  - id: T20
+    tytul: "Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8"
+    cel: >-
+      Produkcja, kierowca i logistyk widzą listy „dziś” z dniem polskim, nowy punkt trasy z wydania i
+      przypisania dostaje dzień polski (na nowej i starej bazie), a zamówienie hurtowe zapisuje dzień
+      kliknięty w kalendarzu; seed i fikstury e2e liczą „dziś” tą samą funkcją, a zlecenie N8 kończy
+      dokumentacja wydania z macierzą zgodności (W-42, W-43, W-44, W-45; ADR-025, ADR-026; naprawa
+      B-602, B-603). Karty: docs/00-intake/funkcje/W-42.md (K1..K6), W-43.md (K1..K5), W-44.md
+      (K1..K4); W-45/K1..K9 w specyfikacji. Punkty wejścia: /production → „Dzisiejsza produkcja”,
+      /logistics → „Auto”, „Moja Trasa” i „Przypisz do kierowcy”, /warehouse → „Wydanie towaru”,
+      /b2b → koszyk. Design: brak, ekrany, teksty i trasy bez zmian (F-14..F-18, F-25). Zmiana bazy
+      tylko w seedzie (16 wyrażeń „dziś” i komentarz), bez migracji schematu. Pliki wyłącznie z pola
+      pliki (dokładnie „Zakres autoryzacji” planu) i raport; inny plik albo zmiana bazy: eskalacja.
+      Poza zakresem: walidacja daty w bazie (odp. 3), korekta dawnych dat (odp. 4), wczorajsze punkty po
+      północy (odp. 6), miejsca z czasem urządzenia (odp. 7), baza w chmurze, Lovable.
+    kryteria:
+      - "Moduł i listy „dziś” (W-42/K1..K5, W-45/K1, K2; ADR-025 pkt 1): nowy src/lib/dataLokalna.ts eksportuje dzisWarszawa(teraz?), zakresDniaWarszawa(teraz?) i dataKalendarza(data) bez importu przez alias @/ i bez nowej zależności (Intl.DateTimeFormat z formatToParts i strefą Europe/Warsaw, przesunięcie liczone dla chwili północy, date-fns tylko dla daty kalendarza); useTodayBatches filtruje production_date gte północ i lt następna północ czasu polskiego, useDriverDeliveries i useLogisticsDeliveries filtrują delivery_date = dzisWarszawa(); tests/jednostkowe/dzis-utc.test.ts: 4 testy B-602 bez test.fails zielone (o 2026-07-01T22:30Z partia z 22:30Z w zakresie, z 12:00Z nie; filtr delivery_date 2026-07-02), testy w południe bez zmian oczekiwań (K3); nowy tests/jednostkowe/data-lokalna.test.ts (B-602 w nazwach): lato 2026-07-01T22:30Z, zima 2026-01-15T23:30Z, 2026-03-29 (zakres 23 h), 2026-10-25 (25 h), chwila 23:59:59,500 czasu polskiego w zakresie, process.env.TZ = UTC i America/New_York → wynik jak w Europe/Warsaw"
+      - "Punkt trasy z dniem polskim (W-43/K1..K3, W-45/K9 dowód wiersza „nowy ekran / stara baza”): useTransferOut i useAssignToDriver liczą jedną zmienną deliveryDate = dzisWarszawa() i podają ją w rpc (wydaj_z_mrozni, przypisz_trase: _delivery_date) i w zapisie zapasowym delivery_points po PGRST202; tests/jednostkowe/wydanie-trasy-operacje.test.ts: pomocnik dzis z dzisWarszawa, nowe testy B-602 z vi.setSystemTime('2026-07-01T22:30:00Z') → rpc i zapis zapasowy dostają 2026-07-02, istniejące testy N7 zielone bez zmiany oczekiwań; atrapa-supabase.ts zmieniona tylko, gdy potrzebne, bez zmiany zachowania istniejących testów"
+      - "Data dostawy zamówienia hurtowego (W-44/K1, K2, K4, W-45/K1; ADR-025): useSubmitB2BOrder wysyła _delivery_date = dataKalendarza(deliveryDate) z części lokalnych wybranego dnia, bez przeliczania stref; tests/jednostkowe/data-dostawy-b2b.test.ts: test B-603 bez test.fails zielony (TZ Europe/Warsaw, new Date(2026, 6, 3) → '2026-07-03'); w strefie UTC i America/New_York ta sama data (w tym pliku albo w nowym data-dostawy-b2b-strefy.test.ts, B-603 w nazwach); istniejące e2e F-25/K1..K3 i supabase/tests/rpc_b2b.sql zielone bez zmian oczekiwań"
+      - "Seed, fikstury, e2e i podpięcie (W-42/K6, W-44/K3, W-45/K3, K4; ADR-026 pkt 1–4; /production → „Dzisiejsza produkcja”, /logistics → „Auto”, „Moja Trasa”, „Przypisz do kierowcy”, /warehouse → „Wydanie towaru”, /b2b → koszyk): w supabase/seed.sql zmienione tylko 16 wyrażeń current_date (linie 232–239, 346–353) na (now() at time zone 'Europe/Warsaw')::date z tymi samymi +n/-n i komentarz linii 22 (git diff w raporcie), job baza (supabase db reset od zera, pgTAP) i integracja zielone bez zmian testów; fikstury dane-operacje.ts, dane-pos-b2b.ts i specyfikacje F-14..F-18 biorą dzień z src/lib/dataLokalna.ts ścieżką względną (bez lokalnych kopii funkcji dnia i bez „dziś” UTC w e2e/, grep w raporcie); numer partii w F-14-produkcja.spec.ts używa daty lokalnej bez myślników: dzisWarszawa(chwila).replaceAll('-', '') (RRRRMMDD dnia polskiego, ADR-023); testy „B-602 po północy w Polsce” w F-14, F-17, F-18 z page.clock.setFixedTime na ostatnią minioną 23:30 UTC pokazują dane dnia polskiego, a kontroli z dniem UTC nie; F-25 z test.use({ timezoneId: 'Europe/Warsaw' }) (B-603 w nazwie): zamówienie w bazie ma dzień kliknięty w kalendarzu; job e2e F-14, F-15, F-16, F-17, F-18, F-25 zielony w chromium i webkit"
+      - "Granice i regresja (W-43/K4, K5, W-45/K5..K8): src/components/warehouse/DemandView.tsx usunięty, pnpm build i pnpm typecheck zielone; git diff origin/main -- supabase/migrations/ supabase/functions/ supabase/tests/ tests/integracja/ src/integrations/ e2e/fikstury/dane-admin.ts playwright.config.ts package.json pnpm-lock.yaml pusty (bez migracji schematu, zmiana bazy tylko w seedzie); grep test.fail/test.fails/todo w tests/, e2e/, supabase/tests/: brak B-602 i B-603, pozostałe oznaczenia (B-114, B-121, B-301, B-320..B-322, B-340, B-401, B-501) bez zmian względem origin/main, testy N7 i B-609 zielone; na PR zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks, katalog.sql i rls_macierz.sql bez zmian, lista db advisors identyczna jak w ostatnim przebiegu joba baza na main (numery przebiegów CI w raporcie); karty docs/00-analiza/funkcje/F-14.md..F-18.md i F-25.md mają „Było → ma być” z kryteriami W-42..W-44; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie"
+      - "W-45/K9 i dokumentacja wydania N8: docs/wydanie/techniczna/wydanie-N8.md (co zmieniono: moduł dataLokalna i pięć hooków, usunięty DemandView.tsx, bez migracji i zmian bazy poza seedem; macierz zgodności stary/nowy ekran × stara/nowa baza z testem każdego wiersza, w tym „nowy ekran / stara baza” przez testy zapisu zapasowego W-43/K1, K2; testy i CI z dowodem nocnego okna; advisors; uruchomienie lokalne; rollback przez revert PR; skutki publikacji w Lovable) i docs/wydanie/produktowa/N8.md (prostym językiem: co się zmienia po północy dla produkcji, kierowcy, logistyki, magazynu i klienta hurtowego, czego nie publikować w Lovable bez decyzji, co zostaje poza N8: odp. 3, 4, 6, 7) bez danych osobowych, haseł, PIN-ów i e-maili"
+    pliki: [src/lib/dataLokalna.ts, src/hooks/useBatches.ts, src/hooks/useDeliveries.ts, src/hooks/useLogistics.ts, src/hooks/useInventory.ts, src/hooks/useB2B.ts, src/components/warehouse/DemandView.tsx, supabase/seed.sql, tests/jednostkowe/dzis-utc.test.ts, tests/jednostkowe/data-dostawy-b2b.test.ts, tests/jednostkowe/wydanie-trasy-operacje.test.ts, tests/jednostkowe/data-lokalna.test.ts, tests/jednostkowe/data-dostawy-b2b-strefy.test.ts, tests/jednostkowe/pomocnicze/atrapa-supabase.ts, e2e/fikstury/dane-operacje.ts, e2e/fikstury/dane-pos-b2b.ts, e2e/operacje/F-14-produkcja.spec.ts, e2e/operacje/F-15-magazyn.spec.ts, e2e/operacje/F-16-logistyka-kompletacja.spec.ts, e2e/operacje/F-17-logistyka-auto.spec.ts, e2e/operacje/F-18-kierowca-trasa.spec.ts, e2e/pos-b2b/F-25-katalog-i-zamowienie-b2b.spec.ts, docs/00-analiza/funkcje/F-14.md, docs/00-analiza/funkcje/F-15.md, docs/00-analiza/funkcje/F-16.md, docs/00-analiza/funkcje/F-17.md, docs/00-analiza/funkcje/F-18.md, docs/00-analiza/funkcje/F-25.md, docs/wydanie/techniczna/wydanie-N8.md, docs/wydanie/produktowa/N8.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M11 Data dziś i data dostawy w Europe/Warsaw
+    typ: bug
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: true
