@@ -1,0 +1,131 @@
+# Plan: rewizja 07ef0e3 (docs/04-plan/plan.md, ADR-022, ADR-023, ADR-024), rozpisano 2026-12-06T12:18Z (UTC)
+#
+# Cykl M8-n7-operacje-wieloetapowe (zlecenie N7), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 91f7c96), karty docs/00-intake/funkcje/W-34.md–W-40.md; W-41 bez karty (kryteria
+# W-41/K1..K10 w specyfikacji).
+#
+# Konwencje:
+# - ID dalej od T15 (cykl M7-n6-dostawy); kamień M10 (N6 skończyło na M9).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T16 nie ma zależności.
+# - Łańcuch T16 -> T17 -> T18 -> T19 (plan, „Zarys zadań”): wspólne supabase/migrations/ (kolejność
+#   znaczników), supabase/tests/katalog.sql, src/integrations/supabase/types.ts,
+#   tests/jednostkowe/pomocnicze/atrapa-supabase.ts (rozszerzenie o rpc z PGRST202 w T16),
+#   src/hooks/useLogistics.ts (T17 i T18) i fikstury e2e. Każde zadanie zmienia tylko swoje wiersze
+#   tych plików, po merge'u poprzedniego.
+# - T19 jest ostatnie: zawiera dokumentację wydania N7 i kryteria W-41 dla całego zlecenia.
+# - Typ bug: naprawa B-601, B-604, B-610..B-615. Zdejmowane oznaczenie tylko B-601
+#   (tests/jednostkowe/numer-partii.test.ts); B-604, B-610..B-615 dostają nowe zwykłe testy regresji
+#   z numerem w nazwie. Oznaczenia innych błędów bez zmian.
+# - Raport zadania to docs/07-realizacja/T-NR.md z NUMEREM ISSUE nadanym przez shctl task create.
+# - Decyzje właściciela 2026-12-06 (docs/decyzje.md, akceptacja planu PR #65): cztery migracje, po
+#   jednej na zadanie; ewentualne nowe ostrzeżenia db advisors dla public.lista_kierowcow,
+#   public.zamien_pozycje_zamowienia_b2b i private.nastepny_numer_partii przyjęte jako znane.
+# - Uwaga z review N6: EXPLAIN (przed/po) dla nowej funkcji wołanej w triggerze albo polityce; w N7
+#   to licznik numeru partii wołany z triggera (T16). Pozostałe funkcje N7 nie są wołane w
+#   politykach ani triggerach.
+# - Wszystkie kryteria sprawdzalne testem, komendą w CI albo review diffu („Kryteria do
+#   potwierdzenia”: brak). Doświadczenie N2..N6: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić
+#   przebieg joba e2e i opisać w raporcie); pnpm typecheck nie obejmuje tests/integracja/ ani e2e/.
+zadania:
+  - id: T16
+    tytul: "Partie i korekty mroźni w jednej operacji z numerem z bazy"
+    cel: >-
+      Produkcja rejestruje partię i zmienia jej ilość w jednej operacji bazy, numer partii nadaje baza,
+      a korekty i inwentaryzacja mroźni dostają różne numery ADJ- (W-34, W-35, W-36; ADR-022, ADR-023,
+      ADR-024). Karty: docs/00-intake/funkcje/W-34.md (K1..K7), W-35.md (K1..K6), W-36.md (K1..K4);
+      W-41/K1..K4, K8, K10 w części T16 (specyfikacja). Punkty wejścia: /production → okno „Produkcja”
+      i „Dzisiejsza produkcja”, /admin → „Korekty”. Design: brak, ekrany i teksty bez zmian (F-08,
+      F-14). Pliki wyłącznie z pola pliki (część „Zakresu autoryzacji” planu); inny plik albo
+      polityka: eskalacja. Poza zakresem: baza w chmurze, Lovable, istniejące numery partii, data
+      przydatności, wydanie i dostawy (T17, T18).
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-023, ADR-024 pkt 1, 6, 9): jeden nowy plik supabase/migrations/*_n7_partie.sql ze znacznikiem po 20261206095804 (private.nastepny_numer_partii DEFINER z blokadą doradczą na smak i dzień Europe/Warsaw, trigger BEFORE INSERT nadaj_numer_partii nadpisujący numer tylko dla current_user = 'authenticated', create or replace adjust_freezer_stock i adjust_freezer_inventory_bulk z tą samą sygnaturą, public.zarejestruj_partie i public.zmien_ilosc_partii INVOKER; search_path = '', bez EXECUTE dla PUBLIC i anon); istniejące migracje, seed, polityki i tabele bez zmian; shctl db reset --projekt lodovato i job baza (supabase db reset od zera, pgTAP, db lint) zielone; migracja niestosowana w żadnej bazie w chmurze (raport to potwierdza); EXPLAIN zapytania licznika na production_batches przed i po (plan i koszt w raporcie, bez pełnego skanu przy indeksie albo uzasadnienie)"
+      - "W-34/K1..K3, K6 i W-35/K1..K3, K6 (pgTAP supabase/tests/n7_partie.sql, B-610/B-611/B-601 w nazwach): partia z numerem RRRRMMDD-slug-NN i jeden ruch production do Mroźni Centralnej; wymuszony błąd ruchu → brak partii i ruchu; dwie rejestracje tego samego smaku → -01, -02; zmiana 3 szt./12000 g na 2 → korekta 1 szt. −4000 g; partia bez wagi → pusta waga; korekta odrzucona przez trigger stanu → ilość bez zmian i brak korekty; konto bez roli produkcji i zarządu, konto z rolą usuniętą w transakcji testu i anon → 42501 i brak nowych wierszy we wszystkich tabelach operacji (licznik jak pg_temp.skutek_zamowienia, W-41/K2); zapis jako postgres/service_role i numer ADJ- funkcji korekt nie są nadpisywane; tests/integracja/numer-partii-wspolbieznosc.test.ts: dwie równoległe rejestracje → różne kolejne numery (W-34/K3)"
+      - "W-36/K1..K4 (pgTAP n7_partie.sql, B-604 w nazwach): inwentaryzacja zbiorcza z dwoma smakami bez partii → obie korekty, różne numery ADJ-; dwie korekty tego samego smaku w jednej transakcji → różne numery; konto spoza zarządu → odmowa jak po N4, istniejące testy rpc_*.sql zielone; git diff origin/main -- src/hooks/useAdminAdjustment.ts pusty"
+      - "W-34/K4, K5, W-35/K5 i W-41/K1 w części T16 (testy jednostkowe, pnpm test): tests/jednostkowe/numer-partii.test.ts bez test.fails B-601, numer z wyniku funkcji bazy, test generateBatchNumber usunięty razem z kodem w src/types/production.ts i src/contexts/ProductionContext.tsx; tests/jednostkowe/partie-operacje.test.ts (B-611 w nazwach): useAddBatch i useUpdateBatchQuantity wołają supabase.rpc z nazwą i argumentami zgodnymi z migracją; PGRST202 → zapis zapasowy jak dziś (waga według R3/R4, kontrola error każdego kroku); inny błąd funkcji → błąd bez zapisu zapasowego; atrapa-supabase.ts rozszerzona o rpc bez zmiany zachowania istniejących testów"
+      - "W-34/K7, W-35/K4 i podpięcie (/production → okno „Produkcja”, „Dzisiejsza produkcja”; /admin → „Korekty”): job e2e F-14-produkcja.spec.ts (rejestracja z nowym formatem numeru, F-14/K3 5 → 4) i F-08-korekty-dziennik.spec.ts zielone w chromium i webkit; macierz zgodności dla funkcji T16 (W-41/K10): stary przebieg na nowej bazie (istniejące e2e i sondy pgTAP zapisów wprost) i zapis zapasowy nowego ekranu (testy jednostkowe) opisane w raporcie"
+      - "Granice i dowody (W-41/K3, K4, K8 w części T16): katalog.sql zmienia tylko wiersze obiektów N7 T16 i trzech funkcji z komentarzem „N7, ADR-023”, suma reszty bez N2..N7 ta sama na origin/main i po migracji (obie wartości w raporcie); rls_macierz.sql bez zmian, anon „nie” wszędzie; types.ts tylko dopisane wpisy funkcji T16; karty docs/00-analiza/funkcje/F-08.md i F-14.md mają „Było → ma być”; zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e, gitleaks; raport ma numery przebiegów CI i porównanie listy db advisors z ostatnim przebiegiem joba baza na main (nowy dopuszczalny tylko wpis dla private.nastepny_numer_partii); git diff --name-only origin/main tylko w plikach z pola pliki i raporcie"
+    pliki: [supabase/migrations/, src/hooks/useBatches.ts, src/types/production.ts, src/contexts/ProductionContext.tsx, src/integrations/supabase/types.ts, supabase/tests/n7_partie.sql, supabase/tests/katalog.sql, supabase/tests/rls_luki.sql, supabase/tests/rls_wlasnosc.sql, supabase/tests/rpc_triggery.sql, tests/jednostkowe/numer-partii.test.ts, tests/jednostkowe/partie-operacje.test.ts, tests/jednostkowe/pomocnicze/atrapa-supabase.ts, tests/integracja/numer-partii-wspolbieznosc.test.ts, tests/integracja/fikstury/, e2e/operacje/F-14-produkcja.spec.ts, e2e/admin/F-08-korekty-dziennik.spec.ts, e2e/fikstury/dane-operacje.ts, e2e/fikstury/dane-admin.ts, docs/00-analiza/funkcje/F-08.md, docs/00-analiza/funkcje/F-14.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M10 Operacje wieloetapowe i numeracja partii
+    typ: bug
+    kategoria: baza
+    stack: [supabase, react]
+    db_migracja: true
+
+  - id: T17
+    tytul: "Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą"
+    cel: >-
+      Magazyn wydaje towar, a logistyk ładuje zamówienie, kompletuje zapotrzebowanie i przypisuje trasę
+      kierowcy z aktualną rolą, każdy etap w jednej operacji bazy (W-37, W-38; ADR-022, ADR-024). Karty:
+      docs/00-intake/funkcje/W-37.md (K1..K6), W-38.md (K1..K9); W-41/K1..K4, K8, K10 w części T17.
+      Punkty wejścia: /warehouse → „Wydanie towaru” i widok zapotrzebowań, /logistics → kolejka
+      kompletacji, „Przypisz do kierowcy”. Design: brak, ekrany i teksty bez zmian (F-15, F-16). Pliki
+      wyłącznie z pola pliki; inny plik albo polityka: eskalacja. Poza zakresem: data „dziś” w czasie
+      polskim (B-602, N8), dostawy (T18), baza w chmurze, Lovable.
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-022, ADR-024 pkt 1, 6, 9): jeden nowy plik supabase/migrations/*_n7_wydanie_i_trasy.sql ze znacznikiem po migracji T16 (public.wydaj_z_mrozni, zaladuj_zamowienie_b2b, skompletuj_zapotrzebowanie, przypisz_trase INVOKER; public.lista_kierowcow DEFINER stable z kontrolą wołającego; create or replace public.safe_dispatch_move z tą samą sygnaturą i kontrolą _type → 22023; search_path = '', bez EXECUTE dla PUBLIC i anon); istniejące migracje, seed i polityki bez zmian; shctl db reset i job baza zielone; migracja niestosowana w chmurze (raport)"
+      - "W-37/K1..K4 (pgTAP supabase/tests/n7_wydanie_trasy.sql, B-612 w nazwach): wydanie 3 z 5 → zlecenie z pozycją, ruch transfer, punkt trasy na dziś z pozycją; 3 z 2 → błąd stanu i brak nowych wierszy w transfer_orders, transfer_order_items, inventory_moves, delivery_points, delivery_items; kierowca bez roli driver i logistics → 42501 bez wierszy; konto bez roli magazynu ani zarządu, konto z rolą usuniętą w transakcji i anon → 42501 bez wierszy (W-41/K2)"
+      - "W-38/K1..K7 (pgTAP n7_wydanie_trasy.sql, B-613 w nazwach): załadunek z brakiem drugiej pozycji → brak ruchów i stan bez zmian; kompletacja z brakiem smaku → nic nie zapisane; przypisanie do kierowcy z rolą → ruch auto → auto, zlecenie z order_id, punkt z pozycjami i in_route razem, bez roli → 42501 i towar na aucie logistyka; zamówienie w złym stanie → błąd bez wierszy; 0 zmienionych wierszy stanu → błąd i wycofanie, chyba że stan docelowy już osiągnięty; klient z punktem b2b_virtual → location_id najstarszego punktu klienta (K6); lista_kierowcow zwraca tylko osoby z rolą i autem, bez ról i e-maili, odmowa dla produkcji, konta bez roli i anon (K5); safe_dispatch_move z nieznanym _type → 22023 przed zapisem, rpc_safe_dispatch_move.sql i testy N4, N5 zielone (K7)"
+      - "W-37/K5, W-38/K5 (część jednostkowa), K8 i W-41/K1 w części T17 (tests/jednostkowe/wydanie-trasy-operacje.test.ts, B-612/B-613 w nazwach): useTransferOut, useDispatchToVehicle, useAssignToDriver, kompletacja w POSOrderResolver.tsx i useDriversWithTrucks wołają supabase.rpc z nazwą i argumentami z migracji; PGRST202 → zapis zapasowy jak dziś z kontrolą error każdego kroku (lista kierowców jak dziś); inny błąd funkcji → błąd bez zapisu zapasowego; pnpm test zielony"
+      - "W-37/K6, W-38/K9 i podpięcie (/warehouse → „Wydanie towaru”, /logistics → kolejka kompletacji i „Przypisz”): job e2e F-15-magazyn.spec.ts i F-16-logistyka-kompletacja.spec.ts zielone w chromium i webkit; macierz zgodności dla funkcji T17 (W-41/K10) opisana w raporcie"
+      - "Granice i dowody (W-41/K3, K4, K8 w części T17): katalog.sql zmienia tylko wiersze obiektów N7 T17 i safe_dispatch_move z komentarzem „N7, ADR-022”, suma reszty bez N2..N7 ta sama na origin/main i po migracji (wartości w raporcie), nowe funkcje DEFINER z search_path = '' bez EXECUTE dla PUBLIC i anon; rls_macierz.sql bez zmian; types.ts tylko dopisane wpisy T17; karty F-15.md i F-16.md z „Było → ma być”; zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e, gitleaks; raport ma numery przebiegów CI i porównanie db advisors z ostatnim przebiegiem joba baza na main (dopuszczalny nowy tylko wpis dla public.lista_kierowcow); git diff --name-only origin/main tylko w plikach z pola pliki i raporcie"
+    pliki: [supabase/migrations/, src/hooks/useInventory.ts, src/hooks/useLogistics.ts, src/components/logistics/POSOrderResolver.tsx, src/hooks/useDrivers.ts, src/integrations/supabase/types.ts, supabase/tests/n7_wydanie_trasy.sql, supabase/tests/katalog.sql, supabase/tests/rpc_safe_dispatch_move.sql, tests/jednostkowe/wydanie-trasy-operacje.test.ts, tests/jednostkowe/pomocnicze/atrapa-supabase.ts, tests/integracja/fikstury/, e2e/operacje/F-15-magazyn.spec.ts, e2e/operacje/F-16-logistyka-kompletacja.spec.ts, e2e/fikstury/dane-operacje.ts, docs/00-analiza/funkcje/F-15.md, docs/00-analiza/funkcje/F-16.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: [T16]
+    milestone: M10 Operacje wieloetapowe i numeracja partii
+    typ: bug
+    kategoria: baza
+    stack: [supabase, react]
+    db_migracja: true
+
+  - id: T18
+    tytul: "Potwierdzenie dostawy i odbioru w jednej operacji"
+    cel: >-
+      Kierowca i logistyk potwierdzają dostawę, a odbiorca odbiór, każdy w jednej operacji bazy, z
+      regułami N6 bez zmian (W-39; ADR-022, ADR-024, ADR-019..021). Karta: docs/00-intake/funkcje/W-39.md
+      (K1..K7); W-41/K7 oraz K1..K4, K8, K10 w części T18. Punkty wejścia: /logistics → „Auto” i
+      „Moja Trasa”, /driver, /pos → kafelek „DOSTAWY”, /b2b → zakładka „Dostawy”. Design: brak, ekrany
+      i teksty bez zmian (F-17, F-18, F-23). Pliki wyłącznie z pola pliki; inny plik albo polityka:
+      eskalacja. Poza zakresem: zmiany zasad N6, podpis (W-T30), baza w chmurze, Lovable.
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-022, ADR-024 pkt 1, 6, 9): jeden nowy plik supabase/migrations/*_n7_dostawy.sql ze znacznikiem po migracji T17 (public.potwierdz_dostawe, public.potwierdz_odbior INVOKER, search_path = '', bez EXECUTE dla PUBLIC i anon); istniejące migracje, seed i polityki bez zmian; shctl db reset i job baza zielone; migracja niestosowana w chmurze (raport)"
+      - "W-39/K1..K5 (pgTAP supabase/tests/n7_dostawy.sql, B-614 w nazwach): pełna dostawa 4 szt. → punkt delivered, ruch auto → odbiorca, zamówienie delivered, recipient_confirmed bez zmian; ruch ponad stan auta → punkt, ruchy i zamówienie bez zmian; częściowa 2 z 4 i „Nie dostarczono” → wyniki jak W-28/K1, K2; odbiór kierownika → potwierdzenie i zapotrzebowanie delivered razem, błąd domknięcia → potwierdzenie bez zmian; odbiorca innego punktu, kierowca innej dostawy, konto bez roli, konto z rolą usuniętą w transakcji i anon → 42501 i dane bez zmian (W-41/K2); ponowne potwierdzenie odrzucone"
+      - "W-39/K6 i W-41/K1 w części T18 (testy jednostkowe): tests/jednostkowe/dostawy-operacje.test.ts (B-614 w nazwach): useConfirmDelivery, useConfirmLogisticsDelivery i useConfirmReceipt wołają supabase.rpc z argumentami z migracji; PGRST202 → zapis zapasowy jak po N6; inny błąd → błąd bez zapisu; tests/jednostkowe/dostawy-bledy-zapisu.test.ts zielony, zmienione tylko przygotowanie atrapy („brak funkcji”), bez zmiany oczekiwań (diff w raporcie)"
+      - "W-39/K7, W-41/K7 i podpięcie (/logistics → „Auto”, „Moja Trasa”, /driver, /pos → „DOSTAWY”, /b2b → „Dostawy”): job e2e F-17-logistyka-auto.spec.ts, F-18-kierowca-trasa.spec.ts i F-23-potwierdzanie-odbioru-dostaw.spec.ts zielone w chromium i webkit bez zmian oczekiwań; rls_dostawy_odbior.sql zielony bez zmian oczekiwań, a przypadek „klient nie domyka zamówienia z dostawą nie dostarczoną” dostaje odczyt „dane bez zmian” (jedyna zmiana pliku, W-41/K7); macierz zgodności dla funkcji T18 (W-41/K10) opisana w raporcie"
+      - "Granice i dowody (W-41/K3, K4, K8 w części T18): katalog.sql zmienia tylko wiersze obiektów N7 T18, suma reszty bez N2..N7 ta sama na origin/main i po migracji (wartości w raporcie); rls_macierz.sql bez zmian; types.ts tylko dopisane wpisy T18; karty F-17.md, F-18.md, F-23.md z „Było → ma być”; zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e, gitleaks; raport ma numery przebiegów CI i porównanie db advisors z ostatnim przebiegiem joba baza na main (bez nowych wpisów); git diff --name-only origin/main tylko w plikach z pola pliki i raporcie"
+    pliki: [supabase/migrations/, src/hooks/useDeliveries.ts, src/hooks/useLogistics.ts, src/hooks/useIncomingDeliveries.ts, src/integrations/supabase/types.ts, supabase/tests/n7_dostawy.sql, supabase/tests/rls_dostawy_odbior.sql, supabase/tests/katalog.sql, tests/jednostkowe/dostawy-operacje.test.ts, tests/jednostkowe/dostawy-bledy-zapisu.test.ts, tests/jednostkowe/pomocnicze/atrapa-supabase.ts, e2e/operacje/F-17-logistyka-auto.spec.ts, e2e/operacje/F-18-kierowca-trasa.spec.ts, e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts, e2e/fikstury/dane-pos-b2b.ts, docs/00-analiza/funkcje/F-17.md, docs/00-analiza/funkcje/F-18.md, docs/00-analiza/funkcje/F-23.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: [T17]
+    milestone: M10 Operacje wieloetapowe i numeracja partii
+    typ: bug
+    kategoria: baza
+    stack: [supabase, react]
+    db_migracja: true
+
+  - id: T19
+    tytul: "Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7"
+    cel: >-
+      Administrator edytuje pozycje zamówienia hurtowego w jednej operacji bazy, także gdy funkcja
+      serwerowa trafi na starą bazę, a zlecenie N7 kończy dokumentacja wydania z macierzą zgodności
+      (W-40, W-41; ADR-022 pkt 3, ADR-024 pkt 5, 6, 9). Karta: docs/00-intake/funkcje/W-40.md (K1..K6);
+      W-41/K5, K6, K9, K10 dla całego N7 oraz K1..K4, K8 w części T19. Punkt wejścia: /admin →
+      „Zamówienia B2B” → edycja → POST /functions/v1/update-b2b-order. Design: brak, ekran bez zmian
+      (F-09). Pliki wyłącznie z pola pliki; inny plik albo polityka: eskalacja. Poza zakresem:
+      dostępność towaru przy edycji (W-T50), wdrożenie funkcji serwerowej, baza w chmurze, Lovable.
+    kryteria:
+      - "Migracja i zgodność wstecz (ADR-022 pkt 3, ADR-024 pkt 1, 9): jeden nowy plik supabase/migrations/*_n7_zamowienie_b2b.sql ze znacznikiem po migracji T18 (public.zamien_pozycje_zamowienia_b2b(uuid, jsonb) DEFINER z kontrolą is_admin_or_ceo, search_path = '', EXECUTE tylko dla authenticated, bez PUBLIC, anon i service_role); istniejące migracje, seed i polityki bez zmian; shctl db reset i job baza zielone; migracja niestosowana w chmurze, funkcja serwerowa niewdrożona (raport)"
+      - "W-40/K1, K2, K5 (pgTAP supabase/tests/n7_zamowienie_b2b.sql, B-615 w nazwach): zamówienie z 2 pozycjami i 2 rezerwacjami → 3 nowe pozycje i 3 aktywne rezerwacje; nieistniejący smak → pozycje i rezerwacje jak przed edycją; konto spoza zarządu, konto z rolą usuniętą w transakcji i anon → odmowa i brak zmian w b2b_order_items i rezerwacjach (licznik wierszy, W-41/K2)"
+      - "W-40/K3, K4, K6 i W-41/K1 w części T19: supabase/functions/update-b2b-order/index.ts woła rpc tokenem użytkownika, bez interpolacji danych żądania w SQL i bez nieużywanych zmiennych (review diffu); logika w nowym zamiana-pozycji.ts; tests/jednostkowe/zamowienie-b2b-operacje.test.ts (B-615): PGRST202 → zapis zapasowy przez service_role z kontrolą błędów usuwania i wstawiania, błąd usuwania → brak wstawiania i błąd, inny błąd funkcji → błąd bez zapisu; tests/integracja/edge-update-b2b-order.test.ts: autoryzacja bez zmian oczekiwań (bez nagłówka 401, anon 401, spoza zarządu 403), nowy przypadek edycji przez funkcję bazy zielony"
+      - "Podpięcie i regresja (/admin → „Zamówienia B2B” → edycja; W-41/K5, K9): job e2e F-09-zamowienia-b2b.spec.ts zielony w chromium i webkit; grep test.fail/test.fails/todo w tests/, e2e/, supabase/tests/: brak B-601, oznaczenia B-114, B-121, B-301, B-320..B-322, B-340, B-401, B-501, B-602 bez zmian względem origin/main (diff w raporcie), wydania-wspolbieznosc-B-609.test.ts zielony; git diff origin/main po T16..T19: w src/ tylko pliki z „Zakresu autoryzacji” planu, w supabase/functions/ tylko update-b2b-order, istniejące migracje bez zmian"
+      - "W-41/K6 dla całego N7: na PR zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks; raport ma numery przebiegów CI (gh run) i porównanie listy db advisors z ostatnim przebiegiem joba baza na main: nowe dopuszczalne tylko wpisy dla public.lista_kierowcow, public.zamien_pozycje_zamowienia_b2b i private.nastepny_numer_partii (przyjęte 2026-12-06), każdy inny nowy wpis to błąd do poprawy; katalog.sql tylko wiersze T19 z sumą reszty jak na origin/main, rls_macierz.sql bez zmian, types.ts tylko wpis T19, karta docs/00-analiza/funkcje/F-09.md z „Było → ma być” (W-41/K3, K4, K8)"
+      - "W-41/K10 i dokumentacja: docs/wydanie/techniczna/wydanie-N7.md (co zmieniono, cztery migracje i zgodność wstecz, macierz zgodności stary/nowy ekran × stara/nowa baza z testem każdego wiersza, funkcje INVOKER i trzy DEFINER, testy i CI, advisors, uruchomienie lokalne, rollback według ADR-024, ryzyko synchronizacji Lovable i skutki publikacji nowego ekranu i funkcji serwerowej na starej bazie) i docs/wydanie/produktowa/N7.md (prostym językiem: co działa w produkcji, magazynie, logistyce, dostawach i edycji zamówień, czego nie zatwierdzać w Lovable, co zostaje do nowej bazy i N8..N11) bez danych osobowych, haseł, PIN-ów i e-maili; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie"
+    pliki: [supabase/migrations/, supabase/functions/update-b2b-order/index.ts, supabase/functions/update-b2b-order/zamiana-pozycji.ts, src/integrations/supabase/types.ts, supabase/tests/n7_zamowienie_b2b.sql, supabase/tests/katalog.sql, tests/jednostkowe/zamowienie-b2b-operacje.test.ts, tests/integracja/edge-update-b2b-order.test.ts, e2e/admin/F-09-zamowienia-b2b.spec.ts, e2e/fikstury/dane-admin.ts, docs/00-analiza/funkcje/F-09.md, docs/wydanie/techniczna/wydanie-N7.md, docs/wydanie/produktowa/N7.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: [T18]
+    milestone: M10 Operacje wieloetapowe i numeracja partii
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [supabase, react]
+    db_migracja: true
