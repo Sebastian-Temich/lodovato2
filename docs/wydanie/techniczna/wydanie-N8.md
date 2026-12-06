@@ -67,12 +67,17 @@ liczy dzień polski w bazie od N7 (ADR-023) i zostaje; dzień list zgadza się t
 - pgTAP i integracja (joby `baza`, `integracja`): bez zmian testów; seed z dniem polskim (W-45/K3, K7).
 - Oznaczenia oczekiwanych porażek innych błędów (B-114, B-121, B-301, B-320–B-322, B-340, B-401, B-501)
   bez zmian; B-602 i B-603 bez oznaczeń (W-45/K5).
-- Przebiegi CI: PR zadania #79, numery w raporcie `T-79.md` („Testy”).
+- Przebiegi CI: PR #80 (issue #79), CI 47675092062 i SH 47675092149, wszystkie joby zielone; e2e (job
+  146162968739) 237 passed w chromium i webkit, w tym testy nocnego okna F-14, F-17, F-18 i test B-603
+  F-25; F-15/K3 niestabilny (znany, backlog N6 #62), zielony w ponowieniu.
 
 ## Advisors
 
 Zmienia się tylko seed (dane), więc lista `db advisors` musi być identyczna z punktem odniesienia
-(W-45/K6). Wynik i numery przebiegów: raport `T-79.md` („Testy”).
+(W-45/K6). Punkt odniesienia: ostatni przebieg joba `baza` przed scaleniem do `main` (PR #74, przebieg
+47665424627; na pushach do `main` job `baza` jest pomijany). Wynik N8 (PR #80, job 146162968726): 139
+wpisów (103 `auth_rls_initplan`, 35 `multiple_permissive_policies`, 1 `duplicate_index`), lista
+`cache_key` identyczna, bez nowych wpisów.
 
 ## Uruchomienie lokalne
 
