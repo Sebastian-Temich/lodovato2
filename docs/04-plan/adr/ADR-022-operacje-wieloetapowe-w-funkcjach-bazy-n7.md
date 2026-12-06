@@ -71,9 +71,18 @@ Data: 2026-12-06
      `b2b_orders` nie dotyczy (zmiana tylko pozycji i rezerwacji), trigger rezerwacji jak dziś.
      Ilość `> 0`, cena `>= 0`, smak istnieje (inaczej `P0001`/`23503`, wszystko wycofane); pusta lista:
      zamówienie bez pozycji i rezerwacji (W-40 Z2). Dane żądania tylko jako parametry `jsonb`.
+   Trzecią funkcją SECURITY DEFINER N7 jest licznik `private.nastepny_numer_partii` (ADR-023 pkt 1):
+   w schemacie `private`, niewystawiony w API, wołany tylko z triggera numeru partii i z funkcji
+   korekt; innych funkcji DEFINER N7 nie dodaje.
 4. **Granty wszystkich nowych funkcji:** `revoke all … from public, anon`; `grant execute … to
-   authenticated`. Bez grantu dla `service_role` (żadna ścieżka go nie potrzebuje). INVOKER bez prawa
-   tabeli kończy się `42501` z polityki; konto bez roli i `anon` nie mają dostępu.
+   authenticated`. **Odejście od rekomendacji specyfikacji** („Stack”: EXECUTE także dla
+   `service_role` przy W-40): `zamien_pozycje_zamowienia_b2b` nie dostaje grantu dla `service_role`,
+   bo funkcja serwerowa woła ją klientem z tokenem użytkownika (pkt 3), żeby `auth.uid()` wskazywał
+   administratora i działała kontrola `is_admin_or_ceo`; wywołanie jako `service_role` miałoby
+   `auth.uid() = null` i kończyło się `Not authenticated` (ADR-014). Zapis zapasowy funkcji serwerowej
+   na starej bazie używa `service_role` tylko do tabel, jak dziś (ADR-024 pkt 5). Żadna inna ścieżka
+   nie potrzebuje grantu dla `service_role`. INVOKER bez prawa tabeli kończy się `42501` z polityki;
+   konto bez roli i `anon` nie mają dostępu.
 5. **`safe_dispatch_move` (T-49, W-38 Z5):** `create or replace` z tą samą sygnaturą i treścią N4 plus
    kontrola na początku po kontroli roli: `_type` spoza wartości `public.inventory_move_type` →
    `raise exception … using errcode = '22023'` przed blokadą i zapisem.

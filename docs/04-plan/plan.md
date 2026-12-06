@@ -19,9 +19,10 @@ Scenariusze odbioru sprawdza CI (decyzja 2026-12-05); właściciel nic nie robi 
 
 Bez zmian architektury aplikacji: SPA React + Vite rozmawia z Supabase (Auth, Postgres z RLS, edge
 functions). N7 dodaje warstwę funkcji bazy dla siedmiu operacji wieloetapowych: osiem funkcji
-SECURITY INVOKER (uprawnienia z istniejących polityk i strażników, ADR-022), dwie SECURITY DEFINER z
-kontrolą wywołującego (lista kierowców, zamiana pozycji zamówienia B2B), licznik numeru partii z
-triggerem (ADR-023) i poprawki trzech istniejących funkcji `create or replace` z tą samą sygnaturą.
+SECURITY INVOKER (uprawnienia z istniejących polityk i strażników, ADR-022), dwie SECURITY DEFINER w
+`public` z kontrolą wywołującego (lista kierowców, zamiana pozycji zamówienia B2B, ADR-022 pkt 3),
+licznik numeru partii jako trzecia funkcja SECURITY DEFINER w `private` z triggerem (ADR-023 pkt 1–2)
+i poprawki trzech istniejących funkcji `create or replace` z tą samą sygnaturą.
 Ekran woła funkcje przez `supabase.rpc`, a przy `PGRST202` wykonuje dzisiejszy zapis z kontrolą
 błędów (ADR-024). Tabele, kolumny, polityki, seed i zależności się nie zmieniają.
 
@@ -77,8 +78,10 @@ Vitest (ADR-024 pkt 5). Geokodowanie adresu przy przypisaniu trasy jak dziś, pr
   Nowe reguły tylko z kart: 0 zmienionych wierszy stanu = błąd i wycofanie (poza stanem docelowym
   już osiągniętym), kierowca z aktualną rolą `driver`/`logistics` prowadzący auto (także przy wydaniu
   przez magazyn), punkt klienta `b2b`/`b2b_virtual` najstarszy, odrzucenie ponownego potwierdzenia.
-- **DEFINER tylko dwa razy:** `lista_kierowcow` (wołający `logistics`, `warehouse`, zarząd; wynik
-  bez ról i e-maili) i `zamien_pozycje_zamowienia_b2b` (`is_admin_or_ceo`); wzorzec ADR-014.
+- **DEFINER tylko trzy razy:** w `public` `lista_kierowcow` (wołający `logistics`, `warehouse`,
+  zarząd; wynik bez ról i e-maili) i `zamien_pozycje_zamowienia_b2b` (`is_admin_or_ceo`), wzorzec
+  ADR-014 (ADR-022 pkt 3); w `private` licznik `nastepny_numer_partii` (ADR-023 pkt 1), niewystawiony
+  w API, wołany z triggera i funkcji korekt, zwraca tylko numer.
 - **Numer partii:** zapis z ekranu nie wybiera numeru (trigger), więc nie podrobi numeru `ADJ-`;
   licznik DEFINER czyta wszystkie partie tylko w celu wyliczenia numeru.
 - **Funkcja serwerowa:** bez interpolacji danych żądania w SQL (B-615), dane jako parametry `jsonb`;
@@ -108,7 +111,7 @@ blokady stanu z [ADR-011](adr/ADR-011-funkcja-stanu-i-serializacja-wydan.md), gr
 [ADR-014](adr/ADR-014-kontrola-wywolujacego-w-rpc-n4.md) i reguł dostaw z ADR-019–ADR-021. Nowe:
 
 - [ADR-022](adr/ADR-022-operacje-wieloetapowe-w-funkcjach-bazy-n7.md): funkcje operacji SECURITY
-  INVOKER (polityki i strażnicy N3–N6 działają), dwa wyjątki DEFINER, liczba zmienionych wierszy,
+  INVOKER (polityki i strażnicy N3–N6 działają), dwa wyjątki DEFINER w `public`, liczba zmienionych wierszy,
   kierowca z rolą, kontrola `_type` w `safe_dispatch_move` (obszar Auth i RLS).
 - [ADR-023](adr/ADR-023-numer-partii-nadawany-w-bazie-n7.md): licznik numeru partii (smak, dzień
   `Europe/Warsaw`), trigger tylko dla zapisu z ekranu, numery `ADJ-` funkcji korekt nienadpisywane
@@ -267,7 +270,7 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
 - Wymaga nowej decyzji właściciela: jakikolwiek dostęp do bazy w chmurze i zastosowanie w niej
   migracji; publikacja albo zmiany w Lovable, wdrożenie funkcji serwerowej; zmiana innych plików
   `src/`, polityk, tabel, seeda, zależności, istniejących migracji; funkcja SECURITY DEFINER poza
-  dwiema z ADR-022 pkt 3; uprawnienia szersze niż dziś; usunięcie zapisu zapasowego; naprawy innych
+  dwiema z ADR-022 pkt 3 i licznikiem `private.nastepny_numer_partii` z ADR-023 pkt 1; uprawnienia szersze niż dziś; usunięcie zapisu zapasowego; naprawy innych
   `B-NNN` (N8–N11).
 
 ## Gotowość środowiska

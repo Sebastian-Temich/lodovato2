@@ -83,8 +83,10 @@ Data: 2026-12-06
 - Na nowej bazie każda partia z ekranu ma numer z licznikiem, także ze starszej wersji ekranu; e2e
   F-14 sprawdza nowy format. Testy, które wstawiają partie jako `authenticated` z ustalonym numerem i
   potem go szukają, zmieniają tylko tę asercję (opis w raporcie zadania).
-- `max` po numerach dnia i smaku czyta indeks unikalny `batch_number` (prefiks znany); przy setkach
-  partii dziennie koszt pomijalny.
+- Licznik szuka numerów dnia i smaku po dwóch stałych prefiksach: `batch_number like
+  'RRRRMMDD-slug-%'` i `batch_number like 'ADJ-RRRRMMDD-slug-%'` (wartości wyliczone w funkcji), a
+  numer kolejny bierze z końcówki po ostatnim `-`. Wydajność nie jest wymaganiem N7: przy setkach
+  partii dziennie koszt jest pomijalny i bez nowego indeksu.
 - Na starej bazie numer zostaje `LOD-rok-losowe` do czasu nowej bazy produkcyjnej (ryzyko przyjęte).
 - Cofnięcie: migracja cofająca usuwa trigger i obie funkcje `private` i przywraca treść funkcji korekt
   z migracji `20260423114825_…` i `20260421114658_…` w wersji po N4; nadane numery zostają.
