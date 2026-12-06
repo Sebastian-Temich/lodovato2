@@ -143,10 +143,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (17)
+## Wszystkie zadania zrobione (18)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M8-n7-operacje-wieloetapowe | M10 Operacje wieloetapowe i numeracja partii | #71 | 2026-12-06 |
 | #61 Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | M7-n6-dostawy | M9 Dostawy i potwierdzanie odbioru | #62 | 2026-12-06 |
 | #55 Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | M6-n5-logistyka-b2b | M8 Logistyka a zamówienia B2B | #56 | 2026-12-06 |
 | #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M5-n4-rpc-i-granty | M7 RPC i granty | #50 | 2026-12-05 |

@@ -21,6 +21,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M | 43min | 1 | 1 | 0 | PR #50 |
 | #55 Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | M | 47min | 1 | 1 | 0 | PR #56 |
 | #61 Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | M | 1h 26min | 1 | 2 | 0 | PR #62 |
+| #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M | 1h 4min | 1 | 2 | 0 | PR #71 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -42,3 +43,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #44 (#43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3) | 0 | 0 | 1 | 0 | 0 |
 | review PR #50 (#49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4) | 0 | 0 | 1 | 0 | 0 |
 | review PR #62 (#61 Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6) | 0 | 2 | 2 | 0 | 0 |
+| review PR #71 (#67 Partie i korekty mroźni w jednej operacji z numerem z bazy) | 1 | 4 | 0 | 0 | 0 |

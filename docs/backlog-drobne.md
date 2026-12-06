@@ -78,3 +78,8 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-06 | T-61 | `scripts/lint-prog.mjs` podpowiada obniżenie progu z 204 do 200 (plik wspólny dla wszystkich zadań, nie zmieniany w N6). | otwarta |
 | 2026-12-06 | T-61 | Ostrzeżenie `act(...)` w stderr testu `onSettled` (`renderHook` z TanStack Query); testy zielone. | otwarta |
 | 2026-12-06 | review #62 | pgTAP rls_dostawy_odbior.sql: przypadek „b2b_client nie domyka zamówienia z dostawą failed (0 wierszy)” bez osobnego odczytu „dane bez zmian” (dodać wiersz po z pg_temp.zam) | otwarta |
+| 2026-12-06 | T-67 | Stary ekran na nowej bazie nadal zapisuje partię i ruch osobno i liczy wagę korekty po staremu (B-610/B-611 znikają dopiero po wdrożeniu nowego ekranu). | otwarta |
+| 2026-12-06 | T-67 | Ostrzeżenie Vite o rozmiarze paczki (>500 kB) istniało wcześniej. | otwarta |
+| 2026-12-06 | review PR #71 | Raport iteracji 2 nie podaje numerów przebiegów CI, tylko „CI iteracji 2: wynik na PR #71”. Kryterium wymaga numerów przebiegów, więc dopisz je, gdy CI się zakończy. (`docs/07-realizacja/T-67.md:157`) | otwarta |
+| 2026-12-06 | review PR #71 | R3 mówi o „wadze partii podzielonej przez jej dotychczasową ilość”, a to można odczytać jako starą formułę. Przy kolejnej rewizji karty doprecyzuj, że chodzi o wagę sztuki z ruchu production, jak w decyzji w raporcie T-67 i w karcie F-14. (`docs/00-intake/funkcje/W-35.md:48`) | otwarta |
+| 2026-12-06 | review #71 | `private.nastepny_numer_partii` (DEFINER) ma EXECUTE dla authenticated bez sprawdzenia auth.uid(); potrzebne triggerowi INVOKER, schemat private poza API — dopisać uzasadnienie w komentarzu migracji albo raporcie | otwarta |
