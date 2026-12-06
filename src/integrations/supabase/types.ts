@@ -1769,6 +1769,10 @@ export type Database = {
         Args: { _items: Json; _order_id: string; _truck_id: string }
         Returns: undefined
       }
+      zamien_pozycje_zamowienia_b2b: {
+        Args: { _items: Json; _order_id: string }
+        Returns: undefined
+      }
       zarejestruj_partie: {
         Args: {
           _batch_type?: string

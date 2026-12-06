@@ -103,3 +103,61 @@ describe("update-b2b-order", () => {
     expect(await rezerwacje()).toEqual([{ quantity: nowa, is_active: true }]);
   });
 });
+
+// N7 (issue #70, T19; W-40/K1, K2, ADR-022 pkt 3, ADR-024 pkt 5): na nowej bazie funkcja serwerowa woła
+// public.zamien_pozycje_zamowienia_b2b tokenem administratora. Przypadki niżej rozróżniają funkcję bazy od
+// zapisu krok po kroku: przy nieistniejącym smaku zapis krok po kroku zostawiłby zamówienie bez pozycji,
+// a ilość 0 zapisałby bez błędu.
+describe("update-b2b-order: edycja przez funkcję bazy (N7, B-615)", () => {
+  const SMAK_SPOZA_BAZY = "f0000000-0000-4000-8000-0000000000ff";
+
+  async function innySmak(): Promise<string> {
+    const { data, error } = await serwis
+      .from("flavors")
+      .select("id")
+      .neq("id", pierwotne[0].flavor_id)
+      .order("slug")
+      .limit(1)
+      .single();
+    if (error || !data) throw new Error(`flavors: ${error?.code ?? "brak"}`);
+    return (data as { id: string }).id;
+  }
+
+  it("B-615, W-40/K1: sesją admina zamiana na 2 pozycje: 200, dokładnie 2 pozycje i 2 aktywne rezerwacje", async () => {
+    const drugi = await innySmak();
+    const odp = await wywolajFunkcje("update-b2b-order", sesja(admin), {
+      orderId: ZAMOWIENIE,
+      items: [
+        { flavorId: pierwotne[0].flavor_id, quantity: 2, price: pierwotne[0].price },
+        { flavorId: drugi, quantity: 1, price: 7 },
+      ],
+    });
+    expect(odp.status).toBe(200);
+    const po = (await pozycje()).map((p) => `${p.flavor_id}|${p.quantity}`).sort();
+    expect(po).toEqual([`${pierwotne[0].flavor_id}|2`, `${drugi}|1`].sort());
+    const rez = (await rezerwacje()).map((r) => `${r.quantity}|${r.is_active}`).sort();
+    expect(rez).toEqual(["1|true", "2|true"]);
+  });
+
+  it("B-615, W-40/K2: nieistniejący smak: 500, pozycje i rezerwacje jak przed edycją", async () => {
+    const rezerwacjePrzed = await rezerwacje();
+    const odp = await wywolajFunkcje("update-b2b-order", sesja(admin), {
+      orderId: ZAMOWIENIE,
+      items: [
+        { flavorId: pierwotne[0].flavor_id, quantity: 1, price: pierwotne[0].price },
+        { flavorId: SMAK_SPOZA_BAZY, quantity: 1, price: 1 },
+      ],
+    });
+    expect(odp.status).toBe(500);
+    expect(await pozycje()).toEqual(pierwotne);
+    expect(await rezerwacje()).toEqual(rezerwacjePrzed);
+  });
+
+  it("B-615, ADR-022 pkt 3: ilość 0: 500 i dane bez zmian (kontrola funkcji bazy)", async () => {
+    const rezerwacjePrzed = await rezerwacje();
+    const odp = await wywolajFunkcje("update-b2b-order", sesja(admin), edycja(0));
+    expect(odp.status).toBe(500);
+    expect(await pozycje()).toEqual(pierwotne);
+    expect(await rezerwacje()).toEqual(rezerwacjePrzed);
+  });
+});
