@@ -99,3 +99,8 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-06 | T-79 | `e2e/fikstury/dane-admin.ts` nadal liczy ±1 dobę w UTC (poza zakresem z ADR-026 pkt 2). | otwarta |
 | 2026-12-06 | T-79 | Komentarze w `dzis-utc.test.ts` wskazują stare numery linii hooków w nazwach `describe` (bez zmian, by nie zmieniać nazw istniejących testów). | otwarta |
 | 2026-12-06 | review PR #80 | Kryterium 4 wymaga w raporcie git diff seeda i wyniku grep dla e2e/. Raport opisuje je tylko słownie („17 linii zmienionych”, „brak dzisUtc”). Wklej faktyczne wyjście git diff --stat/-U0 supabase/seed.sql i polecenia grep. (`docs/07-realizacja/T-79.md:33`) | otwarta |
+| 2026-12-06 | review PR #82 | Akapit o kontrakcie Z7 rozdziela tabelę walidacji w `docs/00-intake/funkcje/W-46.md:135`; wiersz „wybór smaków” wypada poza tabelę. Przenieść akapit pod tabelę. | otwarta |
+| 2026-12-06 | intake N9 | Baza nie sprawdza braków liczonych na urządzeniu kierownika (poza zakresem N9). | otwarta |
+| 2026-12-06 | intake N9 | Ponowne wysłanie tej samej inwentaryzacji pokazuje „Brak braków”, choć zapotrzebowanie z pierwszego wysłania istnieje (poza zakresem N9). | otwarta |
+| 2026-12-06 | intake N9 | Wydawanie produktów suchych w kompletacji logistyki (poza zakresem N9). | otwarta |
+| 2026-12-06 | intake N9 | Punkt bez lodów (wszystko sprzedane) nie zapisze inwentaryzacji; ewentualne osobne zlecenie (decyzja właściciela, pytanie 6). | otwarta |
