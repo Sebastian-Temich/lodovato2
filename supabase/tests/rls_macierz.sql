@@ -37,6 +37,15 @@
 -- migracji N5 nowe sondy dają te same komórki co stare (raport T-55), więc komórki pozostałych
 -- tożsamości są takie jak na origin/main; anon „nie” wszędzie.
 --
+-- N6 (issue #61, ADR-020 pkt 2 i 7, W-30, W-33/K3): sondy UPDATE pos_requests i b2b_orders zapisują ten
+-- sam stan (`set status = status`) wiersza z fikstury N6 powiązanego z dostawą delivered do lokalizacji
+-- tożsamości (zapotrzebowanie …37 Rynku, zamówienie …38 klienta …08 w trasie; kierowca punktów …06).
+-- `dostep` dochodzi w komórce UPDATE pos_requests × pos_leader (polityka „POS leaders close delivered
+-- requests (N6)”); UPDATE b2b_orders × b2b_client zostaje „tak” (polityka „B2B clients close delivered
+-- orders (N6)”; przed N6 „tak” dawały złożone zamówienia, z nową sondą na bazie bez N6 jest „nie”). Na
+-- bazie bez migracji N6 nowe sondy dają pozostałym tożsamościom te same komórki co stare (raport T-61);
+-- anon „nie” wszędzie.
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -120,6 +129,20 @@ insert into public.transfer_orders (id, recipient_type, recipient_name, created_
   ('7e570000-0000-4000-8000-000000000033', 'pos', 'Fiksura RLS', 'a0000000-0000-4000-8000-000000000004');
 insert into public.user_roles (id, user_id, role) values
   ('7e570000-0000-4000-8000-000000000034', '7e570000-0000-4000-8000-000000000030', 'driver');
+
+-- N6 (ADR-020 pkt 7): wiersze powiązane z dostawą do sond UPDATE pos_requests i b2b_orders.
+-- Zapotrzebowanie Rynku (kierownik …07) i zamówienie klienta …08 w trasie, każde w zleceniu z order_id i
+-- z punktem trasy delivered kierowcy …06 do lokalizacji odbiorcy (Rynek, Kawiarnia).
+insert into public.pos_requests (id, location_id, created_by, status) values
+  ('7e570000-0000-4000-8000-000000000037', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000007', 'in_route');
+insert into public.b2b_orders (id, client_id, status) values
+  ('7e570000-0000-4000-8000-000000000038', 'a0000000-0000-4000-8000-000000000008', 'in_route');
+insert into public.transfer_orders (id, recipient_type, recipient_id, recipient_name, created_by, order_id) values
+  ('7e570000-0000-4000-8000-000000000039', 'pos', 'b0000000-0000-4000-8000-000000000002', 'Fiksura RLS', 'a0000000-0000-4000-8000-000000000005', '7e570000-0000-4000-8000-000000000037'),
+  ('7e570000-0000-4000-8000-000000000040', 'b2b', 'b0000000-0000-4000-8000-000000000004', 'Fiksura RLS', 'a0000000-0000-4000-8000-000000000005', '7e570000-0000-4000-8000-000000000038');
+insert into public.delivery_points (id, driver_id, location_id, transfer_order_id, name, address, status, delivered_at) values
+  ('7e570000-0000-4000-8000-000000000041', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000039', 'Fiksura RLS', 'ul. Testowa 2, 00-001 Testowo', 'delivered', now()),
+  ('7e570000-0000-4000-8000-000000000042', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '7e570000-0000-4000-8000-000000000040', 'Fiksura RLS', 'ul. Testowa 4, 00-001 Testowo', 'delivered', now());
 
 -- ---------------------------------------------------------------------------------------------
 -- Pomocnicze: próba operacji jako tożsamość (rola Postgres + request.jwt.claims, jak PostgREST).
@@ -214,7 +237,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_orders', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$,
     '{admin,ceo,b2b_client}'),
-  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set notes = notes$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
+  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set status = status where id = '7e570000-0000-4000-8000-000000000038'$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
   ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
@@ -336,7 +359,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- pos_requests
   ('pos_requests', 'SELECT', $q$select 1 from public.pos_requests$q$, '{admin,ceo,logistics,pos_leader}'),
   ('pos_requests', 'INSERT', $q$insert into public.pos_requests (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
-  ('pos_requests', 'UPDATE', $q$update public.pos_requests set notes = notes$q$, '{admin,ceo,logistics}'),
+  ('pos_requests', 'UPDATE', $q$update public.pos_requests set status = status where id = '7e570000-0000-4000-8000-000000000037'$q$, '{admin,ceo,logistics,pos_leader}'),
   ('pos_requests', 'DELETE', $q$delete from public.pos_requests where id = '7e570000-0000-4000-8000-000000000026'$q$, '{}'),
   -- pos_shortage_reports
   ('pos_shortage_reports', 'SELECT', $q$select 1 from public.pos_shortage_reports$q$, '{admin,ceo,pos_leader}'),

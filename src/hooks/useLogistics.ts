@@ -373,15 +373,13 @@ export function useConfirmLogisticsDelivery() {
       const nowIso = new Date().toISOString();
       const isDelivered = status === 'delivered' || status === 'partial';
 
-      // Update delivery point — when driver confirms with signature, also mark recipient_confirmed
+      // Update delivery point. Odbiór potwierdza odbiorca, nie kierowca (N6, W-29).
       const { error: upErr } = await supabase
         .from('delivery_points')
         .update({
           status,
           delivered_at: status !== 'failed' ? nowIso : null,
           signature_data: signatureData,
-          recipient_confirmed: isDelivered ? true : false,
-          recipient_confirmed_at: isDelivered ? nowIso : null,
         })
         .eq('id', pointId);
       if (upErr) throw upErr;
@@ -406,38 +404,43 @@ export function useConfirmLogisticsDelivery() {
         }
       }
 
-      // Auto-finalize linked B2B order / POS request status
+      // Auto-finalize linked B2B order / POS request status (N6, W-32: każdy błąd przerywa)
       if (isDelivered) {
-        const { data: dp } = await supabase
+        const { data: dp, error: dpErr } = await supabase
           .from('delivery_points')
           .select('transfer_order_id')
           .eq('id', pointId)
           .single();
+        if (dpErr) throw dpErr;
 
         if (dp?.transfer_order_id) {
-          const { data: to } = await (supabase as any)
+          const { data: to, error: toErr } = await supabase
             .from('transfer_orders')
             .select('recipient_type, recipient_id, order_id')
             .eq('id', dp.transfer_order_id)
             .single();
+          if (toErr) throw toErr;
 
           if (to?.order_id) {
             if (to.recipient_type === 'b2b') {
-              await supabase
+              const { error: orderErr } = await supabase
                 .from('b2b_orders')
                 .update({ status: 'delivered', updated_at: nowIso })
                 .eq('id', to.order_id);
+              if (orderErr) throw orderErr;
             } else if (to.recipient_type === 'pos') {
-              await supabase
+              const { error: requestErr } = await supabase
                 .from('pos_requests')
                 .update({ status: 'delivered' })
                 .eq('id', to.order_id);
+              if (requestErr) throw requestErr;
             }
           }
         }
       }
     },
-    onSuccess: () => {
+    // N6, W-32: odświeżenie także po błędzie (część kroków mogła się zapisać).
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });

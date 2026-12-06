@@ -30,8 +30,17 @@
 -- search_path; asercje wzorca straz_% mają wiersz straz_zamowien_b2b z komentarzem „N5”, wartości
 -- wierszy N3 bez zmian. Nowe asercje: funkcje SECURITY DEFINER w private bez EXECUTE dla PUBLIC i anon,
 -- obie funkcje N5 z EXECUTE dla authenticated. Funkcje i granty public bez zmian.
+--
+-- N6 (issue #61, ADR-021 pkt 4): lista polityk dostaje 2 nowe wiersze „(N6)” (UPDATE pos_requests i
+-- b2b_orders, rola {authenticated}); suma „reszty” polityk liczona bez N2–N6 ma tę samą wartość na
+-- origin/main i po migracji N6 (b78c8ae2b186f6f1f3b2c37dcf9abff8); 2 polityki N6 mają osobną sumę md5.
+-- Schemat private dostaje zamowienia_odbiorcy(text) (SECURITY DEFINER), straz_potwierdzenia_odbioru() i
+-- straz_zapotrzebowan_punktu() (SECURITY INVOKER), wszystkie z pustym search_path; dwa nowe triggery
+-- straz_% (delivery_points, pos_requests). Wiersz funkcji straz_zamowien_b2b przechodzi do sum N6
+-- (create or replace w N6 z jednym przejściem klienta; trigger N5 bez zmian). CHECK stanów punktu trasy
+-- sprawdza rls_dostawy_odbior.sql. Funkcje i granty public bez zmian.
 begin;
-select plan(26);
+select plan(29);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -72,6 +81,8 @@ select set_eq(
     ('b2b_orders', 'Admins delete orders', 'DELETE', '{authenticated}'),
     ('b2b_orders', 'Admins manage all orders', 'UPDATE', '{authenticated}'),
     ('b2b_orders', 'Admins view all orders', 'SELECT', '{authenticated}'),
+    -- N6, ADR-020 pkt 2: klient domyka zamówienie powiązane z dostawą.
+    ('b2b_orders', 'B2B clients close delivered orders (N6)', 'UPDATE', '{authenticated}'),
     ('b2b_orders', 'Clients create orders', 'INSERT', '{authenticated}'),
     ('b2b_orders', 'Clients update submitted orders', 'UPDATE', '{authenticated}'),
     ('b2b_orders', 'Clients view own orders', 'SELECT', '{authenticated}'),
@@ -159,6 +170,8 @@ select set_eq(
     ('pos_requests', 'Admin/CEO/Logistics can view all requests', 'SELECT', '{authenticated}'),
     ('pos_requests', 'POS leader can create own requests', 'INSERT', '{authenticated}'),
     ('pos_requests', 'POS leader can view own location requests', 'SELECT', '{authenticated}'),
+    -- N6, ADR-020 pkt 2: lider punktu domyka zapotrzebowanie powiązane z dostawą.
+    ('pos_requests', 'POS leaders close delivered requests (N6)', 'UPDATE', '{authenticated}'),
     ('pos_shortage_reports', 'Admins view all shortage reports', 'SELECT', '{authenticated}'),
     ('pos_shortage_reports', 'POS leader manages shortage reports', 'ALL', '{authenticated}'),
     ('pos_shortage_results', 'Admin/Logistics can view all shortage results', 'SELECT', '{authenticated}'),
@@ -184,7 +197,7 @@ select set_eq(
     ('transfer_orders', 'Warehouse/Admin can update transfers', 'UPDATE', '{authenticated}'),
     ('user_roles', 'Admins can manage all roles', 'ALL', '{authenticated}'),
     ('user_roles', 'Users can view own role', 'SELECT', '{authenticated}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk'
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -263,11 +276,18 @@ insert into polityki_n5 values
   ('transfer_order_items', 'Logistics create transfer items (N5)'),
   ('transfer_orders', 'Logistics create transfers (N5)');
 
--- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2, N3,
--- N4 i N5. Wartość taka sama na origin/main (przed migracją N5) i po niej: pozostałe polityki bez zmian.
+-- N6, ADR-020 pkt 2 (ADR-021 pkt 4): 2 nowe polityki; żadna nie jest wspólna z N2–N5.
+create temp table polityki_n6 (tablename text, policyname text);
+insert into polityki_n6 values
+  ('b2b_orders', 'B2B clients close delivered orders (N6)'),
+  ('pos_requests', 'POS leaders close delivered requests (N6)');
+
+-- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2–N6.
+-- Wartość taka sama na origin/main (przed migracją N6) i po niej: pozostałe polityki bez zmian.
 -- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; do N3 suma bez N2 i N3:
--- d89f76d49fcfa3cbb9b0faf739242c7e; N4 wyłącza też swoje 29 nazw; N5 dodaje tylko nowe nazwy, więc
--- wartość bez N2–N5 jest równa wartości bez N2–N4 sprzed N5.)
+-- d89f76d49fcfa3cbb9b0faf739242c7e; N4 wyłącza też swoje 29 nazw; N5 i N6 dodają tylko nowe nazwy, więc
+-- wartość bez N2–N6 jest równa wartości bez N2–N4 sprzed N5. Po N6 suma bez N2–N5, czyli z politykami
+-- N6, to 6dcbbd80d21c375a8790056800ed9d12.)
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
@@ -275,9 +295,23 @@ select is(
      and not exists (select 1 from polityki_n2 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n3 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n4 n where n.tablename = p.tablename and n.policyname = p.policyname)
-     and not exists (select 1 from polityki_n5 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+     and not exists (select 1 from polityki_n5 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)),
   'b78c8ae2b186f6f1f3b2c37dcf9abff8',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2, N3, N4 i N5 bez zmian (md5)'
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 bez zmian (md5)'
+);
+
+-- N6, ADR-020 pkt 2: 2 polityki z rolą {authenticated} i osobna suma md5 z tabeli, nazwy, operacji, ról,
+-- USING i WITH CHECK (kolejność: tabela, nazwa).
+select is(
+  (select array[count(*)::text,
+     count(*) filter (where p.roles = '{authenticated}')::text,
+     md5(string_agg(format('%s|%s|%s|%s|%s|%s', p.tablename, p.policyname, p.cmd, p.roles::text,
+       coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
+   from pg_policies p join polityki_n6 n on n.tablename = p.tablename and n.policyname = p.policyname
+   where p.schemaname = 'public'),
+  array['2', '2', '745adfc3bad53911451b3a1ee02995db'],
+  'N6, ADR-020: 2 polityki N6 z rolą {authenticated} (md5 operacji, ról, USING i WITH CHECK)'
 );
 
 -- N5, ADR-016/ADR-017: 11 polityk z rolą {authenticated} i osobna suma md5 z tabeli, nazwy, operacji,
@@ -438,8 +472,12 @@ select set_eq(
            ('straz_rezerwacji_klienta', '', false, '{"search_path=\"\""}'),
            -- N5, ADR-016 pkt 2 i ADR-017 pkt 1.
            ('straz_zamowien_b2b', '', false, '{"search_path=\"\""}'),
-           ('zamowienia_kierowcy', '', true, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3 i dwie funkcje N5 (search_path pusty)'
+           ('zamowienia_kierowcy', '', true, '{"search_path=\"\""}'),
+           -- N6, ADR-019 pkt 2 i ADR-020 pkt 1, 3.
+           ('straz_potwierdzenia_odbioru', '', false, '{"search_path=\"\""}'),
+           ('straz_zapotrzebowan_punktu', '', false, '{"search_path=\"\""}'),
+           ('zamowienia_odbiorcy', '_rodzaj text', true, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5 i trzy funkcje N6 (search_path pusty)'
 );
 select is(
   (select array[
@@ -465,9 +503,14 @@ select set_eq(
   $$values
     ('straz_odbiorcy_dostawy', '89e3b4a700b0b7ac31ff7b17acb8cfc6'),
     ('straz_rezerwacji_klienta', '027a74be83e6e3c97d912db7afbe97ec'),
-    -- N5, ADR-017: strażnik przejść stanu i kolumn zamówień B2B.
-    ('straz_zamowien_b2b', '493d7407dd6784dae62d766bec88b276')$$,
-  'pg_proc: definicje funkcji strażników N3 i N5 (ADR-010, ADR-017, md5)'
+    -- N5, ADR-017, zmieniony w N6 (ADR-020 pkt 4): przejście klienta in_route → delivered powiązanego
+    -- zamówienia. Wartość po N5 (migracja 20261205232732): 493d7407dd6784dae62d766bec88b276.
+    ('straz_zamowien_b2b', 'e310f1c74efdf3d2bb26e95e2abc485b'),
+    -- N6, ADR-019 pkt 2: potwierdzenie odbioru (kierowca pomijany, bez cofania).
+    ('straz_potwierdzenia_odbioru', '6f0bbd20efcb3395743b0d9a8043e567'),
+    -- N6, ADR-020 pkt 3: zapotrzebowania punktu (tylko stan, in_route → delivered powiązanego).
+    ('straz_zapotrzebowan_punktu', 'dbd1d0ae85e9fe58fb6ac157050876b9')$$,
+  'pg_proc: definicje funkcji strażników N3, N5 i N6 (ADR-010, ADR-017, ADR-019, ADR-020, md5)'
 );
 select set_eq(
   $$select c.relname::text, t.tgname::text, md5(pg_get_triggerdef(t.oid))
@@ -477,8 +520,36 @@ select set_eq(
     ('b2b_reservations', 'straz_rezerwacji_klienta', '47dc73352853f2513d8ac9e4d4475033'),
     ('delivery_points', 'straz_odbiorcy_dostawy', '44f58c85b7f4f748323f7c92a2303265'),
     -- N5, ADR-017: BEFORE UPDATE na b2b_orders.
-    ('b2b_orders', 'straz_zamowien_b2b', '1df062a771427c7bf716a334e1ed0c28')$$,
-  'pg_trigger: triggery strażników N3 i N5 na tabelach public (ADR-010, ADR-017, md5)'
+    ('b2b_orders', 'straz_zamowien_b2b', '1df062a771427c7bf716a334e1ed0c28'),
+    -- N6, ADR-019 pkt 2: BEFORE UPDATE na delivery_points (obok strażnika N3).
+    ('delivery_points', 'straz_potwierdzenia_odbioru', '292022af550fbcadb7a9932df40b4153'),
+    -- N6, ADR-020 pkt 3: BEFORE UPDATE na pos_requests.
+    ('pos_requests', 'straz_zapotrzebowan_punktu', '86d9eb078dde7050d4b78123128994b4')$$,
+  'pg_trigger: triggery strażników N3, N5 i N6 na tabelach public (ADR-010, ADR-017, ADR-019, ADR-020, md5)'
+);
+
+-- N6, ADR-020 pkt 1: treść private.zamowienia_odbiorcy(text) (md5 pg_get_functiondef).
+select is(
+  md5(pg_get_functiondef('private.zamowienia_odbiorcy(text)'::regprocedure)),
+  '59ce63e0744b4aee8f3717f2b39db196',
+  'N6, ADR-020: definicja private.zamowienia_odbiorcy(text) (md5)'
+);
+
+-- N6, ADR-019/ADR-020: trzy funkcje N6 wykonywalne tylko przez authenticated (bez PUBLIC i anon).
+select is(
+  (select array[
+     has_function_privilege('anon', 'private.zamowienia_odbiorcy(text)', 'EXECUTE'),
+     has_function_privilege('anon', 'private.straz_potwierdzenia_odbioru()', 'EXECUTE'),
+     has_function_privilege('anon', 'private.straz_zapotrzebowan_punktu()', 'EXECUTE'),
+     exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+             where p.pronamespace = 'private'::regnamespace
+               and p.proname in ('zamowienia_odbiorcy', 'straz_potwierdzenia_odbioru', 'straz_zapotrzebowan_punktu')
+               and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.zamowienia_odbiorcy(text)', 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.straz_potwierdzenia_odbioru()', 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.straz_zapotrzebowan_punktu()', 'EXECUTE')]),
+  array[false, false, false, false, true, true, true],
+  'N6, ADR-019/ADR-020: funkcje N6 z EXECUTE tylko dla authenticated (bez PUBLIC i anon)'
 );
 
 -- N5, ADR-016 pkt 2: treść private.zamowienia_kierowcy() (md5 pg_get_functiondef).

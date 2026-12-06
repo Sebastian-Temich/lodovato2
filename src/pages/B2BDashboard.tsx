@@ -32,8 +32,11 @@ function useB2BLocation() {
       const { data } = await supabase
         .from('pos_locations')
         .select('id, name')
-        .eq('type', 'b2b')
+        // N6, W-31: punkt klienta typu b2b albo b2b_virtual; przy kilku punktach najstarszy.
+        .in('type', ['b2b', 'b2b_virtual'])
         .eq('leader_id', user.id)
+        .order('created_at')
+        .limit(1)
         .maybeSingle();
       return data;
     },
