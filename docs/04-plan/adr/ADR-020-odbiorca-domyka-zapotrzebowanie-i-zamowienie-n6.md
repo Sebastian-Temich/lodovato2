@@ -111,7 +111,10 @@ Data: 2026-12-06
 - **E. Warunek stanu `in_route` w USING polityk.** Odrzucona: inne przejście na wierszu powiązanym
   dawałoby cichą odmowę zamiast błędu (karta W-30, „Odpowiedzi i błędy”).
 - **F. Domykanie także przy dopasowaniu zgadywanym (bez `order_id`).** Odrzucona (W-30 Z2): odbiorca
-  mógłby domknąć niepowiązane zamówienie.
+  mógłby domknąć niepowiązane zamówienie. Funkcja zbioru sprawdza powiązanie z jakąkolwiek dostarczoną
+  dostawą lokalizacji, nie z dostawą właśnie potwierdzaną, więc ekran nie może zgadywać wiersza: ścieżka
+  zapasowa `useConfirmReceipt` jest usunięta (ADR-021 pkt 2), a hook przy braku `order_id` nie zmienia
+  zapotrzebowania ani zamówienia.
 
 ## Konsekwencje
 

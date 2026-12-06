@@ -46,8 +46,17 @@ Data: 2026-12-06
      (`delivered`, `partial`, `failed`) i ruchy bez zmian (W-28, W-29, W-32).
    - `src/hooks/useIncomingDeliveries.ts`: `useIncomingDeliveries` z filtrem `status in
      ('delivered','partial')` (W-29 R2); `useConfirmReceipt` ze sprawdzaniem `error` każdego zapisu i
-     odczytu powiązania (W-32), kolejność zapisów i ścieżka zapasowa bez `order_id` bez zmian (jej
-     zapis daje 0 wierszy bez błędu, W-30 Z2).
+     odczytu powiązania (W-32), kolejność zapisów bez zmian. **Ścieżka zapasowa bez `order_id` jest
+     usunięta** (W-30 Z2): gdy zlecenie dostawy nie ma `order_id`, hook zapisuje tylko potwierdzenie
+     odbioru i nie zmienia żadnego zapotrzebowania ani zamówienia. Zgadywanie „najnowsze `in_route`
+     punktu albo klienta” mogłoby trafić w zapotrzebowanie lub zamówienie powiązane z inną dostawą
+     `delivered`/`partial`, które `zamowienia_odbiorcy` (ADR-020) dopuszcza, i domknąć je bez związku z
+     potwierdzaną dostawą. Na starej bazie zmiana niczego nie psuje (zapis zapasowy i tak dawał 0
+     wierszy). Dowód: test regresji z dwiema dostawami do tej samej lokalizacji: potwierdzana bez
+     `order_id` i druga z `order_id` powiązanym z nadal otwartym (`in_route`) zapotrzebowaniem, osobno
+     zamówieniem B2B; po „Potwierdź odbiór” pierwszej dostawy otwarte zapotrzebowanie i zamówienie
+     zostają `in_route` (test jednostkowy hooka z atrapą klienta Supabase: brak wywołań UPDATE
+     `pos_requests`/`b2b_orders`; oraz e2e albo test integracyjny na lokalnej bazie z sesją odbiorcy).
    - `src/pages/B2BDashboard.tsx` (`useB2BLocation`): typ `in ('b2b','b2b_virtual')`, wynik
      deterministyczny przy kilku punktach (`order('created_at')`, `limit(1)`), bez zmian wyglądu i
      tekstów (W-31).
@@ -97,6 +106,9 @@ Data: 2026-12-06
   nie domyka zapotrzebowań, a podział tych samych plików testów daje konflikty.
 - **C. Naprawa wyłącznie w bazie (bez zmian ekranu).** Odrzucona przez właściciela (pytanie 2): B-504
   nie ma naprawy w bazie, a B-614 wymaga zmiany hooków.
+- **E. Zostawienie ścieżki zapasowej bez `order_id` w `useConfirmReceipt`.** Odrzucona (review PR
+  #59): po N6 polityka odbiorcy dopuszcza zapis wiersza powiązanego z dowolną dostarczoną dostawą
+  lokalizacji, więc zgadywany wiersz mógłby zostać domknięty przy potwierdzeniu innej dostawy (W-30 Z2).
 - **D. Sprawdzanie liczby zmienionych wierszy w hookach.** Odrzucona (pytanie 4): na starej bazie
   fałszywe błędy po publikacji.
 

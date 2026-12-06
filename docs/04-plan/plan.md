@@ -27,7 +27,8 @@ Bez zmian architektury aplikacji: SPA React + Vite rozmawia z Supabase (Auth, Po
 functions). N6 zmienia warstwę bazy jedną nową migracją (CHECK stanów punktu trasy, 2 polityki `to
 authenticated`, 3 nowe funkcje w `private`, 2 nowe triggery BEFORE UPDATE, rozszerzenie strażnika N5)
 oraz cztery pliki ekranu: dwa hooki dostawy (bez potwierdzania odbioru za odbiorcę, sprawdzanie
-błędów), hook listy i potwierdzenia odbioru (stan `partial`, sprawdzanie błędów) i zapytanie o punkt
+błędów), hook listy i potwierdzenia odbioru (stan `partial`, sprawdzanie błędów, bez zgadywania zamówienia przy
+braku `order_id`) i zapytanie o punkt
 klienta hurtowego. Edge functions, seed, zależności, typy Supabase i istniejące migracje się nie
 zmieniają; ekran nie woła nowych obiektów bazy (ADR-021).
 
@@ -79,7 +80,9 @@ jej nie dotyczą); `submit_b2b_order`, `check_negative_stock` i triggery rezerwa
 
 - **Zasada najmniejszych uprawnień:** odbiorca dostaje jedno przejście stanu (`in_route → delivered`)
   tylko dla zapotrzebowania albo zamówienia powiązanego wprost z dostarczoną dostawą do swojego punktu;
-  bez innych kolumn, bez dopasowania zgadywanego (W-30 Z2). Warunki według aktualnej roli (`has_role`
+  bez innych kolumn, bez dopasowania zgadywanego (W-30 Z2). Ponieważ baza sprawdza powiązanie z
+  dowolną dostarczoną dostawą lokalizacji, ekran nie zgaduje wiersza: `useConfirmReceipt` traci ścieżkę
+  zapasową bez `order_id` i przy jego braku zapisuje tylko potwierdzenie odbioru (ADR-021 pkt 2). Warunki według aktualnej roli (`has_role`
   w chwili zapytania), w postaci `(select …)` (initplan).
 - **Uprawnienia ról po zmianie:**
   - `pos_leader`: potwierdza odbiór dostawy do swojego punktu (`false → true`, bez cofania); domyka
@@ -168,7 +171,8 @@ migracji i zmian ekranu, a W-28–W-33 zmieniają te same pliki testów (`rls_ma
 też ostatnim zadaniem, więc zawiera dokumentację wydania N6 (`docs/wydanie/techniczna/wydanie-N6.md`,
 `docs/wydanie/produktowa/N6.md`). Raport zadania nazwany numerem issue (`docs/07-realizacja/T-NR.md`).
 Kryteria (w zadaniu zgrupowane do 6 punktów, każdy z identyfikatorami): W-28/K1–K4, W-29/K1–K6,
-W-30/K1–K5 (z wyjątkiem z ADR-020 pkt 5), W-31/K1–K3, W-32/K1–K3, W-33/K1–K8, `supabase db reset` od
+W-30/K1–K5 (z wyjątkiem z ADR-020 pkt 5) i test regresji W-30 Z2 (potwierdzenie dostawy bez
+`order_id` nie zmienia otwartego zapotrzebowania ani zamówienia innej dostawy, ADR-021 pkt 2), W-31/K1–K3, W-32/K1–K3, W-33/K1–K8, `supabase db reset` od
 zera i zgodność wstecz (macierz ADR-021 pkt 3). Wszystkie kryteria są sprawdzalne testem, komendą w CI
 albo review diffu („Kryteria do potwierdzenia”: brak).
 
@@ -195,6 +199,7 @@ wszystkie pozycje „nie dotyczy”). Poza decyzjami nie ma zadań właściciela
 | Stary ekran na nowej bazie dostaje błąd przy dostawie | Kierowca nie zapisze dostawy po migracji | Potwierdzenie kierowcy pomijane bez błędu (ADR-019 pkt 2.3, opcja B odrzucona); W-29/K5 pgTAP dla `driver` i `logistics` | worker `T15`, reviewer |
 | Strażnicy zbyt szerocy | Zarząd, logistyka, magazyn, `update-b2b-order`, anulowanie klienta albo dostawa kierowcy przestają działać | `current_user`, wyjątki zarządu i logistyki (ADR-019, ADR-020); W-30/K5; `rls_logistyka_b2b.sql`, `rpc_b2b.sql`, `edge-update-b2b-order.test.ts`; e2e F-16, F-17, F-18, F-26, panel admina | worker `T15`, reviewer |
 | Polityki odbiorców zbyt szerokie | Odbiorca zmienia cudze albo niepowiązane zamówienie lub inne przejście | Funkcja zbioru z `order_id`, stanem dostawy i lokalizacją; testy negatywne W-30/K3, K4 (z wyjątkiem `submitted`), konto z odebraną rolą; macierz bez zmian poza dwiema komórkami | worker `T15`, reviewer |
+| Ścieżka zapasowa `useConfirmReceipt` zgaduje zamówienie przy dostawie bez `order_id` | Potwierdzenie starej dostawy domyka zapotrzebowanie albo zamówienie innej, dostarczonej dostawy (polityka N6 dopuszcza zapis) | Ścieżka zapasowa usunięta (ADR-021 pkt 2, opcja E); test regresji z dwiema dostawami (O-5) | worker `T15`, reviewer |
 | Zmiana strażnika N5 (`create or replace`) psuje przejścia N5 | Logistyka, kierowca albo klient tracą przejścia z N5 | ADR-020 pkt 4: tylko dodatkowy warunek; `rls_logistyka_b2b.sql` bez zmian i zielony; treść N5 wskazana w komentarzu do cofnięcia | worker `T15`, reviewer |
 | Sprawdzanie błędów w hookach zmienia przebieg ekranu | Błąd po pierwszym zapisie zostawia dostawę częściowo zapisaną (jak dziś), ale teraz z komunikatem | Przyjęte (pytanie 4, B-614 częściowo); kolejność zapisów bez zmian; odświeżenie list także po błędzie; dokumentacja wydania | właściciel |
 | Sondy `rls_macierz.sql` zmienione tak, że ukrywają zmianę innych ról | Regresja bez czerwonego testu | ADR-020 pkt 7: nowe sondy na bazie bez N6 dają te same komórki pozostałych tożsamości co stare | worker `T15`, reviewer |
@@ -227,7 +232,7 @@ i dokumentacji wydania.
 | O-2 | Dostawa kierowcy czeka na potwierdzenie punktu | Job `e2e`: „F-23/K1 B-502” (kierowca w „Moja Trasa”, potem `/pos` kafelek „DOSTAWY”), zastąpiony test „F-23/K1”; nowy test logistyka „Auto” pełna i częściowa (e2e albo pgTAP z B-502) | Kafelek „1 do potwierdzenia”, dostawa na liście, `recipient_confirmed=false`; dostawy z „Auto” (pełna i częściowa) na liście odbiorcy | W-29/K1–K3, K6 | M9 |
 | O-3 | Stara wersja ekranu kierowcy na nowej bazie | Job `baza`: `driver` i `logistics` jako kierowca punktu zapisują `delivered`/`partial` z `recipient_confirmed=true` i datą; `admin`, `ceo` zapisują potwierdzenie | Bez błędu; stan i `delivered_at` zapisane, potwierdzenie i jego data bez zmian, punkt na liście odbiorcy; zarząd jak dziś | W-29/K5 | M9 |
 | O-4 | Odbiorca tylko potwierdza, nie cofa | Job `baza`: `pos_leader`, `b2b_client` (punkt `b2b_virtual`) `false → true`; `true → false` przez odbiorców, konto z odebraną rolą i `warehouse`; `true → true`; `admin`, `ceo` cofają | Potwierdzenie zapisane; cofnięcie `42501` i wiersz bez zmian; powtórne potwierdzenie bez błędu z pierwszą datą; zarząd jak dziś | W-29/K4 | M9 |
-| O-5 | Potwierdzenie domyka zapotrzebowanie i zamówienie | Job `e2e`: „F-23/K2 B-503” (kierownik na ekranie), „F-23/K2 B-505” (klient przez zakładkę „Dostawy”, bez obejścia hooka); job `baza`: pozytywne `pos_leader` i `b2b_client` dla dostawy `delivered` i `partial`, ten sam stan | Zapotrzebowanie i zamówienie `delivered`; zapis tego samego stanu bez błędu; e2e bez `test.fail` | W-30/K1, K2 | M9 |
+| O-5 | Potwierdzenie domyka zapotrzebowanie i zamówienie, ale tylko powiązane z potwierdzaną dostawą | Job `e2e`: „F-23/K2 B-503” (kierownik na ekranie), „F-23/K2 B-505” (klient przez zakładkę „Dostawy”, bez obejścia hooka); job `baza`: pozytywne `pos_leader` i `b2b_client` dla dostawy `delivered` i `partial`, ten sam stan; test regresji (W-30 Z2, B-503/B-505 w nazwie): dwie dostawy do tej samej lokalizacji, potwierdzana bez `order_id` i druga z `order_id` powiązanym z otwartym (`in_route`) zapotrzebowaniem, osobno zamówieniem B2B; job `test`: hook bez `order_id` nie wywołuje UPDATE `pos_requests`/`b2b_orders`; job `e2e` albo `integracja`: ten sam przebieg sesją odbiorcy na lokalnej bazie | Zapotrzebowanie i zamówienie powiązane z potwierdzaną dostawą `delivered`; zapis tego samego stanu bez błędu; po potwierdzeniu dostawy bez `order_id` otwarte zapotrzebowanie i zamówienie zostają `in_route`; e2e bez `test.fail` | W-30/K1, K2, W-30 Z2 | M9 |
 | O-6 | Odbiorca nie zmienia niczego innego | Job `baza`: wiersz powiązany: inne przejście, zmiana `notes` (`42501`, wiersz bez zmian); wiersz niewidoczny: niepowiązany, dostawa `pending`/`failed`, cudzy punkt, cudzy klient, konto z odebraną rolą (0 wierszy, dane bez zmian); wyjątek: złożone zamówienie klienta (`submitted`) zapis `delivered` i `notes` (`42501` strażnika, wiersz bez zmian, ADR-020 pkt 5); `admin`, `ceo`, `logistics`, `driver`, `warehouse`, `service_role` jak po N5; `rls_logistyka_b2b.sql`, `rpc_b2b.sql`; job `e2e`: F-16, F-17, F-18, F-26 | Wyniki zgodne z tabelą odpowiedzi ADR-020 pkt 5; testy N5 zielone bez zmian | W-30/K3–K5 | M9 |
 | O-7 | Klient hurtowy widzi swoje dostawy; błędy zapisu widoczne | Job `e2e`: „F-23/K2 B-504”; test klienta bez punktu („Brak przypisanej lokalizacji B2B”); job `test`: testy jednostkowe hooków z B-614 (błąd zapisu stanu zamówienia przy dostawie kierowcy, logistyka i odbiorze; 0 wierszy bez błędu); review `git diff origin/main -- src/` | Klient widzi „Dostawa od: …” i potwierdza („Odbiór potwierdzony!”); bez punktu komunikat jak dziś; mutacja z błędem kończy się błędem (komunikat ekranu), 0 wierszy to sukces; diff tylko w czterech plikach, bez nowych obiektów bazy | W-31/K1–K3, W-32/K1–K3 | M9 |
 | O-8 | Luki N6 pilnowane przez CI, reszta bez zmian | `grep` oznaczeń w `e2e/` i `supabase/tests/`; `rls_macierz.sql`; `katalog.sql`; pełny przebieg CI na PR `T15`; log advisors i `db lint`; `git diff origin/main -- src/ supabase/migrations/ src/integrations/supabase/types.ts`; karty F-17, F-18, F-23 | Brak `test.fail()` z B-405, B-502–B-505; oznaczenia B-114, B-401, B-501, B-602 bez zmian; macierz zmieniona tylko w komórkach UPDATE `pos_requests`×`pos_leader` i `b2b_orders`×`b2b_client`, `anon` „nie” wszędzie; katalog: reszta jak na `origin/main`; joby `lint`, `typecheck`, `test`, `baza`, `integracja`, `e2e`, `gitleaks` zielone, `lint:prog` w progu; advisors bez nowych wpisów poza przewidzianymi; istniejące migracje i typy bez zmian; karty z „Było → ma być” | W-33/K1–K8 | M9 |
@@ -242,7 +247,8 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
   - `src/hooks/useDeliveries.ts`, `src/hooks/useLogistics.ts`, `src/hooks/useIncomingDeliveries.ts`,
     `src/pages/B2BDashboard.tsx` (tylko funkcje `useConfirmDelivery`, `useConfirmLogisticsDelivery`,
     `useIncomingDeliveries`, `useConfirmReceipt`, `useB2BLocation`; bez wywołań nowych obiektów bazy,
-    tekstów i wyglądu);
+    tekstów i wyglądu; w `useConfirmReceipt` usunięcie ścieżki zapasowej bez `order_id`, ADR-021
+    pkt 2);
   - `supabase/tests/` (`rls_dostawy_odbior.sql` nowy; `rls_macierz.sql` tylko komórki UPDATE
     `pos_requests`×`pos_leader` i `b2b_orders`×`b2b_client`, ich sondy z ADR-020 pkt 7 i komentarze;
     `katalog.sql` tylko obiekty N6 i wiersz `straz_zamowien_b2b`; `rls_luki.sql`, `rls_wlasnosc.sql`
@@ -251,7 +257,8 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
     nazwach), w razie potrzeby rozszerzenie atrapy `tests/jednostkowe/pomocnicze/atrapa-supabase.ts`
     bez zmiany zachowania dla istniejących testów;
   - testach integracyjnych `tests/integracja/` tylko wtedy, gdy N6 zmienia ich oczekiwanie (opis w
-    raporcie); nowe nie są wymagane;
+    raporcie), oraz nowym pliku `tests/integracja/dostawy-bez-powiazania.test.ts`, jeśli test regresji
+    W-30 Z2 (O-5) worker umieszcza w jobie `integracja` zamiast w e2e F-23;
   - e2e: `e2e/operacje/F-17-logistyka-auto.spec.ts`, `e2e/operacje/F-18-kierowca-trasa.spec.ts`,
     `e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts`, `e2e/pos-b2b/nawigacja.ts` i
     `e2e/fikstury/dane-pos-b2b.ts` (zdjęcie `test.fail()` z B-405, B-502–B-505, zastąpienie testu
