@@ -1,6 +1,7 @@
 ---
 etap: 08-qa
-status: todo
+status: pominiety
+decyzja: "Pominięcie 08-qa dla N9: jedno zadanie T21 z pełnym pokryciem pgTAP, Vitest i e2e w CI (PR #86); decyzje.md 2026-12-06"
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
