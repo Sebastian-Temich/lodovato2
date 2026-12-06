@@ -35,6 +35,10 @@ modele:
 #   gdy_limit: drugi_silnik
 # Decyzja właściciela 2026-12-04: przy limicie silnika review robi drugi silnik (zamiast czekać).
 review:
+  ryzyko:
+    silnik: claude
+    model: opus
+    effort: high
   gdy_limit: drugi_silnik
 # Stan obecny: aplikacja w Lovable (publikuje tylko właściciel), stara baza Supabase Cloud bez zmian;
 # rozwój na lokalnym Supabase. Docelowo (osobna decyzja przy produkcji): nowy projekt Supabase Cloud
