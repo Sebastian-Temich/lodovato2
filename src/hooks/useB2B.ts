@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { FlavorProduct, B2BOrder, B2BOrderStatus } from '@/types/admin';
 import type { CartItem } from '@/types/admin';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { dataKalendarza } from '@/lib/dataLokalna';
 
 // Shared cache invalidation for B2B-related changes (catalog, admin, logistics)
 function invalidateB2BAll(qc: QueryClient) {
@@ -276,7 +277,8 @@ export function useSubmitB2BOrder() {
       const { data, error } = await supabase.rpc('submit_b2b_order' as any, {
         _items: cart.map((c) => ({ flavor_id: c.flavorId, quantity: c.quantity })),
         _notes: notes || null,
-        _delivery_date: deliveryDate.toISOString().split('T')[0],
+        // N8 (ADR-025 pkt 4, B-603): dzień kliknięty w kalendarzu, bez przeliczania stref.
+        _delivery_date: dataKalendarza(deliveryDate),
         _client_request_id: clientRequestId,
       });
 

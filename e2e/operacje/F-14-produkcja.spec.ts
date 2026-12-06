@@ -1,15 +1,29 @@
 import type { Page } from "@playwright/test";
 import { zaloguj } from "../fikstury/konta";
-import { MROZNIA_ID, dzisiajNajwyzejGodzinTemu, expect, test, type DaneOperacji, type Smak } from "../fikstury/dane-operacje";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
+import {
+  MROZNIA_ID,
+  dzisiajNajwyzejGodzinTemu,
+  expect,
+  godzinTemu,
+  ostatniaChwilaPoPolnocyWPolsce,
+  test,
+  zamrozZegarPanelu,
+  type DaneOperacji,
+  type Smak,
+} from "../fikstury/dane-operacje";
 
 // F-14: Produkcja – rejestracja partii, „Dziś Wyprodukowano” i korekta ilości
 // (docs/00-analiza/funkcje/F-14.md, „Zachowanie do zachowania” K1–K4). Każdy test ma własne konto
 // kierownika produkcji i własny smak, skutki w bazie czytane kluczem service_role.
+// N8 (W-42, B-602, ADR-026 pkt 3): „dziś” to dzień polski; test nocnego okna z zamrożonym zegarem.
 
-async function otworzZasilenie(page: Page, dane: DaneOperacji): Promise<void> {
+/** Wejście do /production › Zasilenie; z `chwila` zegar przeglądarki zamrożony po zalogowaniu. */
+async function otworzZasilenie(page: Page, dane: DaneOperacji, chwila?: Date): Promise<void> {
   const kierownik = await dane.konto("production_manager", "Kierownik");
   await page.goto("/login");
   await zaloguj(page, kierownik);
+  if (chwila) await zamrozZegarPanelu(page, kierownik, chwila);
   await page.getByRole("tab", { name: "Zasilenie" }).click();
 }
 
@@ -19,9 +33,9 @@ async function otworzSmak(page: Page, smak: Smak): Promise<void> {
   await expect(page.getByRole("dialog", { name: smak.nazwa })).toBeVisible();
 }
 
-/** Dzień w Europe/Warsaw jako RRRRMMDD (część numeru partii od N7, ADR-023). */
-function dzienWarszawa(chwila = new Date()): string {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(chwila).replaceAll("-", "");
+/** Dzień polski bez myślników RRRRMMDD (część numeru partii od N7, ADR-023), wspólną funkcją ekranu. */
+function dzienNumeruPartii(chwila = new Date()): string {
+  return dzisWarszawa(chwila).replaceAll("-", "");
 }
 
 function wierszDzis(page: Page, numerPartii: string) {
@@ -42,7 +56,7 @@ test.describe("F-14 Produkcja", () => {
     const plus = okno.locator("button:has(svg.lucide-plus)");
     await plus.click();
     await plus.click();
-    const dzienPrzed = dzienWarszawa();
+    const dzienPrzed = dzienNumeruPartii();
     await okno.getByRole("button", { name: "Zapisz i zamknij" }).click();
 
     await expect(page.getByText(`Zarejestrowano 3 szt. PEŁNA — ${smak.nazwa}`)).toBeVisible();
@@ -52,7 +66,7 @@ test.describe("F-14 Produkcja", () => {
     const [partia] = await dane.partieSmaku(smak.id);
     expect(partia.quantity).toBe(3);
     // N7, W-34/K4 (B-601): numer z licznika bazy RRRRMMDD-slug-01 (dzień w Europe/Warsaw).
-    const mozliweNumery = new Set([dzienPrzed, dzienWarszawa()].map((d) => `${d}-${smak.slug}-01`));
+    const mozliweNumery = new Set([dzienPrzed, dzienNumeruPartii()].map((d) => `${d}-${smak.slug}-01`));
     expect([...mozliweNumery]).toContain(partia.batch_number);
     const ruchy = await dane.ruchy(partia.id);
     expect(ruchy).toHaveLength(1);
@@ -128,5 +142,25 @@ test.describe("F-14 Produkcja", () => {
     await expect(wiersz).toBeVisible();
     await expect(wiersz.getByText(smak.nazwa, { exact: true })).toBeVisible();
     await expect(wiersz.getByText("DOJRZEWANIE", { exact: true })).toBeVisible();
+  });
+
+  test("B-602 po północy w Polsce: „Dziś Wyprodukowano” pokazuje partię dnia polskiego, a partii z dnia UTC (wczoraj w Polsce) nie", async ({
+    page,
+    dane,
+  }) => {
+    // Ostatnia miniona 23:30 UTC: w Polsce już następny dzień (00:30 zimą, 01:30 latem).
+    const chwila = ostatniaChwilaPoPolnocyWPolsce();
+    const smak = await dane.smak("Produkcja noc");
+    const smakKontroli = await dane.smak("Produkcja noc kontrola");
+    // Partia tuż po północy polskiej, przed `chwila`: dziś w Polsce, ten sam dzień UTC co kontrola.
+    const dzisiejsza = await dane.partia(smak, { ilosc: 2, produkcja: dzisiajNajwyzejGodzinTemu(2, chwila) });
+    // Kontrola 12 h przed `chwila` (11:30 UTC): ten sam dzień UTC, ale wczoraj w Polsce.
+    const kontrola = await dane.partia(smakKontroli, { ilosc: 2, produkcja: godzinTemu(12, chwila) });
+    await otworzZasilenie(page, dane, chwila);
+
+    await expect(wierszDzis(page, dzisiejsza.numer)).toBeVisible();
+    await expect(wierszDzis(page, dzisiejsza.numer).getByText(smak.nazwa, { exact: true })).toBeVisible();
+    // Nazwa smaku kontroli jest też w siatce smaków zakładki, więc sprawdzamy wiersz partii (numer).
+    await expect(wierszDzis(page, kontrola.numer)).toHaveCount(0);
   });
 });

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { dzisWarszawa } from '@/lib/dataLokalna';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -89,7 +90,8 @@ export function useTransferOut() {
       // N7 (W-37, B-612, ADR-022): wydanie z mroźni w jednej transakcji bazy (zlecenie, pozycja, ruch,
       // punkt trasy i jego pozycja). Mroźnia źródłowa jest w funkcji (jedyny wołający: TransferForm z
       // MROZNIA_ID). Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis krok po kroku jak dziś.
-      const deliveryDate = new Date().toISOString().split('T')[0];
+      // N8 (ADR-025 pkt 3, B-602): dzień polski, ten sam w rpc i w zapisie zapasowym.
+      const deliveryDate = dzisWarszawa();
       const { data: orderId, error: rpcError } = await supabase.rpc('wydaj_z_mrozni', {
         _batch_id: batchId,
         _quantity: quantity,

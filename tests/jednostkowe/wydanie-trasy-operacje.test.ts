@@ -32,6 +32,7 @@ import { useAssignToDriver, useDispatchToVehicle, type AcceptedOrder } from "@/h
 import { useDriversWithTrucks } from "@/hooks/useDrivers";
 import { skompletujZapotrzebowanie } from "@/components/logistics/POSOrderResolver";
 import { geocodeAddress } from "@/lib/geocode";
+import { dzisWarszawa } from "@/lib/dataLokalna";
 
 const MROZNIA_ID = "4e26573c-b007-4136-aea4-c2ba110dcda2";
 const AUTO_LOGISTYKA = "auto-logistyka";
@@ -47,7 +48,21 @@ const zapisy = (tabela: string, metoda: "insert" | "update") =>
 const zapisyTabel = () =>
   atrapa.historia.filter((z) => !z.tabela.startsWith("rpc:") && metody(z).some((m) => ["insert", "update", "upsert", "delete"].includes(m)));
 const wywolaniaRpc = (nazwa: string) => zapytaniaDo(`rpc:${nazwa}`).map((z) => argumentyOperacji(z, "rpc")[0][0]);
-const dzis = () => new Date().toISOString().split("T")[0];
+// Dzień polski (N8, ADR-026 pkt 5): ta sama funkcja co ekran; w południe czasu PL równy dniowi UTC.
+const dzis = () => dzisWarszawa();
+// Lato: 2026-07-01T22:30Z to 2 lipca, 00:30 w Polsce (B-602, W-43/K1, K2).
+const PO_POLNOCY_PL = "2026-07-01T22:30:00Z";
+
+/** Uruchamia operację z zegarem ustawionym na chwilę `teraz` (tylko Date, timery prawdziwe). */
+async function oGodzinie(teraz: string, operacja: () => Promise<void>) {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(teraz));
+  try {
+    await operacja();
+  } finally {
+    vi.useRealTimers();
+  }
+}
 
 /** Tabele starej bazy: odpowiedzi na zapis zapasowy z opcjonalnym błędem wybranej tabeli i metody. */
 function tabeleStarejBazy(blad?: { tabela: string; metoda: "insert" | "update" | "select" }) {
@@ -170,6 +185,30 @@ describe("useTransferOut: wydanie z mroźni w jednej operacji bazy (W-37, B-612)
     expect(zapisy("delivery_items", "insert")).toEqual([
       { delivery_point_id: "delivery_points-nowy", flavor_id: "smak-1", batch_id: "partia-1", quantity: 3 },
     ]);
+  });
+
+  test("B-602 W-43/K1: po północy czasu PL (2026-07-01T22:30Z) wydaj_z_mrozni dostaje _delivery_date 2026-07-02", async () => {
+    atrapa.ustawOdpowiedziRpc(() => ({ data: "zlecenie-1", error: null }));
+    const wynik = hookWydania();
+    await oGodzinie(PO_POLNOCY_PL, async () => {
+      await act(async () => {
+        await wynik.current.mutateAsync(WYDANIE);
+      });
+    });
+    expect(wywolaniaRpc("wydaj_z_mrozni")).toEqual([expect.objectContaining({ _delivery_date: "2026-07-02" })]);
+  });
+
+  test("B-602 W-43/K1: stara baza (PGRST202) po północy czasu PL → zapis zapasowy punktu trasy z datą 2026-07-02", async () => {
+    atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
+    atrapa.ustawOdpowiedzi(tabeleStarejBazy());
+    const wynik = hookWydania();
+    await oGodzinie(PO_POLNOCY_PL, async () => {
+      await act(async () => {
+        await wynik.current.mutateAsync(WYDANIE);
+      });
+    });
+    expect(wywolaniaRpc("wydaj_z_mrozni")).toEqual([expect.objectContaining({ _delivery_date: "2026-07-02" })]);
+    expect(zapisy("delivery_points", "insert")).toEqual([expect.objectContaining({ delivery_date: "2026-07-02" })]);
   });
 
   test("B-612 W-41/K10: stara baza, błąd odczytu partii → błąd i brak dalszych zapisów", async () => {
@@ -425,6 +464,31 @@ describe("useAssignToDriver: przypisanie trasy w jednej operacji bazy (W-38, B-6
       { transfer_order_id: "transfer_orders-nowy", batch_id: "partia-1", flavor_name: "Śmietanka", quantity: 3 },
     ]);
     expect(zapisy("b2b_orders", "update")).toEqual([expect.objectContaining({ status: "in_route" })]);
+  });
+
+  test("B-602 W-43/K2: po północy czasu PL (2026-07-01T22:30Z) przypisz_trase dostaje _delivery_date 2026-07-02", async () => {
+    atrapa.ustawOdpowiedzi(tabeleStarejBazy());
+    atrapa.ustawOdpowiedziRpc(() => ({ data: "zlecenie-1", error: null }));
+    const wynik = hookPrzypisania();
+    await oGodzinie(PO_POLNOCY_PL, async () => {
+      await act(async () => {
+        await wynik.current.mutateAsync({ order: ZAMOWIENIE, driverId: KIEROWCA, truckLocationId: AUTO_LOGISTYKA });
+      });
+    });
+    expect(wywolaniaRpc("przypisz_trase")).toEqual([expect.objectContaining({ _delivery_date: "2026-07-02" })]);
+  });
+
+  test("B-602 W-43/K2: stara baza (PGRST202) po północy czasu PL → zapis zapasowy punktu trasy z datą 2026-07-02", async () => {
+    atrapa.ustawOdpowiedzi(tabeleStarejBazy());
+    atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
+    const wynik = hookPrzypisania();
+    await oGodzinie(PO_POLNOCY_PL, async () => {
+      await act(async () => {
+        await wynik.current.mutateAsync({ order: ZAMOWIENIE, driverId: KIEROWCA, truckLocationId: AUTO_LOGISTYKA });
+      });
+    });
+    expect(wywolaniaRpc("przypisz_trase")).toEqual([expect.objectContaining({ _delivery_date: "2026-07-02" })]);
+    expect(zapisy("delivery_points", "insert")).toEqual([expect.objectContaining({ delivery_date: "2026-07-02" })]);
   });
 
   test("B-613 W-41/K10: stara baza, błąd ruchu auto → auto → błąd i brak zlecenia", async () => {

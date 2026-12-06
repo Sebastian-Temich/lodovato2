@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { zaloguj } from "../fikstury/konta";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
 import {
   MROZNIA_ID,
-  dzisUtc,
   expect,
   test,
   type DaneOperacji,
@@ -57,7 +57,7 @@ async function sprawdzWydanieCalejPartii(dane: DaneOperacji, w: Wydanie, ilosc: 
   expect(transfer[0]).toMatchObject({ from_location: MROZNIA_ID, to_location: w.auto.id, quantity: ilosc });
   const punkty = await dane.punktyKierowcy(w.kierowca.id);
   expect(punkty).toHaveLength(1);
-  expect(punkty[0]).toMatchObject({ delivery_date: dzisUtc(), status: "pending", location_id: w.odbiorca.id });
+  expect(punkty[0]).toMatchObject({ delivery_date: dzisWarszawa(), status: "pending", location_id: w.odbiorca.id });
 }
 
 test.describe("F-15 Magazyn", () => {
@@ -81,7 +81,7 @@ test.describe("F-15 Magazyn", () => {
     expect(await dane.stan(w.partia.id, w.auto.id)).toBe(4);
     const punkty = await dane.punktyKierowcy(w.kierowca.id);
     expect(punkty).toHaveLength(1);
-    expect(punkty[0].delivery_date).toBe(dzisUtc());
+    expect(punkty[0].delivery_date).toBe(dzisWarszawa());
   });
 
   test("F-15/K1 (stan obecny): wydanie całej partii 10 szt.: mroźnia 0, auto kierowcy 10, punkt trasy na dziś", async ({

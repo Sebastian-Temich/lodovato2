@@ -11,6 +11,7 @@ import {
   type Scena,
 } from "../fikstury/dane-pos-b2b";
 import { komunikat, otworzZakladkeB2B } from "./nawigacja";
+import { dataKalendarza, dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // F-25 (docs/00-analiza/funkcje/F-25.md), kryteria K1, K3 i K4 z „Zachowania do zachowania”; issue #14.
 // F-25/K2 (współbieżne zamówienia) sprawdza T4 w testach integracyjnych (#11), poza zakresem.
@@ -129,5 +130,41 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
     await expect(page.getByRole("heading", { name: "Mango", exact: true })).toHaveCount(0);
     await page.getByPlaceholder("Szukaj smaku...").fill("Mango");
     await expect(page.getByText("Nie znaleziono smaków", { exact: true })).toBeVisible();
+  });
+});
+
+/** 15. dzień następnego miesiąca względem dzisiejszego dnia polskiego (RRRR-MM-DD). */
+function pietnastyNastepnegoMiesiaca(): string {
+  const [rok, miesiac] = dzisWarszawa().split("-").map(Number);
+  return dataKalendarza(new Date(rok, miesiac, 15));
+}
+
+test.describe("F-25: data dostawy w przeglądarce ze strefą polską (N8, W-44/K3)", () => {
+  // Tylko ten blok: przeglądarka jak u klienta w Polsce (ADR-026 pkt 4); reszta testów bez zmian (UTC CI).
+  test.use({ timezoneId: "Europe/Warsaw" });
+
+  test("B-603: zamówienie w bazie ma dzień kliknięty w kalendarzu (15. następnego miesiąca), nie dzień wcześniej", async ({
+    page,
+  }) => {
+    const klient = await zalozKonto(scena, "b2b_client");
+    sprzatajZamowieniaKlienta(scena, klient.userId);
+    const oczekiwanyDzien = pietnastyNastepnegoMiesiaca();
+
+    await zaloguj(page, klient.konto);
+    await otworzZakladkeB2B(page, "Katalog");
+    const koszyk = await dodajDoKoszykaIOtworz(page, "Śmietanka");
+    await koszyk.getByRole("button", { name: "Wybierz datę" }).click();
+    await page.getByRole("button", { name: "Go to next month" }).click();
+    await page.getByRole("gridcell", { name: "15", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(koszyk.getByRole("button", { name: "Wybierz datę" })).toHaveCount(0);
+    await koszyk.getByRole("button", { name: "ZŁÓŻ ZAMÓWIENIE" }).click();
+
+    await expect(page.getByRole("dialog", { name: "Zamówienie złożone!" })).toBeVisible();
+    await expect.poll(() => zamowieniaKlienta(scena, klient.userId)).toHaveLength(1);
+    const [zamowienie] = await zamowieniaKlienta(scena, klient.userId);
+    const { data, error } = await scena.db.from("b2b_orders").select("delivery_date").eq("id", zamowienie.id).single();
+    expect(error).toBeNull();
+    expect(data?.delivery_date).toBe(oczekiwanyDzien);
   });
 });

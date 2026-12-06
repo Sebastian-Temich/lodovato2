@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { dzisWarszawa } from '@/lib/dataLokalna';
 import type { DeliveryPoint, DeliveryItem, TruckStockItem } from '@/types/driver';
 
 // Fetch today's delivery points for the logged-in driver
@@ -10,7 +11,8 @@ export function useDriverDeliveries() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const today = new Date().toISOString().split('T')[0];
+      // N8 (ADR-025 pkt 2, B-602): dzień polski, nie UTC.
+      const today = dzisWarszawa();
 
       const { data: points, error } = await supabase
         .from('delivery_points')
