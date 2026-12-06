@@ -5,10 +5,10 @@ cykl: "M10-n9-inwentaryzacja-punktu"
 etap_opis: "Plan"
 postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-06T21:27:24Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #83, review PASS)"
+ostatnia_synchronizacja: 2026-12-06T21:35:11Z
 ---
 
 # lodovato
@@ -20,12 +20,13 @@ ostatnia_synchronizacja: 2026-12-06T21:27:24Z
 - **Etap:** Plan
 - **Cykl:** M10-n9-inwentaryzacja-punktu (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 22)
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #83, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Plan (PR #83, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję plan PR #83`
 
 ## Zadania
 
