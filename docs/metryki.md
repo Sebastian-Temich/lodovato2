@@ -26,6 +26,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #69 Potwierdzenie dostawy i odbioru w jednej operacji | M | 42min | 1 | 1 | 0 | PR #73 |
 | #70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | M | 38min | 1 | 1 | 0 | PR #74 |
 | #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M | 42min | 1 | 1 | 0 | PR #80 |
+| #85 Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | M | 44min | 1 | 1 | 0 | PR #86 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -52,3 +53,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #73 (#69 Potwierdzenie dostawy i odbioru w jednej operacji) | 0 | 1 | 0 | 0 | 0 |
 | review PR #74 (#70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7) | 0 | 2 | 1 | 0 | 0 |
 | review PR #80 (#79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8) | 0 | 0 | 1 | 0 | 0 |
+| review PR #86 (#85 Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9) | 0 | 1 | 1 | 0 | 0 |

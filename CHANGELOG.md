@@ -26,3 +26,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #69: Potwierdzenie dostawy i odbioru w jednej operacji (PR #73)
 - #70: Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 (PR #74)
 - #79: Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 (PR #80)
+- #85: Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 (PR #86)
