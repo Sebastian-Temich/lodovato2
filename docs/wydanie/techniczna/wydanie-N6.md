@@ -12,6 +12,7 @@ Jedna migracja `supabase/migrations/20261206095804_n6_dostawy.sql`, w kolejnośc
 | (a) CHECK `delivery_points_status_check` | `drop constraint if exists` + `add constraint`: `status in ('pending','delivered','partial','failed')` (wcześniej `pending`, `delivered`); istniejące wiersze go spełniają | W-28/K1–K3 (B-405, ADR-019 pkt 1) |
 | (b) `private.straz_potwierdzenia_odbioru()` i trigger `straz_potwierdzenia_odbioru` | `plpgsql`, SECURITY INVOKER, `search_path = ''`, BEFORE UPDATE na `delivery_points`. Sesja spoza `authenticated` i zarząd: bez zmian; kierowca punktu (`driver_id = auth.uid()`, także logistyk): `recipient_confirmed` i `recipient_confirmed_at` zostają jak przed zapisem, bez błędu; pozostali: `true → false` → `42501`, ten sam stan → pierwsza data zostaje | W-29/K1–K5 (B-502, ADR-019 pkt 2) |
 | (c) `private.zamowienia_odbiorcy(_rodzaj text)` | `language sql stable security definer`, `search_path = ''`. Zwraca `order_id` zleceń `pos`/`b2b` z punktem trasy `delivered`/`partial` do lokalizacji, której liderem jest `auth.uid()` (`pos` dla `'pos'`, `b2b`/`b2b_virtual` dla `'b2b'`); inna wartość: pusty zbiór. EXECUTE tylko `authenticated` | W-30 R1, R2 (ADR-020 pkt 1) |
+| Indeks `idx_delivery_points_location_id` | `create index if not exists` na `delivery_points (location_id)`: treść funkcji (c) czyta punkty trasy lokalizacji odbiorcy bez pełnego skanu (plany EXPLAIN w raporcie T-61) | sh-kat-baza pkt 7–8 (ADR-016 pkt 6) |
 | (d) `pos_requests`: „POS leaders close delivered requests (N6)” UPDATE | rola `pos_leader`, kierownik lokalizacji, `id in (select private.zamowienia_odbiorcy('pos'))`; USING = WITH CHECK | W-30/K1 (B-503, ADR-020 pkt 2) |
 | (d) `b2b_orders`: „B2B clients close delivered orders (N6)” UPDATE | rola `b2b_client`, `client_id = auth.uid()`, `id in (select private.zamowienia_odbiorcy('b2b'))`; USING = WITH CHECK | W-30/K2 (B-505) |
 | (e) `private.straz_zapotrzebowan_punktu()` i trigger `straz_zapotrzebowan_punktu` | `plpgsql`, SECURITY INVOKER, `search_path = ''`, BEFORE UPDATE na `pos_requests`. Zarząd i `logistics` jak dziś; pozostali: zmiana kolumny innej niż `status` → `42501`; ten sam stan → przepuszcza; `pos_leader` tylko `in_route → delivered` powiązanego zapotrzebowania; inaczej `42501` | W-30/K3, K5 (ADR-020 pkt 3) |
@@ -106,7 +107,7 @@ Wynik na PR #62 (run 47637979738 wobec 47585079738): 138 → 139 wpisów, nowy j
 
 | Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
 |---|---|---|---|
-| `20261206095804_n6_dostawy.sql` | CHECK stanów punktu trasy (4 stany), 2 polityki N6 (`{authenticated}`), `private.zamowienia_odbiorcy(text)`, `private.straz_potwierdzenia_odbioru()` i `private.straz_zapotrzebowan_punktu()` z triggerami BEFORE UPDATE, przejście klienta w `private.straz_zamowien_b2b()` | tak (macierz zgodności wyżej) | nie dotyczy (CHECK poszerzony, nowe polityki, funkcje w private i triggery, bez nowych tabel i kolumn) |
+| `20261206095804_n6_dostawy.sql` | CHECK stanów punktu trasy (4 stany), 2 polityki N6 (`{authenticated}`), `private.zamowienia_odbiorcy(text)`, indeks `idx_delivery_points_location_id`, `private.straz_potwierdzenia_odbioru()` i `private.straz_zapotrzebowan_punktu()` z triggerami BEFORE UPDATE, przejście klienta w `private.straz_zamowien_b2b()` | tak (macierz zgodności wyżej) | nie dotyczy (CHECK poszerzony, nowe polityki, funkcje w private i triggery, bez nowych tabel i kolumn) |
 
 ## Uruchomienie lokalne i wdrożenie
 
@@ -122,7 +123,7 @@ produkcyjnej.
   if exists` dla `straz_zapotrzebowan_punktu` i `straz_potwierdzenia_odbioru`, `drop policy if exists`
   dla dwóch polityk „(N6)”, treść `private.straz_zamowien_b2b()` z migracji
   `20261205232732_n5_logistyka_b2b.sql` (`create or replace`), potem `drop function if exists` dla
-  trzech funkcji N6. CHECK wraca do `('pending','delivered')` dopiero po decyzji właściciela o wierszach
+  trzech funkcji N6; indeks `idx_delivery_points_location_id` może zostać (nie zmienia zachowania). CHECK wraca do `('pending','delivered')` dopiero po decyzji właściciela o wierszach
   `partial` i `failed`. Tej migracji nie edytuje się po scaleniu. Ekran: revert czterech plików `src/`
   (stary ekran działa na nowej bazie). Testy wracają do oznaczeń `test.fail()` B-405, B-502–B-505.
 

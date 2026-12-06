@@ -110,6 +110,12 @@ $$;
 revoke all on function private.zamowienia_odbiorcy(text) from public, anon;
 grant execute on function private.zamowienia_odbiorcy(text) to authenticated;
 
+-- Indeks pod funkcję (c) (review iteracji 1, sh-kat-baza pkt 7–8, reguła ADR-016 pkt 6): bez niego treść
+-- funkcji robi Seq Scan po całym delivery_points przy każdym zapisie odbiorcy (plan EXPLAIN w raporcie
+-- T-61). Z indeksem: lokalizacje odbiorcy (mała tabela) → jego punkty trasy → zlecenie po kluczu.
+-- Ten sam warunek location_id ma lista „Dostawy do potwierdzenia” (useIncomingDeliveries).
+create index if not exists idx_delivery_points_location_id on public.delivery_points (location_id);
+
 -- ---------------------------------------------------------------------------------------------
 -- (d) Dwie polityki UPDATE `to authenticated` (ADR-020 pkt 2). Bez warunku stanu: wiersz powiązany jest
 -- widoczny do zapisu, a przejście rozstrzyga strażnik (inne przejście to błąd, nie cicha odmowa).

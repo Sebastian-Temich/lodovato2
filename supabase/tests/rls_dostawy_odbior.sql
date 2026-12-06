@@ -582,7 +582,7 @@ begin
 end
 $$;
 
-select plan(6 + (select count(*)::int from przypadki));
+select plan(7 + (select count(*)::int from przypadki));
 
 select is(
   (select count(*)::int from przypadki where rodzaj not in ('proba', 'po') or zapytanie like '%{%}%' or odczyt like '%{%}%'),
@@ -630,6 +630,12 @@ select is(
         'blad:42501:Brak uprawnień do zmiany zamówienia (dozwolona tylko zmiana stanu)',
         'blad:42501:Brak uprawnień do zmiany zapotrzebowania (dozwolona tylko zmiana stanu)'],
   'ADR-019, ADR-020: odmowy N6 mają dokładnie pięć komunikatów strażników'
+);
+
+-- Indeks pod private.zamowienia_odbiorcy (review iteracji 1, sh-kat-baza pkt 7–8; plany w raporcie T-61).
+select has_index(
+  'public', 'delivery_points', 'idx_delivery_points_location_id', array['location_id'],
+  'W-30 R1: delivery_points ma indeks po location_id (punkty trasy lokalizacji odbiorcy bez pełnego skanu)'
 );
 
 select * from finish();
