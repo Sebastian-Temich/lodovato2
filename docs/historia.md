@@ -143,6 +143,10 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-06 `wydanie`: review
 - 2026-12-06 `wydanie`: done
 
+### Cykl M9-n8-data-lokalna
+
+- 2026-12-06 cykl `M9-n8-data-lokalna`: start (zlecenie_od 2026-12-06T15:54:23Z), cykl M8-n7-operacje-wieloetapowe w docs/cykle/M8-n7-operacje-wieloetapowe/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
