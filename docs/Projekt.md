@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M7-n6-dostawy"
-etap_opis: "Specyfikacja"
-postep_etapy: "1/6"
+etap_opis: "Plan"
+postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #58, review PASS)"
-ostatnia_synchronizacja: 2026-12-06T00:55:05Z
+nastepny_krok: "Agent przygotowuje etap plan"
+ostatnia_synchronizacja: 2026-12-06T06:07:31Z
 ---
 
 # lodovato
@@ -17,16 +17,15 @@ ostatnia_synchronizacja: 2026-12-06T00:55:05Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Specyfikacja
+- **Etap:** Plan
 - **Cykl:** M7-n6-dostawy (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
-- **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 16)
-- **Co się dzieje:** etap specyfikacja w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #58, review PASS)
+- **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 16)
+- **Co się dzieje:** etap plan w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap plan
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Specyfikacja (PR #58, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #58`
+Nic. Agenci pracują sami.
 
 ## Zadania
 
@@ -47,7 +46,10 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 ## Dokumenty
 
 - [Raport analizy](00-analiza/raport.md)
+- [Specyfikacja](00-intake/specyfikacja.md)
+- [Lista startowa](00-intake/lista-startowa.md)
 - [Decyzje](decyzje.md)
+- Karty funkcji: [W-28](00-intake/funkcje/W-28.md), [W-29](00-intake/funkcje/W-29.md), [W-30](00-intake/funkcje/W-30.md), [W-31](00-intake/funkcje/W-31.md), [W-32](00-intake/funkcje/W-32.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 
