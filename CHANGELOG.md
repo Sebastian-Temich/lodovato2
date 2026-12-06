@@ -19,3 +19,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #37: Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 (PR #38)
 - #43: Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (PR #44)
 - #49: RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 (PR #50)
+- #55: Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 (PR #56)

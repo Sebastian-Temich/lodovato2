@@ -103,14 +103,16 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-06 `06-zadania`: in-progress
 - 2026-12-06 `06-zadania`: review
 - 2026-12-06 `06-zadania`: done
+- 2026-12-06 `wydanie`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (15)
+## Wszystkie zadania zrobione (16)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #55 Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | M6-n5-logistyka-b2b | M8 Logistyka a zamówienia B2B | #56 | 2026-12-06 |
 | #49 RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | M5-n4-rpc-i-granty | M7 RPC i granty | #50 | 2026-12-05 |
 | #43 Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | M4-n3-polityki-zapisu | M6 Polityki zapisu ról | #44 | 2026-12-05 |
 | #37 Dane firmy, alerty i zamówienia hurtowe tylko dla kont z rolą, e-mail profilu tylko od systemu i dokumentacja wydania N2 | M3-n2-dane-dla-kont-bez-roli | M5 Dane firmy tylko dla kont z rolą | #38 | 2026-12-05 |
