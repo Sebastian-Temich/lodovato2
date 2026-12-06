@@ -1,14 +1,14 @@
 ---
 projekt: lodovato
 tryb: M
-cykl: "M6-n5-logistyka-b2b"
-etap_opis: "Zakończony"
-postep_etapy: "5/5"
-postep_zadania: "1/1"
+cykl: "M7-n6-dostawy"
+etap_opis: "Specyfikacja"
+postep_etapy: "1/6"
+postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-06T00:38:44Z
+nastepny_krok: "Start etapu specyfikacja"
+ostatnia_synchronizacja: 2026-12-06T00:39:24Z
 ---
 
 # lodovato
@@ -17,27 +17,25 @@ ostatnia_synchronizacja: 2026-12-06T00:38:44Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
-- **Cykl:** M6-n5-logistyka-b2b (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md)
-- **Postęp:** Etapy 5/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 16)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Etap:** Specyfikacja
+- **Cykl:** M7-n6-dostawy (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
+- **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 16)
+- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu specyfikacja
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+Nic. Agenci pracują sami.
 
 ## Zadania
 
 Nic w toku.
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (0)
 
-| Zadanie | Kamień | PR |
-|---|---|---|
-| #55 Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | M8 Logistyka a zamówienia B2B | #56 |
+Jeszcze nic.
 
-Wcześniejsze zlecenia (15 zadań): [Historia](historia.md).
+Wcześniejsze zlecenia (16 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
@@ -48,12 +46,8 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 ## Dokumenty
 
 - [Raport analizy](00-analiza/raport.md)
-- [Specyfikacja](00-intake/specyfikacja.md)
-- [Lista startowa](00-intake/lista-startowa.md)
-- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
-- Karty funkcji: [W-22](00-intake/funkcje/W-22.md), [W-23](00-intake/funkcje/W-23.md), [W-24](00-intake/funkcje/W-24.md), [W-25](00-intake/funkcje/W-25.md), [W-26](00-intake/funkcje/W-26.md)
-- Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md)
+- Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 
 ## Zasady projektu

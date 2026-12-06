@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: done
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
@@ -9,28 +9,28 @@ akceptacja_wlasciciela: true
 
 ## Dokumentacja
 
-- [x] `techniczna/` zawiera dokumentację w krótkiej formie
-- [x] `produktowa/` zawiera dokumentację w krótkiej formie
+- [ ] `techniczna/` zawiera dokumentację w krótkiej formie
+- [ ] `produktowa/` zawiera dokumentację w krótkiej formie
 <!-- tylko-tryb:L -->
 - [ ] `architektoniczna/` zawiera dokumentację
 <!-- /tylko-tryb -->
-- [x] `CHANGELOG.md` obejmuje wszystkie zadania
-- [x] `techniczna/` zawiera listę migracji i plan rollbacku
+- [ ] `CHANGELOG.md` obejmuje wszystkie zadania
+- [ ] `techniczna/` zawiera listę migracji i plan rollbacku
 
 ## Funkcjonalność
 
-- [x] Aplikacja uruchamia się według dokumentacji technicznej
-- [-] Wdrożenie przez `scripts/deploy-prod.sh` jest opisane dla właściciela (w pilocie bez deployu prod) (nie dotyczy: N5 bez wdrożenia, migracja tylko lokalnie i w CI; `techniczna/wydanie-N5.md`, „Uruchomienie lokalne i wdrożenie”)
+- [ ] Aplikacja uruchamia się według dokumentacji technicznej
+- [ ] Wdrożenie przez `scripts/deploy-prod.sh` jest opisane dla właściciela (w pilocie bez deployu prod)
 
 ## Checklisty jakości
 
-- [x] `metryki.md` jest uzupełniony
-- [x] Przekazanie do eksploatacji jest opisane w dokumentacji wydania
+- [ ] `metryki.md` jest uzupełniony
+- [ ] Przekazanie do eksploatacji jest opisane w dokumentacji wydania
 
 ## Checkpoint
 
-- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [x] Właściciel odebrał projekt
+- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [ ] Właściciel odebrał projekt
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 2 zaliczony
 <!-- /tylko-tryb -->
