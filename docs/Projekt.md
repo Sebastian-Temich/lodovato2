@@ -5,10 +5,10 @@ cykl: "M7-n6-dostawy"
 etap_opis: "Plan"
 postep_etapy: "2/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-06T06:19:21Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #59, review PASS)"
+ostatnia_synchronizacja: 2026-12-06T06:21:52Z
 ---
 
 # lodovato
@@ -20,12 +20,13 @@ ostatnia_synchronizacja: 2026-12-06T06:19:21Z
 - **Etap:** Plan
 - **Cykl:** M7-n6-dostawy (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
 - **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 16)
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #59, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Plan (PR #59, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję plan PR #59`
 
 ## Zadania
 
