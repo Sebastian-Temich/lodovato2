@@ -13,9 +13,8 @@ import {
 // F-17: Logistyka – zakładka „Auto”: stan na pace i realizacja dostaw logistyka
 // (docs/00-analiza/funkcje/F-17.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Auto,
 // konto logistyka z własnym autem; punkt trasy na dziś z 4 kuwetami partii, która leży na aucie.
-
-const B405 =
-  "B-405: delivery_points.status ma CHECK (pending, delivered), więc zapis statusu partial i failed jest odrzucany („Błąd przy potwierdzeniu”)";
+// N6 (issue #61, ADR-019, W-28, W-29): CHECK stanów punktu trasy dopuszcza partial i failed (B-405,
+// test.fail zdjęte), a logistyk jako kierowca nie potwierdza odbioru za odbiorcę (B-502).
 
 interface Dostawa {
   logistyk: KontoTestowe;
@@ -52,11 +51,12 @@ async function otworzDostawe(page: Page, d: Dostawa): Promise<void> {
 }
 
 async function punktTrasy(dane: DaneOperacji, id: string) {
-  return dane.wiersz<{ status: string; signature_data: string | null; delivered_at: string | null }>(
-    "delivery_points",
-    id,
-    "status, signature_data, delivered_at",
-  );
+  return dane.wiersz<{
+    status: string;
+    signature_data: string | null;
+    delivered_at: string | null;
+    recipient_confirmed: boolean;
+  }>("delivery_points", id, "status, signature_data, delivered_at, recipient_confirmed");
 }
 
 test.describe("F-17 Logistyka: auto i dostawy", () => {
@@ -80,6 +80,8 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     const punkt = await punktTrasy(dane, d.punkt);
     expect(punkt.signature_data).toMatch(/^data:image\/png;base64,/);
     expect(punkt.delivered_at).not.toBeNull();
+    // B-502 (W-29/K3): odbiór potwierdza odbiorca, nie logistyk.
+    expect(punkt.recipient_confirmed).toBe(false);
     const dostawy = (await dane.ruchy(d.partia.id)).filter((r) => r.type === "delivery");
     expect(dostawy).toHaveLength(1);
     expect(dostawy[0]).toMatchObject({ from_location: d.auto.id, to_location: odbiorca.id, quantity: 4 });
@@ -115,7 +117,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     page,
     dane,
   }) => {
-    test.fail(true, B405);
+    // B-405 (N6, W-28/K1): stan partial zapisuje się.
     const odbiorca = await dane.lokalizacja("pos", "Punkt K2");
     const tworca = await dane.konto("pos_leader", "Lider punktu");
     const zapotrzebowanie = await dane.zapotrzebowanie(odbiorca, tworca.id, "in_route", []);
@@ -129,6 +131,8 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
 
     await expect(page.getByText("Częściowa dostawa zapisana")).toBeVisible();
     await expect.poll(async () => (await punktTrasy(dane, d.punkt)).status).toBe("partial");
+    // B-502 (W-29/K3): częściowa dostawa też czeka na potwierdzenie odbiorcy.
+    expect((await punktTrasy(dane, d.punkt)).recipient_confirmed).toBe(false);
     const dostawy = (await dane.ruchy(d.partia.id)).filter((r) => r.type === "delivery");
     expect(dostawy).toHaveLength(1);
     expect(dostawy[0]).toMatchObject({ from_location: d.auto.id, to_location: odbiorca.id, quantity: 2 });
@@ -139,7 +143,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
   });
 
   test("F-17/K3: „Nie dostarczono”: punkt failed, brak ruchów, stan auta bez zmian", async ({ page, dane }) => {
-    test.fail(true, B405);
+    // B-405 (N6, W-28/K2): stan failed zapisuje się.
     const odbiorca = await dane.lokalizacja("pos", "Punkt K3");
     const d = await przygotujDostawe(dane, odbiorca);
     await otworzDostawe(page, d);
@@ -148,6 +152,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
 
     await expect(page.getByText("Dostawa odrzucona")).toBeVisible();
     await expect.poll(async () => (await punktTrasy(dane, d.punkt)).status).toBe("failed");
+    expect((await punktTrasy(dane, d.punkt)).recipient_confirmed).toBe(false);
     expect((await dane.ruchy(d.partia.id)).filter((r) => r.type === "delivery")).toHaveLength(0);
     expect(await dane.stan(d.partia.id, d.auto.id)).toBe(4);
   });

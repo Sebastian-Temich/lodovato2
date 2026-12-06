@@ -139,15 +139,13 @@ export function useConfirmDelivery() {
 
       const nowIso = new Date().toISOString();
 
-      // 1. Update delivery point status — driver collected signature, treat as recipient-confirmed
+      // 1. Update delivery point status. Odbiór potwierdza odbiorca, nie kierowca (N6, W-29).
       const { error: updateErr } = await supabase
         .from('delivery_points')
         .update({
           status: 'delivered',
           delivered_at: nowIso,
           signature_data: signatureData,
-          recipient_confirmed: true,
-          recipient_confirmed_at: nowIso,
         })
         .eq('id', pointId);
 
@@ -176,36 +174,41 @@ export function useConfirmDelivery() {
         }
       }
 
-      // Auto-finalize linked B2B order / POS request
-      const { data: dp } = await supabase
+      // Auto-finalize linked B2B order / POS request (N6, W-32: każdy błąd odczytu i zapisu przerywa)
+      const { data: dp, error: dpErr } = await supabase
         .from('delivery_points')
         .select('transfer_order_id')
         .eq('id', pointId)
         .single();
+      if (dpErr) throw dpErr;
 
       if (dp?.transfer_order_id) {
-        const { data: to } = await (supabase as any)
+        const { data: to, error: toErr } = await supabase
           .from('transfer_orders')
           .select('recipient_type, order_id')
           .eq('id', dp.transfer_order_id)
           .single();
+        if (toErr) throw toErr;
 
         if (to?.order_id) {
           if (to.recipient_type === 'b2b') {
-            await supabase
+            const { error: orderErr } = await supabase
               .from('b2b_orders')
               .update({ status: 'delivered', updated_at: nowIso })
               .eq('id', to.order_id);
+            if (orderErr) throw orderErr;
           } else if (to.recipient_type === 'pos') {
-            await supabase
+            const { error: requestErr } = await supabase
               .from('pos_requests')
               .update({ status: 'delivered' })
               .eq('id', to.order_id);
+            if (requestErr) throw requestErr;
           }
         }
       }
     },
-    onSuccess: () => {
+    // N6, W-32: odświeżenie także po błędzie (część kroków mogła się zapisać).
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['driver-deliveries'] });
       queryClient.invalidateQueries({ queryKey: ['truck-stock'] });
       queryClient.invalidateQueries({ queryKey: ['b2b-orders'] });

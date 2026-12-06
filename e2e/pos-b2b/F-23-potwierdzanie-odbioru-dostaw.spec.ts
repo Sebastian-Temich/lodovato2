@@ -12,9 +12,9 @@ import {
   odczytajZamowienie,
   sprzatnij,
   statusZapotrzebowania,
-  ustawStatusZamowieniaSesja,
   zalozKierownikaZPunktem,
   zalozKonto,
+  zalozPunkt,
   type KontoFikstury,
   type Punkt,
   type Scena,
@@ -22,8 +22,10 @@ import {
 import { kafelek, kierowcaPotwierdzaDostawe, komunikat, otworzKafelek, otworzZakladkeB2B } from "./nawigacja";
 
 // F-23 (docs/00-analiza/funkcje/F-23.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
-// Odbiorca: kierownik punktu (/pos › DOSTAWY) i klient hurtowy (/b2b › Dostawy). Rozbieżności z kartą
-// (zamierzony przebieg „towar w drodze, dopóki odbiorca nie potwierdzi”) jako test.fail() z B-5NN.
+// Odbiorca: kierownik punktu (/pos › DOSTAWY) i klient hurtowy (/b2b › Dostawy).
+// N6 (issue #61, ADR-019–ADR-021, karty W-29–W-31): dostawa czeka na potwierdzenie odbiorcy, a
+// potwierdzenie domyka powiązane zapotrzebowanie albo zamówienie. Oznaczenia test.fail() z B-502–B-505
+// zdjęte; test „F-23/K1” stanu faktycznego (lista pusta po dostawie kierowcy) zastąpiony nowym przebiegiem.
 
 let scena: Scena;
 
@@ -36,7 +38,9 @@ test.afterEach(async () => {
 });
 
 /** Punkt z zapotrzebowaniem w trasie i dostawą kierowcy z seeda na dziś (status pending). */
-async function dostawaKierowcyDoPunktu(): Promise<KontoFikstury & { punkt: Punkt; dostawaId: string }> {
+async function dostawaKierowcyDoPunktu(): Promise<
+  KontoFikstury & { punkt: Punkt; dostawaId: string; zapotrzebowanieId: string }
+> {
   const kierownik = await zalozKierownikaZPunktem(scena);
   const zapotrzebowanie = await dodajZapotrzebowanie(
     scena,
@@ -63,7 +67,7 @@ async function dostawaKierowcyDoPunktu(): Promise<KontoFikstury & { punkt: Punkt
     partiaId: SEED.partiaSmietanka,
     ilosc: 1,
   });
-  return { ...kierownik, dostawaId };
+  return { ...kierownik, dostawaId, zapotrzebowanieId: zapotrzebowanie };
 }
 
 /** Punkt z dostawą oznaczoną przez kierowcę jako dostarczona i niepotwierdzoną przez odbiorcę. */
@@ -95,31 +99,35 @@ function kartaDostawy(page: Page, nazwa: string) {
 }
 
 test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtowego", () => {
-  test("F-23/K1: po potwierdzeniu dostawy przez kierowcę lista „Dostawy do potwierdzenia” punktu jest pusta, a dostawa ma recipient_confirmed=true", async ({
+  test("F-23/K1: dostawa potwierdzona przez kierowcę czeka na odbiorcę, a po „Potwierdź odbiór” w punkcie zapotrzebowanie jest delivered (W-29/K2, zamiast testu stanu faktycznego)", async ({
     page,
     browser,
   }) => {
     const kierownik = await dostawaKierowcyDoPunktu();
 
     await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
+    expect(await odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
+      status: "delivered",
+      recipient_confirmed: false,
+    });
 
     await zaloguj(page, kierownik.konto);
-    await expect(kafelek(page, "DOSTAWY").getByText("Potwierdź odbiór dostaw", { exact: true })).toBeVisible();
     await otworzKafelek(page, "DOSTAWY");
+    await kartaDostawy(page, kierownik.punkt.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
+    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
-    expect(await odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
+    await expect.poll(() => odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
       status: "delivered",
       recipient_confirmed: true,
     });
+    await expect.poll(() => statusZapotrzebowania(scena, kierownik.zapotrzebowanieId)).toBe("delivered");
   });
 
   test("F-23/K1 B-502: dostawa oznaczona przez kierowcę jako dostarczona czeka na potwierdzenie odbiorcy w punkcie", async ({
     page,
     browser,
   }) => {
-    // B-502: potwierdzenie kierowcy (useConfirmDelivery, src/hooks/useDeliveries.ts) od razu ustawia
-    // recipient_confirmed=true, więc odbiorca nie ma czego potwierdzić (karta F-23, „Stan faktyczny”).
-    test.fail(true, "B-502");
+    // B-502 (N6, W-29/K1): kierowca nie potwierdza odbioru za odbiorcę; dostawa jest na liście punktu.
     const kierownik = await dostawaKierowcyDoPunktu();
 
     await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
@@ -159,9 +167,8 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtoweg
   test("F-23/K2 B-503: potwierdzenie odbioru w punkcie zmienia powiązane zapotrzebowanie na delivered", async ({
     page,
   }) => {
-    // B-503: useConfirmReceipt aktualizuje pos_requests sesją kierownika punktu, a RLS pozwala na
-    // UPDATE pos_requests tylko admin/ceo/logistics; aktualizacja nie zmienia wierszy i nie daje błędu.
-    test.fail(true, "B-503");
+    // B-503 (N6, W-30/K1): polityka „POS leaders close delivered requests (N6)” i strażnik
+    // zapotrzebowań pozwalają kierownikowi domknąć zapotrzebowanie powiązane z dostawą.
     const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
 
     await zaloguj(page, kierownik.konto);
@@ -176,10 +183,8 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtoweg
   });
 
   test("F-23/K2 B-504: klient hurtowy widzi dostawę do swojego punktu B2B i potwierdza odbiór", async ({ page }) => {
-    // B-504: zakładka „Dostawy” szuka lokalizacji klienta z type='b2b' (useB2BLocation w
-    // src/pages/B2BDashboard.tsx), a punkty klientów mają type='b2b_virtual' (seed: Kawiarnia Testowa,
-    // migracja 20260428221143), więc klient widzi „Brak przypisanej lokalizacji B2B”.
-    test.fail(true, "B-504");
+    // B-504 (N6, W-31/K1): useB2BLocation szuka punktu klienta typu b2b albo b2b_virtual (seed:
+    // Kawiarnia Testowa, b2b_virtual).
     const zamowienieId = await dodajZamowienieB2B(
       scena,
       SEED.klientB2b,
@@ -206,18 +211,16 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtoweg
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
-    // Status zamówienia po potwierdzeniu sprawdza osobny test B-505 (inna przyczyna: RLS).
+    // Status zamówienia po potwierdzeniu sprawdza osobny test B-505 (własne konto i punkt klienta).
   });
 
   test("F-23/K2 B-505: potwierdzenie odbioru przez klienta hurtowego zmienia jego zamówienie in_route na delivered", async ({
     page,
   }) => {
-    // B-505: useConfirmReceipt ustawia b2b_orders.status='delivered' sesją klienta, a jedyna polityka
-    // UPDATE dla klienta („Clients update submitted orders”, migracja 20260306000930) dopuszcza tylko
-    // zamówienia pending/submitted; zmiana in_route → delivered nie zmienia wierszy i nie daje błędu.
-    // Niezależnie od B-504 (widok „Dostawy”): ta sama aktualizacja co w hooku, sesją klienta z RLS.
-    test.fail(true, "B-505");
+    // B-505 (N6, W-30/K2): przez zakładkę „Dostawy” (useConfirmReceipt), bez obejścia hooka; polityka
+    // „B2B clients close delivered orders (N6)” i strażnik N5 z przejściem klienta.
     const klient = await zalozKonto(scena, "b2b_client");
+    const punkt = await zalozPunkt(scena, klient.userId, "b2b_virtual");
     const zamowienieId = await dodajZamowienieB2B(
       scena,
       klient.userId,
@@ -226,15 +229,102 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie i u klienta hurtoweg
       1,
       "E2E F-23: zamówienie w dostawie",
     );
-    // Klucz anon (publiczny, z buildu) z nagłówka żądania aplikacji do API po zalogowaniu.
-    const zadanieApi = page.waitForRequest((r) => r.url().includes("/rest/v1/") && Boolean(r.headers()["apikey"]));
+    const { dostawaId } = await dodajDostawe(scena, {
+      punkt,
+      typOdbiorcy: "b2b",
+      zamowienieId,
+      stan: "do_potwierdzenia",
+      partiaId: SEED.partiaSmietanka,
+      ilosc: 1,
+    });
 
     await zaloguj(page, klient.konto);
-    const kluczAnon = (await zadanieApi).headers()["apikey"];
+    await otworzZakladkeB2B(page, "Dostawy");
+    const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${punkt.nazwa}`) });
+    await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
+    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
 
-    const zmienione = await ustawStatusZamowieniaSesja(kluczAnon, klient.konto, zamowienieId, "delivered");
-    expect(await odczytajZamowienie(scena, zamowienieId)).toMatchObject({ status: "delivered" });
-    expect(zmienione).toBe(1);
+    await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
+    await expect.poll(() => odczytajZamowienie(scena, zamowienieId)).toMatchObject({ status: "delivered" });
+  });
+
+  test("F-23/K2 B-503 W-30 Z2: potwierdzenie dostawy bez powiązania nie domyka otwartego zapotrzebowania innej dostawy punktu", async ({
+    page,
+  }) => {
+    // O-5 (ADR-021 pkt 2): dwie dostawy do tego samego punktu, obie dostarczone; pierwsza bez order_id,
+    // druga powiązana z zapotrzebowaniem w trasie. Potwierdzenie pierwszej nie zmienia zapotrzebowania.
+    const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
+    const bezPowiazania: Punkt = { ...kierownik.punkt, nazwa: `Bez powiązania ${kierownik.punkt.nazwa}` };
+    const { dostawaId } = await dodajDostawe(scena, {
+      punkt: bezPowiazania,
+      typOdbiorcy: "pos",
+      zamowienieId: null,
+      stan: "do_potwierdzenia",
+      partiaId: SEED.partiaSmietanka,
+      ilosc: 1,
+    });
+
+    await zaloguj(page, kierownik.konto);
+    await expect(kafelek(page, "DOSTAWY").getByText("2 do potwierdzenia", { exact: true })).toBeVisible();
+    await otworzKafelek(page, "DOSTAWY");
+    await kartaDostawy(page, bezPowiazania.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
+    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
+    await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
+
+    await expect(kartaDostawy(page, kierownik.punkt.nazwa)).toBeVisible();
+    expect(await statusZapotrzebowania(scena, kierownik.zapotrzebowanieId)).toBe("in_route");
+    expect((await odczytajDostawe(scena, kierownik.dostawaId)).recipient_confirmed).toBe(false);
+  });
+
+  test("F-23/K2 B-505 W-30 Z2: potwierdzenie dostawy bez powiązania nie domyka otwartego zamówienia klienta z innej dostawy", async ({
+    page,
+  }) => {
+    const klient = await zalozKonto(scena, "b2b_client");
+    const punkt = await zalozPunkt(scena, klient.userId, "b2b_virtual");
+    const zamowienieId = await dodajZamowienieB2B(
+      scena,
+      klient.userId,
+      "in_route",
+      "smietanka",
+      1,
+      "E2E F-23: zamówienie w dostawie",
+    );
+    await dodajDostawe(scena, {
+      punkt,
+      typOdbiorcy: "b2b",
+      zamowienieId,
+      stan: "do_potwierdzenia",
+      partiaId: SEED.partiaSmietanka,
+      ilosc: 1,
+    });
+    const bezPowiazania: Punkt = { ...punkt, nazwa: `Bez powiązania ${punkt.nazwa}` };
+    const { dostawaId } = await dodajDostawe(scena, {
+      punkt: bezPowiazania,
+      typOdbiorcy: "b2b",
+      zamowienieId: null,
+      stan: "do_potwierdzenia",
+      partiaId: SEED.partiaSmietanka,
+      ilosc: 1,
+    });
+
+    await zaloguj(page, klient.konto);
+    await otworzZakladkeB2B(page, "Dostawy");
+    const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${bezPowiazania.nazwa}`) });
+    await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
+    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
+    await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
+
+    expect(await odczytajZamowienie(scena, zamowienieId)).toMatchObject({ status: "in_route" });
+  });
+
+  test("F-23/K2 W-31/K2: klient hurtowy bez punktu widzi w „Dostawy” „Brak przypisanej lokalizacji B2B”", async ({
+    page,
+  }) => {
+    const klient = await zalozKonto(scena, "b2b_client");
+
+    await zaloguj(page, klient.konto);
+    await otworzZakladkeB2B(page, "Dostawy");
+    await expect(page.getByText("Brak przypisanej lokalizacji B2B", { exact: true })).toBeVisible();
   });
 
   test("F-23/K3: punkt bez dostaw do potwierdzenia pokazuje „Brak dostaw do potwierdzenia” i „Wróć”", async ({

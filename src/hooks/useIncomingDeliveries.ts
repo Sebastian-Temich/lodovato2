@@ -31,7 +31,8 @@ export function useIncomingDeliveries(locationId: string | undefined) {
         .from('delivery_points')
         .select('id, name, address, delivered_at')
         .eq('location_id', locationId)
-        .eq('status', 'delivered')
+        // N6, W-29 R2: także dostawy częściowe czekają na potwierdzenie odbiorcy.
+        .in('status', ['delivered', 'partial'])
         .eq('recipient_confirmed', false)
         .is('archived_at', null)
         .order('delivered_at', { ascending: false });
@@ -149,67 +150,43 @@ export function useConfirmReceipt() {
       // BUG-016: Stock already moved truck→destination on delivery confirm.
       // Receipt confirmation only updates order status, no inventory moves needed.
 
-      // BUG-026: Use order_id from transfer_orders for precise matching
-      const { data: dpFull } = await supabase
+      // BUG-026: Use order_id from transfer_orders for precise matching.
+      // N6 (ADR-021 pkt 2, W-30 Z2): bez order_id hook nie zmienia żadnego zapotrzebowania ani
+      // zamówienia (bez zgadywania „najnowszego in_route”); W-32: każdy błąd przerywa.
+      const { data: dpFull, error: dpFullErr } = await supabase
         .from('delivery_points')
         .select('transfer_order_id')
         .eq('id', deliveryPointId)
         .single();
+      if (dpFullErr) throw dpFullErr;
 
       if (dpFull?.transfer_order_id) {
-        const { data: transferOrder } = await (supabase as any)
+        const { data: transferOrder, error: transferErr } = await supabase
           .from('transfer_orders')
-          .select('recipient_type, recipient_id, order_id')
+          .select('recipient_type, order_id')
           .eq('id', dpFull.transfer_order_id)
           .single();
+        if (transferErr) throw transferErr;
 
-        if (transferOrder) {
-          if (transferOrder.order_id) {
-            // Precise matching via order_id
-            if (transferOrder.recipient_type === 'pos') {
-              await supabase.from('pos_requests').update({ status: 'delivered' }).eq('id', transferOrder.order_id);
-            } else if (transferOrder.recipient_type === 'b2b') {
-              await supabase.from('b2b_orders').update({ status: 'delivered' }).eq('id', transferOrder.order_id);
-            }
-          } else {
-            // Fallback: heuristic matching for old data without order_id
-            if (transferOrder.recipient_type === 'pos' && transferOrder.recipient_id) {
-              const { data: posReq } = await supabase
-                .from('pos_requests')
-                .select('id')
-                .eq('location_id', transferOrder.recipient_id)
-                .eq('status', 'in_route')
-                .order('created_at', { ascending: false })
-                .limit(1)
-                .maybeSingle();
-              if (posReq) {
-                await supabase.from('pos_requests').update({ status: 'delivered' }).eq('id', posReq.id);
-              }
-            } else if (transferOrder.recipient_type === 'b2b' && transferOrder.recipient_id) {
-              const { data: location } = await supabase
-                .from('pos_locations')
-                .select('leader_id')
-                .eq('id', transferOrder.recipient_id)
-                .maybeSingle();
-              if (location?.leader_id) {
-                const { data: b2bOrder } = await supabase
-                  .from('b2b_orders')
-                  .select('id')
-                  .eq('client_id', location.leader_id)
-                  .eq('status', 'in_route')
-                  .order('updated_at', { ascending: false })
-                  .limit(1)
-                  .maybeSingle();
-                if (b2bOrder) {
-                  await supabase.from('b2b_orders').update({ status: 'delivered' }).eq('id', b2bOrder.id);
-                }
-              }
-            }
+        if (transferOrder?.order_id) {
+          if (transferOrder.recipient_type === 'pos') {
+            const { error: requestErr } = await supabase
+              .from('pos_requests')
+              .update({ status: 'delivered' })
+              .eq('id', transferOrder.order_id);
+            if (requestErr) throw requestErr;
+          } else if (transferOrder.recipient_type === 'b2b') {
+            const { error: orderErr } = await supabase
+              .from('b2b_orders')
+              .update({ status: 'delivered' })
+              .eq('id', transferOrder.order_id);
+            if (orderErr) throw orderErr;
           }
         }
       }
     },
-    onSuccess: () => {
+    // N6, W-32: odświeżenie także po błędzie (potwierdzenie mogło się zapisać).
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['incoming-deliveries'] });
       queryClient.invalidateQueries({ queryKey: ['pos-stock'] });
       queryClient.invalidateQueries({ queryKey: ['pos-location-summary'] });
