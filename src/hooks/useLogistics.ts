@@ -391,6 +391,20 @@ export function useConfirmLogisticsDelivery() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
+      // N7 (W-39 R1, K1–K3, B-614, ADR-022): stan punktu, podpis, ruchy auto → odbiorca i stan zamówienia
+      // w jednej transakcji bazy. Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak po N6.
+      const { error: rpcErr } = await supabase.rpc('potwierdz_dostawe', {
+        _point_id: pointId,
+        _status: status,
+        _truck_id: truckLocationId,
+        _items: status === 'failed'
+          ? []
+          : items.filter(i => i.quantity > 0 && i.batchId).map(i => ({ batch_id: i.batchId, quantity: i.quantity })),
+        _signature_data: signatureData,
+      });
+      if (!rpcErr) return;
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
+
       const nowIso = new Date().toISOString();
       const isDelivered = status === 'delivered' || status === 'partial';
 

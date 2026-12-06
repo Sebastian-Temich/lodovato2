@@ -16,7 +16,7 @@ vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("./pomocnicze/atrapa-supabase")).atrapa.supabase,
 }));
 
-import { atrapa, argumentyOperacji, opakowanieZapytan, zapytaniaDo, type Wynik, type Zapytanie } from "./pomocnicze/atrapa-supabase";
+import { BRAK_FUNKCJI, atrapa, argumentyOperacji, opakowanieZapytan, zapytaniaDo, type Wynik, type Zapytanie } from "./pomocnicze/atrapa-supabase";
 import { useConfirmDelivery } from "@/hooks/useDeliveries";
 import { useConfirmLogisticsDelivery } from "@/hooks/useLogistics";
 import { useConfirmReceipt, useIncomingDeliveries } from "@/hooks/useIncomingDeliveries";
@@ -104,6 +104,9 @@ const HOOKI = [
 
 beforeEach(() => {
   atrapa.wyczysc();
+  // N7 (T18, W-39/K6, ADR-024 pkt 2): stara baza bez potwierdz_dostawe i potwierdz_odbior, więc hooki
+  // zapisują krok po kroku jak po N6 i ten kontrakt obowiązuje bez zmian.
+  atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
 });
 
 describe.each(HOOKI)("B-614, W-32: $nazwa", ({ uruchom }) => {

@@ -109,6 +109,11 @@ export function useTruckStock() {
   });
 }
 
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
 // Get truck location id for driver
 async function getTruckLocationId(userId: string): Promise<string | null> {
   const { data } = await supabase
@@ -136,6 +141,20 @@ export function useConfirmDelivery() {
       if (!user) throw new Error('Not authenticated');
 
       const truckLocationId = await getTruckLocationId(user.id);
+
+      // N7 (W-39 R1, K1, B-614, ADR-022): stan punktu, podpis, ruchy auto → odbiorca i stan zamówienia w
+      // jednej transakcji bazy. Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak po N6.
+      const { error: rpcErr } = await supabase.rpc('potwierdz_dostawe', {
+        _point_id: pointId,
+        _status: 'delivered',
+        _truck_id: truckLocationId,
+        _items: items
+          .filter((item) => item.quantity > 0 && item.batchId)
+          .map((item) => ({ batch_id: item.batchId!, quantity: item.quantity })),
+        _signature_data: signatureData,
+      });
+      if (!rpcErr) return;
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
 
       const nowIso = new Date().toISOString();
 

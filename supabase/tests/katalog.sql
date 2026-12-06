@@ -56,8 +56,13 @@
 -- EXECUTE tylko dla authenticated. safe_dispatch_move (create or replace z kontrolą _type) przechodzi z
 -- sumy N4 do sumy N7 T17 (wartość przed N7: b7507d60cf1b01a6e3d3b30b1a267945). Suma „reszty” bez N2–N7
 -- bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa).
+--
+-- N7 T18 (issue #69, ADR-022): lista polityk bez zmian. Lista funkcji public dostaje potwierdz_dostawe i
+-- potwierdz_odbior (SECURITY INVOKER, pusty search_path, EXECUTE tylko dla authenticated); obie mają
+-- osobną sumę md5 i asercję grantów. Funkcje wcześniejszych cykli bez zmian; suma „reszty” bez N2–N7
+-- bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa), liczba funkcji SECURITY DEFINER bez zmian (20).
 begin;
-select plan(35);
+select plan(37);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -434,8 +439,11 @@ select set_eq(
     ('zaladuj_zamowienie_b2b', '_order_id uuid, _truck_id uuid, _items jsonb', false, '{"search_path=\"\""}'),
     ('skompletuj_zapotrzebowanie', '_request_id uuid, _truck_id uuid, _items jsonb, _moves jsonb', false, '{"search_path=\"\""}'),
     ('przypisz_trase', '_source text, _order_id uuid, _driver_id uuid, _truck_id uuid, _items jsonb, _recipient_name text, _lat double precision, _lng double precision, _delivery_date date', false, '{"search_path=\"\""}'),
-    ('lista_kierowcow', '', true, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: sześć funkcji INVOKER i lista_kierowcow)'
+    ('lista_kierowcow', '', true, '{"search_path=\"\""}'),
+    -- N7, ADR-022 (T18): potwierdzenie dostawy i odbioru (INVOKER).
+    ('potwierdz_dostawe', '_point_id uuid, _status text, _truck_id uuid, _items jsonb, _signature_data text', false, '{"search_path=\"\""}'),
+    ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}')$$,
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER i lista_kierowcow)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
@@ -453,7 +461,9 @@ select is(
                            'zarejestruj_partie', 'zmien_ilosc_partii',
                            -- N7, ADR-022 (T17)
                            'wydaj_z_mrozni', 'zaladuj_zamowienie_b2b', 'skompletuj_zapotrzebowanie',
-                           'przypisz_trase', 'lista_kierowcow')),
+                           'przypisz_trase', 'lista_kierowcow',
+                           -- N7, ADR-022 (T18)
+                           'potwierdz_dostawe', 'potwierdz_odbior')),
   'bcba4e685b500a1e2aba4f3a0a3cb4fa',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
@@ -495,6 +505,29 @@ select set_eq(
     -- b7507d60cf1b01a6e3d3b30b1a267945.
     ('safe_dispatch_move', '53f957e0799d7bb47d95adb506b0428c')$$,
   'N7, ADR-022: definicje wydaj_z_mrozni, zaladuj_zamowienie_b2b, skompletuj_zapotrzebowanie, przypisz_trase, lista_kierowcow i safe_dispatch_move (md5)'
+);
+
+-- N7, ADR-022 (T18): treść potwierdzenia dostawy i odbioru (md5 pg_get_functiondef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('potwierdz_dostawe', 'potwierdz_odbior')$$,
+  $$values
+    -- N7, ADR-022 pkt 1: punkt trasy, ruchy i stan zamówienia w jednej transakcji (W-39 R1).
+    ('potwierdz_dostawe', 'e543bedd2d481185c6659deb528136e2'),
+    -- N7, ADR-022 pkt 1: potwierdzenie odbioru i domknięcie w jednej transakcji (W-39 R2).
+    ('potwierdz_odbior', 'ad81bc0942d11532f3b5b1ebeab55305')$$,
+  'N7, ADR-022: definicje potwierdz_dostawe i potwierdz_odbior (md5)'
+);
+select is(
+  (select array_agg(format('%s|%s|%s|%s', p.proname, has_function_privilege('anon', p.oid, 'EXECUTE'),
+            exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                    where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE')) order by p.proname)
+   from pg_proc p where p.pronamespace = 'public'::regnamespace
+     and p.proname in ('potwierdz_dostawe', 'potwierdz_odbior')),
+  array['potwierdz_dostawe|f|f|t', 'potwierdz_odbior|f|f|t'],
+  'N7, ADR-022: funkcje N7 T18 bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
 );
 
 -- N4, ADR-013/ADR-014: nowa treść dwóch RPC (md5 pg_get_functiondef); safe_dispatch_move w sumie N7 T17.

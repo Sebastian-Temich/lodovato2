@@ -114,6 +114,11 @@ export function usePOSDeliveryHistory(locationId: string | undefined) {
   });
 }
 
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
 export function useConfirmReceipt() {
   const queryClient = useQueryClient();
 
@@ -121,6 +126,13 @@ export function useConfirmReceipt() {
     mutationFn: async (deliveryPointId: string) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
+
+      // N7 (W-39 R2, K4, B-614, ADR-022): potwierdzenie odbioru i domknięcie powiązanego zapotrzebowania
+      // albo zamówienia w jednej transakcji bazy. Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis
+      // jak po N6.
+      const { error: rpcErr } = await supabase.rpc('potwierdz_odbior', { _point_id: deliveryPointId });
+      if (!rpcErr) return;
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
 
       // 1. Mark as confirmed
       const { error } = await (supabase as any)
