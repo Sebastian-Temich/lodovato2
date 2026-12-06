@@ -1658,6 +1658,17 @@ export type Database = {
           user_id: string
         }[]
       }
+      potwierdz_dostawe: {
+        Args: {
+          _items: Json
+          _point_id: string
+          _signature_data: string | null
+          _status: string
+          _truck_id: string | null
+        }
+        Returns: undefined
+      }
+      potwierdz_odbior: { Args: { _point_id: string }; Returns: undefined }
       przypisz_trase: {
         Args: {
           _delivery_date: string
