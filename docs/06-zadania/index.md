@@ -22,6 +22,10 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | done | 1 | M7 RPC i granty | #50 merged | pass |
 | #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | done | 1 | M8 Logistyka a zamówienia B2B | #56 merged | pass |
 | #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | done | 2 | M9 Dostawy i potwierdzanie odbioru | #62 merged | pass |
+| #67 | Partie i korekty mroźni w jednej operacji z numerem z bazy | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
+| #68 | Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
+| #69 | Potwierdzenie dostawy i odbioru w jednej operacji | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
+| #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | todo | 0 | M10 Operacje wieloetapowe i numeracja partii | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -48,4 +52,8 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T13 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | - |
 | T14 | #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | - |
 | T15 | #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | - |
+| T16 | #67 | Partie i korekty mroźni w jednej operacji z numerem z bazy | - |
+| T17 | #68 | Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | #67 |
+| T18 | #69 | Potwierdzenie dostawy i odbioru w jednej operacji | #68 |
+| T19 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | #69 |
 <!-- shctl:mapa:end -->
