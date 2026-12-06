@@ -5,10 +5,10 @@ cykl: "M7-n6-dostawy"
 etap_opis: "Specyfikacja"
 postep_etapy: "1/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap specyfikacja"
-ostatnia_synchronizacja: 2026-12-06T00:51:26Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #58, review PASS)"
+ostatnia_synchronizacja: 2026-12-06T00:55:05Z
 ---
 
 # lodovato
@@ -20,12 +20,13 @@ ostatnia_synchronizacja: 2026-12-06T00:51:26Z
 - **Etap:** Specyfikacja
 - **Cykl:** M7-n6-dostawy (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
 - **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 16)
-- **Co się dzieje:** etap specyfikacja w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap specyfikacja
+- **Co się dzieje:** etap specyfikacja w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #58, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Specyfikacja (PR #58, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #58`
 
 ## Zadania
 
