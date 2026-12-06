@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "2026-12-06 orkiestrator: pominięcie 08-qa dla N6 — E2E, pgTAP i integracja w CI PR #62; brak stagingu z nową bazą (decyzja właściciela 2026-12-05)"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
