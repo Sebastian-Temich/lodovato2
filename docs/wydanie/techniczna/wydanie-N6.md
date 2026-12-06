@@ -98,6 +98,10 @@ UPDATE `b2b_orders` (lista polityk), możliwy wpis o funkcji SECURITY DEFINER
 `private.zamowienia_odbiorcy` (schemat `private` nie jest wystawiony przez API, EXECUTE tylko
 `authenticated`). Każdy inny nowy wpis to błąd.
 
+Wynik na PR #62 (run 47637979738 wobec 47585079738): 138 → 139 wpisów, nowy jest dokładnie wpis UPDATE
+`pos_requests`, opis wpisu UPDATE `b2b_orders` zmieniony jak wyżej, wpisu o `zamowienia_odbiorcy` brak.
+`db lint` bez nowych wpisów.
+
 ## Lista migracji
 
 | Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
