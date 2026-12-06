@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { zakresDniaWarszawa } from '@/lib/dataLokalna';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -25,12 +26,13 @@ export function useTodayBatches() {
   return useQuery({
     queryKey: ['batches', 'today'],
     queryFn: async () => {
-      const today = new Date().toISOString().split('T')[0];
+      // N8 (ADR-025 pkt 2, B-602): dzień polski od północy do następnej północy (koniec wyłącznie).
+      const dzien = zakresDniaWarszawa();
       const { data, error } = await supabase
         .from('production_batches')
         .select('*, flavors(name, color)')
-        .gte('production_date', `${today}T00:00:00`)
-        .lte('production_date', `${today}T23:59:59`)
+        .gte('production_date', dzien.od)
+        .lt('production_date', dzien.do)
         .order('production_date', { ascending: false });
       if (error) throw error;
       if (!data || data.length === 0) return [];

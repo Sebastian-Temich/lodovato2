@@ -1,6 +1,7 @@
 import { test as base, type Page } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { HASLO_TESTOWE, zaloguj, type Konto, type Rola } from "./konta";
+import { dataKalendarza, dzisWarszawa, zakresDniaWarszawa } from "../../src/lib/dataLokalna";
 
 // Dane spoza seeda dla testów e2e/operacje/ (issue #13, F-14..F-19). Każdy test zakłada własne
 // konta, smaki, partie, lokalizacje i dostawy z unikalnym sufiksem, a po teście je usuwa. Dzięki
@@ -30,29 +31,50 @@ function klientSerwisowy(): SupabaseClient {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Daty względem now(). Aplikacja liczy „dziś” w UTC (new Date().toISOString()), więc fikstury też.
+// Daty względem now(). Od N8 aplikacja liczy „dziś” jako dzień w Polsce (Europe/Warsaw), więc fikstury
+// liczą go tą samą funkcją z src/lib/dataLokalna.ts (ADR-026 pkt 2), także daty pochodne (jutro,
+// wczoraj): dzisWarszawa ± n dni kalendarza. Wynik nie zależy od godziny przebiegu CI (UTC).
 // ---------------------------------------------------------------------------------------------
 
 const GODZINA_MS = 60 * 60 * 1000;
+const DOBA_MS = 24 * GODZINA_MS;
 
-/** Dzisiejsza data UTC w formacie RRRR-MM-DD (tak liczy ją aplikacja). */
-export function dzisUtc(teraz: Date = new Date()): string {
-  return teraz.toISOString().slice(0, 10);
-}
+export { dzisWarszawa, zakresDniaWarszawa };
 
-/** Chwila `godzin` godzin przed teraz (ISO). */
-export function godzinTemu(godzin: number): string {
-  return new Date(Date.now() - godzin * GODZINA_MS).toISOString();
+/**
+ * Dzień kalendarzowy `dni` dni od dzisiejszego dnia polskiego chwili `teraz` (1 = jutro, -1 = wczoraj),
+ * RRRR-MM-DD. Liczy od dzisWarszawa na kalendarzu, nie +24 h, więc zmiana czasu nie przeskakuje dnia.
+ */
+export function dzienWarszawaZa(dni: number, teraz: Date = new Date()): string {
+  const [rok, miesiac, dzien] = dzisWarszawa(teraz).split("-").map(Number);
+  // Arytmetyka na dniach kalendarza (data lokalna procesu tylko jako licznik dni, bez godziny).
+  return dataKalendarza(new Date(rok, miesiac - 1, dzien + dni));
 }
 
 /**
- * Chwila co najwyżej `godzin` godzin temu, ale nadal dzisiaj w UTC: tuż po północy UTC cofa się
- * tylko do minuty po północy. Do partii, które mają być na liście „Dziś Wyprodukowano”.
+ * Ostatnia miniona chwila 23:30 UTC (latem 01:30, zimą 00:30 następnego dnia w Polsce): dzień polski
+ * jest wtedy o jeden dalej niż dzień UTC. Do testów „B-602 po północy w Polsce” z zamrożonym zegarem
+ * przeglądarki (ADR-026 pkt 3).
  */
-export function dzisiajNajwyzejGodzinTemu(godzin: number): string {
-  const teraz = Date.now();
-  const polnoc = Date.parse(`${dzisUtc(new Date(teraz))}T00:00:00Z`);
-  return new Date(Math.max(teraz - godzin * GODZINA_MS, Math.min(polnoc + 60_000, teraz))).toISOString();
+export function ostatniaChwilaPoPolnocyWPolsce(teraz: Date = new Date()): Date {
+  const dzisiaj = Date.UTC(teraz.getUTCFullYear(), teraz.getUTCMonth(), teraz.getUTCDate(), 23, 30);
+  return new Date(dzisiaj <= teraz.getTime() ? dzisiaj : dzisiaj - DOBA_MS);
+}
+
+/** Chwila `godzin` godzin przed `teraz` (ISO). */
+export function godzinTemu(godzin: number, teraz: Date = new Date()): string {
+  return new Date(teraz.getTime() - godzin * GODZINA_MS).toISOString();
+}
+
+/**
+ * Chwila co najwyżej `godzin` godzin przed `teraz`, ale nadal tego samego dnia w Polsce: tuż po
+ * północy czasu polskiego cofa się tylko do minuty po północy. Do partii, które mają być na liście
+ * „Dziś Wyprodukowano”.
+ */
+export function dzisiajNajwyzejGodzinTemu(godzin: number, teraz: Date = new Date()): string {
+  const t = teraz.getTime();
+  const polnoc = Date.parse(zakresDniaWarszawa(teraz).od);
+  return new Date(Math.max(t - godzin * GODZINA_MS, Math.min(polnoc + 60_000, t))).toISOString();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -311,7 +333,7 @@ export class DaneOperacji {
         .insert({
           client_id: klientId,
           status,
-          delivery_date: dzisUtc(new Date(Date.now() + 24 * GODZINA_MS)),
+          delivery_date: dzienWarszawaZa(1),
           notes: `E2E ${this.znacznik}`,
         })
         .select("id")
@@ -371,7 +393,7 @@ export class DaneOperacji {
     return zl.id;
   }
 
-  /** Punkt trasy (delivery_points) na dziś UTC z pozycjami (delivery_items). */
+  /** Punkt trasy (delivery_points) na dziś w Polsce (albo dzień `data`) z pozycjami (delivery_items). */
   async punktDostawy(opcje: {
     kierowcaId: string;
     odbiorca: Lokalizacja;
@@ -388,7 +410,7 @@ export class DaneOperacji {
           name: opcje.odbiorca.nazwa,
           address: opcje.odbiorca.adres,
           status: "pending",
-          delivery_date: opcje.data ?? dzisUtc(),
+          delivery_date: opcje.data ?? dzisWarszawa(),
           transfer_order_id: opcje.zlecenieId ?? null,
         })
         .select("id")
@@ -565,13 +587,31 @@ export function karta(page: Page, tekst: string) {
 }
 
 /**
+ * Zamraża zegar przeglądarki na `chwila` po zalogowaniu (logowanie na prawdziwym zegarze, sesja z
+ * prawdziwym czasem wydania) i przeładowuje panel, żeby listy „dziś” pobrały się z zegarem `chwila`
+ * (ADR-026 pkt 3, testy „B-602 po północy w Polsce”).
+ */
+export async function zamrozZegarPanelu(page: Page, konto: KontoTestowe, chwila: Date): Promise<void> {
+  await page.clock.setFixedTime(chwila);
+  await page.reload();
+  await page.waitForURL((url) => url.pathname === konto.panel);
+  await page.locator("header").getByText(konto.etykieta, { exact: true }).waitFor();
+}
+
+/**
  * Wejście do panelu logistyki od `/login` kontem testu i przejście zakładką nawigacji panelu
  * (`Panel`, `Mroźnia`, `Zamówienia`, `Auto`, `Moja Trasa`, `Zwroty`). Mapy są atrapą.
  */
-export async function otworzLogistyke(page: Page, konto: KontoTestowe, zakladka: string): Promise<void> {
+export async function otworzLogistyke(
+  page: Page,
+  konto: KontoTestowe,
+  zakladka: string,
+  opcje: { chwila?: Date } = {},
+): Promise<void> {
   await atrapaMap(page);
   await page.goto("/login");
   await zaloguj(page, konto);
+  if (opcje.chwila) await zamrozZegarPanelu(page, konto, opcje.chwila);
   // Pasek zakładek (desktop) jest pierwszy w treści panelu, przed kafelkami podsumowania.
   await page.getByRole("button", { name: zakladka, exact: true }).first().click();
 }

@@ -1,9 +1,8 @@
-// Test charakteryzujący daty dostawy zamówienia B2B (#9, Z-07; ADR-003 pkt 1).
+// Test daty dostawy zamówienia B2B (#9, Z-07; naprawa N8, issue #79, W-44/K1, W-45/K1; ADR-025 pkt 4).
 // Kalendarz w koszyku (src/components/b2b/CartDrawer.tsx:155-157, react-day-picker) zwraca datę o
-// północy czasu lokalnego, a useSubmitB2BOrder wysyła deliveryDate.toISOString().split('T')[0]
-// (src/hooks/useB2B.ts:279), czyli datę w UTC. W Polsce północ lokalna to 22:00 lub 23:00 UTC dnia
-// poprzedniego. Oczekiwane zachowanie: RPC dostaje datę wybraną w kalendarzu.
-// Znany błąd: B-603 (docs/wydanie/techniczna/weryfikacja-kodu-M1.md). Kod src/ bez zmian (zasada M1).
+// północy czasu lokalnego. Do N8 useSubmitB2BOrder wysyłał deliveryDate.toISOString().split('T')[0],
+// czyli datę w UTC (w Polsce dzień wcześniej, B-603). Od N8 wysyła dataKalendarza(deliveryDate): dzień
+// z części lokalnych, bez przeliczania stref. Inne strefy procesu: data-dostawy-b2b-strefy.test.ts.
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { format } from "date-fns";
@@ -63,7 +62,7 @@ describe("data dostawy zamówienia B2B (useSubmitB2BOrder, src/hooks/useB2B.ts:2
     expect(argumentyZamowienia()._items).toEqual([{ flavor_id: "smak-1", quantity: 2 }]);
   });
 
-  test.fails("B-603: RPC dostaje datę dostawy wybraną w kalendarzu w Polsce (2026-07-03), a nie dzień wcześniej", async () => {
+  test("B-603: RPC dostaje datę dostawy wybraną w kalendarzu w Polsce (2026-07-03), a nie dzień wcześniej", async () => {
     await zlozZamowienie(TRZECI_LIPCA_PL);
     expect(argumentyZamowienia()._delivery_date).toBe("2026-07-03");
   });

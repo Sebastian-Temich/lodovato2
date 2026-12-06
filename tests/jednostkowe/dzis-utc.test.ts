@@ -1,11 +1,11 @@
-// Testy charakteryzujące „dziś” (#9, Z-07; ADR-003 pkt 1).
-// Logika z analizy: „dziś” liczone w UTC przez new Date().toISOString().split('T')[0]
-// (raport.md, „Dług techniczny”: przesunięcie po północy czasu PL). Oczekiwane zachowanie: „dziś” to
-// data kalendarzowa w Polsce (Europe/Warsaw), bo z aplikacji korzystają punkty i produkcja w Polsce.
-// Znany błąd: B-602 (docs/wydanie/techniczna/weryfikacja-kodu-M1.md). Kod src/ bez zmian (zasada M1).
+// Testy „dziś” list (#9, Z-07; naprawa N8, issue #79, W-42/K1..K3, W-45/K1; ADR-025 pkt 2, ADR-026 pkt 5).
+// Do N8 „dziś” liczone w UTC przez new Date().toISOString().split('T')[0] (B-602,
+// docs/wydanie/techniczna/weryfikacja-kodu-M1.md). Od N8 hooki liczą dzień polski funkcjami
+// z src/lib/dataLokalna.ts: zakres production_date od północy do następnej północy czasu polskiego
+// (gte, lt), filtr delivery_date = dzień polski. Testy B-602 to zwykłe testy regresji.
 //
-// Założenie: zakres production_date bez strefy (np. "2026-07-01T00:00:00") Postgres porównuje z
-// timestamptz w strefie sesji, a sesje PostgREST w Supabase mają strefę UTC; test czyta go więc jako UTC.
+// Wartości bez strefy (np. "2026-07-01T00:00:00") Postgres porównuje z timestamptz w strefie sesji, a
+// sesje PostgREST w Supabase mają strefę UTC; test czyta je więc jako UTC.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 
@@ -30,14 +30,14 @@ function jakoChwila(wartosc: string): number {
 function zakresDzisiejszychPartii(): { od: number; do: number } {
   const [zapytanie] = zapytaniaDo("production_batches");
   const [[, od]] = argumentyOperacji(zapytanie, "gte") as [string, string][];
-  const [[, doKonca]] = argumentyOperacji(zapytanie, "lte") as [string, string][];
+  const [[, doKonca]] = argumentyOperacji(zapytanie, "lt") as [string, string][];
   return { od: jakoChwila(od), do: jakoChwila(doKonca) };
 }
 
 function czyPartiaDzisiaj(produkcjaIso: string): boolean {
   const { od, do: doKonca } = zakresDzisiejszychPartii();
   const chwila = Date.parse(produkcjaIso);
-  return chwila >= od && chwila <= doKonca;
+  return chwila >= od && chwila < doKonca;
 }
 
 function dataDostawZapytania(): string {
@@ -76,13 +76,26 @@ describe("dzisiejsze partie produkcji (useTodayBatches, src/hooks/useBatches.ts:
     expect(czyPartiaDzisiaj("2026-07-01T06:00:00Z")).toBe(true);
   });
 
-  test.fails("B-602: po północy czasu PL partia z poprzedniego dnia (14:00) nie jest w zakresie „dziś”", async () => {
+  test("B-602: po północy czasu PL partia z poprzedniego dnia (14:00) nie jest w zakresie „dziś”", async () => {
     await pobierzDzisiejszePartie(PO_POLNOCY_PL);
     // 2026-07-01T12:00Z to 1 lipca, 14:00 w Polsce: wczoraj.
     expect(czyPartiaDzisiaj("2026-07-01T12:00:00Z")).toBe(false);
   });
 
-  test.fails("B-602: rano czasu PL partia z 00:30 tego dnia jest w zakresie „dziś”", async () => {
+  test("B-602: po północy czasu PL (00:30) partia zarejestrowana właśnie teraz jest w zakresie „dziś”", async () => {
+    await pobierzDzisiejszePartie(PO_POLNOCY_PL);
+    expect(czyPartiaDzisiaj("2026-07-01T22:30:00Z")).toBe(true);
+  });
+
+  test("B-602: zakres to północ–następna północ czasu PL z końcem wyłącznie (lt), w postaci ISO UTC", async () => {
+    await pobierzDzisiejszePartie(PO_POLNOCY_PL);
+    const [zapytanie] = zapytaniaDo("production_batches");
+    expect(argumentyOperacji(zapytanie, "gte")).toEqual([["production_date", "2026-07-01T22:00:00.000Z"]]);
+    expect(argumentyOperacji(zapytanie, "lt")).toEqual([["production_date", "2026-07-02T22:00:00.000Z"]]);
+    expect(argumentyOperacji(zapytanie, "lte")).toEqual([]);
+  });
+
+  test("B-602: rano czasu PL partia z 00:30 tego dnia jest w zakresie „dziś”", async () => {
     await pobierzDzisiejszePartie("2026-07-02T08:00:00Z");
     // 2026-07-01T22:30Z to 2 lipca, 00:30 w Polsce: dziś.
     expect(czyPartiaDzisiaj("2026-07-01T22:30:00Z")).toBe(true);
@@ -95,7 +108,7 @@ describe("dzisiejsze dostawy kierowcy (useDriverDeliveries, src/hooks/useDeliver
     expect(dataDostawZapytania()).toBe("2026-07-01");
   });
 
-  test.fails("B-602: po północy czasu PL filtr delivery_date to już nowa data (2026-07-02)", async () => {
+  test("B-602: po północy czasu PL filtr delivery_date to już nowa data (2026-07-02)", async () => {
     await pobierzDostawy(() => useDriverDeliveries(), PO_POLNOCY_PL);
     expect(dataDostawZapytania()).toBe("2026-07-02");
   });
@@ -107,7 +120,7 @@ describe("dzisiejsze dostawy logistyka (useLogisticsDeliveries, src/hooks/useLog
     expect(dataDostawZapytania()).toBe("2026-07-01");
   });
 
-  test.fails("B-602: po północy czasu PL filtr delivery_date to już nowa data (2026-07-02)", async () => {
+  test("B-602: po północy czasu PL filtr delivery_date to już nowa data (2026-07-02)", async () => {
     await pobierzDostawy(() => useLogisticsDeliveries(), PO_POLNOCY_PL);
     expect(dataDostawZapytania()).toBe("2026-07-02");
   });

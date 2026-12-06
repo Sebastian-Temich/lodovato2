@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { geocodeAddress } from '@/lib/geocode';
+import { dzisWarszawa } from '@/lib/dataLokalna';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -330,7 +331,8 @@ export function useLogisticsDeliveries() {
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
-      const today = new Date().toISOString().split('T')[0];
+      // N8 (ADR-025 pkt 2, B-602): dzień polski, nie UTC.
+      const today = dzisWarszawa();
 
       const { data: points, error } = await supabase
         .from('delivery_points')
@@ -638,7 +640,8 @@ export function useAssignToDriver() {
 
       // Geocode address
       const coords = await geocodeAddress(address);
-      const deliveryDate = new Date().toISOString().split('T')[0];
+      // N8 (ADR-025 pkt 3, B-602): dzień polski, ten sam w rpc i w zapisie zapasowym.
+      const deliveryDate = dzisWarszawa();
 
       // N7 (W-38 R2, K3, K4, B-613, ADR-022): ruchy auto → auto, zlecenie z order_id, punkt trasy z
       // pozycjami i stan in_route w jednej transakcji bazy; kierowca z aktualną rolą sprawdzany w bazie.

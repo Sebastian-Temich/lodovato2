@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
 import {
+  dzienWarszawaZa,
   expect,
+  ostatniaChwilaPoPolnocyWPolsce,
   otworzLogistyke,
   podpisz,
   test,
@@ -170,5 +173,27 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     expect((await punktTrasy(dane, d.punkt)).signature_data).toBeNull();
     expect(await dane.stan(d.partia.id, odbiorca.id)).toBe(4);
     expect(await dane.stan(d.partia.id, d.auto.id)).toBe(0);
+  });
+
+  test("B-602 po północy w Polsce: „Auto” pokazuje punkt trasy dnia polskiego, a punktu z dniem UTC (wczoraj w Polsce) nie", async ({
+    page,
+    dane,
+  }) => {
+    // N8 (W-42/K6, ADR-026 pkt 3): ostatnia miniona 23:30 UTC, w Polsce już następny dzień.
+    const chwila = ostatniaChwilaPoPolnocyWPolsce();
+    const { konto: logistyk, auto } = await dane.kontoZAutem("logistics", "Logistyk noc");
+    const smak = await dane.smak("Dostawa noc");
+    const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
+    await dane.naAuto(partia, auto, 4);
+    const dzisiejszy = await dane.lokalizacja("pos", "Punkt dziś PL");
+    const kontrola = await dane.lokalizacja("pos", "Punkt dzień UTC");
+    await dane.punktDostawy({ kierowcaId: logistyk.id, odbiorca: dzisiejszy, pozycje: [{ partia, ilosc: 2 }], data: dzisWarszawa(chwila) });
+    // Dzień UTC chwili `chwila` to wczoraj w Polsce.
+    await dane.punktDostawy({ kierowcaId: logistyk.id, odbiorca: kontrola, pozycje: [{ partia, ilosc: 2 }], data: dzienWarszawaZa(-1, chwila) });
+    await otworzLogistyke(page, logistyk, "Auto", { chwila });
+
+    await expect(page.getByText("Dostawy na dziś (1 oczekujących)")).toBeVisible();
+    await expect(page.getByRole("button", { name: dzisiejszy.nazwa })).toBeVisible();
+    await expect(page.getByRole("button", { name: kontrola.nazwa })).toHaveCount(0);
   });
 });

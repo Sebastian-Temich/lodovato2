@@ -1,4 +1,13 @@
-import { MROZNIA_ID, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
+import {
+  MROZNIA_ID,
+  dzienWarszawaZa,
+  expect,
+  karta,
+  ostatniaChwilaPoPolnocyWPolsce,
+  otworzLogistyke,
+  test,
+} from "../fikstury/dane-operacje";
 
 // F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, potwierdzenie dostawy i zwrot z auta
 // (docs/00-analiza/funkcje/F-18.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Moja Trasa,
@@ -77,12 +86,32 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
   test("F-18/K4: kierowca bez punktów na dziś widzi „Brak dostaw na dziś”", async ({ page, dane }) => {
     const { konto: kierowca } = await dane.kontoZAutem("driver", "Kierowca");
     const odbiorca = await dane.lokalizacja("pos", "Punkt jutro");
-    const jutro = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    // N8 (W-45/K4): „jutro” to dzień polski + 1 (dzisWarszawa + 1 dzień kalendarza).
+    const jutro = dzienWarszawaZa(1);
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca, pozycje: [], data: jutro });
     await otworzLogistyke(page, kierowca, "Moja Trasa");
 
     await expect(page.getByText("Brak dostaw na dziś")).toBeVisible();
     await expect(page.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible();
     await expect(page.getByRole("button", { name: "ROZPOCZNIJ" })).toHaveCount(0);
+  });
+
+  test("B-602 po północy w Polsce: „Moja Trasa” pokazuje punkt dnia polskiego, a punktu z dniem UTC (wczoraj w Polsce) nie", async ({
+    page,
+    dane,
+  }) => {
+    // N8 (W-42/K6, ADR-026 pkt 3): ostatnia miniona 23:30 UTC, w Polsce już następny dzień.
+    const chwila = ostatniaChwilaPoPolnocyWPolsce();
+    const { konto: kierowca } = await dane.kontoZAutem("driver", "Kierowca noc");
+    const dzisiejszy = await dane.lokalizacja("pos", "Punkt dziś PL");
+    const kontrola = await dane.lokalizacja("pos", "Punkt dzień UTC");
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: dzisiejszy, pozycje: [], data: dzisWarszawa(chwila) });
+    // Dzień UTC chwili `chwila` to wczoraj w Polsce.
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: kontrola, pozycje: [], data: dzienWarszawaZa(-1, chwila) });
+    await otworzLogistyke(page, kierowca, "Moja Trasa", { chwila });
+
+    await expect(page.getByText("Punkty Dostawy (1 pozostało)")).toBeVisible();
+    await expect(karta(page, dzisiejszy.nazwa).getByRole("button", { name: "ROZPOCZNIJ" })).toBeVisible();
+    await expect(page.getByText(kontrola.nazwa, { exact: true })).toHaveCount(0);
   });
 });

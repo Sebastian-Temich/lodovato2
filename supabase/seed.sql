@@ -19,7 +19,7 @@
 --   klient-b2b@example.test     b2b_client          → /b2b (lider „Kawiarnia Testowa”, alokacje)
 --   bez-roli@example.test       (brak roli)         → /oczekiwanie
 --
--- Karta → dane (stan po reset; „dziś” = current_date bazy, UTC, jak w aplikacji):
+-- Karta → dane (stan po reset; „dziś” = dzień w Polsce, (now() at time zone 'Europe/Warsaw')::date, jak w aplikacji od N8):
 --   F-01 logowanie         9 kont wyżej; alert „Nowa rejestracja” tylko dla konta bez roli
 --   F-02 pulpit            B2B submitted ×2 (O1, O2), accepted O3, in_route O4/O7/O8; POS aktywne
 --                          R1, R3, R4, R5; dostawy pending DP1–DP4; braki suche (raport Rynek);
@@ -229,14 +229,14 @@ WHERE b.batch_number LIKE 'LOD-2026-90__';
 --    Aktywne rezerwacje tylko dla submitted/accepted (trigger trg_deactivate_reservations).
 -- -----------------------------------------------------------------------------------------------------
 INSERT INTO public.b2b_orders (id, client_id, status, delivery_date, notes, created_at, updated_at) VALUES
-  ('e0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', 'submitted', current_date + 1,  'Seed: złożone', now() - interval '2 hours', now() - interval '2 hours'),
-  ('e0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000008', 'submitted', current_date - 15, 'Seed: złożone ponad 14 dni temu', now() - interval '20 days', now() - interval '20 days'),
-  ('e0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000008', 'accepted',  current_date + 1,  'Seed: przyjęte', now() - interval '1 day', now() - interval '1 day'),
-  ('e0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000008', 'in_route',  current_date,      'Seed: w trasie (kierowca)', now() - interval '2 days', now()),
-  ('e0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000008', 'delivered', current_date - 1,  'Seed: dostarczone', now() - interval '4 days', now() - interval '1 day'),
-  ('e0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000008', 'cancelled', current_date + 2,  'Seed: anulowane', now() - interval '3 days', now() - interval '3 days'),
-  ('e0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000008', 'in_route',  current_date,      'Seed: w trasie (logistyk)', now() - interval '1 day', now()),
-  ('e0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000008', 'in_route',  current_date - 1,  'Seed: dostarczone, czeka na potwierdzenie odbioru', now() - interval '3 days', now() - interval '1 day');
+  ('e0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', 'submitted', (now() at time zone 'Europe/Warsaw')::date + 1,  'Seed: złożone', now() - interval '2 hours', now() - interval '2 hours'),
+  ('e0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000008', 'submitted', (now() at time zone 'Europe/Warsaw')::date - 15, 'Seed: złożone ponad 14 dni temu', now() - interval '20 days', now() - interval '20 days'),
+  ('e0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000008', 'accepted',  (now() at time zone 'Europe/Warsaw')::date + 1,  'Seed: przyjęte', now() - interval '1 day', now() - interval '1 day'),
+  ('e0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000008', 'in_route',  (now() at time zone 'Europe/Warsaw')::date,      'Seed: w trasie (kierowca)', now() - interval '2 days', now()),
+  ('e0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000008', 'delivered', (now() at time zone 'Europe/Warsaw')::date - 1,  'Seed: dostarczone', now() - interval '4 days', now() - interval '1 day'),
+  ('e0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000008', 'cancelled', (now() at time zone 'Europe/Warsaw')::date + 2,  'Seed: anulowane', now() - interval '3 days', now() - interval '3 days'),
+  ('e0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000008', 'in_route',  (now() at time zone 'Europe/Warsaw')::date,      'Seed: w trasie (logistyk)', now() - interval '1 day', now()),
+  ('e0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000008', 'in_route',  (now() at time zone 'Europe/Warsaw')::date - 1,  'Seed: dostarczone, czeka na potwierdzenie odbioru', now() - interval '3 days', now() - interval '1 day');
 
 INSERT INTO public.b2b_order_items (order_id, flavor_id, quantity, price)
 SELECT z.order_id, f.id, z.ilosc, f.price
@@ -343,14 +343,14 @@ JOIN public.production_batches b ON b.batch_number = t.nr
 JOIN public.flavors f ON f.id = b.flavor_id;
 
 INSERT INTO public.delivery_points (id, driver_id, location_id, transfer_order_id, name, address, status, delivery_date, delivered_at, recipient_confirmed, recipient_confirmed_at, created_at) VALUES
-  ('92000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000001', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'pending',   current_date,      NULL, false, NULL, now() - interval '3 hours'),
-  ('92000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000002', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'pending',   current_date,      NULL, false, NULL, now() - interval '3 hours'),
-  ('92000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000003', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'pending',   current_date,      NULL, false, NULL, now() - interval '2 hours'),
-  ('92000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000003', NULL,                                   'Punkt Testowy Park',  'ul. Testowa 3, 00-001 Testowo', 'pending',   current_date - 10, NULL, false, NULL, now() - interval '10 days'),
-  ('92000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000005', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'delivered', current_date - 1,  now() - interval '1 day', true, now() - interval '1 day', now() - interval '2 days'),
-  ('92000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000006', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'delivered', current_date - 5,  now() - interval '5 days', true, now() - interval '5 days', now() - interval '6 days'),
-  ('92000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000007', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'delivered', current_date - 1,  now() - interval '1 day', false, NULL, now() - interval '2 days'),
-  ('92000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000008', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'delivered', current_date - 1,  now() - interval '1 day', false, NULL, now() - interval '2 days');
+  ('92000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000001', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'pending',   (now() at time zone 'Europe/Warsaw')::date,      NULL, false, NULL, now() - interval '3 hours'),
+  ('92000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000002', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'pending',   (now() at time zone 'Europe/Warsaw')::date,      NULL, false, NULL, now() - interval '3 hours'),
+  ('92000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000003', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'pending',   (now() at time zone 'Europe/Warsaw')::date,      NULL, false, NULL, now() - interval '2 hours'),
+  ('92000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000003', NULL,                                   'Punkt Testowy Park',  'ul. Testowa 3, 00-001 Testowo', 'pending',   (now() at time zone 'Europe/Warsaw')::date - 10, NULL, false, NULL, now() - interval '10 days'),
+  ('92000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000005', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'delivered', (now() at time zone 'Europe/Warsaw')::date - 1,  now() - interval '1 day', true, now() - interval '1 day', now() - interval '2 days'),
+  ('92000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000006', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'delivered', (now() at time zone 'Europe/Warsaw')::date - 5,  now() - interval '5 days', true, now() - interval '5 days', now() - interval '6 days'),
+  ('92000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000007', 'Punkt Testowy Rynek', 'ul. Testowa 2, 00-001 Testowo', 'delivered', (now() at time zone 'Europe/Warsaw')::date - 1,  now() - interval '1 day', false, NULL, now() - interval '2 days'),
+  ('92000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '91000000-0000-4000-8000-000000000008', 'Kawiarnia Testowa',   'ul. Testowa 4, 00-001 Testowo', 'delivered', (now() at time zone 'Europe/Warsaw')::date - 1,  now() - interval '1 day', false, NULL, now() - interval '2 days');
 
 INSERT INTO public.delivery_items (delivery_point_id, flavor_id, batch_id, quantity)
 SELECT d.dp, b.flavor_id, b.id, d.ilosc

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { HASLO_TESTOWE, KONTA, type Konto } from "./konta";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // Dane spoza seeda dla testów e2e/pos-b2b/ (issue #14, T7; karty F-20..F-26). Każdy test zakłada
 // własną „scenę” (konto, punkt, dostawy, zamówienia) kluczem service_role lokalnego Supabase i po
@@ -26,10 +27,9 @@ export const SEED = {
   partiaTruskawka: "d0000000-0000-4000-8000-000000000003",
 } as const;
 
-/** Dzisiejsza data UTC (RRRR-MM-DD), jak w aplikacji (`new Date().toISOString()`) i w seedzie. */
-export function dzisUtc(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+// „Dziś” to dzień w Polsce (Europe/Warsaw), ta sama funkcja co w aplikacji i ta sama reguła co w
+// seedzie od N8 (ADR-026 pkt 2).
+export { dzisWarszawa };
 
 function klientSerwisowy(): SupabaseClient {
   const url = process.env.SUPABASE_URL;
@@ -407,7 +407,7 @@ export async function dodajDostawe(
         name: opcje.punkt.nazwa,
         address: opcje.punkt.adres,
         status: dostarczona ? "delivered" : "pending",
-        delivery_date: dzisUtc(),
+        delivery_date: dzisWarszawa(),
         delivered_at: dostarczona ? teraz : null,
         recipient_confirmed: false,
         recipient_confirmed_at: null,
@@ -554,7 +554,7 @@ export async function dodajZamowienieB2B(
   const zam = sprawdz(
     await scena.db
       .from("b2b_orders")
-      .insert({ client_id: klientId, status, delivery_date: dzisUtc(), notes: uwagi })
+      .insert({ client_id: klientId, status, delivery_date: dzisWarszawa(), notes: uwagi })
       .select("id")
       .single(),
     `zamówienie B2B ${status}`,

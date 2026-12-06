@@ -1,4 +1,5 @@
-import { MROZNIA_ID, dzisUtc, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+import { MROZNIA_ID, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+import { dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // F-16: Logistyka – kolejka zamówień, kompletacja, załadunek na auto i przypisanie kierowcy
 // (docs/00-analiza/funkcje/F-16.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Zamówienia,
@@ -110,7 +111,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     await expect(page.getByText("Trasa przypisana do kierowcy")).toBeVisible();
     await expect.poll(async () => (await dane.punktyKierowcy(kierowca.id)).length).toBe(1);
     const [punktTrasy] = await dane.punktyKierowcy(kierowca.id);
-    expect(punktTrasy).toMatchObject({ delivery_date: dzisUtc(), status: "pending", location_id: punkt.id });
+    expect(punktTrasy).toMatchObject({ delivery_date: dzisWarszawa(), status: "pending", location_id: punkt.id });
     expect((await dane.wiersz<{ status: string }>("pos_requests", zapotrzebowanie, "status")).status).toBe("in_route");
   });
 
