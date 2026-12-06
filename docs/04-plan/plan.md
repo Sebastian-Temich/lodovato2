@@ -286,7 +286,7 @@ działają tylko w CI (jak w N1–N6); zmiana `src/`, `supabase/` i `e2e/` uruch
 | Nr | Pytanie | Proponowana odpowiedź |
 |---|---|---|
 | 1 | Specyfikacja mówi o jednej nowej migracji, a plan dzieli N7 na cztery kolejne zadania, każde z własną migracją (partie; wydanie i trasy; dostawy; zamówienie B2B). Zgoda na cztery migracje? | Tak (ADR-024 pkt 1): każde zadanie to osobna, mniejsza zmiana do review i cofnięcia; zasady (zgodność wstecz, tylko lokalnie i w CI, bez zmian tabel i polityk) bez zmian |
-| 2 | `db advisors` może zgłosić nowe ostrzeżenia dla dwóch funkcji z szerszym dostępem do odczytu (lista kierowców, zamiana pozycji zamówienia) i funkcji licznika numerów partii, bo wykonują się z uprawnieniami właściciela bazy (W-41/K6 mówi „bez nowych ostrzeżeń”) | Przyjąć jako znane, jak w N4–N6: obie funkcje sprawdzają rolę wołającego na początku i zwracają tylko dane jak dziś; bez nich lista kierowców wymagałaby odsłonięcia ról wszystkich kont |
+| 2 | `db advisors` może zgłosić nowe ostrzeżenia dla dwóch funkcji z szerszym dostępem do odczytu (lista kierowców, zamiana pozycji zamówienia) i funkcji licznika numerów partii, bo wykonują się z uprawnieniami właściciela bazy (W-41/K6 mówi „bez nowych ostrzeżeń”) | Przyjąć jako znane, jak w N4–N6: lista kierowców i zamiana pozycji sprawdzają rolę wołającego na początku i zwracają tylko dane jak dziś (bez nich lista kierowców wymagałaby odsłonięcia ról wszystkich kont); licznik jest niewystawiony w API i zwraca tylko numer partii |
 
 ## Następny krok
 
