@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M9-n8-data-lokalna"
-etap_opis: "Realizacja, kamień M11 Data dziś i data dostawy w Europe/Warsaw"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/6"
-postep_zadania: "0/1"
+postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #79"
-ostatnia_synchronizacja: 2026-12-06T16:33:09Z
+nastepny_krok: "Start etapu odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-06T17:16:32Z
 ---
 
 # lodovato
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-06T16:33:09Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M11 Data dziś i data dostawy w Europe/Warsaw
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M9-n8-data-lokalna (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/1 w bieżącym zleceniu (łącznie 22)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #79
-- **Szacowany czas:** ok. 2 h 14 min pracy agentów (1 zadań, średnio 2 h 14 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 1/1 w bieżącym zleceniu (łącznie 22)
+- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,15 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+Nic w toku.
 
-| Zadanie | Kamień | Zależności |
+### Zrobione w bieżącym zleceniu (1)
+
+| Zadanie | Kamień | PR |
 |---|---|---|
-| #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M11 Data dziś i data dostawy w Europe/Warsaw | brak |
-
-### Zrobione w bieżącym zleceniu (0)
-
-Jeszcze nic.
+| #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M11 Data dziś i data dostawy w Europe/Warsaw | #80 |
 
 Wcześniejsze zlecenia (21 zadań): [Historia](historia.md).
 

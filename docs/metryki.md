@@ -25,6 +25,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #68 Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | M | 46min | 1 | 1 | 0 | PR #72 |
 | #69 Potwierdzenie dostawy i odbioru w jednej operacji | M | 42min | 1 | 1 | 0 | PR #73 |
 | #70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | M | 38min | 1 | 1 | 0 | PR #74 |
+| #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M | 42min | 1 | 1 | 0 | PR #80 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -50,3 +51,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #72 (#68 Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą) | 0 | 3 | 0 | 0 | 0 |
 | review PR #73 (#69 Potwierdzenie dostawy i odbioru w jednej operacji) | 0 | 1 | 0 | 0 | 0 |
 | review PR #74 (#70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7) | 0 | 2 | 1 | 0 | 0 |
+| review PR #80 (#79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8) | 0 | 0 | 1 | 0 | 0 |

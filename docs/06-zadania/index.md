@@ -26,7 +26,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #68 | Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #72 merged | pass |
 | #69 | Potwierdzenie dostawy i odbioru w jednej operacji | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #73 merged | pass |
 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #74 merged | pass |
-| #79 | Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | todo | 0 | M11 Data dziś i data dostawy w Europe/Warsaw | - | - |
+| #79 | Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | done | 1 | M11 Data dziś i data dostawy w Europe/Warsaw | #80 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

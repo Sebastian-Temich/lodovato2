@@ -25,3 +25,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #68: Wydanie, załadunek i przypisanie trasy w jednej operacji, lista kierowców z rolą (PR #72)
 - #69: Potwierdzenie dostawy i odbioru w jednej operacji (PR #73)
 - #70: Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 (PR #74)
+- #79: Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 (PR #80)
