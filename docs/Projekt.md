@@ -5,10 +5,10 @@ cykl: "M6-n5-logistyka-b2b"
 etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/5"
 postep_zadania: "1/1"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Review etapu odbiór i wydanie, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-06T00:11:25Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #57, review PASS)"
+ostatnia_synchronizacja: 2026-12-06T00:13:33Z
 ---
 
 # lodovato
@@ -21,11 +21,12 @@ ostatnia_synchronizacja: 2026-12-06T00:11:25Z
 - **Cykl:** M6-n5-logistyka-b2b (od 2026-12-05); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md)
 - **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 16)
 - **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Review etapu odbiór i wydanie, potem Twoja akceptacja
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #57, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Odbiór i wydanie (PR #57, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #57`
 
 ## Zadania
 
