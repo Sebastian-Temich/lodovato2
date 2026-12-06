@@ -20,3 +20,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #43: Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 (PR #44)
 - #49: RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 (PR #50)
 - #55: Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 (PR #56)
+- #61: Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 (PR #62)

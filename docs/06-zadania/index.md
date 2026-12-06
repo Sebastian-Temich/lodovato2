@@ -21,7 +21,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #43 | Polityki zapisu ruchów, pozycji, rezerwacji, dostaw i raportów punktu, blokada stanu przy równoległych wydaniach i dokumentacja wydania N3 | done | 2 | M6 Polityki zapisu ról | #44 merged | pass |
 | #49 | RPC SECURITY DEFINER z kontrolą wywołującego, granty bez anon i dokumentacja wydania N4 | done | 1 | M7 RPC i granty | #50 merged | pass |
 | #55 | Logistyka a zamówienia B2B: polityki N5, strażnik zamówień i dokumentacja wydania N5 | done | 1 | M8 Logistyka a zamówienia B2B | #56 merged | pass |
-| #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | todo | 0 | M9 Dostawy i potwierdzanie odbioru | - | - |
+| #61 | Dostawy i potwierdzanie odbioru: migracja N6, hooki dostaw i dokumentacja wydania N6 | done | 2 | M9 Dostawy i potwierdzanie odbioru | #62 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
