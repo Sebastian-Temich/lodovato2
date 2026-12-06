@@ -39,8 +39,18 @@
 -- straz_% (delivery_points, pos_requests). Wiersz funkcji straz_zamowien_b2b przechodzi do sum N6
 -- (create or replace w N6 z jednym przejściem klienta; trigger N5 bez zmian). CHECK stanów punktu trasy
 -- sprawdza rls_dostawy_odbior.sql. Funkcje i granty public bez zmian.
+--
+-- N7 T16 (issue #67, ADR-023, ADR-024 pkt 8): lista polityk bez zmian. Lista funkcji public dostaje
+-- zarejestruj_partie i zmien_ilosc_partii (SECURITY INVOKER, pusty search_path, EXECUTE tylko dla
+-- authenticated); schemat private dostaje nastepny_numer_partii (SECURITY DEFINER) i nadaj_numer_partii
+-- (SECURITY INVOKER), oba z pustym search_path; trigger nadaj_numer_partii na production_batches. Wiersze
+-- adjust_freezer_stock i adjust_freezer_inventory_bulk przechodzą do sum N7 (z trzech obiektów
+-- wcześniejszych cykli zmienianych w N7 T16 zmienia te dwa; safe_dispatch_move zmienia T17). Suma
+-- „reszty” funkcji public liczona bez N2–N7 ma tę samą wartość na origin/main i po migracji N7
+-- (bcba4e685b500a1e2aba4f3a0a3cb4fa). Nowe asercje N7: sumy md5 czterech funkcji public, dwóch funkcji
+-- private i triggera, granty nowych funkcji.
 begin;
-select plan(29);
+select plan(33);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -408,21 +418,46 @@ select set_eq(
     ('to_date_immutable', 'ts timestamp with time zone', false, '{search_path=public}'),
     ('update_updated_at_column', '', false, '{search_path=public}'),
     ('validate_production_move_to_warehouse', '', true, '{search_path=public}'),
-    ('verify_employee_pin', '_location_id uuid, _pin text', true, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC)'
+    ('verify_employee_pin', '_location_id uuid, _pin text', true, '{"search_path=\"\""}'),
+    -- N7, ADR-022 pkt 1–2 (T16): operacje partii, SECURITY INVOKER z pustym search_path.
+    ('zarejestruj_partie', '_flavor_id uuid, _quantity integer, _batch_type text, _weight_net_total numeric, _notes text', false, '{"search_path=\"\""}'),
+    ('zmien_ilosc_partii', '_batch_id uuid, _new_quantity integer', false, '{"search_path=\"\""}')$$,
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: dwie funkcje INVOKER)'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
--- zmienionych w N2, check_negative_stock (N3) i trzech RPC N4. Wartość taka sama na origin/main (przed
--- migracją N4) i po niej (granty nie wchodzą do pg_get_functiondef). (Do N2 suma bez funkcji N2:
--- 9b4d51d8e2f9931d2a161994b74b0618; do N3 suma bez N2 i N3: ac73f772b7267ebfd5f77cccf5de1309.)
+-- zmienionych w N2, check_negative_stock (N3), trzech RPC N4 i czterech funkcji N7 T16. Wartość taka
+-- sama na origin/main (przed migracją N7) i po niej (granty nie wchodzą do pg_get_functiondef). (Do N2
+-- suma bez funkcji N2: 9b4d51d8e2f9931d2a161994b74b0618; do N3 suma bez N2 i N3:
+-- ac73f772b7267ebfd5f77cccf5de1309; do N7 suma bez N2–N4: 865ef2b3faa5b344d8c9176d28db04cf.)
 select is(
   (select md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
    from pg_proc p where p.pronamespace = 'public'::regnamespace
      and p.proname not in ('submit_b2b_order', 'get_b2b_availability', 'check_negative_stock',
-                           'safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages')),
-  '865ef2b3faa5b344d8c9176d28db04cf',
-  'pg_proc: definicje funkcji public spoza N2, N3 i N4 bez zmian (md5)'
+                           'safe_dispatch_move', 'verify_employee_pin', 'get_pos_live_shortages',
+                           -- N7, ADR-023 (T16)
+                           'adjust_freezer_stock', 'adjust_freezer_inventory_bulk',
+                           'zarejestruj_partie', 'zmien_ilosc_partii')),
+  'bcba4e685b500a1e2aba4f3a0a3cb4fa',
+  'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
+);
+
+-- N7, ADR-023 (T16): treść funkcji korekt i dwóch funkcji operacji partii (md5 pg_get_functiondef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('adjust_freezer_stock', 'adjust_freezer_inventory_bulk', 'zarejestruj_partie', 'zmien_ilosc_partii')$$,
+  $$values
+    -- N7, ADR-023 pkt 3: numer partii technicznej z licznika z przedrostkiem ADJ- (B-604); wartość
+    -- przed N7: 01f562187eb20324c3d18a488fe5f682.
+    ('adjust_freezer_stock', '749c18d197f0f90435d94116bf9b0de9'),
+    -- N7, ADR-023 pkt 3: create or replace z tą samą definicją (suma jak przed N7).
+    ('adjust_freezer_inventory_bulk', '2a77eb56af89382a7c8df3ab17223527'),
+    -- N7, ADR-022 pkt 1: partia i ruch production w jednej transakcji (W-34).
+    ('zarejestruj_partie', '54f730774f9b9b95baf72a5f0c7c8841'),
+    -- N7, ADR-022 pkt 1: ilość partii i korekta z wagą proporcjonalną w jednej transakcji (W-35).
+    ('zmien_ilosc_partii', '259522d130230c1ebc0311f94a89516e')$$,
+  'N7, ADR-022/ADR-023: definicje adjust_freezer_stock, adjust_freezer_inventory_bulk, zarejestruj_partie i zmien_ilosc_partii (md5)'
 );
 
 -- N4, ADR-013/ADR-014: nowa treść trzech RPC (md5 pg_get_functiondef).
@@ -476,8 +511,49 @@ select set_eq(
            -- N6, ADR-019 pkt 2 i ADR-020 pkt 1, 3.
            ('straz_potwierdzenia_odbioru', '', false, '{"search_path=\"\""}'),
            ('straz_zapotrzebowan_punktu', '', false, '{"search_path=\"\""}'),
-           ('zamowienia_odbiorcy', '_rodzaj text', true, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5 i trzy funkcje N6 (search_path pusty)'
+           ('zamowienia_odbiorcy', '_rodzaj text', true, '{"search_path=\"\""}'),
+           -- N7, ADR-023 pkt 1–2 (T16): licznik numeru partii i funkcja triggera numeru.
+           ('nastepny_numer_partii', '_flavor_id uuid, _prefiks text', true, '{"search_path=\"\""}'),
+           ('nadaj_numer_partii', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6 i dwie funkcje N7 (search_path pusty)'
+);
+
+-- N7, ADR-023 pkt 1–2 (T16): treść licznika i funkcji triggera (md5 pg_get_functiondef) i definicja
+-- triggera BEFORE INSERT na production_batches (md5 pg_get_triggerdef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'private'::regnamespace
+      and p.proname in ('nastepny_numer_partii', 'nadaj_numer_partii')$$,
+  $$values
+    ('nastepny_numer_partii', '63b542f04b2de61c5ac10fccec5d5ccf'),
+    ('nadaj_numer_partii', 'e3c32cf749fb43f7993deb00b431408b')$$,
+  'N7, ADR-023: definicje private.nastepny_numer_partii i private.nadaj_numer_partii (md5)'
+);
+select set_eq(
+  $$select t.tgname::text, md5(pg_get_triggerdef(t.oid))
+    from pg_trigger t where t.tgrelid = 'public.production_batches'::regclass and not t.tgisinternal$$,
+  $$values ('nadaj_numer_partii', 'b04e3a5e16948ca403529fa3b38ceaf1')$$,
+  'N7, ADR-023 pkt 2: jedyny trigger production_batches to nadaj_numer_partii (BEFORE INSERT, md5)'
+);
+
+-- N7, ADR-022 pkt 4 i ADR-023 pkt 1 (T16): nowe funkcje bez EXECUTE dla PUBLIC i anon, z EXECUTE dla
+-- authenticated.
+select is(
+  (select array[
+     has_function_privilege('anon', 'public.zarejestruj_partie(uuid, integer, text, numeric, text)', 'EXECUTE'),
+     has_function_privilege('anon', 'public.zmien_ilosc_partii(uuid, integer)', 'EXECUTE'),
+     has_function_privilege('anon', 'private.nastepny_numer_partii(uuid, text)', 'EXECUTE'),
+     has_function_privilege('anon', 'private.nadaj_numer_partii()', 'EXECUTE'),
+     exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+             where p.proname in ('zarejestruj_partie', 'zmien_ilosc_partii', 'nastepny_numer_partii', 'nadaj_numer_partii')
+               and p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
+               and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+     has_function_privilege('authenticated', 'public.zarejestruj_partie(uuid, integer, text, numeric, text)', 'EXECUTE'),
+     has_function_privilege('authenticated', 'public.zmien_ilosc_partii(uuid, integer)', 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.nastepny_numer_partii(uuid, text)', 'EXECUTE'),
+     has_function_privilege('authenticated', 'private.nadaj_numer_partii()', 'EXECUTE')]),
+  array[false, false, false, false, false, true, true, true, true],
+  'N7, ADR-022/ADR-023: funkcje N7 T16 bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
 );
 select is(
   (select array[

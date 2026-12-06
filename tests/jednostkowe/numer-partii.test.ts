@@ -1,7 +1,8 @@
-// Testy charakteryzujące numeru partii (#9, Z-07; ADR-003 pkt 1).
-// Logika z analizy: numer partii to „LOD-rok-losowe 4 cyfry” (raport.md, „Dług techniczny”;
-// watki-z-rozmow.md W-T07). Oczekiwane zachowanie: dwie partie nie dostają tego samego numeru.
-// Znany błąd: B-601 (docs/wydanie/techniczna/weryfikacja-kodu-M1.md). Kod src/ bez zmian (zasada M1).
+// Numer partii (#9, Z-07; ADR-003 pkt 1; N7: issue #67, W-34/K4, W-41/K1, ADR-023).
+// Do N7 numer partii losowała przeglądarka („LOD-rok-4 losowe cyfry”, B-601: możliwa kolizja). Od N7
+// numer nadaje baza (licznik smaku i dnia w funkcji zarejestruj_partie i triggerze nadaj_numer_partii),
+// a ekran bierze go z wyniku funkcji bazy. Martwy generateBatchNumber usunięty razem z kodem (W-34 Z4).
+// Zapis zapasowy na starej bazie (numer LOD-…) sprawdza partie-operacje.test.ts.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
@@ -11,46 +12,44 @@ vi.mock("@/integrations/supabase/client", async () => ({
 
 import { atrapa, argumentyOperacji, opakowanieZapytan, zapytaniaDo, type Zapytanie } from "./pomocnicze/atrapa-supabase";
 import { useAddBatch } from "@/hooks/useBatches";
-import { generateBatchNumber } from "@/types/production";
+import * as produkcja from "@/types/production";
 
-const FORMAT_NUMERU = /^LOD-(\d{4})-(\d{4})$/;
-
-function odpowiedziDodaniaPartii(zapytanie: Zapytanie, historia: Zapytanie[]) {
-  const metody = zapytanie.operacje.map((o) => o.metoda);
+function odpowiedziTabel(zapytanie: Zapytanie) {
   if (zapytanie.tabela === "pos_locations") {
     return { data: { id: "mroznia", name: "Mroźnia Centralna", type: "warehouse" }, error: null };
-  }
-  if (zapytanie.tabela === "production_batches" && metody.includes("insert")) {
-    return { data: { id: `partia-${historia.length}` }, error: null };
-  }
-  if (zapytanie.tabela === "inventory_moves" && metody.includes("select")) {
-    // Weryfikacja po zapisie: ruch trafił tam, gdzie wskazał ostatni insert ruchu.
-    const ostatniInsert = historia
-      .filter((z) => z.tabela === "inventory_moves")
-      .flatMap((z) => argumentyOperacji(z, "insert"))
-      .at(-1)?.[0] as { to_location?: string } | undefined;
-    return { data: { id: "ruch", to_location: ostatniInsert?.to_location }, error: null };
   }
   return { data: null, error: null };
 }
 
-function zapisaneNumeryPartii(): string[] {
-  return zapytaniaDo("production_batches")
-    .flatMap((z) => argumentyOperacji(z, "insert"))
-    .map((args) => (args[0] as { batch_number: string }).batch_number);
+/** Funkcja bazy nadaje kolejne numery smaku w dniu, jak licznik z migracji _n7_partie.sql. */
+function licznikBazy() {
+  let nr = 0;
+  return (nazwa: string, args: unknown) => {
+    if (nazwa !== "zarejestruj_partie") return { data: null, error: null };
+    nr += 1;
+    const { _flavor_id, _quantity } = args as { _flavor_id: string; _quantity: number };
+    return {
+      data: { id: `partia-${nr}`, flavor_id: _flavor_id, quantity: _quantity, batch_number: `20260701-pistacja-0${nr}` },
+      error: null,
+    };
+  };
 }
 
 async function dodajPartie(ile: number) {
   const { result } = renderHook(() => useAddBatch(), { wrapper: opakowanieZapytan() });
+  const numery: string[] = [];
   for (let i = 0; i < ile; i++) {
-    await act(() => result.current.mutateAsync({ flavorId: "smak-1", quantity: 3 }));
+    const wynik = await act(() => result.current.mutateAsync({ flavorId: "smak-1", quantity: 3 }));
+    numery.push(wynik.batch.batch_number);
   }
+  return numery;
 }
 
-describe("numer partii (useAddBatch, src/hooks/useBatches.ts:76-79)", () => {
+describe("numer partii (useAddBatch, src/hooks/useBatches.ts)", () => {
   beforeEach(() => {
     atrapa.wyczysc();
-    atrapa.ustawOdpowiedzi(odpowiedziDodaniaPartii);
+    atrapa.ustawOdpowiedzi(odpowiedziTabel);
+    atrapa.ustawOdpowiedziRpc(licznikBazy());
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-07-01T10:00:00Z"));
   });
@@ -60,34 +59,22 @@ describe("numer partii (useAddBatch, src/hooks/useBatches.ts:76-79)", () => {
     vi.useRealTimers();
   });
 
-  test("zapisana partia ma numer w formacie LOD-RRRR-NNNN z bieżącym rokiem", async () => {
-    await dodajPartie(1);
-    const [numer] = zapisaneNumeryPartii();
-    expect(numer).toMatch(FORMAT_NUMERU);
-    expect(numer.slice(4, 8)).toBe("2026");
+  test("B-601: numer partii pochodzi z wyniku funkcji bazy zarejestruj_partie, przeglądarka go nie wysyła", async () => {
+    const [numer] = await dodajPartie(1);
+    expect(numer).toBe("20260701-pistacja-01");
+    const [wywolanie] = zapytaniaDo("rpc:zarejestruj_partie");
+    expect(argumentyOperacji(wywolanie, "rpc")[0][0]).not.toHaveProperty("_batch_number");
+    expect(zapytaniaDo("production_batches")).toHaveLength(0);
   });
 
-  test.fails("B-601: dwie partie z tego samego roku dostają różne numery (dziś 4 losowe cyfry, możliwa kolizja)", async () => {
-    // Te same 4 „losowe” cyfry dla obu partii: numer unikalny nie może zależeć od losowania.
+  test("B-601: dwie partie z tego samego dnia dostają różne numery także przy tym samym losowaniu", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
-    await dodajPartie(2);
-    const numery = zapisaneNumeryPartii();
-    expect(numery).toHaveLength(2);
+    const numery = await dodajPartie(2);
+    expect(numery).toEqual(["20260701-pistacja-01", "20260701-pistacja-02"]);
     expect(numery[0]).not.toBe(numery[1]);
   });
-});
 
-describe("numer partii (generateBatchNumber, src/types/production.ts:59-64, kod używany tylko w ProductionContext)", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  test("numer ma format LOD-RRRR-NNNN", () => {
-    expect(generateBatchNumber()).toMatch(FORMAT_NUMERU);
-  });
-
-  test.fails("B-601: dwa kolejne numery są różne (dziś 4 losowe cyfry, możliwa kolizja)", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
-    expect(generateBatchNumber()).not.toBe(generateBatchNumber());
+  test("W-34 Z4: src/types/production.ts nie eksportuje już generateBatchNumber (drugie źródło numerów)", () => {
+    expect(produkcja).not.toHaveProperty("generateBatchNumber");
   });
 });

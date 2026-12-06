@@ -67,6 +67,8 @@ export interface Smak {
   id: string;
   nazwa: string;
   kategoria: string;
+  /** Slug smaku: część numeru partii nadawanego przez bazę (N7, ADR-023). */
+  slug: string;
 }
 
 export interface Partia {
@@ -182,12 +184,13 @@ export class DaneOperacji {
   async smak(opis = "Smak", opcje: { kategoria?: string } = {}): Promise<Smak> {
     const nazwa = this.nazwa(opis);
     const kategoria = opcje.kategoria ?? "Klasyczne";
+    const slug = `e2e-${this.znacznik}-${this.utworzone.smaki.length + 1}`;
     const wiersz = this.sprawdz(
       await this.db
         .from("flavors")
         .insert({
           name: nazwa,
-          slug: `e2e-${this.znacznik}-${this.utworzone.smaki.length + 1}`,
+          slug,
           category: kategoria,
           color: "#FEF3C7",
           is_active: true,
@@ -198,7 +201,7 @@ export class DaneOperacji {
       "smak",
     );
     this.utworzone.smaki.push(wiersz.id);
-    return { id: wiersz.id, nazwa, kategoria };
+    return { id: wiersz.id, nazwa, kategoria, slug };
   }
 
   /**
