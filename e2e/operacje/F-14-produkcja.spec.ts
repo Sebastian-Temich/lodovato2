@@ -19,6 +19,11 @@ async function otworzSmak(page: Page, smak: Smak): Promise<void> {
   await expect(page.getByRole("dialog", { name: smak.nazwa })).toBeVisible();
 }
 
+/** Dzień w Europe/Warsaw jako RRRRMMDD (część numeru partii od N7, ADR-023). */
+function dzienWarszawa(chwila = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(chwila).replaceAll("-", "");
+}
+
 function wierszDzis(page: Page, numerPartii: string) {
   return page.locator("div.p-4.rounded-xl.border-2").filter({ hasText: numerPartii });
 }
@@ -37,6 +42,7 @@ test.describe("F-14 Produkcja", () => {
     const plus = okno.locator("button:has(svg.lucide-plus)");
     await plus.click();
     await plus.click();
+    const dzienPrzed = dzienWarszawa();
     await okno.getByRole("button", { name: "Zapisz i zamknij" }).click();
 
     await expect(page.getByText(`Zarejestrowano 3 szt. PEŁNA — ${smak.nazwa}`)).toBeVisible();
@@ -45,7 +51,9 @@ test.describe("F-14 Produkcja", () => {
     await expect.poll(async () => (await dane.partieSmaku(smak.id)).length).toBe(1);
     const [partia] = await dane.partieSmaku(smak.id);
     expect(partia.quantity).toBe(3);
-    expect(partia.batch_number).toMatch(/^LOD-\d{4}-\d{4}$/);
+    // N7, W-34/K4 (B-601): numer z licznika bazy RRRRMMDD-slug-01 (dzień w Europe/Warsaw).
+    const mozliweNumery = new Set([dzienPrzed, dzienWarszawa()].map((d) => `${d}-${smak.slug}-01`));
+    expect([...mozliweNumery]).toContain(partia.batch_number);
     const ruchy = await dane.ruchy(partia.id);
     expect(ruchy).toHaveLength(1);
     expect(ruchy[0]).toMatchObject({
@@ -76,7 +84,7 @@ test.describe("F-14 Produkcja", () => {
     expect(await dane.partieSmaku(smak.id)).toHaveLength(0);
   });
 
-  test("F-14/K3: zmiana ilości dzisiejszej partii z 5 na 4 daje quantity 4 i korektę 1 szt. z Mroźni", async ({
+  test("F-14/K3: zmiana ilości dzisiejszej partii z 5 na 4 daje quantity 4 i korektę 1 szt. z Mroźni z wagą -4000 g", async ({
     page,
     dane,
   }) => {
@@ -102,6 +110,8 @@ test.describe("F-14 Produkcja", () => {
       quantity: 1,
       from_location: MROZNIA_ID,
       to_location: null,
+      // N7, W-35 R3 (B-610): 20000 g / 5 szt. × 1 szt., ze znakiem zmniejszenia.
+      weight_net_total: -4000,
     });
     expect(await dane.stan(partia.id, MROZNIA_ID)).toBe(4);
   });

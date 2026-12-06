@@ -1708,6 +1708,20 @@ export type Database = {
         Args: { _location_id: string; _pin: string }
         Returns: Json
       }
+      zarejestruj_partie: {
+        Args: {
+          _batch_type?: string
+          _flavor_id: string
+          _notes?: string
+          _quantity: number
+          _weight_net_total?: number
+        }
+        Returns: Database["public"]["Tables"]["production_batches"]["Row"]
+      }
+      zmien_ilosc_partii: {
+        Args: { _batch_id: string; _new_quantity: number }
+        Returns: Database["public"]["Tables"]["production_batches"]["Row"]
+      }
     }
     Enums: {
       app_role:

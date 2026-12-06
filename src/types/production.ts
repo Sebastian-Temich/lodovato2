@@ -1,4 +1,4 @@
-import { IceCream, Cookie, Cherry, Citrus, Leaf, LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 export interface IceCreamFlavor {
   id: string;
@@ -39,29 +39,8 @@ export interface Recipient {
   type: 'driver' | 'pos';
 }
 
-// Definicje smaków z kolorami
-export const ICE_CREAM_FLAVORS: IceCreamFlavor[] = [
-  { id: 'smietanka', name: 'Śmietanka', color: '#FEF3C7', icon: IceCream },
-  { id: 'czekolada', name: 'Czekolada', color: '#92400E', icon: Cookie },
-  { id: 'truskawka', name: 'Truskawka', color: '#FECACA', icon: Cherry },
-  { id: 'mango', name: 'Mango', color: '#FDE68A', icon: Citrus },
-  { id: 'pistacja', name: 'Pistacja', color: '#D1FAE5', icon: Leaf },
-];
-
-// Odbiorcy mock
-export const RECIPIENTS: Recipient[] = [
-  { id: 'driver-marek', name: 'Kierowca Marek', type: 'driver' },
-  { id: 'driver-jacek', name: 'Kierowca Jacek', type: 'driver' },
-  { id: 'pos-rynek', name: 'Punkt Rynek', type: 'pos' },
-];
-
-// Helper do generowania numeru partii
-export function generateBatchNumber(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const random = Math.floor(Math.random() * 9000) + 1000;
-  return `LOD-${year}-${random}`;
-}
+// Numer partii nadaje baza (N7, ADR-023); generateBatchNumber i dane demonstracyjne martwego
+// ProductionContext usunięte (W-34 Z4).
 
 // Próg dojrzewania: <18h od produkcji = informacyjny alert (BRAK BLOKADY)
 export const RIPENING_THRESHOLD_HOURS = 18;
@@ -95,76 +74,4 @@ export function getBatchStatus(productionDate: Date): 'ripening' | 'ok' | 'stale
     return 'stale';
   }
   return 'ok';
-}
-
-// Generator mockowych danych
-export function generateMockBatches(): ProductionBatch[] {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  
-  return [
-    {
-      id: 'batch-001',
-      batchNumber: 'LOD-2024-0142',
-      flavorId: 'smietanka',
-      flavorName: 'Śmietanka',
-      quantity: 15,
-      productionDate: today,
-      status: 'ripening',
-    },
-    {
-      id: 'batch-002',
-      batchNumber: 'LOD-2024-0138',
-      flavorId: 'czekolada',
-      flavorName: 'Czekolada',
-      quantity: 20,
-      productionDate: new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000),
-      status: 'ok',
-    },
-    {
-      id: 'batch-003',
-      batchNumber: 'LOD-2024-0125',
-      flavorId: 'truskawka',
-      flavorName: 'Truskawka',
-      quantity: 8,
-      productionDate: new Date(today.getTime() - 18 * 24 * 60 * 60 * 1000),
-      status: 'stale',
-    },
-    {
-      id: 'batch-004',
-      batchNumber: 'LOD-2024-0130',
-      flavorId: 'mango',
-      flavorName: 'Mango',
-      quantity: 12,
-      productionDate: new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000),
-      status: 'ok',
-    },
-    {
-      id: 'batch-005',
-      batchNumber: 'LOD-2024-0115',
-      flavorId: 'pistacja',
-      flavorName: 'Pistacja',
-      quantity: 5,
-      productionDate: new Date(today.getTime() - 20 * 24 * 60 * 60 * 1000),
-      status: 'stale',
-    },
-    {
-      id: 'batch-006',
-      batchNumber: 'LOD-2024-0141',
-      flavorId: 'czekolada',
-      flavorName: 'Czekolada',
-      quantity: 10,
-      productionDate: today,
-      status: 'ripening',
-    },
-    {
-      id: 'batch-007',
-      batchNumber: 'LOD-2024-0135',
-      flavorId: 'smietanka',
-      flavorName: 'Śmietanka',
-      quantity: 18,
-      productionDate: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000),
-      status: 'ok',
-    },
-  ];
 }

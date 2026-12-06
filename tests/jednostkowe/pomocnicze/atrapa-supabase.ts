@@ -21,6 +21,17 @@ export interface Wynik {
 
 export type Odpowiadacz = (zapytanie: Zapytanie, historia: Zapytanie[]) => Wynik;
 
+/** Odpowiedź na `supabase.rpc(nazwa, args)` (N7, T16); domyślnie `{ data: null, error: null }` jak dotąd. */
+export type OdpowiadaczRpc = (nazwa: string, args: unknown, historia: Zapytanie[]) => Wynik;
+
+/** Błąd PostgREST dla funkcji, której nie ma w bazie (stara baza bez N7; ADR-024 pkt 2). */
+export const BRAK_FUNKCJI = {
+  code: "PGRST202",
+  message: "Could not find the function in the schema cache",
+  details: null,
+  hint: null,
+} as const;
+
 const METODY_LANCUCHA = [
   "select",
   "insert",
@@ -47,6 +58,7 @@ export const UZYTKOWNIK_TESTOWY = "00000000-0000-4000-8000-000000000001";
 function utworzAtrape() {
   const historia: Zapytanie[] = [];
   let odpowiadacz: Odpowiadacz = () => ({ data: null, error: null });
+  let odpowiadaczRpc: OdpowiadaczRpc = () => ({ data: null, error: null });
 
   const zapytanie = (tabela: string) => {
     const z: Zapytanie = { tabela, operacje: [] };
@@ -73,7 +85,7 @@ function utworzAtrape() {
     from: (tabela: string) => zapytanie(tabela),
     rpc: (nazwa: string, args: unknown) => {
       historia.push({ tabela: `rpc:${nazwa}`, operacje: [{ metoda: "rpc", args: [args] }] });
-      return Promise.resolve({ data: null, error: null });
+      return Promise.resolve(odpowiadaczRpc(nazwa, args, historia));
     },
     auth: {
       getUser: () => Promise.resolve({ data: { user: { id: UZYTKOWNIK_TESTOWY } }, error: null }),
@@ -86,9 +98,13 @@ function utworzAtrape() {
     ustawOdpowiedzi(f: Odpowiadacz) {
       odpowiadacz = f;
     },
+    ustawOdpowiedziRpc(f: OdpowiadaczRpc) {
+      odpowiadaczRpc = f;
+    },
     wyczysc() {
       historia.length = 0;
       odpowiadacz = () => ({ data: null, error: null });
+      odpowiadaczRpc = () => ({ data: null, error: null });
     },
   };
 }

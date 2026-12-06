@@ -3,6 +3,19 @@ import { supabase } from '@/integrations/supabase/client';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
+// N7 (ADR-024 pkt 2): zapis zapasowy tylko wtedy, gdy funkcji bazy nie ma (stara baza bez migracji N7,
+// PostgREST PGRST202). Każdy inny błąd funkcji kończy mutację bez zapisu zapasowego.
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
+// W-35 R3/R4: waga korekty proporcjonalna do zmienionych sztuk, ze znakiem różnicy; bez wagi partii
+// (albo przy ilości 0 przed zmianą) pusta.
+function wagaKorekty(wagaPartii: number | null | undefined, iloscPrzed: number, roznica: number): number | null {
+  if (wagaPartii === null || wagaPartii === undefined || iloscPrzed === 0) return null;
+  return (Math.sign(roznica) * wagaPartii * Math.abs(roznica)) / iloscPrzed;
+}
+
 export function useTodayBatches() {
   return useQuery({
     queryKey: ['batches', 'today'],
@@ -73,6 +86,21 @@ export function useAddBatch() {
         );
       }
 
+      // N7 (W-34, ADR-022, ADR-023): partia i ruch production w jednej operacji bazy; numer partii
+      // nadaje baza.
+      const { data: zapisana, error: rpcError } = await supabase.rpc('zarejestruj_partie', {
+        _flavor_id: flavorId,
+        _quantity: quantity,
+        _batch_type: batchType,
+        _weight_net_total: weightNetTotal || undefined,
+        _notes: notes || undefined,
+      });
+      if (!rpcError) {
+        return { batch: zapisana, verified: true as const, mrozniaId: MROZNIA_ID, mrozniaName: mroznia.name };
+      }
+      if (!czyBrakFunkcjiBazy(rpcError)) throw rpcError;
+
+      // Zapis zapasowy na starej bazie (ADR-024 pkt 3): przebieg sprzed N7, numer LOD-rok-losowe.
       const now = new Date();
       const year = now.getFullYear();
       const random = Math.floor(Math.random() * 9000) + 1000;
@@ -93,7 +121,7 @@ export function useAddBatch() {
       if (batchError) throw batchError;
 
       // 2. Create inventory move (production -> mroznia) with batch_type + weight
-      const { error: moveError } = await (supabase as any)
+      const { error: moveError } = await supabase
         .from('inventory_moves')
         .insert({
           batch_id: batch.id,
@@ -109,7 +137,7 @@ export function useAddBatch() {
       if (moveError) throw moveError;
 
       // 3. Post-write verification: confirm the move actually landed in Mroźnia Centralna
-      const { data: verifyMove, error: verifyErr } = await (supabase as any)
+      const { data: verifyMove, error: verifyErr } = await supabase
         .from('inventory_moves')
         .select('id, to_location')
         .eq('batch_id', batch.id)
@@ -141,6 +169,16 @@ export function useUpdateBatchQuantity() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
+      // N7 (W-35, ADR-022): nowa ilość i korekta mroźni o różnicę w jednej operacji bazy.
+      const { error: rpcError } = await supabase.rpc('zmien_ilosc_partii', {
+        _batch_id: batchId,
+        _new_quantity: newQuantity,
+      });
+      if (!rpcError) return;
+      if (!czyBrakFunkcjiBazy(rpcError)) throw rpcError;
+
+      // Zapis zapasowy na starej bazie (ADR-024 pkt 3): przebieg sprzed N7 z kontrolą błędu każdego
+      // kroku i wagą korekty według W-35 R3/R4.
       // 1. Get current batch quantity
       const { data: batch, error: fetchErr } = await supabase
         .from('production_batches')
@@ -160,15 +198,16 @@ export function useUpdateBatchQuantity() {
       if (batchError) throw batchError;
 
       // 2.5 Get original move attributes
-      const { data: origMove } = await supabase
+      const { data: origMove, error: origMoveErr } = await supabase
         .from('inventory_moves')
         .select('batch_type, weight_net_total')
         .eq('batch_id', batchId)
         .eq('type', 'production')
         .maybeSingle();
+      if (origMoveErr) throw origMoveErr;
 
       // 3. Create adjustment move instead of UPDATE (ledger immutability)
-      const { error: moveError } = await (supabase as any)
+      const { error: moveError } = await supabase
         .from('inventory_moves')
         .insert({
           batch_id: batchId,
@@ -177,7 +216,7 @@ export function useUpdateBatchQuantity() {
           quantity: Math.abs(diff),
           type: 'correction',
           batch_type: origMove?.batch_type || 'full',
-          weight_net_total: diff < 0 ? -(origMove?.weight_net_total || 0) : (origMove?.weight_net_total || null),
+          weight_net_total: wagaKorekty(origMove?.weight_net_total, batch.quantity, diff),
           created_by: user.id,
           notes: `Korekta ilości partii: ${batch.quantity} → ${newQuantity}`,
         });
