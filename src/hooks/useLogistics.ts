@@ -4,6 +4,11 @@ import { geocodeAddress } from '@/lib/geocode';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
 // ── Truck location for logged-in logistics user ──
 export function useLogisticsTruckId() {
   return useQuery({
@@ -216,6 +221,22 @@ export function useDispatchToVehicle() {
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
+
+      // N7 (W-38 R1, K1, B-613, ADR-022): załadunek zamówienia hurtowego w jednej transakcji bazy (ruchy
+      // pozycji i stan in_route). Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak dziś.
+      if (isB2B) {
+        const { error: rpcErr } = await supabase.rpc('zaladuj_zamowienie_b2b', {
+          _order_id: orderId,
+          _truck_id: truckLocationId,
+          _items: items.map((item) => ({
+            batch_id: item.batchId,
+            quantity: item.quantity,
+            batch_type: item.batchType || 'full',
+          })),
+        });
+        if (!rpcErr) return;
+        if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
+      }
 
       // BUG-017: Use safe_dispatch_move RPC for atomic stock check
       // BUG-019: Use 'dispatch' type instead of 'transfer'
@@ -564,32 +585,38 @@ export function useAssignToDriver() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      // Find the target location (for B2B: client's b2b location, for POS: request's location)
+      // Find the target location (for B2B: client's oldest b2b or b2b_virtual location (W-38 R5, K6),
+      // for POS: request's location)
       let targetLocationId: string | null = null;
       let address = 'Brak adresu';
 
       if (order.source === 'b2b') {
-        const { data: loc } = await supabase
+        const { data: loc, error: locErr } = await supabase
           .from('pos_locations')
           .select('id, address')
           .eq('leader_id', order.client_id)
-          .eq('type', 'b2b')
+          .in('type', ['b2b', 'b2b_virtual'])
+          .order('created_at', { ascending: true })
+          .limit(1)
           .maybeSingle();
+        if (locErr) throw locErr;
         targetLocationId = loc?.id ?? null;
         address = loc?.address ?? 'Brak adresu';
       } else {
         // POS — get location from the request
-        const { data: req } = await supabase
+        const { data: req, error: reqErr } = await supabase
           .from('pos_requests')
           .select('location_id')
           .eq('id', order.id)
           .maybeSingle();
+        if (reqErr) throw reqErr;
         if (req?.location_id) {
-          const { data: loc } = await supabase
+          const { data: loc, error: locErr } = await supabase
             .from('pos_locations')
             .select('id, address')
             .eq('id', req.location_id)
             .maybeSingle();
+          if (locErr) throw locErr;
           targetLocationId = loc?.id ?? null;
           address = loc?.address ?? 'Brak adresu';
         }
@@ -597,14 +624,33 @@ export function useAssignToDriver() {
 
       // Geocode address
       const coords = await geocodeAddress(address);
+      const deliveryDate = new Date().toISOString().split('T')[0];
+
+      // N7 (W-38 R2, K3, K4, B-613, ADR-022): ruchy auto → auto, zlecenie z order_id, punkt trasy z
+      // pozycjami i stan in_route w jednej transakcji bazy; kierowca z aktualną rolą sprawdzany w bazie.
+      // Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis krok po kroku jak dziś z kontrolą błędów.
+      const { error: rpcErr } = await supabase.rpc('przypisz_trase', {
+        _source: order.source,
+        _order_id: order.id,
+        _driver_id: driverId,
+        _truck_id: truckLocationId,
+        _items: order.items.map((item) => ({ flavor_id: item.flavor_id, quantity: item.quantity })),
+        _recipient_name: order.client_name,
+        _lat: coords?.lat ?? null,
+        _lng: coords?.lng ?? null,
+        _delivery_date: deliveryDate,
+      });
+      if (!rpcErr) return;
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
 
       // Find driver's truck
-      const { data: driverTruck } = await supabase
+      const { data: driverTruck, error: truckErr } = await supabase
         .from('pos_locations')
         .select('id')
         .eq('type', 'truck')
         .eq('leader_id', driverId)
         .maybeSingle();
+      if (truckErr) throw truckErr;
 
       const driverTruckId = driverTruck?.id;
 
@@ -612,7 +658,7 @@ export function useAssignToDriver() {
       const movedBatches: { batchId: string; flavorId: string; flavorName: string; qty: number }[] = [];
       if (driverTruckId && driverTruckId !== truckLocationId) {
         for (const item of order.items) {
-          const { data: batches } = await (supabase as any)
+          const { data: batches, error: stockErr } = await (supabase as any)
             .from('current_stock')
             .select('*')
             .eq('location_id', truckLocationId)
@@ -620,12 +666,13 @@ export function useAssignToDriver() {
             .eq('batch_status', 'active')
             .gt('current_qty', 0)
             .order('production_date', { ascending: true });
+          if (stockErr) throw stockErr;
 
           let remaining = item.quantity;
           for (const batch of (batches || [])) {
             if (remaining <= 0) break;
             const qty = Math.min(remaining, Number(batch.current_qty));
-            await supabase.from('inventory_moves').insert({
+            const { error: moveErr } = await supabase.from('inventory_moves').insert({
               batch_id: batch.batch_id,
               from_location: truckLocationId,
               to_location: driverTruckId,
@@ -634,6 +681,7 @@ export function useAssignToDriver() {
               created_by: user.id,
               notes: `Transfer logistyk → kierowca (${order.client_name})`,
             });
+            if (moveErr) throw moveErr;
             movedBatches.push({ batchId: batch.batch_id, flavorId: item.flavor_id, flavorName: item.flavor_name, qty });
             remaining -= qty;
           }
@@ -662,7 +710,7 @@ export function useAssignToDriver() {
           name: order.client_name,
           address,
           location_id: targetLocationId,
-          delivery_date: new Date().toISOString().split('T')[0],
+          delivery_date: deliveryDate,
           transfer_order_id: transferOrder.id,
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
@@ -676,23 +724,25 @@ export function useAssignToDriver() {
       if (movedBatches.length > 0) {
         // We already know exactly what batches are on the driver's truck
         for (const mb of movedBatches) {
-          await supabase.from('delivery_items').insert({
+          const { error: diErr } = await supabase.from('delivery_items').insert({
             delivery_point_id: dp.id,
             flavor_id: mb.flavorId,
             batch_id: mb.batchId,
             quantity: mb.qty,
           });
-          await supabase.from('transfer_order_items').insert({
+          if (diErr) throw diErr;
+          const { error: toiErr } = await supabase.from('transfer_order_items').insert({
             transfer_order_id: transferOrder.id,
             batch_id: mb.batchId,
             flavor_name: mb.flavorName,
             quantity: mb.qty,
           });
+          if (toiErr) throw toiErr;
         }
       } else {
         // Same truck — query current_stock
         for (const item of order.items) {
-          const { data: batches } = await (supabase as any)
+          const { data: batches, error: stockErr } = await (supabase as any)
             .from('current_stock')
             .select('*')
             .eq('location_id', truck)
@@ -700,34 +750,36 @@ export function useAssignToDriver() {
             .eq('batch_status', 'active')
             .gt('current_qty', 0)
             .order('production_date', { ascending: true });
+          if (stockErr) throw stockErr;
 
           let remaining = item.quantity;
           for (const batch of (batches || [])) {
             if (remaining <= 0) break;
             const qty = Math.min(remaining, Number(batch.current_qty));
-            await supabase.from('delivery_items').insert({
+            const { error: diErr } = await supabase.from('delivery_items').insert({
               delivery_point_id: dp.id,
               flavor_id: item.flavor_id,
               batch_id: batch.batch_id,
               quantity: qty,
             });
-            await supabase.from('transfer_order_items').insert({
+            if (diErr) throw diErr;
+            const { error: toiErr } = await supabase.from('transfer_order_items').insert({
               transfer_order_id: transferOrder.id,
               batch_id: batch.batch_id,
               flavor_name: item.flavor_name,
               quantity: qty,
             });
+            if (toiErr) throw toiErr;
             remaining -= qty;
           }
         }
       }
 
       // Update order status to in_route
-      if (order.source === 'b2b') {
-        await supabase.from('b2b_orders').update({ status: 'in_route', updated_at: new Date().toISOString() }).eq('id', order.id);
-      } else {
-        await supabase.from('pos_requests').update({ status: 'in_route' }).eq('id', order.id);
-      }
+      const { error: statusErr } = order.source === 'b2b'
+        ? await supabase.from('b2b_orders').update({ status: 'in_route', updated_at: new Date().toISOString() }).eq('id', order.id)
+        : await supabase.from('pos_requests').update({ status: 'in_route' }).eq('id', order.id);
+      if (statusErr) throw statusErr;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });

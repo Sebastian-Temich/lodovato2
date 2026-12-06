@@ -15,9 +15,74 @@ import {
   type AcceptedOrder,
   type ShortageOrderItem,
   useFreezerStockByBatch,
-  useDispatchToVehicle,
 } from '@/hooks/useLogistics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
+
+/** Funkcji nie ma w bazie (stara baza bez N7): PostgREST PGRST202 (ADR-024 pkt 2). */
+function czyBrakFunkcjiBazy(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === 'PGRST202';
+}
+
+/**
+ * Kompletacja zapotrzebowania punktu (W-38 R1, K2, B-613, ADR-022): pozycje zapotrzebowania, ruchy
+ * partii z mroźni na auto logistyka i stan ready_for_dispatch w jednej transakcji bazy. Stara baza bez
+ * funkcji (PGRST202, ADR-024 pkt 2): zapis krok po kroku jak dziś, z kontrolą błędu każdego kroku.
+ */
+export async function skompletujZapotrzebowanie({
+  requestId,
+  truckId,
+  items,
+  moves,
+}: {
+  requestId: string;
+  truckId: string;
+  items: { flavorId: string; quantity: number }[];
+  moves: { batchId: string; quantity: number }[];
+}): Promise<void> {
+  const { error: rpcErr } = await supabase.rpc('skompletuj_zapotrzebowanie', {
+    _request_id: requestId,
+    _truck_id: truckId,
+    _items: items.map((i) => ({ flavor_id: i.flavorId, quantity: i.quantity })),
+    _moves: moves.map((m) => ({ batch_id: m.batchId, quantity: m.quantity, batch_type: 'full' })),
+  });
+  if (!rpcErr) return;
+  if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  // 1. Create pos_request_items from selections (for downstream flow compatibility)
+  if (items.length > 0) {
+    const { error: riErr } = await supabase
+      .from('pos_request_items')
+      .insert(items.map((i) => ({ request_id: requestId, flavor_id: i.flavorId, quantity: i.quantity })));
+    if (riErr) throw riErr;
+  }
+
+  // 2. Dispatch to vehicle (safe_dispatch_move, jak useDispatchToVehicle dla zapotrzebowania punktu)
+  for (const move of moves) {
+    const { error: moveErr } = await supabase.rpc('safe_dispatch_move', {
+      _batch_id: move.batchId,
+      _from_location: MROZNIA_ID,
+      _to_location: truckId,
+      _quantity: move.quantity,
+      _type: 'dispatch',
+      _batch_type: 'full',
+      _notes: `Załadunek POS #${requestId.slice(0, 8)}`,
+      _created_by: user.id,
+    });
+    if (moveErr) throw moveErr;
+  }
+
+  // 3. Update POS request status
+  const { error: statusErr } = await supabase
+    .from('pos_requests')
+    .update({ status: 'ready_for_dispatch' })
+    .eq('id', requestId);
+  if (statusErr) throw statusErr;
+}
 
 interface Props {
   order: AcceptedOrder | null;
@@ -38,7 +103,6 @@ interface FreezerFlavor {
 
 export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
   const { data: freezerStock = [] } = useFreezerStockByBatch();
-  const dispatch = useDispatchToVehicle();
   const qc = useQueryClient();
 
   // Fetch ice_classics mapping and flavors for category info
@@ -130,19 +194,10 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
     setIsSubmitting(true);
 
     try {
-      // 1. Create pos_request_items from selections (for downstream flow compatibility)
+      // 1. Pozycje zapotrzebowania z wyboru (zapis w kroku 3, razem z ruchami i stanem)
       const requestItems = Object.entries(selections)
         .filter(([, qty]) => qty > 0)
-        .map(([flavorId, quantity]) => ({
-          request_id: order.id,
-          flavor_id: flavorId,
-          quantity,
-        }));
-
-      if (requestItems.length > 0) {
-        const { error: riErr } = await supabase.from('pos_request_items').insert(requestItems);
-        if (riErr) throw riErr;
-      }
+        .map(([flavorId, quantity]) => ({ flavorId, quantity }));
 
       // 2. Build dispatch items from freezer batches (FIFO)
       const dispatchItems: { batchId: string; quantity: number; flavorName: string }[] = [];
@@ -167,12 +222,18 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
         }
       }
 
-      // 3. Dispatch to vehicle
-      await dispatch.mutateAsync({ orderId: order.id, truckLocationId: truckId, items: dispatchItems, isB2B: false });
+      // 3. Pozycje, ruchy mroźnia → auto i stan ready_for_dispatch w jednej operacji (W-38 R1, B-613)
+      await skompletujZapotrzebowanie({
+        requestId: order.id,
+        truckId,
+        items: requestItems,
+        moves: dispatchItems.map(({ batchId, quantity }) => ({ batchId, quantity })),
+      });
 
-      // 4. Update POS request status
-      await supabase.from('pos_requests').update({ status: 'ready_for_dispatch' }).eq('id', order.id);
-
+      qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
+      qc.invalidateQueries({ queryKey: ['current_stock'] });
+      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
+      qc.invalidateQueries({ queryKey: ['freezer_summary'] });
       qc.invalidateQueries({ queryKey: ['logistics-pos-orders'] });
 
       toast.success('Towar skompletowany i załadowany');

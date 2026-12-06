@@ -1649,6 +1649,29 @@ export type Database = {
         Args: { _location_id: string; _user_id: string }
         Returns: boolean
       }
+      lista_kierowcow: {
+        Args: never
+        Returns: {
+          name: string
+          truck_id: string
+          truck_name: string
+          user_id: string
+        }[]
+      }
+      przypisz_trase: {
+        Args: {
+          _delivery_date: string
+          _driver_id: string
+          _items: Json
+          _lat: number | null
+          _lng: number | null
+          _order_id: string
+          _recipient_name: string
+          _source: string
+          _truck_id: string
+        }
+        Returns: string
+      }
       safe_dispatch_move: {
         Args: {
           _batch_id: string
@@ -1661,6 +1684,15 @@ export type Database = {
           _type: string
         }
         Returns: string
+      }
+      skompletuj_zapotrzebowanie: {
+        Args: {
+          _items: Json
+          _moves: Json
+          _request_id: string
+          _truck_id: string
+        }
+        Returns: undefined
       }
       submit_b2b_order: {
         Args: {
@@ -1707,6 +1739,24 @@ export type Database = {
       verify_employee_pin: {
         Args: { _location_id: string; _pin: string }
         Returns: Json
+      }
+      wydaj_z_mrozni: {
+        Args: {
+          _batch_id: string
+          _delivery_date: string
+          _driver_id: string
+          _quantity: number
+          _recipient_address: string
+          _recipient_id: string
+          _recipient_name: string
+          _recipient_type: string
+          _truck_id: string
+        }
+        Returns: string
+      }
+      zaladuj_zamowienie_b2b: {
+        Args: { _items: Json; _order_id: string; _truck_id: string }
+        Returns: undefined
       }
       zarejestruj_partie: {
         Args: {
