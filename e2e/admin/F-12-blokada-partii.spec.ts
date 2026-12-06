@@ -84,10 +84,7 @@ test.describe("F-12: blokada i odblokowanie partii", () => {
     page,
     browser,
   }) => {
-    test.fail(
-      true,
-      "B-341: RLS b2b_orders/b2b_order_items nie daje roli logistics odczytu, więc /logistics › „Zamówienia” nie pokazuje zamówień B2B",
-    );
+    // B-341 naprawiony w N5 (issue #55, ADR-016): logistics czyta b2b_orders i b2b_order_items.
     // Smak testowy w mroźni: partia do zablokowania (3 kuwety) i druga, aktywna partia (1 kuweta).
     const partia = await zalozPartieDoBlokady("E2E F12 K2", 3);
     const klient = await zalozKonto({ prefiks: "e2e-f12-k2", rola: "b2b_client" });

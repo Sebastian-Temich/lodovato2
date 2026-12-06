@@ -13,6 +13,9 @@
 -- rls_luki.sql jako oczekiwane porażki z numerem B-1NN (raport dla cudzej lokalizacji naprawiony w N3).
 -- N3 (issue #43, ADR-010 pkt 3): INSERT rezerwacji przez klienta B2B zmienia oczekiwanie na „nie”
 -- (W-12); pozostałe próby bez zmian.
+-- N5 (issue #55, ADR-017 pkt 6): zmiana uwag złożonego zamówienia przez klienta B2B zmienia oczekiwanie
+-- na „nie” (W-26: klient tylko anuluje; anulowanie i zapis bez zmian: rls_logistyka_b2b.sql); pozostałe
+-- próby bez zmian.
 --
 -- Właściciele A z seeda T2: kierownik Rynku …07, klient B2B …08 (Kawiarnia Testowa), kierowca …06,
 -- kierownik produkcji …03. Właściciele B to fikstury tego pliku: kierownik Parku …60, klient B2B
@@ -281,7 +284,7 @@ insert into proby (tabela, kto, operacja, zapytanie, oczekiwane, opis) values
   ('b2b_orders', 'b2b_client_b', 'SELECT', $q$select 1 from public.b2b_orders where id = '7e570000-0000-4000-8000-00000000007e'$q$, 'tak', 'klient B widzi swoje zamówienie'),
   ('b2b_orders', 'b2b_client', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$, 'tak', 'klient B2B zakłada zamówienie na siebie'),
   ('b2b_orders', 'b2b_client', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values ('7e570000-0000-4000-8000-000000000061', 'submitted')$q$, 'nie', 'klient B2B nie zakłada zamówienia z podrobionym client_id'),
-  ('b2b_orders', 'b2b_client', 'UPDATE', $q$update public.b2b_orders set notes = 'rls' where id = 'e0000000-0000-4000-8000-000000000001'$q$, 'tak', 'klient B2B zmienia swoje złożone zamówienie'),
+  ('b2b_orders', 'b2b_client', 'UPDATE', $q$update public.b2b_orders set notes = 'rls' where id = 'e0000000-0000-4000-8000-000000000001'$q$, 'nie', 'W-26 (N5, ADR-017): klient B2B nie zmienia swojego złożonego zamówienia (tylko anuluje; odmowa strażnika 42501)'),
   ('b2b_orders', 'b2b_client', 'UPDATE', $q$update public.b2b_orders set notes = 'rls' where id = '7e570000-0000-4000-8000-00000000007e'$q$, 'nie', 'klient B2B nie zmienia zamówienia innego klienta'),
   ('b2b_orders', 'b2b_client', 'UPDATE', $q$update public.b2b_orders set client_id = '7e570000-0000-4000-8000-000000000061' where id = 'e0000000-0000-4000-8000-000000000001'$q$, 'nie', 'klient B2B nie przepisuje swojego zamówienia na innego klienta'),
   ('b2b_orders', 'b2b_client', 'UPDATE', $q$update public.b2b_orders set notes = 'rls' where id = 'e0000000-0000-4000-8000-000000000005'$q$, 'nie', 'klient B2B nie zmienia swojego zamówienia dostarczonego'),

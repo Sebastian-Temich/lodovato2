@@ -28,6 +28,15 @@
 -- wszystkich komórkach i żadna próba anon nie kończy się błędem „permission denied for function”
 -- (anon nie ma polityk tych tabel, więc funkcje ról nie są wołane).
 --
+-- N5 (issue #55, ADR-016 pkt 6, W-27/K3): `dostep` dochodzi tylko w komórkach z kart W-22..W-25:
+-- logistics SELECT b2b_orders i b2b_order_items, UPDATE b2b_orders, INSERT transfer_orders,
+-- transfer_order_items, delivery_points, delivery_items i alerts; driver SELECT i UPDATE b2b_orders
+-- (seed: zamówienie e…04 w zleceniu 91…01 z punktem 92…01 kierowcy …06). Sondy INSERT dostosowane do
+-- warunków polityk N5: transfer_orders z created_by = auth.uid(), delivery_points w zleceniu 91…01
+-- (założonym przez logistyka …05) dla kierowcy …06, alerts z typem warning (zamiast info). Na bazie bez
+-- migracji N5 nowe sondy dają te same komórki co stare (raport T-55), więc komórki pozostałych
+-- tożsamości są takie jak na origin/main; anon „nie” wszędzie.
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -187,7 +196,8 @@ create temp table macierz (lp serial, tabela text, operacja text, zapytanie text
 insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- alerts
   ('alerts', 'SELECT', $q$select 1 from public.alerts$q$, '{admin,ceo}'),
-  ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('info', 'rls-proba', 'Test')$q$, '{admin,ceo}'),
+  -- N5 (W-25): sonda z typem warning (alert dojrzewania logistyki).
+  ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('warning', 'rls-proba', 'Test')$q$, '{admin,ceo,logistics}'),
   ('alerts', 'UPDATE', $q$update public.alerts set is_resolved = is_resolved$q$, '{admin,ceo}'),
   ('alerts', 'DELETE', $q$delete from public.alerts where message = 'rls-fiksura'$q$, '{admin,ceo}'),
   -- b2b_allocations
@@ -196,15 +206,15 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_allocations', 'UPDATE', $q$update public.b2b_allocations set max_quantity = max_quantity$q$, '{admin,ceo}'),
   ('b2b_allocations', 'DELETE', $q$delete from public.b2b_allocations where id = '7e570000-0000-4000-8000-000000000002'$q$, '{admin,ceo}'),
   -- b2b_order_items
-  ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,logistics,b2b_client}'),
   ('b2b_order_items', 'INSERT', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0)$q$, '{admin,ceo}'),
   ('b2b_order_items', 'UPDATE', $q$update public.b2b_order_items set quantity = quantity$q$, '{admin,ceo}'),
   ('b2b_order_items', 'DELETE', $q$delete from public.b2b_order_items where id = '7e570000-0000-4000-8000-000000000003'$q$, '{admin,ceo}'),
   -- b2b_orders
-  ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_orders', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$,
     '{admin,ceo,b2b_client}'),
-  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set notes = notes$q$, '{admin,ceo,warehouse,b2b_client}'),
+  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set notes = notes$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
   ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
@@ -213,12 +223,13 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_reservations', 'DELETE', $q$delete from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000005'$q$, '{admin,ceo,logistics}'),
   -- delivery_items
   ('delivery_items', 'SELECT', $q$select 1 from public.delivery_items$q$, '{admin,ceo,warehouse,logistics,driver,pos_leader,b2b_client}'),
-  ('delivery_items', 'INSERT', $q$insert into public.delivery_items (delivery_point_id, flavor_id, quantity) values ('92000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse}'),
+  ('delivery_items', 'INSERT', $q$insert into public.delivery_items (delivery_point_id, flavor_id, quantity) values ('92000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse,logistics}'),
   ('delivery_items', 'UPDATE', $q$update public.delivery_items set quantity = quantity$q$, '{}'),
   ('delivery_items', 'DELETE', $q$delete from public.delivery_items where id = '7e570000-0000-4000-8000-000000000006'$q$, '{admin,ceo}'),
   -- delivery_points
   ('delivery_points', 'SELECT', $q$select 1 from public.delivery_points$q$, '{admin,ceo,warehouse,logistics,driver,pos_leader,b2b_client}'),
-  ('delivery_points', 'INSERT', $q$insert into public.delivery_points (driver_id, location_id, name, address) values ('a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Próba RLS', 'ul. Testowa 2, 00-001 Testowo')$q$, '{admin,ceo,warehouse}'),
+  -- N5 (W-24): sonda w zleceniu 91…01 (założonym przez logistyka …05) dla kierowcy …06.
+  ('delivery_points', 'INSERT', $q$insert into public.delivery_points (driver_id, location_id, transfer_order_id, name, address) values ('a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000001', 'Próba RLS', 'ul. Testowa 2, 00-001 Testowo')$q$, '{admin,ceo,warehouse,logistics}'),
   ('delivery_points', 'UPDATE', $q$update public.delivery_points set name = name$q$, '{logistics,driver,pos_leader,b2b_client}'),
   ('delivery_points', 'DELETE', $q$delete from public.delivery_points where id = '7e570000-0000-4000-8000-000000000007'$q$, '{admin,ceo}'),
   -- dry_products
@@ -354,13 +365,14 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- transfer_order_items
   ('transfer_order_items', 'SELECT', $q$select 1 from public.transfer_order_items$q$,
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
-  ('transfer_order_items', 'INSERT', $q$insert into public.transfer_order_items (transfer_order_id, batch_id, flavor_name, quantity) values ('91000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000036', 'Próba RLS', 1)$q$, '{admin,ceo,warehouse}'),
+  ('transfer_order_items', 'INSERT', $q$insert into public.transfer_order_items (transfer_order_id, batch_id, flavor_name, quantity) values ('91000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000036', 'Próba RLS', 1)$q$, '{admin,ceo,warehouse,logistics}'),
   ('transfer_order_items', 'UPDATE', $q$update public.transfer_order_items set quantity = quantity$q$, '{}'),
   ('transfer_order_items', 'DELETE', $q$delete from public.transfer_order_items where id = '7e570000-0000-4000-8000-000000000032'$q$, '{admin,ceo}'),
   -- transfer_orders
   ('transfer_orders', 'SELECT', $q$select 1 from public.transfer_orders$q$,
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
-  ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name) values ('pos', 'Próba RLS')$q$, '{admin,ceo,warehouse}'),
+  -- N5 (W-24): sonda z created_by = auth.uid().
+  ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name, created_by) values ('pos', 'Próba RLS', auth.uid())$q$, '{admin,ceo,warehouse,logistics}'),
   ('transfer_orders', 'UPDATE', $q$update public.transfer_orders set recipient_name = recipient_name$q$, '{admin,ceo,warehouse}'),
   ('transfer_orders', 'DELETE', $q$delete from public.transfer_orders where id = '7e570000-0000-4000-8000-000000000033'$q$, '{admin,ceo}'),
   -- user_roles (każda rola widzi własną; konto bez roli nie ma wiersza)
