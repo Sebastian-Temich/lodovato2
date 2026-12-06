@@ -3,12 +3,12 @@ projekt: lodovato
 tryb: M
 cykl: "M7-n6-dostawy"
 etap_opis: "Odbiór i wydanie"
-postep_etapy: "4/6"
+postep_etapy: "4/5"
 postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-06T11:20:47Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-06T11:21:17Z
 ---
 
 # lodovato
@@ -19,9 +19,9 @@ ostatnia_synchronizacja: 2026-12-06T11:20:47Z
 
 - **Etap:** Odbiór i wydanie
 - **Cykl:** M7-n6-dostawy (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 1/1 w bieżącym zleceniu (łącznie 17)
-- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu odbiór i wydanie
+- **Postęp:** Etapy 4/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 17)
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
