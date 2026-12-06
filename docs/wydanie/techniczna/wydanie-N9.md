@@ -55,13 +55,18 @@ zmian.
     `dane-pos-b2b.ts`); „F-21/K4 B-501: …” bez `test.fail(true, "B-501")`. F-21/K1, K2, K4 bez zmian.
 - Oznaczenia oczekiwanych porażek innych błędów (B-114, B-301, B-320–B-322, B-340, B-401) bez zmian;
   B-121 i B-501 bez oznaczeń (W-48/K1, K2).
-- Przebiegi CI: w raporcie zadania `docs/07-realizacja/T-85.md`, „Testy”.
+- Przebiegi CI: PR #86, CI 47707748528 i SH 47707748573, wszystkie joby zielone (`lint`, `typecheck`,
+  `test`, `build`, `baza`, `integracja`, `e2e`, `audit`, `gitleaks`, `check-dod`); e2e (job
+  146267862358) 241 passed, 1 flaky (F-15/K3 w chromium, znany, zielony w ponowieniu), nowe testy N9
+  zielone w chromium i webkit. Szczegóły i wyjście komend dowodowych: `docs/07-realizacja/T-85.md`.
 
 ## Advisors
 
-Migracja zmienia treść jednej funkcji (bez tabel i polityk), więc lista `db advisors` ma być taka sama
-jak w ostatnim przebiegu joba `baza` na PR scalonym do `main`. Porównanie i numery przebiegów: raport
-zadania, „Testy”.
+Migracja zmienia treść jednej funkcji (bez tabel i polityk). Punkt odniesienia: ostatni nie pominięty
+job `baza` PR scalonego do `main` (PR #80, przebieg 47676483117, job 146167419420). Wynik N9 (PR #86,
+job 146267862356): 139 wpisów WARN (103 `auth_rls_initplan`, 35 `multiple_permissive_policies`, 1
+`duplicate_index`), lista `cache_key` identyczna, bez nowych wpisów (także bez
+`function_search_path_mutable`).
 
 ## Uruchomienie lokalne
 
