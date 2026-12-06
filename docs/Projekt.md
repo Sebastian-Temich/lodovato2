@@ -7,8 +7,8 @@ postep_etapy: "4/6"
 postep_zadania: "0/4"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #67"
-ostatnia_synchronizacja: 2026-12-06T12:22:56Z
+nastepny_krok: "Dokończenie #67"
+ostatnia_synchronizacja: 2026-12-06T13:10:20Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-06T12:22:56Z
 - **Etap:** Realizacja, kamień M10 Operacje wieloetapowe i numeracja partii
 - **Cykl:** M8-n7-operacje-wieloetapowe (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 0/4 w bieżącym zleceniu (łącznie 21)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #67
+- **Co się dzieje:** #67 Partie i korekty mroźni w jednej operacji z numerem z bazy (worker, iteracja 2, od 47 min)
+- **Następny krok:** Dokończenie #67
 - **Szacowany czas:** ok. 5 h 10 min pracy agentów (4 zadań, średnio 2 h 35 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,11 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M10 Operacje wieloetapowe i numeracja partii | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #67 Partie i korekty mroźni w jednej operacji z numerem z bazy | M10 Operacje wieloetapowe i numeracja partii | worker | 2 | #71 | pass | 47 min |
 
 ### Zaplanowane (3)
 
