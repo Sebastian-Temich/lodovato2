@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M8-n7-operacje-wieloetapowe"
-etap_opis: "Odbiór i wydanie"
-postep_etapy: "4/5"
+etap_opis: "Zakończony"
+postep_etapy: "5/5"
 postep_zadania: "4/4"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #75, review PASS)"
-ostatnia_synchronizacja: 2026-12-06T15:39:29Z
+nastepny_krok: "Brak, zlecenie zakończone"
+ostatnia_synchronizacja: 2026-12-06T15:54:10Z
 ---
 
 # lodovato
@@ -17,16 +17,15 @@ ostatnia_synchronizacja: 2026-12-06T15:39:29Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
+- **Etap:** Zakończony
 - **Cykl:** M8-n7-operacje-wieloetapowe (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md)
-- **Postęp:** Etapy 4/5 · Zadania 4/4 w bieżącym zleceniu (łącznie 21)
-- **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #75, review PASS)
+- **Postęp:** Etapy 5/5 · Zadania 4/4 w bieżącym zleceniu (łącznie 21)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Brak, zlecenie zakończone
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #75, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #75`
+Nic. Projekt zakończony.
 
 ## Zadania
 
