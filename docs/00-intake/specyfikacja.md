@@ -95,13 +95,14 @@ Pliki do zmiany (pytanie 1; inne pliki tylko po eskalacji):
 
 | Plik | Wymaganie | Zmiana |
 |---|---|---|
-| nowa migracja `supabase/migrations/RRRRMMDDHHMMSS_n9_inwentaryzacja.sql` (nazwa według planu) | W-46 | `create or replace` sześcioargumentowej `submit_pos_inventory_v2`: ilość z `shortage_qty` (zapas `quantity`), dzień anulowania w Europe/Warsaw; sygnatura, SECURITY DEFINER, kontrola uprawnień i granty bez zmian; cofnięcie w komentarzu |
+| nowa migracja `supabase/migrations/RRRRMMDDHHMMSS_n9_inwentaryzacja.sql` (nazwa według planu) | W-46 | `create or replace` sześcioargumentowej `submit_pos_inventory_v2`: ilość wyłącznie z `shortage_qty`, tym samym polem co wykrywanie i filtr braków (W-46 Z7), dzień anulowania w Europe/Warsaw; sygnatura, SECURITY DEFINER, kontrola uprawnień i granty bez zmian; cofnięcie w komentarzu |
+| `supabase/tests/katalog.sql` | W-46, W-48 | test sumy definicji (`katalog.sql:456-477`): z sumy wyłączone tylko przeciążenie `submit_pos_inventory_v2(uuid, jsonb, jsonb, jsonb, uuid, integer)` (po nazwie i argumentach, nie po samej nazwie), nowa wartość sumy; wiersz `search_path` tej funkcji tylko przy jego zmianie według planu (W-48/K8) |
 | `src/hooks/usePOSInventory.ts` | W-46 | `useSubmitInventory`: `_shortages[].quantity = shortage_qty` |
 | `src/components/logistics/POSOrderResolver.tsx` | W-46 | warunek przycisku (co najmniej jedna kuweta), licznik bez produktów suchych, informacja o produktach suchych |
 | `src/components/pos/InventoryForm.tsx` | W-47 | warunek „Pusta inwentaryzacja” na samych smakach |
 
 Poza `src/`: `supabase/tests/rpc_pos_inventory.sql` (i nowe pliki pgTAP według planu),
-`supabase/tests/katalog.sql` tylko przy zmianie `search_path`, testy (`tests/jednostkowe/`,
+`supabase/tests/katalog.sql` (wiersz wyżej), testy (`tests/jednostkowe/`,
 `e2e/pos-b2b/F-21-inwentaryzacja.spec.ts`, `e2e/operacje/F-16-logistyka-kompletacja.spec.ts`,
 `e2e/fikstury/` według planu), karty F-21 i F-16. Bez zmian: istniejące migracje,
 `supabase/functions/`, `src/integrations/supabase/types.ts` (sygnatura się nie zmienia), seed.
@@ -167,6 +168,13 @@ czerwienił CI.
 - W-48/K7: Given macierz zgodności z „Ryzyk”, when zmiana jest gotowa, then dokumentacja wydania N9
   opisuje ją, a wiersz „nowy ekran / stara baza” ma dowód: test jednostkowy ilości przesyłanej przez
   ekran (W-46/K4).
+- W-48/K8: Given `supabase/tests/katalog.sql`, when zmiana jest gotowa, then test sumy definicji
+  funkcji wyłącza z sumy tylko sześcioargumentowe przeciążenie `submit_pos_inventory_v2` (warunek po
+  nazwie i `pg_get_function_identity_arguments`), a nowa wartość sumy jest równa sumie policzonej na
+  `origin/main` z tym samym wyłączeniem (dowód w raporcie: obie wartości), więc pięcioargumentowe
+  przeciążenie, `submit_pos_inventory` (v1) i pozostałe funkcje nadal są pilnowane; listy funkcji
+  SECURITY DEFINER i `search_path` bez zmian, poza wierszem tej funkcji przy zmianie `search_path`
+  według planu; `git diff` pliku dotyka tylko tych miejsc.
 
 ## Karty funkcji
 
@@ -196,7 +204,7 @@ nowej migracji, testach i kartach stanu obecnego.
 
 | | Wybór | Uzasadnienie |
 |---|---|---|
-| Rekomendacja | Bez zmian: kontrakt z `AGENTS.md`. Nowa migracja z `create or replace` sześcioargumentowej funkcji (ilość `coalesce(shortage_qty, quantity, 0)`, dzień `(now() at time zone 'Europe/Warsaw')::date` jak w ADR-023) i ilość przesyłana przez ekran | Baza jest źródłem prawdy (test B-121 sprawdza funkcję bez pola ilości), a ilość z ekranu daje naprawę na starej bazie po publikacji, bez zmian w chmurze |
+| Rekomendacja | Bez zmian: kontrakt z `AGENTS.md`. Nowa migracja z `create or replace` sześcioargumentowej funkcji (ilość z `shortage_qty`, jak wykrywanie braków i wersja pięcioargumentowa, dzień `(now() at time zone 'Europe/Warsaw')::date` jak w ADR-023) i ilość przesyłana przez ekran | Baza jest źródłem prawdy (test B-121 sprawdza funkcję bez pola ilości), a ilość z ekranu daje naprawę na starej bazie po publikacji, bez zmian w chmurze |
 | Alternatywa | Tylko ekran (wysyła `quantity`, bez migracji) albo tylko baza (migracja, ekran bez zmian) | Tylko ekran: test B-121 zostaje czerwony, a każdy inny klient dalej zapisuje 0, dzień anulowania zostaje w UTC. Tylko baza: obecna produkcja zostaje z ilością 0 do przejścia na nową bazę |
 
 ## Hosting
@@ -225,7 +233,7 @@ krótka informacja przy produktach suchych (brzmienie w planie) i odmowa zapisu 
 | Płatności | nie | — |
 | Dane osobowe | nie | Bez nowych danych; zapotrzebowania i braki nie są danymi osobowymi |
 | AI przetwarzające dane użytkowników | nie | — |
-| Migracje bazy produkcyjnej | tak | Minimum M. ADR w 04-plan: ADR-027 „Migracja N9 zgodna wstecz i ilość z ekranu”. Wiadomo: jedna nowa migracja, `create or replace` z tą samą sygnaturą i grantami (`types.ts` bez zmian), tylko lokalnie i w CI; wersja pięcioargumentowa i v1 bez zmian. Macierz: stary ekran / stara baza — jak dziś (B-121 i B-501 otwarte do publikacji); stary ekran / nowa baza — ilości naprawione przez bazę, B-501 otwarte, stare okno kompletacji wymaga pełnego pokrycia także produktów suchych (dotyczy tylko okresu nowej bazy ze starym ekranem); nowy ekran / stara baza — ilości naprawione przez ekran (pytanie 2), B-501 i okno kompletacji naprawione, dzień anulowania nadal UTC; nowy ekran / nowa baza — wszystko naprawione. Plan rozstrzyga: `search_path` (dziś `public`, N4 i N7 używają `''`; zmiana wymaga aktualizacji `katalog.sql`), sposób testu dnia polskiego w pgTAP, brzmienie informacji o produktach suchych |
+| Migracje bazy produkcyjnej | tak | Minimum M. ADR w 04-plan: ADR-027 „Migracja N9 zgodna wstecz i ilość z ekranu”. Wiadomo: jedna nowa migracja, `create or replace` z tą samą sygnaturą i grantami (`types.ts` bez zmian), tylko lokalnie i w CI; wersja pięcioargumentowa i v1 bez zmian. Macierz: stary ekran / stara baza — jak dziś (B-121 i B-501 otwarte do publikacji); stary ekran / nowa baza — ilości naprawione przez bazę, B-501 otwarte, stare okno kompletacji wymaga pełnego pokrycia także produktów suchych (dotyczy tylko okresu nowej bazy ze starym ekranem); nowy ekran / stara baza — ilości naprawione przez ekran (pytanie 2), B-501 i okno kompletacji naprawione, dzień anulowania nadal UTC; nowy ekran / nowa baza — wszystko naprawione. Nowa treść zmienia sumę definicji w `katalog.sql`, więc test sumy wyłącza tylko to przeciążenie (W-48/K8). Plan rozstrzyga: `search_path` (dziś `public`, N4 i N7 używają `''`; zmiana wymaga też wiersza w liście `search_path` w `katalog.sql`), sposób testu dnia polskiego w pgTAP, brzmienie informacji o produktach suchych |
 | Upload plików, integracje zewnętrzne | nie | — |
 | Płatne usługi, sekrety, nowe konta | nie | Brak nowych kont i kluczy |
 
@@ -255,7 +263,7 @@ jednym zadaniu.
 
 | Nr | Karta | Pytanie | Proponowana odpowiedź | Skutek wyboru |
 |---|---|---|---|---|
-| 1 | W-46, W-47 | Naprawa wymaga zmiany plików aplikacji i jednej nowej zmiany bazy. Czy zgadzasz się na listę z tabeli „Pliki do zmiany” | Tak: nowa zmiana bazy (funkcja zapisu inwentaryzacji), wysyłka inwentaryzacji, okno kompletacji logistyki i formularz inwentaryzacji; bez zmian funkcji serwerowych, seeda i starej bazy | Bez zgody nie da się naprawić ani B-121, ani B-501 |
+| 1 | W-46, W-47 | Naprawa wymaga zmiany plików aplikacji i jednej nowej zmiany bazy. Czy zgadzasz się na listę z tabeli „Pliki do zmiany” | Tak: nowa zmiana bazy (funkcja zapisu inwentaryzacji), wysyłka inwentaryzacji, okno kompletacji logistyki, formularz inwentaryzacji oraz test pilnujący niezmienionych funkcji bazy (wyłączenie tylko zmienianej funkcji); bez zmian funkcji serwerowych, seeda i starej bazy | Bez zgody nie da się naprawić ani B-121, ani B-501 |
 | 2 | W-46 | Gdzie naprawiamy ilość w zapotrzebowaniu: w bazie, w aplikacji czy w obu | W obu: baza liczy ilość z braku, a aplikacja dodatkowo ją przesyła | Po publikacji w Lovable logistyka dostaje ilości także z obecnej bazy, bez zmian w chmurze; „tylko baza” zostawia produkcji ilość 0 do przejścia na nową bazę |
 | 3 | W-46 | Po naprawie okno kompletacji pokaże np. „0/2” i dziś odblokowałoby załadunek dopiero przy pełnym braku, także produktów suchych, których logistyk w tym oknie nie wybiera. Jak ma działać | Załadunek możliwy od jednej kuwety (licznik pokazuje, ile brakuje); produkty suche widoczne z ilością jako informacja, bez blokady | Logistyk nie utknie przy braku towaru w mroźni ani przy produktach suchych; alternatywa „tylko pełny brak lodów” blokuje kompletację, gdy w mroźni czegoś brakuje |
 | 4 | W-46 | Czy poprawiamy zapotrzebowania zapisane wcześniej z ilością 0 | Nie: stara baza zostaje bez zmian, a następna inwentaryzacja punktu i tak zastępuje dzisiejsze zapotrzebowanie | Dawne zapotrzebowania zostają z zerami; poprawne są nowe od publikacji |
@@ -275,7 +283,7 @@ jednym zadaniu.
 | 6 | W-47 (Z3) | Punkt bez lodów | Bez zmian w N9 | pytanie 6 |
 | 7 | W-46 (Z5) | Dzień przy zastępowaniu zapotrzebowania | Dzień polski | pytanie 7 |
 | 8 | W-46 (Z6) | Ilość pozycji | Dokładnie brak z podglądu kierownika | zdecyduj sam |
-| 9 | W-46 (Z7) | Brak i ilość różne | Liczy się brak; ilość tylko dla obecnej bazy | zdecyduj sam |
+| 9 | W-46 (Z7) | Źródło ilości w nowej bazie | Wyłącznie brak (`shortage_qty`), to samo pole co wykrywanie i filtr braków; ilość z ekranu tylko dla obecnej bazy; pozycja bez braku pomijana | zdecyduj sam |
 | 10 | W-47 (Z4) | Zamykanie inwentaryzacji | Bez zmian: jeden zapis, bez zamknięcia i zatwierdzania | luka bez pytania |
 | 11 | specyfikacja | Numer pierwszej karty N9 | W-46, bo W-45 jest wymaganiem testowym N8 | luka bez pytania |
 | 12 | specyfikacja | Wersja pięcioargumentowa i v1 funkcji | Bez zmian (aplikacja ich nie woła, pięcioargumentowa liczy już poprawnie) | luka bez pytania |
