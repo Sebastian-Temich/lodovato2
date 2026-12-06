@@ -15,6 +15,9 @@ import { dataKalendarza, dzisWarszawa, zakresDniaWarszawa } from "../../src/lib/
 /** Mroźnia Centralna z migracji (MROZNIA_ID w src/hooks). */
 export const MROZNIA_ID = "4e26573c-b007-4136-aea4-c2ba110dcda2";
 
+/** Aktywny produkt suchy z seeda („Wafle (karton)”), klucz braku typu `dry` (N9, W-46/K6). */
+export const PRODUKT_SUCHY_SEED = { id: "c0000000-0000-4000-8000-000000000001", nazwa: "Wafle (karton)" } as const;
+
 const BEZ_SESJI = { auth: { persistSession: false, autoRefreshToken: false } } as const;
 
 function klientSerwisowy(): SupabaseClient {
@@ -351,12 +354,15 @@ export class DaneOperacji {
     return zamowienie.id;
   }
 
-  /** Zapotrzebowanie punktu (pos_requests) z brakami według kategorii albo klasyka. */
+  /**
+   * Zapotrzebowanie punktu (pos_requests) z brakami według kategorii, klasyka albo produktu suchego
+   * (`dry`, klucz = id produktu z dry_products; N9, W-46/K6).
+   */
   async zapotrzebowanie(
     punkt: Lokalizacja,
     tworcaId: string,
     status: string,
-    braki: { typ: "category" | "classic"; klucz: string; ilosc: number }[],
+    braki: { typ: "category" | "classic" | "dry"; klucz: string; ilosc: number }[],
   ): Promise<string> {
     const zap = this.sprawdz(
       await this.db

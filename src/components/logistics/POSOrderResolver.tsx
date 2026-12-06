@@ -16,6 +16,7 @@ import {
   type ShortageOrderItem,
   useFreezerStockByBatch,
 } from '@/hooks/useLogistics';
+import { useDryProducts } from '@/hooks/useDryStorage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
@@ -124,6 +125,9 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
     staleTime: 5 * 60 * 1000,
   });
 
+  // N9, ADR-027 pkt 4: nazwy produktów suchych dla informacji o brakach poza kompletacją z mroźni.
+  const { data: dryProducts = [] } = useDryProducts();
+
   // Selected quantities per flavor_id
   const [selections, setSelections] = useState<Record<string, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -174,10 +178,19 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
     return matchingFlavors.reduce((sum, f) => sum + (selections[f.flavor_id] || 0), 0);
   };
 
-  const totalNeeded = shortageItems.reduce((s, i) => s + i.quantity, 0);
+  // N9, ADR-027 pkt 4 (W-46 R6, R7): braki lodów (classic, category) wchodzą do kompletacji, braki
+  // produktów suchych (dry) są tylko informacją i nie blokują załadunku.
+  const iceShortageItems = shortageItems.filter(s => s.shortage_type !== 'dry');
+
+  const totalNeeded = iceShortageItems.reduce((s, i) => s + i.quantity, 0);
   const totalAssigned = Object.values(selections).reduce((s, v) => s + v, 0);
 
-  const allResolved = shortageItems.every(s => getAssignedForShortage(s) >= s.quantity);
+  const allResolved = iceShortageItems.every(s => getAssignedForShortage(s) >= s.quantity);
+  // Załadunek od jednej kuwety (W-46 R6); skompletuj_zapotrzebowanie odrzuca puste _items.
+  const canSubmit = totalAssigned >= 1 && !isSubmitting;
+
+  const dryProductName = (referenceKey: string): string =>
+    dryProducts.find(p => p.id === referenceKey)?.name || referenceKey;
 
   const adjust = (flavorId: string, delta: number) => {
     setSelections(prev => {
@@ -291,6 +304,22 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
 
         <div className="space-y-6">
           {shortageItems.map(shortage => {
+            if (shortage.shortage_type === 'dry') {
+              // N9, ADR-027 pkt 4: produkt suchy bez listy smaków i bez odznaki postępu.
+              return (
+                <div key={shortage.id} className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs uppercase">
+                      {SHORTAGE_LABELS[shortage.shortage_type]}
+                    </Badge>
+                    <span className="font-bold text-sm">{dryProductName(shortage.reference_key)}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground pl-2">
+                    Brakuje {shortage.quantity} szt. — produkt suchy, poza kompletacją z mroźni
+                  </p>
+                </div>
+              );
+            }
             const assigned = getAssignedForShortage(shortage);
             const matchingFlavors = getFlavorsForShortage(shortage);
             const isComplete = assigned >= shortage.quantity;
@@ -371,7 +400,7 @@ export function POSOrderResolver({ order, truckId, onClose, onDone }: Props) {
           <Button
             className="w-full h-12 font-bold"
             onClick={handleSubmit}
-            disabled={!allResolved || isSubmitting}
+            disabled={!canSubmit}
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />

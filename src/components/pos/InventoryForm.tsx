@@ -291,7 +291,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       return;
     }
 
-    if (order.length === 0 && Object.keys(dryValues).length === 0) {
+    if (order.length === 0) {
       toast({ title: 'Pusta inwentaryzacja', description: 'Dodaj przynajmniej jeden smak.', variant: 'destructive' });
       return;
     }

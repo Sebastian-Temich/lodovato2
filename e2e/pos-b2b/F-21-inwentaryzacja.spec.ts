@@ -6,6 +6,7 @@ import {
   dodajOptimumKlasyka,
   liczbaInwentaryzacji,
   nowaScena,
+  pozycjeZapotrzebowaniaPunktu,
   sprzatnij,
   zalozKierownikaZPunktem,
   zapotrzebowaniaPunktu,
@@ -82,6 +83,30 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     expect(await liczbaInwentaryzacji(scena, kierownik.punkt.id)).toBe(1);
   });
 
+  test("W-46/K7 B-121: pozycja zapotrzebowania po inwentaryzacji w przeglądarce ma ilość równą brakowi z podglądu (Śmietanka: brak 3)", async ({
+    page,
+  }) => {
+    const kierownik = await zalozKierownikaZPunktem(scena);
+    await dodajOptimumKlasyka(scena, kierownik.punkt.id, "cream", 4);
+
+    await zaloguj(page, kierownik.konto);
+    await otworzKafelek(page, "INWENTARYZACJA");
+    await ustawSmietanke(page, 1, false);
+    await expect(page.getByText("Śmietanka: brak 3 (stan: 1/4)", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
+
+    await expect(komunikat(page, "Inwentaryzacja zapisana!")).toBeVisible();
+    await expect
+      .poll(async () =>
+        (await pozycjeZapotrzebowaniaPunktu(scena, kierownik.punkt.id)).filter(
+          (p) => p.shortage_type === "classic" && p.reference_key === "cream",
+        ),
+      )
+      .toEqual([{ shortage_type: "classic", reference_key: "cream", quantity: 3 }]);
+    const pozycje = await pozycjeZapotrzebowaniaPunktu(scena, kierownik.punkt.id);
+    expect(pozycje.every((p) => p.quantity > 0), "każda pozycja zapotrzebowania z ilością > 0").toBe(true);
+  });
+
   test("F-21/K2: drugie zapisanie inwentaryzacji tego samego dnia anuluje poprzednie dzisiejsze zapotrzebowanie submitted", async ({
     page,
   }) => {
@@ -128,10 +153,9 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
   test("F-21/K4 B-501: formularz bez smaku, ale z produktami suchymi z poprzedniej inwentaryzacji, daje „Pusta inwentaryzacja”", async ({
     page,
   }) => {
-    // B-501: warunek „pusta inwentaryzacja” w InventoryForm sprawdza smaki ORAZ produkty suche, więc po
-    // usunięciu wszystkich smaków z formularza wstępnie wypełnionego poprzednią inwentaryzacją (z
-    // produktami suchymi) zapis przechodzi i powstaje inwentaryzacja bez lodów (stan punktu = 0).
-    test.fail(true, "B-501");
+    // B-501 (naprawione w N9, W-47/K1, ADR-027 pkt 5): warunek „pusta inwentaryzacja” sprawdzał smaki
+    // ORAZ produkty suche, więc po usunięciu wszystkich smaków z formularza wstępnie wypełnionego
+    // poprzednią inwentaryzacją (z produktami suchymi) zapis przechodził. Test zostaje jako regresja.
     const kierownik = await zalozKierownikaZPunktem(scena);
     const [produkt] = await aktywneProduktySuche(scena);
     expect(produkt, "aktywny produkt suchy z seeda").toBeDefined();
