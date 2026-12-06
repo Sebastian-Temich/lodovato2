@@ -1,14 +1,14 @@
 ---
 projekt: lodovato
 tryb: M
-cykl: "M9-n8-data-lokalna"
-etap_opis: "Zakończony"
-postep_etapy: "5/5"
-postep_zadania: "1/1"
+cykl: "M10-n9-inwentaryzacja-punktu"
+etap_opis: "Specyfikacja"
+postep_etapy: "1/6"
+postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-06T21:04:05Z
+nastepny_krok: "Start etapu specyfikacja"
+ostatnia_synchronizacja: 2026-12-06T21:06:36Z
 ---
 
 # lodovato
@@ -17,27 +17,25 @@ ostatnia_synchronizacja: 2026-12-06T21:04:05Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
-- **Cykl:** M9-n8-data-lokalna (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md)
-- **Postęp:** Etapy 5/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 22)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Etap:** Specyfikacja
+- **Cykl:** M10-n9-inwentaryzacja-punktu (od 2026-12-06); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md)
+- **Postęp:** Etapy 1/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 22)
+- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu specyfikacja
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+Nic. Agenci pracują sami.
 
 ## Zadania
 
 Nic w toku.
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (0)
 
-| Zadanie | Kamień | PR |
-|---|---|---|
-| #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M11 Data dziś i data dostawy w Europe/Warsaw | #80 |
+Jeszcze nic.
 
-Wcześniejsze zlecenia (21 zadań): [Historia](historia.md).
+Wcześniejsze zlecenia (22 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
@@ -48,12 +46,8 @@ Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 ## Dokumenty
 
 - [Raport analizy](00-analiza/raport.md)
-- [Specyfikacja](00-intake/specyfikacja.md)
-- [Lista startowa](00-intake/lista-startowa.md)
-- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
-- Karty funkcji: [W-42](00-intake/funkcje/W-42.md), [W-43](00-intake/funkcje/W-43.md), [W-44](00-intake/funkcje/W-44.md)
-- Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md)
+- Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
 
 ## Zasady projektu

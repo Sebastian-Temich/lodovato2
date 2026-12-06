@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "Pominięcie 08-qa dla N8: jedno zadanie T20 z pełnym pokryciem e2e, Vitest i pgTAP w CI (PR #80); decyzje.md 2026-12-06"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
