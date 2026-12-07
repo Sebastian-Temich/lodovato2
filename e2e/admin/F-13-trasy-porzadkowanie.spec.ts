@@ -93,24 +93,59 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
     }
   });
 
-  test("F-13/K2: archiwizacja z powodem „ab” daje błąd „Powód archiwizacji musi mieć min. 3 znaki” (B-340)", async ({
+  // B-340, W-55 wariant A (odp. 7): karta F-13/K2 opisuje zachowanie ekranu — przycisk nieaktywny,
+  // dopóki powód po trim ma mniej niż 3 znaki; komunikatu pod polem nie ma (wariant B poza zakresem).
+  test("F-13/K2 B-340: w oknie „Archiwizacja rekordu” przycisk jest nieaktywny dla powodu „ab” i „  ab  ”, a „abc” archiwizuje", async ({
     page,
   }) => {
-    test.fail(true, "B-340: przy powodzie krótszym niż 3 znaki przycisk jest nieaktywny i komunikat się nie pojawia");
-    const klient = await zalozKonto({ prefiks: "e2e-f13-k2", rola: "b2b_client" });
-    const notatka = unikalny("E2E F-13/K2 komunikat");
+    const klient = await zalozKonto({ prefiks: "e2e-f13-b340", rola: "b2b_client" });
     try {
-      const id = await zalozStareZamowienie(klient.id, notatka, 20);
+      const id = await wstawZamowienieKlienta({
+        klientId: klient.id,
+        status: "submitted",
+        pozycje: [{ smakId: await idSmaku("czekolada"), ilosc: 1 }],
+        notatka: unikalny("E2E F-13/K2 B-340"),
+      });
+      const archiwum = async () =>
+        (
+          await pobierz<{ archived_at: string | null; archive_reason: string | null }>(
+            "b2b_orders",
+            `select=archived_at,archive_reason&id=eq.${id}`,
+          )
+        )[0];
 
-      await otworzPanelAdmina(page, "Porządkowanie");
-      const okno = await otworzArchiwizacje(page, notatka);
-      await okno.getByLabel("Powód archiwizacji").fill("ab");
-      // force: klik niezależnie od stanu przycisku; karta oczekuje komunikatu po próbie zapisu.
-      await okno.getByRole("button", { name: "Usuń artefakt" }).click({ force: true });
+      // Punkt wejścia z kryterium: /admin › „B2B” › menu wiersza › „Archiwizuj” › „Archiwizacja rekordu”.
+      await otworzPanelAdmina(page, "B2B");
+      const wiersz = page.getByRole("row").filter({ hasText: id.slice(0, 8) });
+      await expect(wiersz).toContainText("Złożone");
+      await wiersz.locator('button[aria-haspopup="menu"]').click();
+      await page.getByRole("menuitem", { name: "Archiwizuj" }).click();
+      const okno = page.getByRole("dialog", { name: "Archiwizacja rekordu" });
+      await expect(okno).toBeVisible();
+      const powod = okno.getByLabel("Powód archiwizacji");
+      const archiwizuj = okno.getByRole("button", { name: "Archiwizuj" });
 
-      await expect(page.getByText("Powód archiwizacji musi mieć min. 3 znaki").first()).toBeVisible();
-      const [zamowienie] = await pobierz<{ archived_at: string | null }>("b2b_orders", `select=archived_at&id=eq.${id}`);
-      expect(zamowienie.archived_at).toBeNull();
+      await expect(archiwizuj).toBeDisabled();
+      for (const zaKrotki of ["ab", "  ab  "]) {
+        await powod.fill(zaKrotki);
+        await expect(archiwizuj).toBeDisabled();
+        // Wymuszone kliknięcie nieaktywnego przycisku niczego nie zapisuje.
+        await archiwizuj.click({ force: true });
+        await expect(okno).toBeVisible();
+        expect((await archiwum()).archived_at).toBeNull();
+      }
+
+      await powod.fill("abc");
+      await expect(archiwizuj).toBeEnabled();
+      await archiwizuj.click();
+      await expect(okno).toBeHidden();
+      await expect
+        .poll(async () => {
+          const z = await archiwum();
+          return [z.archived_at != null, z.archive_reason];
+        })
+        .toEqual([true, "abc"]);
+      await expect(wiersz).toHaveCount(0);
     } finally {
       await usunKlientaB2BzDanymi(klient.id);
     }
