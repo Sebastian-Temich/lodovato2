@@ -1,0 +1,363 @@
+# Plan: rewizja 4a92fd6 (docs/04-plan/plan.md, ADR-028; PR #89), rozpisano 2026-12-07T09:12Z (UTC)
+#
+# Cykl N10 (interfejs panelu admina, magazynu i B2B: B-401, B-114, B-301, B-320, B-321, B-322,
+# B-340), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md (rewizja bbb71d6), karty
+# docs/00-intake/funkcje/W-49.md..W-55.md; W-56 bez karty (kryteria W-56/K1..K8 w specyfikacji).
+# Scenariusze odbioru O-1..O-8 w planie.
+#
+# Konwencje:
+# - ID dalej od T21 (cykl M10-n9-inwentaryzacja-punktu); kamień M13 (N9 skończyło na M12).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T22 i T24 nie mają zależności (plan: „T1”).
+#   T23 zależy od T22 (widok braki_suche_najnowsze w e2e F-06 i wspólne e2e/fikstury/dane-admin.ts),
+#   T25 od T22, T23 i T24 (pusty grep W-56/K2 i dokumentacja wydania po wszystkich naprawach).
+# - Pole pliki to dokładnie pliki przypisane zadaniu w „Zakresie autoryzacji” planu; raport
+#   docs/07-realizacja/T-NR.md (NR = numer issue z shctl task create) jest poza listą, jak w N7..N9.
+#   Zbiory rozłączne poza e2e/fikstury/dane-admin.ts (T22 i T23, tylko dopisanie pomocników),
+#   rozwiązanym zależnością T23 -> T22. Inny plik: eskalacja.
+# - Migracja: w pliki katalog supabase/migrations/ (jak N4, N7, N9), kryterium dopuszcza w nim
+#   dokładnie jeden nowy plik *_n10_alokacje_i_braki_suche.sql. db_migracja: true tylko T22.
+# - Typ: bug (T22..T24), docs (T25) według „Ustaleń dla zadań” planu. Zdejmowane oznaczenia: T22
+#   todo('B-114'); T23 B-301 (dwa), B-320, B-321, B-322; T24 B-401; T25 B-340 (test przepisany).
+#   Numery błędów zostają w nazwach testów, oznaczenia innych błędów nie istnieją (osiem linii grep
+#   W-56/K2 na origin/main to dokładnie te B-NNN).
+# - Uwagi z review planu wpisane w kryteria: (1) T22: pusty search_path submit_b2b_order w
+#   katalog.sql to świadome odstępstwo od literalnego W-56/K8 (ADR-028 pkt 10, O-7); (2) T22: e2e
+#   F-10 W-50/K7 liczy oczekiwaną wartość jak F-10/K1: min(10, dostepnaIloscB2B).
+# - Design: brak we wszystkich zadaniach (plan, tabela modułów): istniejące ekrany, toasty i okna
+#   bez zmian wyglądu; jedyny nowy element to pole „Ilość (szt.)” w TransferForm (Input, Label).
+# - Wszystkie kryteria sprawdzalne testem, komendą w CI albo review diffu („Kryteria do
+#   potwierdzenia”: brak; W-50/K9 wyścig dwóch transakcji: review treści funkcji, jak w karcie;
+#   decyzja 2026-12-05: odbiór na CI). Doświadczenie N2..N9: e2e F-09/K3 i F-15/K3 bywają
+#   niestabilne (ponowić przebieg joba e2e i opisać w raporcie); pnpm typecheck nie obejmuje
+#   tests/integracja/ ani e2e/.
+zadania:
+  - id: T22
+    tytul: "Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty)"
+    cel: >-
+      Klient hurtowy nie złoży zamówienia ponad limit alokacji ani smaku bez alokacji, anulowane i
+      odrzucone zamówienia zwalniają limit w bazie i w katalogu (tydzień od poniedziałku i miesiąc w
+      czasie polskim), a ekran pokazuje powód odmowy z nazwą smaku i liczbami; ta sama migracja dodaje
+      widok najnowszych raportów suchych dla T23 (W-50, W-53/K3 i część bazy W-53/K5, W-56/K5, K8;
+      ADR-028; naprawa B-114). Karta: docs/00-intake/funkcje/W-50.md (K1..K10); W-53.md (K3, K5 w
+      części bazy); W-56/K5, K8 w specyfikacji; scenariusze O-1, O-2, O-3, O-7. Punkty wejścia:
+      POST /rest/v1/rpc/submit_b2b_order (ta sama sygnatura) oraz /b2b → katalog (ProductCatalog.tsx
+      bez zmian) → useB2BAllocations, „Złóż zamówienie” → useSubmitB2BOrder → parseB2BError
+      (src/hooks/useB2B.ts). Design: brak, istniejący toast „Błąd” i katalog bez zmian wyglądu (F-10,
+      F-25). Pliki wyłącznie z pola pliki i raport; inny plik, zmiana oczekiwań istniejącego testu
+      przez limit albo zmiana bazy poza ADR-028: eskalacja. Poza zakresem: limit przy edycji
+      zamówienia przez administratora i zakładka „Alokacje” (W-50 R8), ekran braków suchych (T23),
+      baza w chmurze, Lovable.
+    kryteria:
+      - >-
+        Migracja (ADR-028 pkt 1–4, 5–6, 12; W-56/K5; O-7): w supabase/migrations/ dokładnie jeden nowy
+        plik *_n10_alokacje_i_braki_suche.sql ze znacznikiem UTC późniejszym niż 20261206215626,
+        zawierający wyłącznie trzy obiekty: create or replace public.submit_b2b_order(_items jsonb,
+        _notes text default null, _delivery_date date default null, _client_request_id uuid default
+        null) z tym samym wynikiem jsonb, plpgsql i SECURITY DEFINER, bez grant/revoke dla tej funkcji,
+        z search_path = '' i pełnymi nazwami, pg_advisory_xact_lock(hashtextextended('submit_b2b_order:'
+        || _user_id::text, 0)) po kontroli EMPTY_CART i przed idempotencją, kontrolami NOT_FOUND,
+        INACTIVE, NOT_B2B, OVERBOOK jak dziś i wywołaniem private.sprawdz_limit_alokacji(_user_id,
+        _items, now()) po pętli, przed zapisem, tylko gdy public.is_admin_or_ceo(_user_id) jest
+        fałszywe; nową private.sprawdz_limit_alokacji(uuid, jsonb, timestamptz) returns void (INVOKER,
+        search_path = '', volatile, okresy Europe/Warsaw [początek, koniec), bez cancelled i
+        rejected, każda alokacja smaku, kody ALLOCATION_EXCEEDED:smak:okres:pozostało:w_koszyku i
+        ALLOCATION_MISSING:smak) z revoke all from public, anon, authenticated; nowy widok
+        public.braki_suche_najnowsze with (security_invoker = true) według ADR-028 pkt 5 z revoke all
+        from public, anon, authenticated i grant select tylko authenticated, service_role; komentarz
+        cofnięcia w nagłówku (drop widoku i funkcji prywatnej, treść submit_b2b_order z
+        20261205122310_n2_dane_dla_kont_bez_roli.sql:91-202); bez nowych tabel, kolumn, indeksów,
+        polityk i triggerów; shctl db reset --projekt lodovato i shctl db test --projekt lodovato
+        zielone, job baza (supabase db reset od zera, pgTAP, db lint bez nowych błędów) zielony;
+        migracja niestosowana w żadnej bazie w chmurze (raport to potwierdza)
+      - >-
+        Limit w bazie (W-50/K1..K5, K8..K10; ADR-028 pkt 3, 9; O-1, O-2): w supabase/tests/rpc_b2b.sql
+        usunięte select todo('B-114', 1), asercja B-114 (11 przy alokacji 10/tydz. → P0001 z
+        „alloc|alokac”) bez zmian i nowe sprawdzenie braku nowych wierszy w b2b_orders,
+        b2b_order_items i b2b_reservations; nowy supabase/tests/n10_limit_alokacji.sql z danymi
+        klienta testowego przygotowanymi w transakcji: K2 (4 zamówione submitted: 6 zapis, 7 odmowa z
+        pozostałą 6), K3 (anulowane 8: 10 zapis), K4 (alokacja tylko na Śmietankę, Pistacja →
+        ALLOCATION_MISSING), K5 (klient bez alokacji i konto zarządu: zapis), K9
+        (pg_get_functiondef('public.submit_b2b_order(jsonb, text, date, uuid)'::regprocedure) ~
+        'pg_advisory_xact_lock'); przez private.sprawdz_limit_alokacji ze stałą chwilą
+        '2025-03-13 12:00:00+01': K10 (10/tydz. i 15/mies., zamówienie 8 z '2025-03-05 12:00:00+01',
+        koszyk 8 → ALLOCATION_EXCEEDED:Śmietanka:monthly:7:8, koszyk 7 bez błędu), granica tygodnia
+        ('2025-03-09 23:30:00+01' nie liczy się, '2025-03-10 00:30:00+01' się liczy; K3 „poprzedni
+        tydzień”), granica miesiąca ('2025-02-28 23:30:00+01' nie liczy się), te same asercje po set
+        local timezone to 'America/New_York'; istniejące testy rpc_b2b.sql (OVERBOOK 100 szt.,
+        idempotencja, role) i rls_logistyka_b2b.sql zielone bez zmian oczekiwań, plan(N) według
+        liczby testów; wyścig dwóch transakcji (W-50/K9) opisany w raporcie do review treści funkcji
+      - >-
+        Widok braków suchych w bazie (W-53/K3, W-53/K5 w części bazy; ADR-028 pkt 5, 6, 9; O-6): nowy
+        supabase/tests/n10_braki_suche.sql: punkt A z najnowszym raportem z dwoma brakami i punkt B
+        ze starszym raportem z brakiem i nowszym bez → dokładnie dwa wiersze, oba punktu A; remis
+        created_at → raport z większym id; admin i ceo widzą wiersze, pos_leader tylko własny punkt,
+        b2b_client, driver i konto bez roli 0 wierszy, anon 42501, authenticated bez INSERT, UPDATE i
+        DELETE na widoku; widok bez kolumny created_by; supabase/tests/rls_macierz.sql bez zmian i
+        zielony; src/integrations/supabase/types.ts zmienia tylko dopisany wpis
+        braki_suche_najnowsze w sekcji Views (format supabase gen types)
+      - >-
+        Komunikaty i katalog klienta hurtowego (W-50/K6, K7, K10 w części katalogu; ADR-028 pkt 8;
+        O-3; podpięcie /b2b → katalog, „Złóż zamówienie”): parseB2BError (eksport z
+        src/hooks/useB2B.ts) rozpoznaje ALLOCATION_EXCEEDED: i ALLOCATION_MISSING: w dowolnym miejscu
+        komunikatu i zwraca „Przekroczony limit smaku „NAZWA” na ten tydzień: możesz zamówić jeszcze
+        N, w koszyku M. Zmniejsz ilość w koszyku.” (monthly: „na ten miesiąc”) oraz „Smak „NAZWA” nie
+        jest objęty Twoimi limitami. Usuń go z koszyka.”, pozostałe gałęzie bez zmian;
+        useB2BAllocations liczy okres w Europe/Warsaw tą samą regułą co baza (czyste funkcje
+        eksportowane do testu), bez cancelled i rejected, jedna pozycja na smak z najmniejszym
+        remaining; nowy tests/jednostkowe/alokacje-b2b.test.ts (B-114 w nazwie, własne vi.mock):
+        teksty obu komunikatów z nazwą i liczbami, inne błędy bez zmian, granice tygodnia i miesiąca
+        czasu polskiego, K10 → dostępne 7; nowy test w e2e/admin/F-10-alokacje.spec.ts wchodzi od
+        /b2b jako klient z alokacją 10/tydz. i zamówieniem 4 w tym tygodniu ze stanem cancelled
+        (wstawZamowienieKlienta) i sprawdza dostępne w katalogu równe Math.min(10, await
+        dostepnaIloscB2B(smak)), liczone jak w istniejącym F-10/K1, żeby wynik nie zależał od stanu
+        mroźni (uwaga z review planu); F-10/K1..K3 i e2e F-25 zielone bez zmian oczekiwań (W-50/K8);
+        src/components/b2b/ProductCatalog.tsx i src/lib/dataLokalna.ts bez zmian; job e2e w chromium
+        i webkit zielony
+      - >-
+        Katalog bazy (W-56/K8, W-50/K8; ADR-028 pkt 10; O-7): w supabase/tests/katalog.sql zmienia się
+        wartość md5 submit_b2b_order w asercji „definicje submit_b2b_order i get_b2b_availability po
+        N2” (przed 895da2e9b5844ebe81a2cc244355fa06, po: wartość w raporcie; get_b2b_availability bez
+        zmian) z komentarzem „N10, ADR-028”; wiersz submit_b2b_order na liście SECURITY DEFINER i
+        search_path zmienia się z {search_path=public} na pusty search_path z komentarzem „N10,
+        ADR-028 pkt 2” — to świadome odstępstwo od literalnego brzmienia W-56/K8 („tylko md5”),
+        dopuszczone przez ADR-028 pkt 10 i scenariusz O-7; poza nim w katalog.sql zmieniają się tylko
+        md5 tej funkcji i wpisy dwóch nowych obiektów (private.sprawdz_limit_alokacji: wiersz listy
+        funkcji private z false i pustym search_path, md5 definicji, brak EXECUTE dla PUBLIC, anon,
+        authenticated; braki_suche_najnowsze: lista widoków public, md5 pg_get_viewdef, SELECT tylko
+        authenticated i service_role, bez anon, bez INSERT, UPDATE, DELETE) oraz plan(N); suma reszty
+        funkcji public, listy polityk, liczba tabel i liczba funkcji SECURITY DEFINER w public (21) bez
+        zmian; obie wartości md5 submit_b2b_order w raporcie
+      - >-
+        Karty, granice i dowody (W-56/K4, K6 w części T22; O-7): docs/00-analiza/funkcje/F-10.md i
+        F-25.md mają „Było → ma być” z kryteriami W-50; git diff origin/main --
+        supabase/functions/ supabase/seed.sql supabase/config.toml supabase/tests/rls_macierz.sql
+        tests/integracja/ tests/jednostkowe/pomocnicze/ src/components/b2b/ProductCatalog.tsx
+        src/lib/dataLokalna.ts e2e/fikstury/konta.ts playwright.config.ts package.json pnpm-lock.yaml
+        pusty, istniejące migracje bez zmian, e2e/fikstury/dane-admin.ts tylko z dopisanymi
+        pomocnikami; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie; grep
+        -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src: brak linii
+        B-114, pozostałe siedem linii bez zmian względem origin/main; na PR zielone joby lint
+        (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks, a
+        lista db advisors identyczna jak w ostatnim przebiegu joba baza na main; raport zawiera
+        faktyczne wyjście komend dowodowych (git diff --stat origin/main, git diff --name-only
+        origin/main, wynik grep oznaczeń, wartości md5 katalog.sql przed i po) i numery przebiegów CI,
+        a nie tylko opis słowny
+    pliki: [supabase/migrations/, supabase/tests/rpc_b2b.sql, supabase/tests/n10_limit_alokacji.sql, supabase/tests/n10_braki_suche.sql, supabase/tests/katalog.sql, src/hooks/useB2B.ts, src/integrations/supabase/types.ts, tests/jednostkowe/alokacje-b2b.test.ts, e2e/admin/F-10-alokacje.spec.ts, e2e/fikstury/dane-admin.ts, docs/00-analiza/funkcje/F-10.md, docs/00-analiza/funkcje/F-25.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M13 Interfejs panelu admina, magazynu i B2B
+    typ: bug
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T23
+    tytul: "Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia"
+    cel: >-
+      Administrator widzi powód odmowy serwera przy kontach, „Dostępne” w Mroźni liczone jak w
+      katalogu klienta, braki magazynu suchego i kafelek pulpitu z najnowszego raportu każdego punktu
+      (także na starej bazie) oraz listę zamówienia hurtowego odświeżoną po edycji (W-51, W-52, W-53,
+      W-54; ADR-028 pkt 7; naprawa B-301, B-320, B-321, B-322). Karty: docs/00-intake/funkcje/W-51.md
+      (K1..K4), W-52.md (K1..K3), W-53.md (K1, K2, K4, K5 w części ekranu), W-54.md (K1..K4);
+      scenariusze O-5, O-6. Punkty wejścia: /admin → „Użytkownicy” (UsersList.tsx, callAdminApi →
+      admin-users bez zmian), /admin → „Mroźnia” (AdminFreezerPanel.tsx bez zmian → useAdminFreezerData),
+      /admin → „Mag. Suchy” → „Braki” (AdminDryStorage.tsx) i pulpit → kafelek „Braki Suche”
+      (KPICards.tsx bez zmian → useAdminKPIs), /admin → „B2B” → rozwinięte zamówienie → „Edytuj”
+      (EditB2BOrderModal.tsx → useUpdateB2BOrderItems bez zmian). Design: brak, istniejący toast
+      „Błąd”, kolumny, tabela, kafelek i okno bez zmian wyglądu (F-03, F-07, F-06, F-02, F-09). Czeka
+      na migrację T22 (widok braki_suche_najnowsze). Pliki wyłącznie z pola pliki i raport; inny plik
+      albo zmiana oczekiwań istniejącego testu: eskalacja. Poza zakresem: zmiany funkcji serwerowych,
+      komunikaty w innych oknach, data raportu suchego i filtr wieku, błąd kafelka pulpitu (F-02
+      „Znane problemy”), dodawanie i usuwanie pozycji w edycji, dostępność panelu (T-12), baza w
+      chmurze, Lovable.
+    kryteria:
+      - >-
+        Powody odmowy przy kontach (W-51/K1..K4; O-5; podpięcie /admin → „Użytkownicy”): callAdminApi
+        w src/components/admin/UsersList.tsx przy odpowiedzi spoza 2xx czyta treść z error.context
+        (odporne na treść nie-JSON) i rzuca błąd z polem error, a bez treści albo pola error „Błąd
+        serwera”; nowy tests/jednostkowe/uzytkownicy-blad-serwera.test.ts (B-301 w nazwie, atrapa
+        supabase.functions.invoke przez vi.mock): treść { error: "X" } → „X”, nie-JSON i brak pola
+        error → „Błąd serwera”; w e2e/admin/F-03-uzytkownicy.spec.ts zdjęte oba test.fail B-301,
+        testy wchodzą od /admin → „Użytkownicy” i są zielone: „Nie możesz usunąć swojego konta” i konto
+        istnieje (F-03/K3), „Nie można usunąć ostatniego administratora” i rola bez zmian (F-03/K4);
+        pozostałe testy F-03 i tests/integracja/ dla admin-users zielone bez zmian oczekiwań,
+        supabase/functions/ bez zmian
+      - >-
+        „Dostępne” w Mroźni (W-52/K1..K3; O-5; podpięcie /admin → „Mroźnia”): useAdminFreezerData w
+        src/hooks/useAdminFreezer.ts liczy availableQty = max(0, min(B2B Widoczne, PEŁNE) −
+        rezerwacje) przez czystą funkcję eksportowaną do testu; nowy
+        tests/jednostkowe/mroznia-dostepne.test.ts (B-320 w nazwie): PEŁNE 3, Widoczne 6, rezerwacje 2
+        → 1; PEŁNE 10, Widoczne 6, rezerwacje 2 → 4; rezerwacje większe od mniejszej z wartości → 0;
+        w e2e/admin/F-07-mroznia-stan.spec.ts zdjęte test.fail B-320, „F-07/K1 … (B-320)” zielony
+        („Dostępne” 1, równe dostępności z katalogu klienta), „F-07/K1 (stan obecny)” zielony bez
+        zmian oczekiwań (4); AdminFreezerPanel.tsx bez zmian
+      - >-
+        Braki suche i kafelek (W-53/K1, K2, K4, K5 w części ekranu; ADR-028 pkt 7; O-6; podpięcie
+        /admin → „Mag. Suchy” → „Braki” i pulpit → „Braki Suche”): wspólna funkcja pobierania braków w
+        src/hooks/useAdmin.ts (używana przez AdminDryStorage.tsx i useAdminKPIs) czyta widok
+        braki_suche_najnowsze, a przy błędzie PGRST205 albo 42P01 liczy to samo na ekranie (lista
+        pos_locations, jeden najnowszy raport na punkt order=created_at.desc,id.desc&limit=1, pozycje
+        z shortage_qty > 0, nazwy produktów); inny błąd → stan błędu jak dziś (kod zapasu według
+        ADR-028 pkt 7: widok, więc PGRST205/42P01 zamiast PGRST202 z karty); nowy
+        tests/jednostkowe/braki-suche-zapas.test.ts (B-321 w nazwie, własne vi.mock): przy PGRST205 i
+        przy 42P01 wynik zapasu równy wynikowi widoku dla tych samych danych, inny błąd → błąd; w
+        e2e/admin/F-06-konfiguracja-pos.spec.ts zdjęte test.fail B-321, test „F-06/K3 … (B-321)”
+        wchodzi od /admin → „Mag. Suchy” → „Braki”: punkt ze starszym raportem z brakiem 9 i nowszym
+        bez braku znika, brak innego punktu widoczny, a potem na pulpicie kafelek „Braki Suche”
+        pokazuje tę samą liczbę co zakładka „Braki (N)” (W-53/K2 w F-06, e2e/admin/F-02-pulpit.spec.ts
+        bez zmian); F-06/K1..K3 i F-02 zielone bez zmian oczekiwań; KPICards.tsx bez zmian
+      - >-
+        Lista po edycji zamówienia hurtowego (W-54/K1..K4; O-5; podpięcie /admin → „B2B” → rozwinięte
+        zamówienie → „Edytuj”): EditB2BOrderModal.tsx kopiuje pozycje przy otwarciu (stan z bazy przy
+        każdym otwarciu, bez mutacji obiektów z cache React Query); w
+        e2e/admin/F-09-zamowienia-b2b.spec.ts zdjęte test.fail B-322, „F-09/K3 … (B-322)” zielony
+        (pozycja 5 → 3, baza ma 3, wiersz „3 szt × 40.00 PLN” bez przeładowania); nowy
+        tests/jednostkowe/edycja-zamowienia-b2b.test.tsx (B-322 w nazwie, Testing Library, własne
+        vi.mock): zmiana na 2 i zamknięcie bez zapisu → po ponownym otwarciu 5 (K2), handleChange nie
+        zmienia obiektów wejścia order.items (K3); pozostałe testy F-09 i
+        tests/integracja/edge-update-b2b-order.test.ts zielone bez zmian oczekiwań (K4);
+        src/hooks/useAdminB2BOrders.ts bez zmian
+      - >-
+        Karty, granice i dowody (W-56/K4, K6 w części T23): docs/00-analiza/funkcje/F-02.md, F-03.md,
+        F-06.md, F-07.md i F-09.md mają „Było → ma być” z kryteriami W-51..W-54; git diff origin/main
+        -- supabase/ tests/integracja/ tests/jednostkowe/pomocnicze/ src/components/admin/KPICards.tsx
+        src/components/admin/AdminFreezerPanel.tsx src/hooks/useAdminB2BOrders.ts
+        e2e/admin/F-02-pulpit.spec.ts e2e/fikstury/konta.ts playwright.config.ts package.json
+        pnpm-lock.yaml pusty, e2e/fikstury/dane-admin.ts tylko z dopisanymi pomocnikami (bez zmiany
+        pomocników T22 i wcześniejszych); git diff --name-only origin/main tylko w plikach z pola pliki
+        i raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src: brak linii B-301, B-320, B-321, B-322, pozostałe linie bez zmian względem origin/main; na
+        PR zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium,
+        webkit) i gitleaks (ponowny przebieg e2e opisany w raporcie); raport zawiera faktyczne
+        wyjście komend dowodowych (git diff --stat origin/main, git diff --name-only origin/main, wynik
+        grep oznaczeń) i numery przebiegów CI
+    pliki: [src/components/admin/UsersList.tsx, src/hooks/useAdminFreezer.ts, src/components/admin/AdminDryStorage.tsx, src/hooks/useAdmin.ts, src/components/admin/EditB2BOrderModal.tsx, tests/jednostkowe/uzytkownicy-blad-serwera.test.ts, tests/jednostkowe/mroznia-dostepne.test.ts, tests/jednostkowe/braki-suche-zapas.test.ts, tests/jednostkowe/edycja-zamowienia-b2b.test.tsx, e2e/admin/F-03-uzytkownicy.spec.ts, e2e/admin/F-06-konfiguracja-pos.spec.ts, e2e/admin/F-07-mroznia-stan.spec.ts, e2e/admin/F-09-zamowienia-b2b.spec.ts, e2e/fikstury/dane-admin.ts, docs/00-analiza/funkcje/F-02.md, docs/00-analiza/funkcje/F-03.md, docs/00-analiza/funkcje/F-06.md, docs/00-analiza/funkcje/F-07.md, docs/00-analiza/funkcje/F-09.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T22]
+    milestone: M13 Interfejs panelu admina, magazynu i B2B
+    typ: bug
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T24
+    tytul: "Wydanie towaru z mroźni z wybraną ilością"
+    cel: >-
+      Magazynier wydaje z mroźni wybraną liczbę kuwet partii zamiast całego stanu, także po
+      ostrzeżeniu o świeżej produkcji (W-49; naprawa B-401). Karta: docs/00-intake/funkcje/W-49.md
+      (K1..K5); scenariusz O-4. Punkt wejścia: /warehouse → zakładka „Wydanie Towaru” (transfer) →
+      src/components/warehouse/TransferForm.tsx → useTransferOut → rpc/wydaj_z_mrozni (bez zmian, N7).
+      Design: brak; pole „Ilość (szt.)” w istniejącym stylu formularza (Input z
+      @/components/ui/input i Label) pod partią, przed kierowcą, mieszczące się w karcie kroku na
+      telefonie (karta W-49, Z3; F-15). Pliki wyłącznie z pola pliki i raport; inny plik albo zmiana
+      oczekiwań istniejącego testu: eskalacja. Poza zakresem: wydanie kilku partii jednym zapisem,
+      zwroty i straty, zmiany src/hooks/useInventory.ts i funkcji bazy, baza w chmurze, Lovable.
+    kryteria:
+      - >-
+        Wydanie części partii (W-49/K1, K2; O-4; podpięcie /warehouse → „Wydanie Towaru”):
+        TransferForm.tsx ma pole „Ilość (szt.)” od 1 do stanu partii, domyślnie cały stan, i
+        przekazuje wpisaną ilość do useTransferOut (bez zmian hooka); w
+        e2e/operacje/F-15-magazyn.spec.ts zdjęte test.fail B-401, „F-15/K1: wydanie 4 z 10 szt. …”
+        wchodzi od /warehouse → „Wydanie Towaru” i jest zielony (mroźnia 6, auto kierowcy 4, jeden
+        punkt trasy z datą dnia polskiego); „F-15/K1 (stan obecny)” zielony bez zmian oczekiwań
+        (przycisk „Wydaj Towar (10 szt.)”, wydanie całej partii)
+      - >-
+        Walidacja ilości (W-49/K3; O-4): nowy tests/jednostkowe/wydanie-ilosc.test.tsx (B-401 w
+        nazwie, Testing Library, własne vi.mock, tests/jednostkowe/pomocnicze/ bez zmian): dla partii
+        z 10 szt. i ilości 0, 11, pusto i 4,5 pod polem jest „Podaj ilość od 1 do 10 szt.”, przycisk
+        „Wydaj Towar” jest nieaktywny i mutacja wydania nie jest wołana; dla 4 przycisk aktywny i
+        mutacja dostaje ilość 4; pnpm test zielony
+      - >-
+        Świeża partia (W-49/K4; O-4): nowy przypadek w e2e/operacje/F-15-magazyn.spec.ts (B-401 w
+        nazwie) wchodzi od /warehouse → „Wydanie Towaru”, wybiera partię młodszą niż 18 h, wpisuje 3 i
+        po „Tak, wydaj mimo to” w bazie wydane jest 3 (odczyt przez e2e/fikstury/dane-operacje.ts, tylko
+        dopisane pomocniki); job e2e w chromium i webkit zielony
+      - >-
+        Regresja i granice (W-49/K5, W-56/K4 w części T24): F-15/K2..K4 oraz testy W-37 (N7) i W-43
+        zielone bez zmian oczekiwań; git diff origin/main -- src/hooks/useInventory.ts supabase/
+        tests/jednostkowe/pomocnicze/ e2e/fikstury/konta.ts playwright.config.ts package.json
+        pnpm-lock.yaml pusty, e2e/fikstury/dane-operacje.ts tylko z dopisanymi pomocnikami; git diff
+        --name-only origin/main tylko w plikach z pola pliki i raporcie
+      - >-
+        Karta i dowody (W-56/K6 w części T24): docs/00-analiza/funkcje/F-15.md ma „Było → ma być” z
+        kryteriami W-49; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests
+        supabase/tests src: brak linii B-401, pozostałe linie bez zmian względem origin/main; na PR
+        zielone joby lint (lint:prog w progu), typecheck, test, baza, integracja, e2e (chromium, webkit)
+        i gitleaks (ponowny przebieg F-15/K3 opisany w raporcie); raport zawiera faktyczne wyjście
+        komend dowodowych (git diff --stat origin/main, git diff --name-only origin/main, wynik grep
+        oznaczeń) i numery przebiegów CI
+    pliki: [src/components/warehouse/TransferForm.tsx, tests/jednostkowe/wydanie-ilosc.test.tsx, e2e/operacje/F-15-magazyn.spec.ts, e2e/fikstury/dane-operacje.ts, docs/00-analiza/funkcje/F-15.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: M13 Interfejs panelu admina, magazynu i B2B
+    typ: bug
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T25
+    tytul: "Karta F-13 (B-340, wariant A) i dokumentacja wydania N10"
+    cel: >-
+      Okno archiwizacji z powodem krótszym niż 3 znaki ma opisane i przetestowane zachowanie wariantu A
+      (nieaktywny przycisk), a zlecenie N10 kończy sprawdzenie całości po T22..T24 (żadnego aktywnego
+      oznaczenia oczekiwanej porażki, pełne CI, granice zmian) i dokumentacja wydania z macierzą
+      zgodności (W-55 wariant A, W-56; ADR-028 pkt 11; B-340). Karta: docs/00-intake/funkcje/W-55.md
+      (K1, K2, K4; K3 to wariant B — nie dotyczy, odp. 7); W-56/K1..K4, K6, K7 w specyfikacji dla
+      całego N10; scenariusz O-8. Punkt wejścia: /admin → „Archiwizuj” → okno „Archiwizacja rekordu”
+      (src/components/common/ArchiveActionMenu.tsx bez zmian); karta docs/00-analiza/funkcje/F-13.md.
+      Design: brak, ekran bez zmian (odp. 7). Pliki wyłącznie z pola pliki i raport; inny plik, zmiana
+      kodu src/ albo czerwony test innego zadania: eskalacja. Poza zakresem: wariant B W-55 (komunikat
+      pod polem), zmiany ArchiveActionMenu.tsx i useArchive.ts, publikacja w Lovable.
+    kryteria:
+      - >-
+        Archiwizacja z za krótkim powodem (W-55/K1, K4; O-8; podpięcie /admin → „Archiwizuj” → okno
+        „Archiwizacja rekordu”): w e2e/admin/F-13-trasy-porzadkowanie.spec.ts test B-340 przepisany
+        (nie usunięty) na nowe kryterium, z B-340 w nazwie i bez test.fail: wchodzi od /admin, dla
+        powodu „ab” i „  ab  ” przycisk archiwizacji jest nieaktywny, a rekord nie jest zarchiwizowany
+        (odczyt bazy), dla „abc” archiwizacja działa; pozostałe testy F-13 i F-09/K4 zielone bez zmian
+        oczekiwań; git diff origin/main -- src/ pusty w tym zadaniu (ArchiveActionMenu.tsx,
+        useArchive.ts bez zmian)
+      - >-
+        Karta F-13 (W-55/K2): docs/00-analiza/funkcje/F-13.md ma kryterium K2 „przycisk nieaktywny,
+        dopóki powód po trim ma mniej niż 3 znaki” i wiersz „Było → ma być” z B-340 i W-55/K1
+      - >-
+        Brak oczekiwanych porażek i regresja (W-56/K1, K2; O-8), sprawdzane na gałęzi T25 po merge'u
+        T22, T23 i T24: grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests
+        supabase/tests src zwraca pusty wynik (na origin/main przed N10 dokładnie osiem linii: B-401,
+        B-321, B-340, B-301 dwa, B-322, B-320, B-114); pliki z W-56/K1 (F-15, rpc_b2b.sql, F-03, F-07,
+        F-06, F-09, F-13) nie mają test.fail ani todo z B-401, B-114, B-301, B-320, B-321, B-322, B-340;
+        testy N7 (W-41), N8 (W-45) i N9 (W-48) zielone bez zmian oczekiwań
+      - >-
+        Pełne CI i granice N10 (W-56/K3, K4; O-7, O-8): na PR T25 zielone joby lint (lint:prog w
+        progu), typecheck, test, baza, integracja, e2e (chromium, webkit) i gitleaks, db advisors bez
+        nowych ostrzeżeń względem ostatniego przebiegu joba baza na main przed T22; git diff
+        --name-only od commitu main przed merge'em T22 (SHA w raporcie) do HEAD: w src/ tylko
+        useB2B.ts, types.ts (wpis widoku), UsersList.tsx, useAdminFreezer.ts, AdminDryStorage.tsx,
+        useAdmin.ts, EditB2BOrderModal.tsx i TransferForm.tsx, w supabase/migrations/ tylko nowy plik
+        N10, istniejące migracje, supabase/functions/ i supabase/seed.sql bez zmian
+      - >-
+        Dokumentacja wydania N10 (W-56/K6, K7; ADR-028 pkt 11–13): wszystkie karty F-02, F-03, F-06,
+        F-07, F-09, F-10, F-13, F-15 i F-25 mają wypełnione „Było → ma być” z kryteriami W-49..W-55
+        (sprawdzenie grep w raporcie); nowy docs/wydanie/techniczna/wydanie-N10.md (co zmieniono:
+        migracja N10 z trzema obiektami i pliki src/; macierz zgodności stary/nowy ekran × stara/nowa
+        baza z ADR-028 pkt 11 z dowodem każdego wiersza, w tym „nowy ekran / stara baza” przez testy
+        jednostkowe zapasu W-53/K4 i komunikatu W-50/K6; testy i CI z numerami przebiegów T22..T25;
+        db advisors; uruchomienie lokalne; cofnięcie migracją według ADR-028 pkt 12 i rewertem PR;
+        skutki publikacji w Lovable, w tym limit alokacji tylko w katalogu do zmiany bazy) i nowy
+        docs/wydanie/produktowa/N10.md (prostym językiem: co się zmienia dla magazyniera,
+        administratora i klienta hurtowego, czego nie publikować w Lovable bez decyzji i nie
+        zatwierdzać migracji w Lovable, co zostaje poza N10) bez danych osobowych, haseł, PIN-ów i
+        e-maili
+      - >-
+        Dowody (O-8): git diff --name-only origin/main tylko w plikach z pola pliki i raporcie; raport
+        zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, git diff
+        --name-only origin/main, pusty wynik grep W-56/K2, git diff --name-only zakresu N10) i numery
+        przebiegów CI, a nie tylko opis słowny
+    pliki: [docs/00-analiza/funkcje/F-13.md, e2e/admin/F-13-trasy-porzadkowanie.spec.ts, docs/wydanie/techniczna/wydanie-N10.md, docs/wydanie/produktowa/N10.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T22, T23, T24]
+    milestone: M13 Interfejs panelu admina, magazynu i B2B
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
