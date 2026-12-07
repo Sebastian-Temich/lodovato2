@@ -5,6 +5,7 @@ import { Truck, Package, ArrowRight, Star, Clock, AlertTriangle, CheckCircle, Us
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -35,7 +36,8 @@ export function TransferForm() {
   const [selectedFlavor, setSelectedFlavor] = useState<string>('');
   const [selectedBatch, setSelectedBatch] = useState<string>('');
   const [selectedDriver, setSelectedDriver] = useState<string>('');
-  const [quantity, setQuantity] = useState<number>(0);
+  // Ilość jako wpisany tekst (W-49, B-401): pusta, ułamkowa albo poza zakresem blokuje wydanie.
+  const [quantityInput, setQuantityInput] = useState<string>('');
   const [showRipeningWarning, setShowRipeningWarning] = useState(false);
   
   const { data: stock = [], isLoading: stockLoading } = useWarehouseStock();
@@ -57,6 +59,17 @@ export function TransferForm() {
   const selectedRecipientData = recipients.find(r => r.id === selectedRecipient);
   const selectedDriverData = drivers.find(d => d.userId === selectedDriver);
 
+  // W-49 R1: liczba całkowita od 1 do stanu wybranej partii w mroźni.
+  const batchQty = selectedBatchData ? Number(selectedBatchData.current_qty) : 0;
+  const quantity = /^\d+$/.test(quantityInput.trim()) ? Number(quantityInput.trim()) : NaN;
+  const isQuantityValid = !!selectedBatchData && quantity >= 1 && quantity <= batchQty;
+  const quantityError = selectedBatchData && !isQuantityValid ? `Podaj ilość od 1 do ${batchQty} szt.` : '';
+  const submitLabel = !selectedBatchData
+    ? 'Wydaj Towar (0 szt.)'
+    : isQuantityValid
+      ? `Wydaj Towar (${quantity} szt.)`
+      : 'Wydaj Towar';
+
   const getStatusBadge = (productionDate: string) => {
     const status = getBatchStatus(new Date(productionDate));
     switch (status) {
@@ -72,19 +85,20 @@ export function TransferForm() {
   const handleFlavorChange = (flavorId: string) => {
     setSelectedFlavor(flavorId);
     setSelectedBatch('');
-    setQuantity(0);
+    setQuantityInput('');
   };
 
+  // W-49 R2: wybór partii ustawia ilość na cały stan partii (magazynier może ją zmniejszyć).
   const handleBatchChange = (batchId: string) => {
     setSelectedBatch(batchId);
     const batch = availableBatches.find(b => b.batch_id === batchId);
-    if (batch) setQuantity(Number(batch.current_qty));
+    setQuantityInput(batch ? String(Number(batch.current_qty)) : '');
   };
 
   const executeTransfer = async () => {
     const recipient = selectedRecipientData;
     const driver = selectedDriverData;
-    if (!recipient || !driver) return;
+    if (!recipient || !driver || !isQuantityValid) return;
 
     try {
       await transferOut.mutateAsync({
@@ -108,17 +122,19 @@ export function TransferForm() {
       setSelectedFlavor('');
       setSelectedBatch('');
       setSelectedDriver('');
-      setQuantity(0);
+      setQuantityInput('');
     } catch (error: any) {
       toast.error('Błąd podczas wydania towaru', { description: error.message });
     }
   };
 
   const handleSubmit = async () => {
-    if (!selectedRecipient || !selectedBatch || !selectedDriver || quantity <= 0) {
+    if (!selectedRecipient || !selectedBatch || !selectedDriver) {
       toast.error('Uzupełnij wszystkie pola');
       return;
     }
+    // Błędna ilość: komunikat stoi pod polem, a przycisk jest nieaktywny (W-49/K3).
+    if (!isQuantityValid) return;
 
     if (selectedBatchData) {
       const status = getBatchStatus(new Date(selectedBatchData.production_date));
@@ -273,6 +289,32 @@ export function TransferForm() {
               <p>Brak dostępnych partii tego smaku</p>
             </div>
           )}
+
+          {/* Ilość wydania z wybranej partii (W-49, B-401) */}
+          {selectedBatchData && (
+            <div className="mt-4 space-y-2">
+              <Label htmlFor="transfer-quantity" className="text-sm font-bold">Ilość (szt.)</Label>
+              <Input
+                id="transfer-quantity"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={batchQty}
+                step={1}
+                value={quantityInput}
+                onChange={(e) => setQuantityInput(e.target.value)}
+                aria-invalid={!isQuantityValid}
+                aria-describedby="transfer-quantity-stock transfer-quantity-error"
+                className="h-14 text-lg border-2 w-full sm:max-w-xs"
+              />
+              <p id="transfer-quantity-stock" className="text-sm text-muted-foreground">
+                Stan partii: {batchQty} szt.
+              </p>
+              <p id="transfer-quantity-error" aria-live="polite" className="text-sm font-medium text-destructive">
+                {quantityError}
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -341,11 +383,11 @@ export function TransferForm() {
             variant="brand"
             size="lg"
             onClick={handleSubmit}
-            disabled={!selectedRecipient || !selectedBatch || !selectedDriver || transferOut.isPending}
+            disabled={!selectedRecipient || !selectedBatch || !selectedDriver || !isQuantityValid || transferOut.isPending}
             className="w-full h-14 text-lg"
           >
             <Truck className="w-5 h-5 mr-2" />
-            {transferOut.isPending ? 'Wydawanie...' : `Wydaj Towar (${quantity} szt.)`}
+            {transferOut.isPending ? 'Wydawanie...' : submitLabel}
           </Button>
         </CardContent>
       </Card>
