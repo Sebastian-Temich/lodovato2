@@ -418,6 +418,111 @@ export function useGlobalStockMatrix() {
 
 // ── KPI helpers ──
 
+// ── Braki magazynu suchego (W-53, ADR-028 pkt 7, B-321) ──
+
+export interface BrakSuchy {
+  id: string;
+  locationName: string;
+  productName: string;
+  currentQty: number;
+  optimalQty: number;
+  shortageQty: number;
+}
+
+interface WierszBraku {
+  report_id: string | null;
+  product_id: string | null;
+  location_name: string | null;
+  product_name: string | null;
+  current_qty: number | null;
+  optimal_qty: number | null;
+  shortage_qty: number | null;
+}
+
+/** Brak relacji: PostgREST (`PGRST205`, stara baza bez widoku) albo Postgres (`42P01`). */
+const KODY_BRAKU_WIDOKU = new Set(['PGRST205', '42P01']);
+
+function naBraki(wiersze: WierszBraku[]): BrakSuchy[] {
+  return wiersze
+    .map((w) => ({
+      id: `${w.report_id}:${w.product_id}`,
+      locationName: w.location_name ?? '?',
+      productName: w.product_name ?? '?',
+      currentQty: w.current_qty ?? 0,
+      optimalQty: w.optimal_qty ?? 0,
+      shortageQty: w.shortage_qty ?? 0,
+    }))
+    .sort(
+      (a, b) =>
+        a.locationName.localeCompare(b.locationName, 'pl') ||
+        a.productName.localeCompare(b.productName, 'pl') ||
+        a.id.localeCompare(b.id),
+    );
+}
+
+/**
+ * Zapas dla starej bazy bez widoku (ADR-028 pkt 7): to samo co `braki_suche_najnowsze`, liczone na
+ * ekranie. Każdy punkt z `pos_locations` (bez filtra typu, Z4), jeden najnowszy raport na punkt
+ * (`created_at desc, id desc`, limit 1), pozycje z `shortage_qty > 0` i nazwy produktów.
+ */
+async function brakiSucheZapas(): Promise<WierszBraku[]> {
+  const { data: punkty, error: bladPunktow } = await supabase.from('pos_locations').select('id, name');
+  if (bladPunktow) throw bladPunktow;
+
+  const najnowsze = await Promise.all(
+    (punkty ?? []).map(async (punkt) => {
+      const { data, error } = await supabase
+        .from('dry_stock_reports')
+        .select('id, location_id, created_at')
+        .eq('location_id', punkt.id)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      return data?.[0] ? { raportId: data[0].id, nazwa: punkt.name } : null;
+    }),
+  );
+  const raporty = najnowsze.filter((r): r is { raportId: string; nazwa: string } => r !== null);
+  if (raporty.length === 0) return [];
+
+  const [pozycjeRes, produktyRes] = await Promise.all([
+    supabase
+      .from('dry_stock_report_items')
+      .select('report_id, product_id, current_qty, optimal_qty, shortage_qty')
+      .in('report_id', raporty.map((r) => r.raportId))
+      .gt('shortage_qty', 0),
+    supabase.from('dry_products').select('id, name'),
+  ]);
+  if (pozycjeRes.error) throw pozycjeRes.error;
+  if (produktyRes.error) throw produktyRes.error;
+
+  const nazwaPunktu = new Map(raporty.map((r) => [r.raportId, r.nazwa]));
+  const nazwaProduktu = new Map((produktyRes.data ?? []).map((p) => [p.id, p.name]));
+  return (pozycjeRes.data ?? []).map((i) => ({
+    report_id: i.report_id,
+    product_id: i.product_id,
+    location_name: nazwaPunktu.get(i.report_id) ?? null,
+    product_name: nazwaProduktu.get(i.product_id) ?? null,
+    current_qty: i.current_qty,
+    optimal_qty: i.optimal_qty,
+    shortage_qty: i.shortage_qty,
+  }));
+}
+
+/**
+ * Braki magazynu suchego z najnowszego raportu każdego punktu (W-53): wspólne źródło zakładki
+ * „Mag. Suchy” → „Braki” i kafelka „Braki Suche” (R4). Czyta widok `braki_suche_najnowsze`; przy
+ * `PGRST205`/`42P01` liczy to samo na ekranie; inny błąd rzuca.
+ */
+export async function pobierzBrakiSuche(): Promise<BrakSuchy[]> {
+  const { data, error } = await supabase
+    .from('braki_suche_najnowsze')
+    .select('report_id, product_id, location_name, product_name, current_qty, optimal_qty, shortage_qty');
+  if (!error) return naBraki(data ?? []);
+  if (!KODY_BRAKU_WIDOKU.has(error.code)) throw error;
+  return naBraki(await brakiSucheZapas());
+}
+
 export function useAdminKPIs() {
   return useQuery({
     queryKey: ['admin-kpis'],
@@ -483,10 +588,11 @@ export function useAdminKPIs() {
       const { count: deliveriesInRoute } = await supabase
         .from('delivery_points').select('id', { count: 'exact', head: true }).eq('status', 'pending');
 
-      // Dry shortages
-      const { data: dryItems } = await supabase
-        .from('dry_stock_report_items').select('shortage_qty');
-      const dryShortages = (dryItems ?? []).filter(i => i.shortage_qty > 0).length;
+      // Braki suche: to samo zestawienie co zakładka „Braki” (W-53/K2). Błąd jak dziś: 0 (F-02, znany problem).
+      const dryShortages = await pobierzBrakiSuche().then(
+        (braki) => braki.length,
+        () => 0,
+      );
 
       return {
         totalStock,

@@ -90,7 +90,6 @@ test.describe("F-03: użytkownicy i role", () => {
   });
 
   test("F-03/K3: próba usunięcia własnego konta daje „Nie możesz usunąć swojego konta” (B-301)", async ({ page }) => {
-    test.fail(true, "B-301: UsersList pokazuje ogólny błąd supabase.functions.invoke zamiast komunikatu z admin-users");
     await otworzPanelAdmina(page, "Użytkownicy");
 
     const wiersz = wierszUzytkownika(page, KONTA.admin.email);
@@ -105,13 +104,13 @@ test.describe("F-03: użytkownicy i role", () => {
     expect((await odpowiedz).status()).toBe(400);
     expect(await rolaWBazie(UZYTKOWNICY_SEEDA.admin)).toBe("admin");
 
-    await expect(page.getByText("Nie możesz usunąć swojego konta")).toBeVisible();
+    // exact: treść toastu; kopia dla czytnika ekranu („Notification Błąd…”, aria-live) ma dłuższy tekst.
+    await expect(page.getByText("Nie możesz usunąć swojego konta", { exact: true })).toBeVisible();
   });
 
   test("F-03/K4: zmiana roli jedynego administratora daje „Nie można usunąć ostatniego administratora” (B-301)", async ({
     page,
   }) => {
-    test.fail(true, "B-301: UsersList pokazuje ogólny błąd supabase.functions.invoke zamiast komunikatu z admin-users");
     // Given: admin z seeda jest jedynym kontem z rolą admin/ceo. Role ceo/admin innych kont (seed
     // i konta techniczne z migracji) odbieramy na czas testu i przywracamy w finally.
     let odebrane: RolaUzytkownika[] = [];
@@ -127,7 +126,7 @@ test.describe("F-03: użytkownicy i role", () => {
       expect((await odpowiedz).status()).toBe(400);
       expect(await rolaWBazie(UZYTKOWNICY_SEEDA.admin)).toBe("admin");
 
-      await expect(page.getByText("Nie można usunąć ostatniego administratora")).toBeVisible();
+      await expect(page.getByText("Nie można usunąć ostatniego administratora", { exact: true })).toBeVisible();
     } finally {
       await aktualizuj("user_roles", `user_id=eq.${UZYTKOWNICY_SEEDA.admin}`, { role: "admin" });
       await przywrocRole(odebrane);

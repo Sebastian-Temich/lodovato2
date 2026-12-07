@@ -139,10 +139,6 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
   });
 
   test("F-09/K3: po zapisie rozwinięte zamówienie pokazuje nową ilość „3 szt” (B-322)", async ({ page }) => {
-    test.fail(
-      true,
-      "B-322: EditB2BOrderModal zmienia pozycje zamówienia w cache w miejscu, więc po zapisie lista dalej pokazuje starą ilość",
-    );
     const dane = await zalozDane("f09-k3b", "submitted", 5);
     try {
       await otworzPanelAdmina(page, "B2B");

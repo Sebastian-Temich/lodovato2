@@ -11,7 +11,7 @@ import {
   zalozLokalizacjeF0609,
   zalozProduktSuchy,
 } from "../fikstury/dane-admin";
-import { otworzPanelAdmina } from "./nawigacja";
+import { otworzPanelAdmina, przejdzDoZakladki } from "./nawigacja";
 
 // F-06 (docs/00-analiza/funkcje/F-06.md): konfiguracja punktów sprzedaży i magazyn suchy; kryteria
 // K1–K3 z „Zachowania do zachowania”; issue #12. Dane spoza seeda: punkt `pos` z nowym kontem
@@ -120,8 +120,9 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
 
   test("F-06/K3: bez raportów z brakami sekcja braków pokazuje „Brak braków”", async ({ page }) => {
     // Seed ma raport Rynku z brakiem (F-02), więc stan „brak raportów z brakami” daje odpowiedź
-    // PostgREST bez raportów dla zapytania zakładki (useDryShortages); bazy nie zmieniamy.
-    await page.route(/\/rest\/v1\/dry_stock_reports\?/, async (route) => {
+    // PostgREST bez raportów dla zapytania zakładki (useDryShortages); bazy nie zmieniamy. Od #93
+    // (W-53) zakładka czyta widok braki_suche_najnowsze, a na starej bazie raporty punktów: oba puste.
+    await page.route(/\/rest\/v1\/(dry_stock_reports|braki_suche_najnowsze)\?/, async (route) => {
       if (route.request().method() !== "GET") return route.fallback();
       await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
     });
@@ -135,8 +136,9 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
     await expect(page.getByRole("cell", { name: "Brak braków", exact: true })).toBeVisible();
   });
 
-  test("F-06/K3: sekcja braków bierze tylko ostatni raport punktu (B-321)", async ({ page }) => {
-    test.fail(true, "B-321: useDryShortages zlicza pozycje wszystkich 50 ostatnich raportów, nie najnowszego na punkt");
+  test("F-06/K3: sekcja braków bierze tylko ostatni raport punktu, a kafelek „Braki Suche” ma tę samą liczbę (B-321)", async ({
+    page,
+  }) => {
     const lider = await zalozKonto({ prefiks: "f06-braki", rola: "pos_leader" });
     const punkt = await zalozLokalizacjeF0609({ prefiks: "Punkt E2E F06 braki", typ: "pos", liderId: lider.id });
     const produkt = await zalozProduktSuchy({ prefiks: "Suchy E2E braki", aktywny: true, optimum: 10 });
@@ -156,12 +158,26 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
       });
 
       await otworzPanelAdmina(page, "Mag. Suchy");
-      await page.getByRole("tab", { name: /^Braki \(\d+\)$/ }).click();
+      const zakladkaBrakow = page.getByRole("tab", { name: /^Braki \(\d+\)$/ });
+      await zakladkaBrakow.click();
       await expect(page.getByText("Braki magazynu suchego", { exact: true })).toBeVisible();
       // Kontrola, że tabela się wczytała: brak z raportu Rynku z seeda jest widoczny.
       await expect(page.getByRole("row").filter({ hasText: "Punkt Testowy Rynek" }).first()).toBeVisible();
 
       await expect(page.getByRole("row").filter({ hasText: punkt.nazwa })).toHaveCount(0);
+
+      // W-53/K2: liczba w „Braki (N)” = wiersze tabeli = kafelek „Braki Suche” na pulpicie.
+      const wiersze = page.getByRole("row").filter({ has: page.getByRole("cell") });
+      const n = await wiersze.count();
+      expect(n).toBeGreaterThan(0);
+      await expect(zakladkaBrakow).toHaveText(`Braki (${n})`);
+
+      await przejdzDoZakladki(page, "Pulpit");
+      // Kafelek KPI z KPICards.tsx (Card `border-2 cursor-pointer`), wartość w akapicie `font-black`.
+      const kafelek = page
+        .locator("div.border-2.cursor-pointer")
+        .filter({ has: page.getByText("Braki Suche", { exact: true }) });
+      await expect(kafelek.locator("p.font-black")).toHaveText(String(n));
     } finally {
       await usunLokalizacjeF0609(punkt.id);
       await usunProduktSuchy(produkt.id);

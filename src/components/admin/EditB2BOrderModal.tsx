@@ -6,10 +6,21 @@ import { Edit2, Loader2 } from 'lucide-react';
 import { useUpdateB2BOrderItems, type AdminB2BOrder } from '@/hooks/useAdminB2BOrders';
 import { toast } from 'sonner';
 
+/** Kopia pozycji zamówienia: okno nie zmienia obiektów z cache React Query (W-54/K3, B-322). */
+function kopiaPozycji(items: AdminB2BOrder['items']): AdminB2BOrder['items'] {
+  return items.map((item) => ({ ...item }));
+}
+
 export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState(order.items);
+  const [items, setItems] = useState(() => kopiaPozycji(order.items));
   const updateItems = useUpdateB2BOrderItems();
+
+  // Każde otwarcie zaczyna od stanu z bazy; zmiany porzucone przy zamknięciu bez zapisu znikają (W-54/K2).
+  const handleOpenChange = (next: boolean) => {
+    if (next) setItems(kopiaPozycji(order.items));
+    setOpen(next);
+  };
 
   const handleSave = async () => {
     try {
@@ -27,13 +38,11 @@ export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
 
   const handleChange = (idx: number, qty: string) => {
     const val = Math.max(0, parseInt(qty, 10) || 0);
-    const newItems = [...items];
-    newItems[idx].quantity = val;
-    setItems(newItems);
+    setItems((prev) => prev.map((item, i) => (i === idx ? { ...item, quantity: val } : item)));
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="h-7 text-xs ml-2">
           <Edit2 className="w-3 h-3 mr-1" /> Edytuj
