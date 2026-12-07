@@ -65,10 +65,7 @@ test.describe("F-15 Magazyn", () => {
     page,
     dane,
   }) => {
-    test.fail(
-      true,
-      "B-401: formularz „Wydanie Towaru” nie ma pola ilości; wydaje zawsze cały stan partii (TransferForm.handleBatchChange)",
-    );
+    // B-401 naprawiony w #92 (W-49/K1): pole „Ilość (szt.)” pod wybraną partią.
     const w = await przygotujWydanie(dane, 10, 72);
     await zalogujMagazyn(page, dane, "Wydanie Towaru");
     await wypelnijWydanie(page, w);
@@ -114,6 +111,28 @@ test.describe("F-15 Magazyn", () => {
 
     await expect(page.getByText("Towar wydany!")).toBeVisible();
     await sprawdzWydanieCalejPartii(dane, w, 3);
+  });
+
+  test("F-15/K2 (B-401, W-49/K4): świeża partia z 10 szt., ilość 3 i „Tak, wydaj mimo to” wydaje 3 szt.: mroźnia 7, auto 3", async ({
+    page,
+    dane,
+  }) => {
+    const w = await przygotujWydanie(dane, 10, 2);
+    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await wypelnijWydanie(page, w);
+
+    await page.getByRole("spinbutton", { name: "Ilość (szt.)" }).fill("3");
+    await page.getByRole("button", { name: "Wydaj Towar (3 szt.)" }).click();
+    const ostrzezenie = page.getByRole("alertdialog", { name: "Świeża produkcja" });
+    await expect(ostrzezenie).toBeVisible();
+    await ostrzezenie.getByRole("button", { name: "Tak, wydaj mimo to" }).click();
+
+    await expect(page.getByText("Towar wydany!")).toBeVisible();
+    await expect.poll(() => dane.stan(w.partia.id, w.auto.id)).toBe(3);
+    expect(await dane.stan(w.partia.id, MROZNIA_ID)).toBe(7);
+    const transfer = (await dane.ruchy(w.partia.id)).filter((r) => r.type === "transfer");
+    expect(transfer).toHaveLength(1);
+    expect(transfer[0]).toMatchObject({ from_location: MROZNIA_ID, to_location: w.auto.id, quantity: 3 });
   });
 
   test("F-15/K3: strata 2 szt. z partii daje ruch loss 2 szt. z powodem i stan mroźni mniejszy o 2", async ({
