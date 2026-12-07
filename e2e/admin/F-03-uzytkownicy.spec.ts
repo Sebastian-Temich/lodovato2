@@ -104,7 +104,8 @@ test.describe("F-03: użytkownicy i role", () => {
     expect((await odpowiedz).status()).toBe(400);
     expect(await rolaWBazie(UZYTKOWNICY_SEEDA.admin)).toBe("admin");
 
-    await expect(page.getByText("Nie możesz usunąć swojego konta")).toBeVisible();
+    // exact: treść toastu; kopia dla czytnika ekranu („Notification Błąd…”, aria-live) ma dłuższy tekst.
+    await expect(page.getByText("Nie możesz usunąć swojego konta", { exact: true })).toBeVisible();
   });
 
   test("F-03/K4: zmiana roli jedynego administratora daje „Nie można usunąć ostatniego administratora” (B-301)", async ({
@@ -125,7 +126,7 @@ test.describe("F-03: użytkownicy i role", () => {
       expect((await odpowiedz).status()).toBe(400);
       expect(await rolaWBazie(UZYTKOWNICY_SEEDA.admin)).toBe("admin");
 
-      await expect(page.getByText("Nie można usunąć ostatniego administratora")).toBeVisible();
+      await expect(page.getByText("Nie można usunąć ostatniego administratora", { exact: true })).toBeVisible();
     } finally {
       await aktualizuj("user_roles", `user_id=eq.${UZYTKOWNICY_SEEDA.admin}`, { role: "admin" });
       await przywrocRole(odebrane);
