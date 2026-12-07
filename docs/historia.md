@@ -193,10 +193,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (25)
+## Wszystkie zadania zrobione (26)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #97 | 2026-12-07 |
 | #91 Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #96 | 2026-12-07 |
 | #92 Wydanie towaru z mroźni z wybraną ilością | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #95 | 2026-12-07 |
 | #85 Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | M10-n9-inwentaryzacja-punktu | M12 Inwentaryzacja punktu | #86 | 2026-12-06 |

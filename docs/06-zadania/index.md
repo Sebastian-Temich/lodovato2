@@ -30,7 +30,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #85 | Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | done | 1 | M12 Inwentaryzacja punktu | #86 merged | pass |
 | #91 | Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) | done | 2 | M13 Interfejs panelu admina, magazynu i B2B | #96 merged | pass |
 | #92 | Wydanie towaru z mroźni z wybraną ilością | done | 1 | M13 Interfejs panelu admina, magazynu i B2B | #95 merged | pass |
-| #93 | Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | todo | 0 | M13 Interfejs panelu admina, magazynu i B2B | - | - |
+| #93 | Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | done | 1 | M13 Interfejs panelu admina, magazynu i B2B | #97 merged | pass |
 | #94 | Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | todo | 0 | M13 Interfejs panelu admina, magazynu i B2B | - | - |
 <!-- sync-status:end -->
 

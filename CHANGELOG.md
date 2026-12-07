@@ -29,3 +29,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #85: Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 (PR #86)
 - #92: Wydanie towaru z mroźni z wybraną ilością (PR #95)
 - #91: Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) (PR #96)
+- #93: Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia (PR #97)
