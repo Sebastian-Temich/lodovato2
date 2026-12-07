@@ -66,8 +66,14 @@
 -- zamien_pozycje_zamowienia_b2b (SECURITY DEFINER, 21. funkcja DEFINER w public, pusty search_path,
 -- EXECUTE tylko dla authenticated, bez service_role); osobna suma md5 i asercja grantów. Funkcje
 -- wcześniejszych cykli bez zmian; suma „reszty” bez N2–N7 bez zmian (bcba4e685b500a1e2aba4f3a0a3cb4fa).
+--
+-- N10 (issue #91, ADR-028 pkt 10, W-56/K8, O-7): nowa suma md5 submit_b2b_order i jej pusty search_path
+-- (świadome odstępstwo od literalnego „tylko md5” W-56/K8, dopuszczone przez ADR-028 pkt 10); nowe wpisy
+-- private.sprawdz_limit_alokacji (lista funkcji private, md5, granty) i widoku braki_suche_najnowsze
+-- (lista widoków public, md5 pg_get_viewdef, granty). Suma „reszty”, polityki, liczba tabel i 21 funkcji
+-- SECURITY DEFINER w public bez zmian.
 begin;
-select plan(39);
+select plan(44);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -428,7 +434,8 @@ select set_eq(
     ('is_b2b_client_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
     ('is_pos_leader_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
     ('safe_dispatch_move', '_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid', true, '{"search_path=\"\""}'),
-    ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{search_path=public}'),
+    -- N10, ADR-028 pkt 2: pusty search_path (do N10: {search_path=public}).
+    ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{"search_path=\"\""}'),
     ('submit_pos_inventory', '_location_id uuid, _ice_items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
     ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
     -- N9, ADR-027 pkt 2: sześcioargumentowe przeciążenie z pustym search_path.
@@ -589,8 +596,9 @@ select set_eq(
     from pg_proc p where p.pronamespace = 'public'::regnamespace
       and p.proname in ('submit_b2b_order', 'get_b2b_availability')$$,
   $$values
-    -- N2, ADR-007 pkt 5: kontrola roli zaraz po „Not authenticated”.
-    ('submit_b2b_order', '895da2e9b5844ebe81a2cc244355fa06'),
+    -- N10, ADR-028: blokada klienta, limit alokacji i pusty search_path (B-114). Wartość po N2 (ADR-007
+    -- pkt 5, kontrola roli zaraz po „Not authenticated”): 895da2e9b5844ebe81a2cc244355fa06.
+    ('submit_b2b_order', '5fcc9d6c3c0d7c8dd899a8c8adcce07b'),
     -- N2, ADR-007 pkt 6: pusty wynik dla zalogowanego bez roli.
     ('get_b2b_availability', 'bc5502a91bbd6be76abe30e094249955')$$,
   'pg_proc: definicje submit_b2b_order i get_b2b_availability po N2 (ADR-007, md5)'
@@ -615,8 +623,54 @@ select set_eq(
            ('zamowienia_odbiorcy', '_rodzaj text', true, '{"search_path=\"\""}'),
            -- N7, ADR-023 pkt 1–2 (T16): licznik numeru partii i funkcja triggera numeru.
            ('nastepny_numer_partii', '_flavor_id uuid, _prefiks text', true, '{"search_path=\"\""}'),
-           ('nadaj_numer_partii', '', false, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6 i dwie funkcje N7 (search_path pusty)'
+           ('nadaj_numer_partii', '', false, '{"search_path=\"\""}'),
+           -- N10, ADR-028 pkt 3: reguła limitu alokacji (SECURITY INVOKER).
+           ('sprawdz_limit_alokacji', '_client_id uuid, _items jsonb, _chwila timestamp with time zone', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7 i jedną N10 (search_path pusty)'
+);
+
+-- N10, ADR-028 pkt 3–4: treść private.sprawdz_limit_alokacji (md5 pg_get_functiondef) i granty: bez
+-- EXECUTE dla PUBLIC, anon i authenticated (woła ją tylko submit_b2b_order jako właściciel).
+select is(
+  md5(pg_get_functiondef('private.sprawdz_limit_alokacji(uuid, jsonb, timestamptz)'::regprocedure)),
+  'fe510991540d5643e9f773607e9b79d4',
+  'N10, ADR-028: definicja private.sprawdz_limit_alokacji (md5)'
+);
+select is(
+  (select format('%s|%s|%s', exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                                      where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('anon', p.oid, 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+   from pg_proc p where p.oid = 'private.sprawdz_limit_alokacji(uuid, jsonb, timestamptz)'::regprocedure),
+  'f|f|f',
+  'N10, ADR-028 pkt 4: private.sprawdz_limit_alokacji bez EXECUTE dla PUBLIC, anon i authenticated'
+);
+
+-- N10, ADR-028 pkt 5–6: widoki public (dotychczasowe i braki_suche_najnowsze), treść nowego widoku (md5
+-- pg_get_viewdef) i granty: SELECT tylko authenticated i service_role, bez anon i PUBLIC, bez zapisu.
+select set_eq(
+  $$select c.relname::text from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'v'$$,
+  $$values ('current_stock'), ('freezer_summary'), ('location_effective_stock'), ('pos_location_summary'),
+           -- N10, ADR-028 pkt 5.
+           ('braki_suche_najnowsze')$$,
+  'N10, ADR-028: widoki public (dotychczasowe i braki_suche_najnowsze)'
+);
+select is(
+  md5(pg_get_viewdef('public.braki_suche_najnowsze'::regclass)),
+  '8c8f49e309996b0c2bf83bd4b9f0de97',
+  'N10, ADR-028 pkt 5: definicja widoku braki_suche_najnowsze (md5)'
+);
+select is(
+  array[exists (select 1 from pg_class c, aclexplode(c.relacl) a
+                where c.oid = 'public.braki_suche_najnowsze'::regclass and a.grantee = 0),
+        has_table_privilege('anon', 'public.braki_suche_najnowsze', 'SELECT'),
+        has_table_privilege('authenticated', 'public.braki_suche_najnowsze', 'SELECT'),
+        has_table_privilege('service_role', 'public.braki_suche_najnowsze', 'SELECT'),
+        has_table_privilege('anon', 'public.braki_suche_najnowsze', 'INSERT,UPDATE,DELETE'),
+        has_table_privilege('authenticated', 'public.braki_suche_najnowsze', 'INSERT,UPDATE,DELETE'),
+        has_table_privilege('service_role', 'public.braki_suche_najnowsze', 'INSERT,UPDATE,DELETE')],
+  array[false, false, true, true, false, false, false],
+  'N10, ADR-028 pkt 6: braki_suche_najnowsze z SELECT tylko dla authenticated i service_role, bez anon i PUBLIC, bez INSERT, UPDATE i DELETE'
 );
 
 -- N7, ADR-023 pkt 1–2 (T16): treść licznika i funkcji triggera (md5 pg_get_functiondef) i definicja
