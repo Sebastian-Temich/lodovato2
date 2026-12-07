@@ -105,7 +105,7 @@ Pliki do zmiany (pytanie 1; inne pliki tylko po eskalacji):
 | `supabase/tests/katalog.sql` | W-50, W-53, W-56 | nowa suma md5 `submit_b2b_order` (bez zmian `get_b2b_availability`); nowy obiekt bazy w listach według ADR-028 | test bazy |
 | `supabase/tests/rpc_b2b.sql`, nowe pliki pgTAP według planu | W-50, W-53, W-56 | `todo('B-114')` zdjęte; testy limitu i zestawienia | test bazy |
 | `src/components/warehouse/TransferForm.tsx` | W-49 | pole ilości i walidacja | nie |
-| `src/hooks/useB2B.ts` | W-50 | `parseB2BError`: komunikaty alokacji; `useB2BAllocations`: bez anulowanych i odrzuconych, okres w czasie polskim | nie (działa na obu bazach) |
+| `src/hooks/useB2B.ts` | W-50 | `parseB2BError`: komunikaty alokacji; `useB2BAllocations`: bez anulowanych i odrzuconych, okres w czasie polskim, jedna pozycja na smak z najmniejszym pozostałym limitem (W-50 R10) | nie (działa na obu bazach) |
 | `src/components/admin/UsersList.tsx` | W-51 | `callAdminApi`: `body.error` z `FunctionsHttpError` | nie |
 | `src/hooks/useAdminFreezer.ts` | W-52 | `availableQty` z `min(b2bVisible, full)` | nie |
 | `src/components/admin/AdminDryStorage.tsx`, `src/hooks/useAdmin.ts` (`useAdminKPIs`) | W-53 | zestawienie z bazy, zapas na starej bazie, kafelek z tego samego zestawienia | korzysta z migracji |
@@ -202,8 +202,14 @@ zielonymi testami, aby powrót błędu czerwienił CI.
   nie mają `test.fail`/`todo` z B-401, B-114, B-301, B-320, B-321, B-322 ani B-340, a testy są zielone
   (numery błędów zostają w nazwach testów; przy wariancie A test B-340 sprawdza nowe kryterium F-13).
 - W-56/K2: Given testy N7 (W-41), N8 (W-45) i N9 (W-48), when zmiana jest gotowa, then zielone bez
-  zmian oczekiwań; po N10 w repo nie zostaje żadne oznaczenie oczekiwanej porażki z `B-NNN`
-  (`grep` po `test.fail`, `test.fails`, `todo(` z `B-` bez wyników).
+  zmian oczekiwań; po N10 w repo nie zostaje żadne aktywne oznaczenie oczekiwanej porażki:
+  `grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src` daje pusty
+  wynik. Wzorzec obejmuje tylko wywołania na początku linii (także wieloliniowe `test.fail(` z opisem
+  B-NNN w następnej linii), a pomija komentarze z tymi słowami w plikach spoza zakresu N10, których
+  ADR-005 nie pozwala zmieniać: `e2e/operacje/F-17-logistyka-auto.spec.ts:20`,
+  `e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts:27`, `tests/integracja/anon.test.ts:18`
+  (i `tests/jednostkowe/data-dostawy-b2b.test.ts:11`). Na `origin/main` przed N10 to polecenie
+  zwraca dokładnie osiem linii: oznaczenia B-401, B-321, B-340, B-301 (dwa), B-322, B-320 i B-114.
 - W-56/K3: Given pełny przebieg CI na PR, when joby `lint`, `typecheck`, `test`, `baza`, `integracja`,
   `e2e` (chromium, webkit), `gitleaks` się kończą, then wszystkie są zielone, `lint:prog` nie
   przekracza progu, a `db advisors` bez nowych ostrzeżeń względem ostatniego przebiegu `baza` na
@@ -329,7 +335,7 @@ więc proces wymaga trybu M, jak N1–N9; to nie jest tryb L (siedem znanych bł
 
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (pytanie, zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
-| 1 | W-49–W-55 (Z1, W-55 Z2) | Lista plików i zmiana bazy | Tak, tabela „Pliki do zmiany” | pytanie 1 |
+| 1 | W-49, W-50, W-51, W-52, W-54 (Z1), W-55 (Z2) | Lista plików i zmiana bazy | Tak, tabela „Pliki do zmiany” (W-53 Z1 w wierszu 15) | pytanie 1 |
 | 2 | W-50 (Z2) | Okres i liczenie limitu | Tydzień od poniedziałku i miesiąc, czas polski, chwila złożenia; bez anulowanych i odrzuconych | pytanie 2 |
 | 3 | W-50 (Z3) | Smak bez alokacji | Odmowa z komunikatem | pytanie 3 |
 | 4 | W-50 (Z4) | Komunikat o limicie | Tekst z pytania 4 | pytanie 4 |
@@ -349,3 +355,4 @@ więc proces wymaga trybu M, jak N1–N9; to nie jest tryb L (siedem znanych bł
 | 18 | W-54 (Z2) | Zamknięcie okna bez zapisu | Zmiany porzucone | luka bez pytania |
 | 19 | specyfikacja | Numer pierwszej karty N10 | W-49 (W-48 to wymaganie testowe N9) | luka bez pytania |
 | 20 | specyfikacja | Priorytet B-340 | „może” (waga ⚪ w raporcie M1) | luka bez pytania |
+| 21 | W-50 (Z8) | Kilka alokacji tego samego smaku u klienta | Każda musi być spełniona; katalog pokazuje najmniejszy pozostały limit | luka bez pytania (przypadek brzegowy, odwracalny; dziś katalog bierze przypadkowo jedną alokację) |
