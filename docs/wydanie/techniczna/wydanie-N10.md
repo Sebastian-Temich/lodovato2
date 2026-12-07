@@ -78,7 +78,7 @@ Przebiegi CI zadań N10 (wszystkie wymagane joby zielone):
 | T24 (#92) | #95 | 47789730751; 47789730796 | `baza` pominięty (bez zmian w `supabase/`); e2e 243 passed, 1 flaky (F-15/K3 webkit, poza N10) |
 | T22 (#91) | #96 | 47791465742; 47791465754 | `baza` job 146536348877; `integracja` 146536283316; e2e 146536281192 (pierwsze podejście padło na zajętym porcie runnera, ponowione bez zmian kodu) |
 | T23 (#93) | #97 | 47803433511; 47803433460 | `baza` pominięty (bez zmian w `supabase/`); przebieg 1 (47801082570) czerwony na niejednoznacznym selektorze, poprawiony |
-| T25 (#94) | numer PR i przebiegi w `docs/07-realizacja/T-94.md`, „Testy” | | |
+| T25 (#94) | #98 | 47808747605; 47808747406 | `baza` pominięty (bez zmian w `supabase/`; pełny przebieg: Ryzyka `T-94.md`); e2e 246 passed, bez flaky |
 
 ## Advisors
 
