@@ -193,10 +193,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (23)
+## Wszystkie zadania zrobione (24)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #92 Wydanie towaru z mroźni z wybraną ilością | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #95 | 2026-12-07 |
 | #85 Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | M10-n9-inwentaryzacja-punktu | M12 Inwentaryzacja punktu | #86 | 2026-12-06 |
 | #79 Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | M9-n8-data-lokalna | M11 Data dziś i data dostawy w Europe/Warsaw | #80 | 2026-12-06 |
 | #70 Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | M8-n7-operacje-wieloetapowe | M10 Operacje wieloetapowe i numeracja partii | #74 | 2026-12-06 |
