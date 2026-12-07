@@ -94,9 +94,11 @@ Migracja N9 jest stosowana tylko lokalnie i w CI, nie w bazie w chmurze.
 - **Po publikacji ekranu na obecnej bazie (chmura):** ilości braków w zapotrzebowaniu są poprawne
   (ekran wysyła `quantity`), okno kompletacji działa od jednej kuwety z produktami suchymi jako
   informacją, pusta inwentaryzacja się nie zapisuje. **Dzień anulowania dzisiejszego zapotrzebowania
-  zostaje według UTC**, bo funkcja w chmurze się nie zmienia: inwentaryzacja między północą a 1:00
-  (zima) albo 2:00 (lato) czasu polskiego nie anuluje zapotrzebowania z wieczora poprzedniego dnia
-  polskiego, a anuluje je inwentaryzacja tego samego dnia UTC.
+  zostaje według UTC**, bo funkcja w chmurze się nie zmienia. Inwentaryzacja między północą a 1:00
+  (zima) albo 2:00 (lato) czasu polskiego wypada jeszcze w poprzednim dniu UTC, więc anuluje
+  zapotrzebowanie z wieczora poprzedniego dnia polskiego. Z kolei zapotrzebowanie złożone w tym
+  nocnym oknie nie zostanie anulowane przez późniejszą inwentaryzację tego samego dnia polskiego,
+  więc punkt może mieć dwa otwarte zapotrzebowania.
 - **Do publikacji:** produkcja zostaje ze starym ekranem, więc B-121 i B-501 są tam otwarte.
 - **Migracje:** jeśli Lovable zaproponuje zastosowanie migracji albo zmianę bazy, właściciel tego nie
   zatwierdza bez osobnej decyzji (ADR-027 pkt 10).
