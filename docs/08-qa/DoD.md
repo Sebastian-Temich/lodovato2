@@ -1,6 +1,7 @@
 ---
 etap: 08-qa
-status: todo
+status: pominiety
+decyzja: "Pominięcie 08-qa dla N10: T22–T25 z pełnym pokryciem pgTAP, Vitest i e2e w CI, pełny przebieg 47860475445 zielony; decyzje.md 2026-12-07"
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
