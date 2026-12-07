@@ -30,6 +30,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #92 Wydanie towaru z mroźni z wybraną ilością | M | 33min | 1 | 1 | 0 | PR #95 |
 | #91 Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) | M | 1h 4min | 1 | 2 | 0 | PR #96 |
 | #93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | M | 46min | 1 | 1 | 0 | PR #97 |
+| #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | M | 5h 12min | 1 | 2 | 0 | PR #98 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -60,3 +61,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #95 (#92 Wydanie towaru z mroźni z wybraną ilością) | 1 | 0 | 2 | 0 | 0 |
 | review PR #96 (#91 Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty)) | 2 | 2 | 0 | 0 | 0 |
 | review PR #97 (#93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia) | 0 | 1 | 2 | 0 | 0 |
+| review PR #98 (#94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10) | 1 | 2 | 0 | 0 | 0 |

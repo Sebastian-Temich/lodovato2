@@ -73,7 +73,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-06 | review PR #54 | `zadania.yaml` T14: pole `cel` ma kilkadziesiąt linii i miesza cel z zakresem, ryzykiem i dokumentacją; w kolejnych zleceniach zostawić 2–3 zdania celu, resztę w osobnych polach. | otwarta |
 | 2026-12-06 | T-55 | Lista kierowców w „Przypisz do kierowcy” (`useDrivers`) nie filtruje po roli; konto bez roli `driver` i `logistics` dostaje odmowę punktu trasy już po przeniesieniu towaru na auto (B-613, N7). Propozycja wpisu do backlogu (zmiana ekranu). | otwarta |
 | 2026-12-06 | T-55 | `useIncomingDeliveries` (odbiorca B2B ustawia `delivered`) nadal daje 0 wierszy jak dziś (B-505): polityka klienta obejmuje tylko zamówienia złożone. | zamknięta (N6, PR #62) |
-| 2026-12-06 | N6 #62 | e2e F-09/K3 (B-322, webkit) z test.fail czasem przechodzi („Expected to fail, but passed”) — niestabilne oczekiwane niepowodzenie, jak F-15/K3; naprawa przy N-zleceniu z B-322 albo stabilizacja testu | otwarta |
+| 2026-12-06 | N6 #62 | e2e F-09/K3 (B-322, webkit) z test.fail czasem przechodzi („Expected to fail, but passed”) — niestabilne oczekiwane niepowodzenie, jak F-15/K3; naprawa przy N-zleceniu z B-322 albo stabilizacja testu | zamknięta (N10, PR #97: B-322 naprawione, test.fail zdjęty) |
 | 2026-12-06 | T-61 | `useB2BLocation` pomija `error` zapytania (klient przy błędzie zobaczy „Brak przypisanej lokalizacji B2B”); propozycja do backlogu. | otwarta |
 | 2026-12-06 | T-61 | `scripts/lint-prog.mjs` podpowiada obniżenie progu z 204 do 200 (plik wspólny dla wszystkich zadań, nie zmieniany w N6). | otwarta |
 | 2026-12-06 | T-61 | Ostrzeżenie `act(...)` w stderr testu `onSettled` (`renderHook` z TanStack Query); testy zielone. | otwarta |
@@ -123,3 +123,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-07 | T-93 | `Missing Description or aria-describedby` w `EditB2BOrderModal` (ostrzeżenie Radix w testach) — dostępność okna poza zakresem (T-12). | otwarta |
 | 2026-12-07 | review PR #97 | `e2e/admin/F-06-konfiguracja-pos.spec.ts:177`: lokator kafelka „Braki Suche” oparty na klasach Tailwind (`div.border-2.cursor-pointer`, `p.font-black`); użyć roli/tekstu albo atrybutu testowego w KPICards. | otwarta |
 | 2026-12-07 | review PR #97 | `src/components/admin/UsersList.tsx:56`: eksport `callAdminApi` z pliku komponentu (ostrzeżenie `react-refresh/only-export-components`); przenieść `callAdminApi` i `powodOdmowy` do `src/lib`. | otwarta |
+| 2026-12-07 | T-94 | `tsconfig.app.json` obejmuje tylko `src/`, więc `pnpm typecheck` nie sprawdza `e2e/`; plik e2e sprawdzony osobnym `tsc` (sekcja „Testy”). | otwarta |
+| 2026-12-07 | T-94 | Komentarz w `e2e/operacje/F-15-magazyn.spec.ts:164` („Formularz nie ma pola ilości (B-401)”) nieaktualny po #92 (zgłoszone też w T-92); plik poza zakresem. | otwarta |

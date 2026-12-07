@@ -30,3 +30,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #92: Wydanie towaru z mroźni z wybraną ilością (PR #95)
 - #91: Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) (PR #96)
 - #93: Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia (PR #97)
+- #94: Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 (PR #98)
