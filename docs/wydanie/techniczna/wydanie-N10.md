@@ -119,8 +119,9 @@ Kod `src/` trafia do Lovable przez synchronizację z GitHubem; publikacja tylko 
   zamówienia (W-54). **Limit alokacji pilnuje tylko katalog** (do zmiany bazy): katalog liczy go bez
   anulowanych i odrzuconych, w czasie polskim, ale baza przyjmie zamówienie ponad limit wysłane z
   pominięciem katalogu (B-114 otwarte); komunikat o limicie się nie pojawia.
-- **Do publikacji:** produkcja zostaje ze starym ekranem; siedem błędów N10 jest tam otwartych (B-340
-  dotyczy tylko karty i jest zamknięty dokumentacją).
+- **Do publikacji:** produkcja zostaje ze starym ekranem; sześć błędów ekranu N10 jest tam
+  otwartych (B-401, B-114, B-301, B-320, B-321, B-322); B-340 dotyczył tylko karty i jest zamknięty
+  dokumentacją.
 - **Migracje:** jeśli Lovable zaproponuje zastosowanie migracji albo zmianę bazy, właściciel tego nie
   zatwierdza bez osobnej decyzji.
 - **Hasła i konta:** bez zmian.
