@@ -14,6 +14,14 @@ export interface FreezerRow {
   isB2BAvailable: boolean;
 }
 
+/**
+ * „Dostępne” w Mroźni (W-52, B-320): tyle, ile klient widzi w katalogu B2B,
+ * max(0, min(B2B Widoczne, PEŁNE) − rezerwacje).
+ */
+export function dostepneWMrozni(b2bWidoczne: number, pelne: number, rezerwacje: number): number {
+  return Math.max(0, Math.min(b2bWidoczne, pelne) - rezerwacje);
+}
+
 export function useAdminFreezerData() {
   return useQuery({
     queryKey: ['admin-freezer-data'],
@@ -52,7 +60,7 @@ export function useAdminFreezerData() {
           leftoverQty: summary.leftover,
           b2bVisibleQty: b2bVisible,
           reservedQty: reserved,
-          availableQty: Math.max(0, b2bVisible - reserved),
+          availableQty: dostepneWMrozni(b2bVisible, summary.full, reserved),
           isB2BAvailable: f.is_b2b_available,
         };
       }).sort((a, b) => a.flavorName.localeCompare(b.flavorName));

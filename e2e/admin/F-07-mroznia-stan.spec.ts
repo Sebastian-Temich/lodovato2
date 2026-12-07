@@ -75,7 +75,6 @@ test.describe("F-07: podgląd mroźni i macierz stanów", () => {
   test("F-07/K1: „Dostępne” nie przekracza PEŁNE, gdy B2B Widoczne > PEŁNE (3 PEŁNE, 6 widoczne, 2 rez. → 1) (B-320)", async ({
     page,
   }) => {
-    test.fail(true, "B-320: useAdminFreezerData liczy Dostępne = B2B Widoczne − rezerwacje, bez min(…, PEŁNE)");
     const klient = await zalozKonto({ prefiks: "f07-k1b", rola: "b2b_client" });
     const smak = await zalozSmakMrozni({ prefiks: "Smak E2E F07 K1b", pelne: 3, b2bWidoczne: 6, b2b: true });
     const zamowienie = await zalozZamowienieZRezerwacja({

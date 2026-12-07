@@ -13,6 +13,7 @@ import { Warehouse, Plus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { pobierzBrakiSuche } from '@/hooks/useAdmin';
 
 function useDryProductsAdmin() {
   return useQuery({
@@ -25,44 +26,11 @@ function useDryProductsAdmin() {
   });
 }
 
+// Braki z najnowszego raportu każdego punktu (W-53, B-321): wspólna funkcja z useAdmin.ts, ta sama co kafelek „Braki Suche”.
 function useDryShortages() {
   return useQuery({
     queryKey: ['admin-dry-shortages'],
-    queryFn: async () => {
-      // Get latest report per location
-      const { data: reports } = await supabase
-        .from('dry_stock_reports')
-        .select('id, location_id')
-        .order('created_at', { ascending: false })
-        .limit(50);
-
-      if (!reports?.length) return [];
-
-      const reportIds = reports.map(r => r.id);
-      const [itemsRes, locsRes, prodsRes] = await Promise.all([
-        supabase.from('dry_stock_report_items').select('*').in('report_id', reportIds),
-        supabase.from('pos_locations').select('id, name').eq('type', 'pos'),
-        supabase.from('dry_products').select('id, name'),
-      ]);
-
-      const locMap: Record<string, string> = {};
-      (locsRes.data ?? []).forEach(l => { locMap[l.id] = l.name; });
-      const prodMap: Record<string, string> = {};
-      (prodsRes.data ?? []).forEach(p => { prodMap[p.id] = p.name; });
-      const reportLocMap: Record<string, string> = {};
-      reports.forEach(r => { reportLocMap[r.id] = r.location_id; });
-
-      return (itemsRes.data ?? [])
-        .filter(i => i.shortage_qty > 0)
-        .map(i => ({
-          id: i.id,
-          locationName: locMap[reportLocMap[i.report_id]] ?? '?',
-          productName: prodMap[i.product_id] ?? '?',
-          currentQty: i.current_qty,
-          optimalQty: i.optimal_qty,
-          shortageQty: i.shortage_qty,
-        }));
-    },
+    queryFn: pobierzBrakiSuche,
   });
 }
 

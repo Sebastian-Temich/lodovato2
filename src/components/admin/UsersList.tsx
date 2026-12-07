@@ -36,7 +36,24 @@ interface AdminUser {
   createdAt: string;
 }
 
-async function callAdminApi(action: string, params: Record<string, unknown> = {}) {
+/**
+ * Powód odmowy z treści odpowiedzi spoza 2xx (W-51, B-301): `supabase.functions.invoke` daje wtedy
+ * `FunctionsHttpError` z ogólnym `message`, a treść `{ error: "…" }` jest w `error.context` (Response).
+ * Treść nie-JSON, bez pola `error` albo brak odpowiedzi → `null`.
+ */
+async function powodOdmowy(error: unknown): Promise<string | null> {
+  const context = (error as { context?: unknown } | null)?.context as { text?: () => Promise<string> } | undefined;
+  if (!context || typeof context.text !== 'function') return null;
+  try {
+    const body: unknown = JSON.parse(await context.text());
+    const powod = (body as { error?: unknown } | null)?.error;
+    return typeof powod === 'string' && powod.trim() ? powod : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function callAdminApi(action: string, params: Record<string, unknown> = {}) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Brak sesji');
 
@@ -45,7 +62,7 @@ async function callAdminApi(action: string, params: Record<string, unknown> = {}
   });
 
   if (response.error) {
-    throw new Error(response.error.message || 'Błąd serwera');
+    throw new Error((await powodOdmowy(response.error)) ?? 'Błąd serwera');
   }
 
   if (response.data?.error) {
