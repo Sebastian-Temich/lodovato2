@@ -28,7 +28,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #70 | Edycja zamówienia hurtowego w jednej operacji i dokumentacja wydania N7 | done | 1 | M10 Operacje wieloetapowe i numeracja partii | #74 merged | pass |
 | #79 | Data „dziś” i data dostawy w Europe/Warsaw, dane testowe z dniem polskim i dokumentacja wydania N8 | done | 1 | M11 Data dziś i data dostawy w Europe/Warsaw | #80 merged | pass |
 | #85 | Inwentaryzacja punktu: ilości braków w zapotrzebowaniu, kompletacja od jednej kuwety, pusta inwentaryzacja i dokumentacja wydania N9 | done | 1 | M12 Inwentaryzacja punktu | #86 merged | pass |
-| #91 | Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) | in-progress | 1 | M13 Interfejs panelu admina, magazynu i B2B | #96 open | pending |
+| #91 | Migracja N10 i limit alokacji klienta hurtowego (baza, katalog, komunikaty) | in-progress | 2 | M13 Interfejs panelu admina, magazynu i B2B | #96 open | pass |
 | #92 | Wydanie towaru z mroźni z wybraną ilością | done | 1 | M13 Interfejs panelu admina, magazynu i B2B | #95 merged | pass |
 | #93 | Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | todo | 0 | M13 Interfejs panelu admina, magazynu i B2B | - | - |
 | #94 | Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | todo | 0 | M13 Interfejs panelu admina, magazynu i B2B | - | - |
