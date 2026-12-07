@@ -7,8 +7,8 @@ postep_etapy: "4/6"
 postep_zadania: "3/4"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #94"
-ostatnia_synchronizacja: 2026-12-07T11:11:45Z
+nastepny_krok: "Dokończenie #94"
+ostatnia_synchronizacja: 2026-12-07T11:44:32Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-07T11:11:45Z
 - **Etap:** Realizacja, kamień M13 Interfejs panelu admina, magazynu i B2B
 - **Cykl:** M11-n10-interfejs-admin-magazyn-b2b (od 2026-12-07); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 3/4 w bieżącym zleceniu (łącznie 27)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #94
+- **Co się dzieje:** #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 (worker, iteracja 2, od 32 min)
+- **Następny krok:** Dokończenie #94
 - **Szacowany czas:** ok. 1 h 57 min pracy agentów (1 zadań, średnio 1 h 57 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,11 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | M13 Interfejs panelu admina, magazynu i B2B | #91 ✓, #92 ✓, #93 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | M13 Interfejs panelu admina, magazynu i B2B | worker | 2 | #98 | pass | 32 min |
 
 ### Zrobione w bieżącym zleceniu (3)
 
