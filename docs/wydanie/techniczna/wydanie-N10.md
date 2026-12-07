@@ -78,7 +78,8 @@ Przebiegi CI zadań N10 (wszystkie wymagane joby zielone):
 | T24 (#92) | #95 | 47789730751; 47789730796 | `baza` pominięty (bez zmian w `supabase/`); e2e 243 passed, 1 flaky (F-15/K3 webkit, poza N10) |
 | T22 (#91) | #96 | 47791465742; 47791465754 | `baza` job 146536348877; `integracja` 146536283316; e2e 146536281192 (pierwsze podejście padło na zajętym porcie runnera, ponowione bez zmian kodu) |
 | T23 (#93) | #97 | 47803433511; 47803433460 | `baza` pominięty (bez zmian w `supabase/`); przebieg 1 (47801082570) czerwony na niejednoznacznym selektorze, poprawiony |
-| T25 (#94) | #98 | 47808747605; 47808747406 | `baza` pominięty (bez zmian w `supabase/`; pełny przebieg: Ryzyka `T-94.md`); e2e 246 passed, bez flaky |
+| T25 (#94) | #98 | 47808747605; 47808747406 | `baza` pominięty na PR (bez zmian w `supabase/`); e2e 246 passed, bez flaky |
+| T25 (#94), pełny | #98 | 47860475445 (`workflow_dispatch`, commit `1648737`) | `baza` job 146773016314 zielony (migracje na czystej bazie, pgTAP 19 plików i 2252 testy, `db lint`, `db advisors` 139 wpisów); `e2e` 146773016428, `integracja` 146773016287, `lint`, `typecheck`, `test`, `build`, `audit` zielone |
 
 ## Advisors
 
@@ -86,7 +87,9 @@ Na `main` job `baza` nie biegnie (push to „smoke” w `scripts/ci-zakres.sh`, 
 więc punktem odniesienia jest ostatni job `baza` scalonego PR przed N10 (N9, PR #86, przebieg
 47709867116, job 146272819540). Wynik N10 (PR #96, job 146536348877): 139 wpisów, tyle samo co w N9,
 żaden nie wymienia `submit_b2b_order`, `sprawdz_limit_alokacji` ani `braki_suche_najnowsze`; `db lint`
-z tą samą liczbą linii błędów (6). Szczegóły: `docs/07-realizacja/T-91.md`, „Dowody”.
+z tą samą liczbą linii błędów (6). Szczegóły: `docs/07-realizacja/T-91.md`, „Dowody”. Pełny przebieg
+na końcu N10 (T25, przebieg 47860475445, job 146773016314): nadal 139 wpisów, bez żadnego z tych trzech
+obiektów, czyli bez nowych ostrzeżeń.
 
 ## Uruchomienie lokalne
 
