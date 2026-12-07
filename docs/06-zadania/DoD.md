@@ -1,6 +1,6 @@
 ---
 etap: 06-zadania
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
@@ -9,7 +9,7 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T22–T25 w M13)
+- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (po shctl task create przez orkiestratora; `zadania.yaml` kompletny: T22–T25 w M13)
 
 ## Funkcjonalność
 
@@ -17,7 +17,7 @@ akceptacja_wlasciciela: false
 - [x] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu (T22: e2e F-10 wchodzi od /b2b → katalog; T23: e2e F-03, F-07, F-06 (z pulpitem), F-09 wchodzą od /admin → „Użytkownicy”, „Mroźnia”, „Mag. Suchy” → „Braki”, „B2B” → „Edytuj”; T24: e2e F-15 od /warehouse → „Wydanie Towaru”; T25: e2e F-13 od /admin → „Archiwizuj”)
 - [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie (cztery zadania z planu „Zarys zadań”: baza z katalogiem B2B, panel admina, wydanie towaru, karta F-13 z dokumentacją wydania)
 - [-] Zadania z UI wskazują konkretne pliki designu (nie dotyczy: N10 nie ma designu, ekrany bez zmian wyglądu; brak designu zapisany w celu każdego zadania, jedyny nowy element to pole „Ilość (szt.)” w stylu formularza, karta W-49)
-- [ ] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadania wskazują „M13 Interfejs panelu admina, magazynu i B2B”)
+- [x] Kamienie milowe są założone jako GitHub Milestones (po shctl task create przez orkiestratora; zadania wskazują „M13 Interfejs panelu admina, magazynu i B2B”)
 
 ## Checklisty jakości
 
@@ -27,4 +27,4 @@ akceptacja_wlasciciela: false
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
