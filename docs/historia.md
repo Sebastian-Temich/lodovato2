@@ -176,6 +176,10 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-06 `wydanie`: review
 - 2026-12-07 `wydanie`: done
 
+### Cykl M11-n10-interfejs-admin-magazyn-b2b
+
+- 2026-12-07 cykl `M11-n10-interfejs-admin-magazyn-b2b`: start (zlecenie_od 2026-12-07T07:14:53Z), cykl M10-n9-inwentaryzacja-punktu w docs/cykle/M10-n9-inwentaryzacja-punktu/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
