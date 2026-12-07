@@ -12,6 +12,10 @@
 -- N4 (issue #49, ADR-013, W-19): get_b2b_availability bez EXECUTE dla PUBLIC i anon (42501), treść bez
 -- zmian; B-117 to zwykła asercja regresji. b2b_client, admin, ceo i service_role dostają ten sam
 -- zbiór wierszy co właściciel funkcji (wynik jak przed zmianą, W-19/K3).
+--
+-- N10 (issue #91, ADR-028, W-50/K1): submit_b2b_order pilnuje alokacji klienta; B-114 jest zwykłą
+-- asercją regresji z dodatkowym sprawdzeniem braku nowych wierszy. Pozostałe przypadki limitu:
+-- n10_limit_alokacji.sql.
 begin;
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
@@ -79,12 +83,12 @@ create function pg_temp.wiersze_b2b() returns bigint language sql as $$
        + (select count(*) from public.b2b_reservations)
 $$;
 
--- Skutek zamówienia 1 szt. Śmietanki jako tożsamość: wynik wywołania (jak pg_temp.wartosc, przy
--- odmowie z kontroli roli: 'odmowa NOT_AUTHORIZED') i liczba nowych wierszy w b2b_orders,
--- b2b_order_items i b2b_reservations policzona przed wycofaniem próby.
-create function pg_temp.skutek_zamowienia(_kto text) returns text language plpgsql as $$
+-- Skutek zamówienia _ilosc (domyślnie 1) szt. Śmietanki jako tożsamość: wynik wywołania (jak
+-- pg_temp.wartosc, przy odmowie z kontroli roli: 'odmowa NOT_AUTHORIZED') i liczba nowych wierszy w
+-- b2b_orders, b2b_order_items i b2b_reservations policzona przed wycofaniem próby.
+create function pg_temp.skutek_zamowienia(_kto text, _ilosc int default 1) returns text language plpgsql as $$
 declare
-  _sql text := pg_temp.zamowienie(1);
+  _sql text := pg_temp.zamowienie(_ilosc);
   _rola text := current_user;
   _przed bigint := pg_temp.wiersze_b2b();
   _w text;
@@ -132,7 +136,7 @@ begin
 end
 $$;
 
-select plan(21);
+select plan(22);
 
 -- Argumenty wywołania są poprawne: właściciel bazy (bez RLS) widzi smak B2B.
 select isnt(
@@ -176,12 +180,16 @@ select ok(
   pg_temp.wartosc('b2b_client', pg_temp.zamowienie(100)) like 'blad:P0001:OVERBOOK:%',
   'submit_b2b_order: zamówienie ponad dostępność daje OVERBOOK'
 );
-select todo('B-114', 1);
--- Po naprawie oczekiwany błąd biznesowy o alokacji (P0001 z „alloc”/„alokac” w komunikacie), a nie
--- dowolny błąd.
+-- N10 (issue #91, ADR-028 pkt 9, W-50/K1): B-114 naprawione, todo zdjęte. Oczekiwany błąd biznesowy o
+-- alokacji (P0001 z „alloc”/„alokac” w komunikacie), a nie dowolny błąd.
 select ok(
   pg_temp.wartosc('b2b_client', pg_temp.zamowienie(11)) ~* '^blad:P0001:.*(alloc|alokac)',
   'B-114: submit_b2b_order odmawia zamówienia ponad alokację klienta (Śmietanka 10 na tydzień)'
+);
+-- W-50/K1: odmowa nie zostawia wierszy w b2b_orders, b2b_order_items ani b2b_reservations.
+select ok(
+  pg_temp.skutek_zamowienia('b2b_client', 11) ~* '^blad:P0001:.*(alloc|alokac).*, nowe wiersze: 0$',
+  'B-114: odmowa ponad alokację bez nowych wierszy zamówienia, pozycji i rezerwacji (W-50/K1)'
 );
 
 -- get_b2b_availability (W-19/K1: anon bez EXECUTE)

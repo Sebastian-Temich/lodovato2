@@ -4,8 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { FlavorProduct, B2BOrder, B2BOrderStatus } from '@/types/admin';
 import type { CartItem } from '@/types/admin';
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
-import { dataKalendarza } from '@/lib/dataLokalna';
+import { dataKalendarza, dzisWarszawa, zakresDniaWarszawa } from '@/lib/dataLokalna';
 
 // Shared cache invalidation for B2B-related changes (catalog, admin, logistics)
 function invalidateB2BAll(qc: QueryClient) {
@@ -58,18 +57,89 @@ export interface B2BAllocation {
   period: 'weekly' | 'monthly';
 }
 
-function getPeriodRange(period: 'weekly' | 'monthly'): { from: string; to: string } {
-  const now = new Date();
-  if (period === 'weekly') {
-    return {
-      from: startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
-      to: endOfWeek(now, { weekStartsOn: 1 }).toISOString(),
-    };
+// N10 (ADR-028 pkt 3 i 8, W-50 R2, R3, R7, R10; B-114): okres i wykorzystanie limitu liczone tą samą
+// regułą co private.sprawdz_limit_alokacji w bazie.
+
+/** Północ czasu polskiego dnia rok-miesiąc-dzień (dzień może wyjść poza miesiąc, jak w Date.UTC), ISO w UTC. */
+function polnocPolska(rok: number, miesiac: number, dzien: number): string {
+  // 12:00 UTC to zawsze ten sam dzień kalendarzowy w Polsce (13:00 albo 14:00).
+  return zakresDniaWarszawa(new Date(Date.UTC(rok, miesiac - 1, dzien, 12))).od;
+}
+
+/**
+ * Okres alokacji `[od, do)` dla chwili `teraz`: tydzień od poniedziałku 0:00 albo miesiąc kalendarzowy
+ * czasu polskiego (brak okresu jak tydzień). Tydzień ze zmianą czasu ma 167 albo 169 godzin.
+ */
+export function okresAlokacji(period: string | null | undefined, teraz: Date = new Date()): { od: string; do: string } {
+  const [rok, miesiac, dzien] = dzisWarszawa(teraz).split('-').map(Number);
+  if (period === 'monthly') {
+    return { od: polnocPolska(rok, miesiac, 1), do: polnocPolska(rok, miesiac + 1, 1) };
   }
-  return {
-    from: startOfMonth(now).toISOString(),
-    to: endOfMonth(now).toISOString(),
-  };
+  const dniOdPoniedzialku = (new Date(Date.UTC(rok, miesiac - 1, dzien)).getUTCDay() + 6) % 7;
+  const poniedzialek = dzien - dniOdPoniedzialku;
+  return { od: polnocPolska(rok, miesiac, poniedzialek), do: polnocPolska(rok, miesiac, poniedzialek + 7) };
+}
+
+/** Wiersz b2b_allocations klienta z nazwą smaku. */
+export interface AlokacjaKlienta {
+  id: string;
+  flavor_id: string;
+  max_quantity: number;
+  period: string | null;
+  flavors?: { name: string } | null;
+}
+
+/** Pozycja zamówienia klienta z chwilą złożenia i stanem zamówienia. */
+export interface PozycjaZamowieniaKlienta {
+  flavor_id: string;
+  quantity: number;
+  b2b_orders: { created_at: string; status: string } | null;
+}
+
+const STANY_BEZ_LIMITU = ['cancelled', 'rejected'];
+
+/**
+ * Pozostały limit każdego smaku: wykorzystanie to suma pozycji smaku z zamówień w okresie alokacji, bez
+ * anulowanych i odrzuconych; przy kilku alokacjach smaku jedna pozycja z najmniejszym pozostałym limitem
+ * (remis: tygodniowa przed miesięczną), kolejność smaków jak w alokacjach.
+ */
+export function policzLimity(
+  alokacje: AlokacjaKlienta[],
+  pozycje: PozycjaZamowieniaKlienta[],
+  teraz: Date = new Date(),
+): B2BAllocation[] {
+  const wybrane = new Map<string, { wynik: B2BAllocation; surowe: number }>();
+  for (const a of alokacje) {
+    const period: B2BAllocation['period'] = a.period === 'monthly' ? 'monthly' : 'weekly';
+    const okres = okresAlokacji(period, teraz);
+    const od = Date.parse(okres.od);
+    const doChwili = Date.parse(okres.do);
+    const used = pozycje
+      .filter((p) => {
+        if (p.flavor_id !== a.flavor_id || !p.b2b_orders) return false;
+        if (STANY_BEZ_LIMITU.includes(p.b2b_orders.status)) return false;
+        const chwila = Date.parse(p.b2b_orders.created_at);
+        return chwila >= od && chwila < doChwili;
+      })
+      .reduce((suma, p) => suma + Number(p.quantity), 0);
+    const surowe = a.max_quantity - used;
+    const wynik: B2BAllocation = {
+      id: a.id,
+      flavorId: a.flavor_id,
+      flavorName: a.flavors?.name ?? 'Nieznany',
+      maxQuantity: a.max_quantity,
+      used,
+      remaining: Math.max(0, surowe),
+      period,
+    };
+    const dotychczas = wybrane.get(a.flavor_id);
+    const lepsza =
+      !dotychczas ||
+      surowe < dotychczas.surowe ||
+      (surowe === dotychczas.surowe && period === 'weekly' && dotychczas.wynik.period === 'monthly');
+    if (lepsza) wybrane.set(a.flavor_id, { wynik, surowe });
+  }
+  return [...wybrane.values()].map((w) => w.wynik);
 }
 
 export function useB2BProducts() {
@@ -189,34 +259,27 @@ export function useB2BAllocations() {
       if (allocErr) throw allocErr;
       if (!allocs || allocs.length === 0) return [];
 
-      const results: B2BAllocation[] = [];
+      // Jedno zapytanie o pozycje z najszerszego okresu alokacji klienta; podział na okresy i stany w
+      // policzLimity (ta sama reguła co w bazie, ADR-028 pkt 8).
+      const teraz = new Date();
+      const okresy = allocs.map((a) => okresAlokacji(a.period, teraz));
+      const od = okresy.reduce((min, o) => (o.od < min ? o.od : min), okresy[0].od);
+      const doChwili = okresy.reduce((max, o) => (o.do > max ? o.do : max), okresy[0].do);
 
-      for (const alloc of allocs) {
-        const period = (alloc.period || 'weekly') as 'weekly' | 'monthly';
-        const range = getPeriodRange(period);
+      const { data: orderItems } = await supabase
+        .from('b2b_order_items')
+        .select('flavor_id, quantity, b2b_orders!inner ( client_id, created_at, status )')
+        .in('flavor_id', [...new Set(allocs.map((a) => a.flavor_id))])
+        .eq('b2b_orders.client_id', user.id)
+        .gte('b2b_orders.created_at', od)
+        .lt('b2b_orders.created_at', doChwili)
+        .not('b2b_orders.status', 'in', `(${STANY_BEZ_LIMITU.join(',')})`);
 
-        const { data: orderItems } = await supabase
-          .from('b2b_order_items')
-          .select('quantity, b2b_orders!inner ( client_id, created_at )')
-          .eq('flavor_id', alloc.flavor_id)
-          .eq('b2b_orders.client_id', user.id)
-          .gte('b2b_orders.created_at', range.from)
-          .lte('b2b_orders.created_at', range.to);
-
-        const used = (orderItems ?? []).reduce((sum, item) => sum + item.quantity, 0);
-
-        results.push({
-          id: alloc.id,
-          flavorId: alloc.flavor_id,
-          flavorName: (alloc.flavors as any)?.name ?? 'Nieznany',
-          maxQuantity: alloc.max_quantity,
-          used,
-          remaining: Math.max(0, alloc.max_quantity - used),
-          period,
-        });
-      }
-
-      return results;
+      return policzLimity(
+        allocs as unknown as AlokacjaKlienta[],
+        (orderItems ?? []) as unknown as PozycjaZamowieniaKlienta[],
+        teraz,
+      );
     },
     staleTime: 60 * 1000,
   });
@@ -225,8 +288,20 @@ export function useB2BAllocations() {
 // ── Submit Order (with reservations) ──
 
 // Parse server-side errors from atomic RPC into friendly Polish messages
-function parseB2BError(message: string): string {
+export function parseB2BError(message: string): string {
   if (!message) return 'Nie udało się złożyć zamówienia. Spróbuj ponownie.';
+  // N10 (ADR-028 pkt 3 i 8, W-50/K6): błędy limitu alokacji w dowolnym miejscu komunikatu; pola liczbowe
+  // czytane od końca, więc dwukropek w nazwie smaku nie psuje odczytu.
+  const przekroczony = /ALLOCATION_EXCEEDED:(.+):(weekly|monthly):(\d+):(\d+)/s.exec(message);
+  if (przekroczony) {
+    const [, nazwa, okres, pozostalo, wKoszyku] = przekroczony;
+    const naOkres = okres === 'monthly' ? 'na ten miesiąc' : 'na ten tydzień';
+    return `Przekroczony limit smaku „${nazwa}” ${naOkres}: możesz zamówić jeszcze ${pozostalo}, w koszyku ${wKoszyku}. Zmniejsz ilość w koszyku.`;
+  }
+  const bezAlokacji = /ALLOCATION_MISSING:(.+)/s.exec(message);
+  if (bezAlokacji) {
+    return `Smak „${bezAlokacji[1].trim()}” nie jest objęty Twoimi limitami. Usuń go z koszyka.`;
+  }
   // Remove postgres error prefix
   const m = message.replace(/^.*?:\s*/, '').trim();
   if (m.startsWith('OVERBOOK:')) {

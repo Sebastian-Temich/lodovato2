@@ -1502,6 +1502,42 @@ export type Database = {
       }
     }
     Views: {
+      braki_suche_najnowsze: {
+        Row: {
+          current_qty: number | null
+          location_id: string | null
+          location_name: string | null
+          optimal_qty: number | null
+          product_id: string | null
+          product_name: string | null
+          report_created_at: string | null
+          report_id: string | null
+          shortage_qty: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dry_stock_report_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "dry_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dry_stock_reports_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "pos_location_summary"
+            referencedColumns: ["location_id"]
+          },
+          {
+            foreignKeyName: "dry_stock_reports_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "pos_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       current_stock: {
         Row: {
           batch_id: string | null

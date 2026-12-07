@@ -102,6 +102,40 @@ test.describe("F-10: alokacje smaków dla klientów hurtowych", () => {
     }
   });
 
+  // N10 (issue #91, W-50/K7, R3, R7; B-114): anulowane zamówienie nie zmniejsza limitu w katalogu.
+  // Wejście od /b2b → zakładka „Katalog” (useB2BAllocations); oczekiwana wartość liczona jak w F-10/K1,
+  // żeby wynik nie zależał od stanu mroźni.
+  test("W-50/K7 (B-114): alokacja 10 kuwet na tydzień i anulowane 4 w tym tygodniu – katalog pokazuje dostępne bez odliczenia anulowanych", async ({
+    browser,
+  }) => {
+    const klient = await zalozKonto({ prefiks: "e2e-w50-k7", rola: "b2b_client" });
+    try {
+      const smietanka = await idSmaku("smietanka");
+      await wstawAlokacjeKlienta(klient.id, smietanka, 10, "weekly");
+      await wstawZamowienieKlienta({
+        klientId: klient.id,
+        status: "cancelled",
+        pozycje: [{ smakId: smietanka, ilosc: 4 }],
+        notatka: "E2E W-50/K7: anulowane 4 kuwety w tym tygodniu",
+      });
+
+      // Oczekiwane: pełny limit 10 (anulowane się nie liczą), ale nie więcej niż dostępność mroźni.
+      const oczekiwane = Math.min(10, await dostepnaIloscB2B(smietanka));
+
+      const { strona, zamknij } = await otworzKatalogKlienta(browser, klient);
+      try {
+        await expect(strona).toHaveURL(/\/b2b/);
+        const karta = kartaSmaku(strona, "Śmietanka");
+        await expect(karta).toHaveCount(1);
+        await expect(karta.getByText(new RegExp(`^Limit:\\s*${oczekiwane}\\s*/\\s*10 kuwet`))).toBeVisible();
+      } finally {
+        await zamknij();
+      }
+    } finally {
+      await usunKlientaB2BzDanymi(klient.id);
+    }
+  });
+
   test("F-10/K2: klient z alokacjami tylko na 2 smaki widzi w katalogu tylko te 2 smaki", async ({
     page,
     browser,
