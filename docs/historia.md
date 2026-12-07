@@ -193,6 +193,11 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-07 `wydanie`: review
 - 2026-12-07 `wydanie`: done
 
+### Cykl M12-n11-zaleznosci-i-lint
+
+- 2026-12-07 cykl `M12-n11-zaleznosci-i-lint`: start (zlecenie_od 2026-12-07T17:01:11Z), cykl M11-n10-interfejs-admin-magazyn-b2b w docs/cykle/M11-n10-interfejs-admin-magazyn-b2b/
+- 2026-12-07 `00-intake`: in-progress
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
