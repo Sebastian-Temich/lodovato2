@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M13-n12-id-design-uprawnienia"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "3/6"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień M15 Dane i fundament"
+postep_etapy: "4/6"
+postep_zadania: "0/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-08T22:14:29Z
+nastepny_krok: "Start #115, #116"
+ostatnia_synchronizacja: 2026-12-08T22:16:46Z
 ---
 
 # lodovato
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-08T22:14:29Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień M15 Dane i fundament
 - **Cykl:** M13-n12-id-design-uprawnienia (od 2026-12-08); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 4/6 · Zadania 0/12 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #115, #116
+- **Szacowany czas:** ok. 7 h 28 min pracy agentów (12 zadań, średnio 1 h 52 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,27 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (2)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M15 Dane i fundament | brak |
+| #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M15 Dane i fundament | brak |
+
+### Zaplanowane (10)
+
+| Zadanie | Kamień | Czeka na |
+|---|---|---|
+| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M15 Dane i fundament | #115 |
+| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M16 Administrator i uprawnienia | #115, #116 |
+| #119 Panel Magazynu w designie v2 | M17 Panele ról | #116 |
+| #120 Panel Produkcji w designie v2 | M17 Panele ról | #116 |
+| #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M17 Panele ról | #116 |
+| #122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | M16 Administrator i uprawnienia | #116, #117 |
+| #123 Panel Logistyki i Kierowcy w designie v2 | M17 Panele ról | #116, #117 |
+| #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | #116, #117 |
+| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | #118, #119, #122 |
+| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M17 Panele ról | #115, #116, #117, #118, #119, #120, #121, #122, #123, #124, #125 |
 
 ### Zrobione w bieżącym zleceniu (0)
 

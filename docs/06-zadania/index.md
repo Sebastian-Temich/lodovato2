@@ -36,6 +36,18 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #104 | Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | done | 1 | M14 Zależności i lint | #107 merged | pass |
 | #105 | Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | done | 1 | M14 Zależności i lint | #109 merged | pass |
 | #106 | Dokumentacja wydania N11 | done | 1 | M14 Zależności i lint | #110 merged | pass |
+| #115 | Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | todo | 0 | M15 Dane i fundament | - | - |
+| #116 | Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | todo | 0 | M15 Dane i fundament | - | - |
+| #117 | Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | todo | 0 | M15 Dane i fundament | - | - |
+| #118 | Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | todo | 0 | M16 Administrator i uprawnienia | - | - |
+| #119 | Panel Magazynu w designie v2 | todo | 0 | M17 Panele ról | - | - |
+| #120 | Panel Produkcji w designie v2 | todo | 0 | M17 Panele ról | - | - |
+| #121 | Punkt sprzedaży w designie v2 (układ dotykowy) | todo | 0 | M17 Panele ról | - | - |
+| #122 | Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | todo | 0 | M16 Administrator i uprawnienia | - | - |
+| #123 | Panel Logistyki i Kierowcy w designie v2 | todo | 0 | M17 Panele ról | - | - |
+| #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | todo | 0 | M17 Panele ról | - | - |
+| #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | todo | 0 | M16 Administrator i uprawnienia | - | - |
+| #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | todo | 0 | M17 Panele ról | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -76,4 +88,16 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T28 | #104 | Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | - |
 | T27 | #105 | Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | #103, #104 |
 | T29 | #106 | Dokumentacja wydania N11 | #103, #105, #104 |
+| T30 | #115 | Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | - |
+| T32 | #116 | Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | - |
+| T31 | #117 | Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | #115 |
+| T34 | #118 | Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | #115, #116 |
+| T36 | #119 | Panel Magazynu w designie v2 | #116 |
+| T38 | #120 | Panel Produkcji w designie v2 | #116 |
+| T39 | #121 | Punkt sprzedaży w designie v2 (układ dotykowy) | #116 |
+| T33 | #122 | Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | #117, #116 |
+| T37 | #123 | Panel Logistyki i Kierowcy w designie v2 | #117, #116 |
+| T40 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | #117, #116 |
+| T35 | #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | #122, #118, #119 |
+| T41 | #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | #115, #117, #116, #122, #118, #125, #119, #123, #120, #121, #124 |
 <!-- shctl:mapa:end -->
