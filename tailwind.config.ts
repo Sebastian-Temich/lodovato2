@@ -72,6 +72,41 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+
+        // Kolory stanów zamówień i kategorii smaków (design v2, ADR-032 pkt 2)
+        status: {
+          amber: {
+            DEFAULT: "var(--status-amber)",
+            50: "var(--status-amber-50)",
+            100: "var(--status-amber-100)",
+            200: "var(--status-amber-200)",
+            300: "var(--status-amber-300)",
+            600: "var(--status-amber-600)",
+            700: "var(--status-amber-700)",
+            800: "var(--status-amber-800)",
+          },
+          blue: {
+            DEFAULT: "var(--status-blue)",
+            50: "var(--status-blue-50)",
+            100: "var(--status-blue-100)",
+            700: "var(--status-blue-700)",
+          },
+          indigo: "var(--status-indigo)",
+          violet: "var(--status-violet)",
+          emerald: "var(--status-emerald)",
+          orange: "var(--status-orange)",
+          green: "var(--status-green)",
+        },
+        flavor: {
+          klasyczne: "var(--flavor-klasyczne)",
+          owocowe: "var(--flavor-owocowe)",
+          czekoladowe: "var(--flavor-czekoladowe)",
+          orzechowe: "var(--flavor-orzechowe)",
+          specjalne: "var(--flavor-specjalne)",
+          sorbety: "var(--flavor-sorbety)",
+          premium: "var(--flavor-premium)",
+          sezonowe: "var(--flavor-sezonowe)",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
