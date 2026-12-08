@@ -36,7 +36,7 @@ export function useStorageLocationStock(locationType: LocationType) {
       const locationName = locs.map((l) => l.name).join(', ');
 
       // 2. Current stock
-      const { data: stocks, error: stockErr } = await (supabase as any)
+      const { data: stocks, error: stockErr } = await supabase
         .from('current_stock')
         .select('flavor_id, flavor_name, flavor_color, current_qty')
         .in('location_id', locationIds)
@@ -65,7 +65,7 @@ export function useStorageLocationStock(locationType: LocationType) {
 
       // 3. Recent inventory moves
       // Build OR filter for from_location or to_location
-      let movesQuery = (supabase as any)
+      const movesQuery = supabase
         .from('inventory_moves')
         .select('id, batch_id, type, quantity, from_location, to_location, notes, created_at')
         .order('created_at', { ascending: false })
@@ -73,14 +73,14 @@ export function useStorageLocationStock(locationType: LocationType) {
 
       // We need moves where from_location or to_location is in locationIds
       // Supabase doesn't support OR on different columns easily, so fetch both
-      const { data: movesFrom } = await (supabase as any)
+      const { data: movesFrom } = await supabase
         .from('inventory_moves')
         .select('id, batch_id, type, quantity, from_location, to_location, notes, created_at')
         .in('from_location', locationIds)
         .order('created_at', { ascending: false })
         .limit(20);
 
-      const { data: movesTo } = await (supabase as any)
+      const { data: movesTo } = await supabase
         .from('inventory_moves')
         .select('id, batch_id, type, quantity, from_location, to_location, notes, created_at')
         .in('to_location', locationIds)

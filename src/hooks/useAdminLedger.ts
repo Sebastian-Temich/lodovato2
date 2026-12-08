@@ -55,7 +55,7 @@ export function useAdminLedger(filters?: { type?: string; flavorId?: string }) {
       (batchesRes.data ?? []).forEach(b => { batchMap[b.id] = { batchNumber: b.batch_number, flavorId: b.flavor_id }; });
 
       const flavorIds = [...new Set(Object.values(batchMap).map(b => b.flavorId))];
-      let flavorMap: Record<string, string> = {};
+      const flavorMap: Record<string, string> = {};
       if (flavorIds.length > 0) {
         const { data: flavors } = await supabase.from('flavors').select('id, name').in('id', flavorIds);
         (flavors ?? []).forEach(f => { flavorMap[f.id] = f.name; });

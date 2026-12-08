@@ -221,7 +221,7 @@ export function useAdminLocations() {
       }
 
       // Fetch stock totals per location from effective stock view (POS = last inventory, others = ledger)
-      const { data: stocksRaw } = await (supabase as any)
+      const { data: stocksRaw } = await supabase
         .from('location_effective_stock')
         .select('location_id, current_qty');
       const stocks = (stocksRaw ?? []) as Array<{ location_id: string | null; current_qty: number | null }>;
@@ -392,7 +392,7 @@ export function useGlobalStockMatrix() {
         .order('name');
 
       // Fetch all stock data from effective view
-      const { data: stocksRaw } = await (supabase as any)
+      const { data: stocksRaw } = await supabase
         .from('location_effective_stock')
         .select('location_id, flavor_id, current_qty');
       const stocks = (stocksRaw ?? []) as Array<{ location_id: string | null; flavor_id: string | null; current_qty: number | null }>;
@@ -528,7 +528,7 @@ export function useAdminKPIs() {
     queryKey: ['admin-kpis'],
     queryFn: async () => {
       // Total stock from effective view
-      const { data: stocksRaw } = await (supabase as any)
+      const { data: stocksRaw } = await supabase
         .from('location_effective_stock')
         .select('current_qty, flavor_id');
       const stocks = (stocksRaw ?? []) as Array<{ current_qty: number | null; flavor_id: string | null }>;
