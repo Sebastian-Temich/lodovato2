@@ -14,7 +14,7 @@ export function useFreezerSummary() {
   return useQuery({
     queryKey: ['freezer_summary'],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('freezer_summary')
         .select('*')
         .order('flavor_name');

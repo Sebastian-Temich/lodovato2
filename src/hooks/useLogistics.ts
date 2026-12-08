@@ -43,7 +43,7 @@ export function useLogisticsFreezer() {
   return useQuery({
     queryKey: ['freezer_summary'],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('freezer_summary')
         .select('*')
         .order('flavor_name');
@@ -290,7 +290,7 @@ export function useLogisticsTruckStock(truckId: string | null | undefined) {
     queryKey: ['logistics-truck-stock', truckId],
     queryFn: async () => {
       if (!truckId) return [];
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('current_stock')
         .select('*')
         .eq('location_id', truckId)
@@ -505,7 +505,7 @@ export function useLogisticsReturn() {
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
-      const { error } = await (supabase as any).from('inventory_moves').insert({
+      const { error } = await supabase.from('inventory_moves').insert({
         batch_id: batchId,
         from_location: truckLocationId,
         to_location: MROZNIA_ID,
@@ -541,7 +541,7 @@ export function useLogisticsLoss() {
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
-      const { error } = await (supabase as any).from('inventory_moves').insert({
+      const { error } = await supabase.from('inventory_moves').insert({
         batch_id: batchId,
         from_location: truckLocationId,
         quantity,
@@ -563,7 +563,7 @@ export function useFreezerStockByBatch() {
   return useQuery({
     queryKey: ['freezer-stock-by-batch'],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('current_stock')
         .select('*')
         .eq('location_id', MROZNIA_ID)
@@ -675,7 +675,7 @@ export function useAssignToDriver() {
       const movedBatches: { batchId: string; flavorId: string; flavorName: string; qty: number }[] = [];
       if (driverTruckId && driverTruckId !== truckLocationId) {
         for (const item of order.items) {
-          const { data: batches, error: stockErr } = await (supabase as any)
+          const { data: batches, error: stockErr } = await supabase
             .from('current_stock')
             .select('*')
             .eq('location_id', truckLocationId)
@@ -720,7 +720,7 @@ export function useAssignToDriver() {
       if (toErr) throw toErr;
 
       // Create delivery_point
-      const { data: dp, error: dpErr } = await (supabase as any)
+      const { data: dp, error: dpErr } = await supabase
         .from('delivery_points')
         .insert({
           driver_id: driverId,
@@ -759,7 +759,7 @@ export function useAssignToDriver() {
       } else {
         // Same truck — query current_stock
         for (const item of order.items) {
-          const { data: batches, error: stockErr } = await (supabase as any)
+          const { data: batches, error: stockErr } = await supabase
             .from('current_stock')
             .select('*')
             .eq('location_id', truck)

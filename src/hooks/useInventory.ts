@@ -25,7 +25,7 @@ export function useWarehouseStock() {
   return useQuery({
     queryKey: ['current_stock', 'warehouse'],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('current_stock')
         .select('*')
         .eq('location_id', MROZNIA_ID)
@@ -43,7 +43,7 @@ export function useLocationStock(locationId: string | undefined) {
     queryKey: ['current_stock', locationId],
     queryFn: async () => {
       if (!locationId) return [];
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('current_stock')
         .select('*')
         .eq('location_id', locationId)
@@ -142,7 +142,7 @@ export function useTransferOut() {
       if (itemError) throw itemError;
 
       // 4. Create inventory move (mroźnia → ciężarówka kierowcy)
-      const { error: moveError } = await (supabase as any)
+      const { error: moveError } = await supabase
         .from('inventory_moves')
         .insert({
           batch_id: batchId,
@@ -156,7 +156,7 @@ export function useTransferOut() {
       if (moveError) throw moveError;
 
       // 5. Create delivery_point for the driver
-      const { data: deliveryPoint, error: dpError } = await (supabase as any)
+      const { data: deliveryPoint, error: dpError } = await supabase
         .from('delivery_points')
         .insert({
           driver_id: driverId,
@@ -242,7 +242,7 @@ export function useReturnStock() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('inventory_moves')
         .insert({
           batch_id: batchId,
@@ -279,7 +279,7 @@ export function useReportLoss() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('inventory_moves')
         .insert({
           batch_id: batchId,

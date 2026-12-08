@@ -49,7 +49,7 @@ export function useAdminLocationDetails() {
           .from('b2b_order_items')
           .select('quantity, order_id, b2b_orders!inner(client_id, created_at, archived_at)')
           .gte('b2b_orders.created_at', startOfYear),
-        (supabase as any).from('location_effective_stock').select('location_id, current_qty'),
+        supabase.from('location_effective_stock').select('location_id, current_qty'),
         supabase.from('profiles').select('user_id, name'),
       ]);
 

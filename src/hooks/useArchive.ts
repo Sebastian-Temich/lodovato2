@@ -40,7 +40,7 @@ export function useArchiveRecord() {
         ? `ARTEFAKT: ${trimmed}`
         : trimmed;
 
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from(table)
         .update({
           archived_at: new Date().toISOString(),
@@ -58,7 +58,7 @@ export function useUnarchiveRecord() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ table, id }: { table: ArchivableTable; id: string }) => {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from(table)
         .update({
           archived_at: null,

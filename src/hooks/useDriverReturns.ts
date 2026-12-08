@@ -36,7 +36,7 @@ export function useTruckStockDetailed(truckLocationId: string | null | undefined
     queryFn: async () => {
       if (!truckLocationId) return [];
 
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('current_stock')
         .select('*')
         .eq('location_id', truckLocationId)

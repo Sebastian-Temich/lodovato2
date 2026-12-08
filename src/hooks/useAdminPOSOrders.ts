@@ -47,7 +47,7 @@ export function useAdminPOSOrders(filters?: { status?: string; view?: RecordView
       (locsRes.data ?? []).forEach((l: any) => { locMap[l.id] = l.name; });
 
       const flavorIds = [...new Set((itemsRes.data ?? []).map((i: any) => i.flavor_id))] as string[];
-      let flavorMap: Record<string, string> = {};
+      const flavorMap: Record<string, string> = {};
       if (flavorIds.length > 0) {
         const { data: flavors } = await supabase.from('flavors').select('id, name').in('id', flavorIds);
         (flavors ?? []).forEach(f => { flavorMap[f.id] = f.name; });

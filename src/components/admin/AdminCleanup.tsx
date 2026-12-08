@@ -14,7 +14,7 @@ function useStaleSubmittedB2B() {
     queryKey: ['admin-cleanup', 'stale-b2b'],
     queryFn: async () => {
       const cutoff = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('b2b_orders')
         .select('id, status, created_at, client_id, notes')
         .eq('status', 'submitted')
@@ -33,7 +33,7 @@ function useStaleSubmittedPOS() {
     queryKey: ['admin-cleanup', 'stale-pos'],
     queryFn: async () => {
       const cutoff = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('pos_requests')
         .select('id, status, created_at, location_id, notes, pos_locations(name)')
         .eq('status', 'submitted')
@@ -52,7 +52,7 @@ function useStaleDeliveries() {
     queryKey: ['admin-cleanup', 'stale-deliveries'],
     queryFn: async () => {
       const cutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('delivery_points')
         .select('id, name, address, status, delivery_date, created_at')
         .eq('status', 'pending')

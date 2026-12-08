@@ -27,7 +27,7 @@ export function useIncomingDeliveries(locationId: string | undefined) {
     queryFn: async () => {
       if (!locationId) return [];
 
-      const { data: points, error } = await (supabase as any)
+      const { data: points, error } = await supabase
         .from('delivery_points')
         .select('id, name, address, delivered_at')
         .eq('location_id', locationId)
@@ -73,7 +73,7 @@ export function usePOSDeliveryHistory(locationId: string | undefined) {
     queryFn: async () => {
       if (!locationId) return [];
 
-      const { data: points, error } = await (supabase as any)
+      const { data: points, error } = await supabase
         .from('delivery_points')
         .select('id, name, address, status, delivered_at, delivery_date, recipient_confirmed, recipient_confirmed_at')
         .eq('location_id', locationId)
@@ -135,7 +135,7 @@ export function useConfirmReceipt() {
       if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
 
       // 1. Mark as confirmed
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('delivery_points')
         .update({
           recipient_confirmed: true,

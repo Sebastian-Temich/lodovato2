@@ -20,7 +20,7 @@ export function useDeliveryRegistry(view: 'active' | 'history' | 'archived' | 'a
   return useQuery({
     queryKey: ['delivery-registry', view],
     queryFn: async () => {
-      let q: any = (supabase as any)
+      let q: any = supabase
         .from('delivery_points')
         .select('id, name, address, driver_id, delivery_date, delivered_at, status, recipient_confirmed, location_id, archived_at, archive_reason')
         .order('delivery_date', { ascending: false })
