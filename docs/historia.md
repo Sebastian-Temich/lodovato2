@@ -5,7 +5,19 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-(brak)
+2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napraw N1–N11 z „Kolejności napraw” raportu M1
+(`docs/cykle/M1/wydanie/techniczna/raport-testow-M1.md`) są odebrane; ostatni cykl:
+`M12-n11-zaleznosci-i-lint` (kamień M14, zadania #103–#106, ADR-029).
+
+- Stan: `main` zielony (pełny przebieg 48047831801 przed N11, CI zielone na każdym PR N11); brak otwartych
+  zadań, eskalacji i PR. Produkcja dalej w Lovable, stara chmurowa baza bez zmian, migracje tylko lokalnie i w CI.
+- Następny krok właściciela: ręczne sprawdzenie aplikacji lokalnie (`README.md`, „Uruchomienie”).
+- Kandydaci na kolejne zlecenia (decyzja właściciela): zmiany wersji głównej zależności z „drogi C”
+  (`docs/wydanie/techniczna/wydanie-N11.md`; najpierw `zod`, `react-router`), macierz uprawnień
+  konfigurowalna przez admina, nowa produkcyjna baza / Vercel, pozycje `docs/backlog-drobne.md`
+  (m.in. indeksy N10, pozostałe 149 × `no-explicit-any`, niestabilny lokator F-15/K3).
+- Uwaga dla CI: push na `main` uruchamia tylko job `zakres`; pełny przebieg wymaga `gh workflow run ci.yml
+  --ref main`, którego sesja orkiestratora nie może uruchomić (uruchamia właściciel w Terminalu).
 
 ## Dziennik etapów
 
@@ -207,6 +219,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-08 `06-zadania`: done
 - 2026-12-08 `wydanie`: in-progress
 - 2026-12-08 `wydanie`: review
+- 2026-12-08 `wydanie`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
