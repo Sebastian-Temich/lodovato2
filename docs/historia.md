@@ -209,10 +209,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (30)
+## Wszystkie zadania zrobione (31)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #106 Dokumentacja wydania N11 | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #110 | 2026-12-08 |
 | #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #109 | 2026-12-08 |
 | #103 Zależności w zakresach semver i lista podatności major (B-606) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #108 | 2026-12-08 |
 | #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #107 | 2026-12-08 |

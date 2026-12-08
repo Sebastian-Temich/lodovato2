@@ -34,6 +34,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M | 19min | 1 | 1 | 0 | PR #107 |
 | #103 Zależności w zakresach semver i lista podatności major (B-606) | M | 41min | 1 | 1 | 0 | PR #108 |
 | #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M | 37min | 1 | 1 | 0 | PR #109 |
+| #106 Dokumentacja wydania N11 | M | 7min | 1 | 1 | 0 | PR #110 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

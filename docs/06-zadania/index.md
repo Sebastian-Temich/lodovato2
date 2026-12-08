@@ -35,7 +35,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #103 | Zależności w zakresach semver i lista podatności major (B-606) | done | 1 | M14 Zależności i lint | #108 merged | pass |
 | #104 | Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | done | 1 | M14 Zależności i lint | #107 merged | pass |
 | #105 | Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | done | 1 | M14 Zależności i lint | #109 merged | pass |
-| #106 | Dokumentacja wydania N11 | in-progress | 0 | M14 Zależności i lint | - | - |
+| #106 | Dokumentacja wydania N11 | done | 1 | M14 Zależności i lint | #110 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
