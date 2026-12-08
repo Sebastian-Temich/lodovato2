@@ -130,7 +130,7 @@ Przebiegi CI zadań N11 (wszystkie wymagane joby zielone):
 | T28 (#104) | #107 | 48000280532; 48000280540 | `baza` pominięty (bez zmian w `supabase/`); `integracja` (W-59/K5) 147253499267, `e2e` 147253499236 |
 | T26 (#103) | #108 | 48049902664; 48049902769 | `baza` 147420747510 zielony; `e2e` 243 passed, 3 flaky (F-15/K3 chromium i webkit, F-06/K1 webkit; niestabilność sprzed N11) |
 | T27 (#105) | #109 | 48055577650; 48055578069 | `baza` pominięty; `lint` „równo z progiem 152”; `integracja` 147440222169, `e2e` 147440222297 |
-| T29 (#106) | numer w raporcie T-106 | przebiegi w raporcie T-106 | Tylko dokumentacja: `scripts/ci-zakres.sh` pomija joby kodu dla `docs/*` i `*.md` |
+| T29 (#106) | #110 | 48061982560; 48061982509 (kolejne przebiegi w raporcie T-106) | Tylko dokumentacja: `scripts/ci-zakres.sh` pomija joby kodu dla `docs/*` i `*.md` |
 
 ## Uruchomienie lokalne
 
