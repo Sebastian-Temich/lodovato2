@@ -209,10 +209,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (28)
+## Wszystkie zadania zrobione (29)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #103 Zależności w zakresach semver i lista podatności major (B-606) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #108 | 2026-12-08 |
 | #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #107 | 2026-12-08 |
 | #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #98 | 2026-12-07 |
 | #93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | M11-n10-interfejs-admin-magazyn-b2b | M13 Interfejs panelu admina, magazynu i B2B | #97 | 2026-12-07 |

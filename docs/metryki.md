@@ -32,6 +32,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | M | 46min | 1 | 1 | 0 | PR #97 |
 | #94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | M | 5h 12min | 1 | 2 | 0 | PR #98 |
 | #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M | 19min | 1 | 1 | 0 | PR #107 |
+| #103 Zależności w zakresach semver i lista podatności major (B-606) | M | 41min | 1 | 1 | 0 | PR #108 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -64,3 +65,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #97 (#93 Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia) | 0 | 1 | 2 | 0 | 0 |
 | review PR #98 (#94 Karta F-13 (B-340, wariant A) i dokumentacja wydania N10) | 1 | 2 | 0 | 0 | 0 |
 | review PR #107 (#104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59)) | 0 | 2 | 0 | 0 | 0 |
+| review PR #108 (#103 Zależności w zakresach semver i lista podatności major (B-606)) | 1 | 0 | 1 | 0 | 0 |

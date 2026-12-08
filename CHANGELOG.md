@@ -32,3 +32,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #93: Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia (PR #97)
 - #94: Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 (PR #98)
 - #104: Konkretne komunikaty odmowy zamówienia hurtowego (W-59) (PR #107)
+- #103: Zależności w zakresach semver i lista podatności major (B-606) (PR #108)
