@@ -11,22 +11,22 @@ Jeden dokument `plan.md`: krótka architektura i plan kamieni milowych (szablon 
 
 ## Dokumentacja
 
-- [ ] `plan.md` ma krótką architekturę: moduły, model danych, bezpieczeństwo, środowiska
-- [ ] `plan.md` ma kamienie milowe jako pionowe przekroje
-- [ ] `plan.md` ma 5–10 scenariuszy odbioru, zakres autoryzacji i jeden następny krok
-- [ ] Ważne decyzje i obszary ryzyka mają ADR w `adr/`
-- [ ] Sekcja „Stack (kontrakt)” w `AGENTS.md` jest uzupełniona
+- [x] `plan.md` ma krótką architekturę: moduły, model danych, bezpieczeństwo, środowiska
+- [x] `plan.md` ma kamienie milowe jako pionowe przekroje
+- [x] `plan.md` ma 5–10 scenariuszy odbioru, zakres autoryzacji i jeden następny krok
+- [x] Ważne decyzje i obszary ryzyka mają ADR w `adr/` (ADR-029: zmiana kontraktu stacku, wersje zależności)
+- [x] Sekcja „Stack (kontrakt)” w `AGENTS.md` jest uzupełniona (wiersz „Zasada M1”: aktualizacje zależności tylko zleceniem z ADR, ADR-029)
 
 ## Funkcjonalność
 
-- [ ] Każde wymaganie ze specyfikacji ma kamień milowy
-- [ ] Każda funkcja ma wskazany punkt wejścia (strona, trasa, komenda, endpoint)
-- [ ] Pierwszy kamień zaczyna się od szkieletu projektu, ostatni kończy dokumentacją wydania
+- [x] Każde wymaganie ze specyfikacji ma kamień milowy
+- [x] Każda funkcja ma wskazany punkt wejścia (strona, trasa, komenda, endpoint)
+- [x] Pierwszy kamień zaczyna się od szkieletu projektu, ostatni kończy dokumentacją wydania (kolejny cykl: szkielet istnieje z cyklu M1, `T1`; jedyny kamień M14 kończy się dokumentacją wydania N11 w zadaniu T29)
 
 ## Checklisty jakości
 
-- [ ] Migracje zgodne wstecz są zasadą modelu danych
-- [ ] Zadania właściciela są w planie: konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel oraz kroki typu projektu
+- [x] Migracje zgodne wstecz są zasadą modelu danych (N11 bez migracji; zasada z M1 obowiązuje)
+- [x] Zadania właściciela są w planie: konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel oraz kroki typu projektu
 
 ## Checkpoint
 
