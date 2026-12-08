@@ -20,8 +20,12 @@ Data: 2026-12-08
 - `public.zaladuj_zamowienie_b2b` (N7) zapisuje notatkę ruchu `'Załadunek B2B #' ||
   left(_order_id::text, 8)`, a `src/hooks/useLogistics.ts:253` składa tę samą notatkę po stronie
   ekranu.
-- Ekrany czytają zamówienia głównie przez `select('*')` (`useB2B.ts:151`, `useAdminB2BOrders.ts:27`);
-  część zapytań ma jawną listę kolumn albo zagnieżdżenia (kompletacja, trasa kierowcy).
+- Ekrany czytają zamówienia częściowo przez `select('*')` z jawnym mapowaniem pól na typ ekranu
+  (`useAdminB2BOrders.ts:27`, mapowanie na `AdminB2BOrder`), a częściowo z jawną listą kolumn: lista
+  klienta `useB2BOrders` (`useB2B.ts:216-219`, mapowanie na `B2BOrder` z `src/types/admin.ts:102`),
+  kompletacja `useAcceptedOrders` (`useLogistics.ts:88-92`, mapowanie na `AcceptedOrder`), porządkowanie
+  (`AdminCleanup.tsx:19`); trasa kierowcy przez `delivery_points` (`useDeliveries.ts`). Składanie
+  zamówienia `useSubmitB2BOrder` zwraca z wyniku RPC tylko `id` (`useB2B.ts:369-370`).
 - Stara baza w chmurze zostaje bez zmian, a Lovable może opublikować kod N12 przed migracją bazy:
   nowa aplikacja musi działać na bazie bez kolumny (karta, przypadek brzegowy i W-61/K12); stara
   aplikacja musi działać na nowym schemacie (expand).
@@ -99,7 +103,10 @@ Data: 2026-12-08
 
     Mechanizm po stronie ekranu: jedna funkcja `numerZamowienia(zamowienie, wariant)` w
     `src/lib/numerZamowienia.ts` (`order_number`, a gdy go brak, skrót UUID w wariancie `poczatek8` albo
-    `koniec4`). Zapytania z `select('*')` dostają kolumnę same. Zapytanie z jawną listą kolumn albo
+    `koniec4`). Zapytania z `select('*')` dostają kolumnę same (mapowanie na typ ekranu przenosi
+    `order_number`, a gdy go nie ma — `undefined`). `useSubmitB2BOrder` przekazuje `order_number` z
+    wyniku RPC (na starej bazie pole nie istnieje, więc potwierdzenie pokazuje skrót). Zapytanie z
+    jawną listą kolumn albo
     zagnieżdżeniem, które dodaje `order_number`, przy błędzie „kolumna nie istnieje” (`42703` albo
     `PGRST204`) ponawia się raz bez tej kolumny (wzorzec zapasu N10, ADR-028 pkt 7); inny błąd —
     dzisiejszy stan błędu.
