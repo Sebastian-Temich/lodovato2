@@ -1,0 +1,130 @@
+/* Lodowato CraftOS — colour tokens.
+ * Raw HSL triplets mirror src/index.css 1:1 (use as hsl(var(--x)) or hsl(var(--x) / .5)).
+ * Brand Peach #FDBA74 (warm, artisanal) · Brand Black #000 (actions, contrast)
+ * Brand Red #EF4444 (alerts, errors) · Content #FFF (clean readability)
+ */
+:root {
+  /* Brand (HSL triplets) */
+  --brand-peach: 31 96% 72%; /* @kind color */
+  --brand-black: 0 0% 0%; /* @kind color */
+  --brand-red: 0 84% 60%; /* @kind color */
+
+  /* Semantic (HSL triplets — shadcn contract) */
+  --background: 0 0% 100%; /* @kind color */
+  --foreground: 0 0% 0%; /* @kind color */
+  --content: 0 0% 100%; /* @kind color */
+  --card: 0 0% 100%; /* @kind color */
+  --card-foreground: 0 0% 0%; /* @kind color */
+  --popover: 0 0% 100%; /* @kind color */
+  --popover-foreground: 0 0% 0%; /* @kind color */
+  --primary: 0 0% 0%; /* @kind color */
+  --primary-foreground: 0 0% 100%; /* @kind color */
+  --secondary: 31 96% 72%; /* @kind color */
+  --secondary-foreground: 0 0% 0%; /* @kind color */
+  --muted: 30 20% 96%; /* @kind color */
+  --muted-foreground: 0 0% 40%; /* @kind color */
+  --accent: 31 96% 72%; /* @kind color */
+  --accent-foreground: 0 0% 0%; /* @kind color */
+  --destructive: 0 84% 60%; /* @kind color */
+  --destructive-foreground: 0 0% 100%; /* @kind color */
+  --border: 30 20% 90%; /* @kind color */
+  --input: 30 20% 90%; /* @kind color */
+  --ring: 0 0% 0%; /* @kind color */
+  --sidebar-background: 31 96% 72%; /* @kind color */
+  --sidebar-foreground: 0 0% 0%; /* @kind color */
+  --sidebar-primary: 0 0% 0%; /* @kind color */
+  --sidebar-primary-foreground: 0 0% 100%; /* @kind color */
+  --sidebar-accent: 31 80% 65%; /* @kind color */
+  --sidebar-accent-foreground: 0 0% 0%; /* @kind color */
+  --sidebar-border: 0 0% 0% / 0.1; /* @kind color */
+  --sidebar-ring: 0 0% 0%; /* @kind color */
+
+  /* Resolved brand colours (hex) */
+  --color-peach: #FDBA74;
+  --color-peach-deep: #F9A752;   /* sidebar-accent 31 80% 65% */
+  --color-black: #000000;
+  --color-red: #EF4444;
+  --color-white: #FFFFFF;
+  --color-cream: #F7F5F2;        /* muted 30 20% 96% */
+  --color-sand: #EAE5E0;         /* border 30 20% 90% */
+  --color-grey-600: #666666;     /* muted-foreground 0 0% 40% */
+  --color-app-icon-cone: #D2691E;
+
+  /* Status palette (Tailwind defaults used verbatim in source) */
+  --status-amber: #F59E0B;       /* amber-500 · submitted / warning */
+  --status-amber-50: #FFFBEB;
+  --status-amber-100: #FEF3C7;
+  --status-amber-200: #FDE68A;
+  --status-amber-300: #FCD34D;
+  --status-amber-600: #D97706;
+  --status-amber-700: #B45309;
+  --status-amber-800: #92400E;
+  --status-blue: #3B82F6;        /* blue-500 · accepted / info */
+  --status-blue-50: #EFF6FF;
+  --status-blue-100: #DBEAFE;
+  --status-blue-700: #1D4ED8;
+  --status-indigo: #6366F1;      /* ready_for_dispatch */
+  --status-violet: #8B5CF6;      /* in_route */
+  --status-emerald: #10B981;     /* delivered / available */
+  --status-orange: #F97316;      /* partial / offline */
+  --status-green: #22C55E;       /* back online */
+
+  /* Flavor category colours (src/constants/flavors.ts) */
+  --flavor-klasyczne: #FEF3C7;
+  --flavor-owocowe: #FECACA;
+  --flavor-czekoladowe: #92400E;
+  --flavor-orzechowe: #D1FAE5;
+  --flavor-specjalne: #FCD34D;
+  --flavor-sorbety: #6EE7B7;
+  --flavor-premium: #C4B5FD;
+  --flavor-sezonowe: #FDE68A;
+
+  /* Semantic aliases */
+  --surface-page: hsl(var(--content));
+  --surface-card: hsl(var(--card));
+  --surface-muted: hsl(var(--muted));
+  --surface-brand: hsl(var(--brand-peach));
+  --surface-overlay: rgb(0 0 0 / 0.8);
+  --text-body: hsl(var(--foreground));
+  --text-muted: hsl(var(--muted-foreground));
+  --text-on-dark: #FFFFFF;
+  --text-brand-soft: hsl(var(--brand-black) / 0.7);
+  --text-danger: hsl(var(--brand-red));
+  --border-default: hsl(var(--border));
+  --border-brand-hair: hsl(var(--brand-black) / 0.1);
+  --border-brand-strong: hsl(var(--brand-black));
+  --action-primary: hsl(var(--brand-black));
+  --action-danger: hsl(var(--brand-red));
+  --focus-ring: hsl(var(--ring));
+}
+
+.dark {
+  --background: 0 0% 5%; /* @kind color */
+  --foreground: 0 0% 98%; /* @kind color */
+  --content: 0 0% 8%; /* @kind color */
+  --card: 0 0% 8%; /* @kind color */
+  --card-foreground: 0 0% 98%; /* @kind color */
+  --popover: 0 0% 8%; /* @kind color */
+  --popover-foreground: 0 0% 98%; /* @kind color */
+  --primary: 31 96% 72%; /* @kind color */
+  --primary-foreground: 0 0% 0%; /* @kind color */
+  --secondary: 0 0% 15%; /* @kind color */
+  --secondary-foreground: 0 0% 98%; /* @kind color */
+  --muted: 0 0% 15%; /* @kind color */
+  --muted-foreground: 0 0% 65%; /* @kind color */
+  --accent: 31 96% 72%; /* @kind color */
+  --accent-foreground: 0 0% 0%; /* @kind color */
+  --destructive: 0 62% 30%; /* @kind color */
+  --destructive-foreground: 0 0% 98%; /* @kind color */
+  --border: 0 0% 20%; /* @kind color */
+  --input: 0 0% 20%; /* @kind color */
+  --ring: 31 96% 72%; /* @kind color */
+  --sidebar-background: 0 0% 8%; /* @kind color */
+  --sidebar-foreground: 0 0% 98%; /* @kind color */
+  --sidebar-primary: 31 96% 72%; /* @kind color */
+  --sidebar-primary-foreground: 0 0% 0%; /* @kind color */
+  --sidebar-accent: 0 0% 15%; /* @kind color */
+  --sidebar-accent-foreground: 0 0% 98%; /* @kind color */
+  --sidebar-border: 0 0% 20%; /* @kind color */
+  --sidebar-ring: 31 96% 72%; /* @kind color */
+}

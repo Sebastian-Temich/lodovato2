@@ -1,0 +1,35 @@
+/* Type — single family (Inter), heavy weights, uppercase + tracking for labels. */
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
+
+  --weight-regular: 400; /* @kind font */
+  --weight-medium: 500; /* @kind font */
+  --weight-semibold: 600; /* @kind font */
+  --weight-bold: 700; /* @kind font */
+  --weight-black: 900; /* @kind font */
+
+  /* Tailwind scale as used (size / line-height) */
+  --text-micro: 9px;       --leading-micro: 1.25; /* @kind font */   /* KPI label (mobile) */
+  --text-tiny: 10px;       --leading-tiny: 1.25; /* @kind font */    /* tile captions, KPI label */
+  --text-11: 11px;
+  --text-xs: 0.75rem;      --leading-xs: 1rem; /* @kind font */
+  --text-sm: 0.875rem;     --leading-sm: 1.25rem; /* @kind font */
+  --text-base: 1rem;       --leading-base: 1.5rem; /* @kind font */
+  --text-lg: 1.125rem;     --leading-lg: 1.75rem; /* @kind font */
+  --text-xl: 1.25rem;      --leading-xl: 1.75rem; /* @kind font */
+  --text-2xl: 1.5rem;      --leading-2xl: 2rem; /* @kind font */
+  --text-3xl: 1.875rem;    --leading-3xl: 2.25rem; /* @kind font */
+  --text-4xl: 2.25rem;     --leading-4xl: 2.5rem; /* @kind font */
+
+  --tracking-tight: -0.025em; /* @kind font */   /* headings, wordmark */
+  --tracking-wide: 0.025em; /* @kind font */
+  --tracking-wider: 0.05em; /* @kind font */     /* buttons, labels, role tag */
+
+  /* Semantic roles */
+  --type-wordmark: var(--weight-black) var(--text-4xl)/var(--leading-4xl) var(--font-display); /* @kind font */
+  --type-page-title: var(--weight-black) var(--text-2xl)/var(--leading-2xl) var(--font-display); /* @kind font */
+  --type-section-title: var(--weight-bold) var(--text-lg)/var(--leading-lg) var(--font-sans); /* @kind font */
+  --type-body: var(--weight-regular) var(--text-sm)/var(--leading-sm) var(--font-sans); /* @kind font */
+  --type-label: var(--weight-bold) var(--text-xs)/var(--leading-xs) var(--font-sans); /* @kind font */
+}
