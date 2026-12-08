@@ -302,25 +302,31 @@ export function parseB2BError(message: string): string {
   if (bezAlokacji) {
     return `Smak „${bezAlokacji[1].trim()}” nie jest objęty Twoimi limitami. Usuń go z koszyka.`;
   }
-  // Remove postgres error prefix
-  const m = message.replace(/^.*?:\s*/, '').trim();
-  if (m.startsWith('OVERBOOK:')) {
-    const [, name, info] = m.split(':');
-    return `Brak wystarczającej ilości "${name}" (${info?.trim() ?? ''}). Zaktualizuj koszyk.`;
+  // W-59 (issue #104): kod odmowy submit_b2b_order wyszukiwany na początku komunikatu albo po prefiksie
+  // (np. „P0001: ”), a nie przez zdjęcie pierwszego „X:”, które gubiło kod surowego komunikatu bazy.
+  const odmowa = /(?:^|\s)(OVERBOOK|NOT_B2B|INACTIVE|NOT_FOUND|EMPTY_CART):(.*)$/s.exec(message.trim());
+  const kod = odmowa?.[1];
+  const reszta = odmowa?.[2] ?? '';
+  if (kod === 'OVERBOOK') {
+    // Z3: nazwa smaku do ostatniego dwukropka; część „dostępne X, zamówiono Y” jest bez dwukropka.
+    const ostatni = reszta.lastIndexOf(':');
+    const name = ostatni === -1 ? reszta : reszta.slice(0, ostatni);
+    const info = ostatni === -1 ? '' : reszta.slice(ostatni + 1);
+    return `Brak wystarczającej ilości "${name}" (${info.trim()}). Zaktualizuj koszyk.`;
   }
-  if (m.startsWith('NOT_B2B:')) {
-    const [, name] = m.split(':');
+  if (kod === 'NOT_B2B') {
+    const [name] = reszta.split(':');
     return `Smak "${name}" nie jest już dostępny w B2B.`;
   }
-  if (m.startsWith('INACTIVE:')) {
-    const [, name] = m.split(':');
+  if (kod === 'INACTIVE') {
+    const [name] = reszta.split(':');
     return `Smak "${name}" został wyłączony.`;
   }
-  if (m.startsWith('NOT_FOUND:')) return 'Jeden ze smaków nie istnieje.';
-  if (m.startsWith('EMPTY_CART:')) return 'Koszyk jest pusty.';
+  if (kod === 'NOT_FOUND') return 'Jeden ze smaków nie istnieje.';
+  if (kod === 'EMPTY_CART') return 'Koszyk jest pusty.';
   if (
-    m.includes('FOR UPDATE is not allowed with aggregate functions') ||
-    m.includes('aggregate functions are not allowed in FOR UPDATE')
+    message.includes('FOR UPDATE is not allowed with aggregate functions') ||
+    message.includes('aggregate functions are not allowed in FOR UPDATE')
   ) {
     return 'Nie udało się złożyć zamówienia. Spróbuj ponownie za chwilę.';
   }

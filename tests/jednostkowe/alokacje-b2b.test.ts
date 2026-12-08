@@ -49,8 +49,8 @@ describe("B-114: parseB2BError rozpoznaje błędy limitu alokacji (W-50/K6)", ()
     );
   });
 
-  // Pozostałe gałęzie jak przed N10: pierwszy prefiks „X:” jest zdejmowany, a dalej rozpoznawany kod
-  // (wejścia z prefiksem, jak w kodzie sprzed zmiany; zachowanie dla surowego kodu bez prefiksu też bez zmian).
+  // Pozostałe gałęzie jak przed N10 dla wejść z prefiksem. Surowy kod bez prefiksu od W-59 (issue #104)
+  // daje konkretny komunikat zamiast ogólnego (linie z OVERBOOK bez prefiksu niżej).
   test("inne błędy bez zmian (OVERBOOK, NOT_B2B, INACTIVE, NOT_FOUND, EMPTY_CART, ogólny)", () => {
     expect(parseB2BError("P0001: OVERBOOK:Śmietanka:dostępne 3, zamówiono 5")).toBe(
       'Brak wystarczającej ilości "Śmietanka" (dostępne 3, zamówiono 5). Zaktualizuj koszyk.',
@@ -60,12 +60,59 @@ describe("B-114: parseB2BError rozpoznaje błędy limitu alokacji (W-50/K6)", ()
     expect(parseB2BError("P0001: NOT_FOUND:Smak nie istnieje")).toBe("Jeden ze smaków nie istnieje.");
     expect(parseB2BError("P0001: EMPTY_CART:Koszyk jest pusty")).toBe("Koszyk jest pusty.");
     expect(parseB2BError("")).toBe("Nie udało się złożyć zamówienia. Spróbuj ponownie.");
+    // W-59/K1 (issue #104): surowy kod bazy bez prefiksu daje konkretny komunikat.
     expect(parseB2BError("OVERBOOK:Śmietanka:dostępne 3, zamówiono 5")).toBe(
-      "Nie udało się złożyć zamówienia. Spróbuj ponownie.",
+      'Brak wystarczającej ilości "Śmietanka" (dostępne 3, zamówiono 5). Zaktualizuj koszyk.',
     );
     expect(parseB2BError("NOT_AUTHORIZED:Brak uprawnień do składania zamówień hurtowych")).toBe(
       "Nie udało się złożyć zamówienia. Spróbuj ponownie.",
     );
+  });
+});
+
+// W-59 (issue #104, T28): kody odmowy submit_b2b_order rozpoznawane na początku komunikatu i po prefiksie.
+describe("W-59: parseB2BError wyszukuje kod odmowy zamówienia hurtowego", () => {
+  const TEKSTY: Array<[string, string]> = [
+    ["OVERBOOK:Śmietanka:dostępne 3, zamówiono 5", 'Brak wystarczającej ilości "Śmietanka" (dostępne 3, zamówiono 5). Zaktualizuj koszyk.'],
+    ["NOT_B2B:Mango:Smak niedostępny w B2B", 'Smak "Mango" nie jest już dostępny w B2B.'],
+    ["INACTIVE:Mango:Smak nieaktywny", 'Smak "Mango" został wyłączony.'],
+    ["NOT_FOUND:Smak nie istnieje", "Jeden ze smaków nie istnieje."],
+    ["EMPTY_CART:Koszyk jest pusty", "Koszyk jest pusty."],
+  ];
+
+  test.each(TEKSTY)("K1, K2: kod bez prefiksu %s daje konkretny komunikat", (komunikat, oczekiwany) => {
+    expect(parseB2BError(komunikat)).toBe(oczekiwany);
+  });
+
+  test.each(TEKSTY)("K3, R1: kod z prefiksem „P0001: ” %s daje ten sam komunikat co bez prefiksu", (komunikat, oczekiwany) => {
+    expect(parseB2BError(`P0001: ${komunikat}`)).toBe(oczekiwany);
+    expect(parseB2BError(`P0001: ${komunikat}`)).toBe(parseB2BError(komunikat));
+  });
+
+  test("Z3: OVERBOOK z dwukropkiem w nazwie smaku: nazwa do ostatniego dwukropka (bez i z prefiksem)", () => {
+    const oczekiwany = 'Brak wystarczającej ilości "Lody: Malina" (dostępne 0, zamówiono 2). Zaktualizuj koszyk.';
+    expect(parseB2BError("OVERBOOK:Lody: Malina:dostępne 0, zamówiono 2")).toBe(oczekiwany);
+    expect(parseB2BError("P0001: OVERBOOK:Lody: Malina:dostępne 0, zamówiono 2")).toBe(oczekiwany);
+  });
+
+  test("K4, R3, Z2: pozostałe komunikaty bez zmian", () => {
+    const ogolny = "Nie udało się złożyć zamówienia. Spróbuj ponownie.";
+    expect(parseB2BError("")).toBe(ogolny);
+    expect(parseB2BError("NOT_AUTHORIZED:Brak uprawnień do składania zamówień hurtowych")).toBe(ogolny);
+    expect(parseB2BError("P0001: NOT_AUTHORIZED:Brak uprawnień do składania zamówień hurtowych")).toBe(ogolny);
+    expect(parseB2BError("NOT_AUTHORIZED")).toBe(ogolny);
+    expect(parseB2BError("Not authenticated")).toBe(ogolny);
+    expect(parseB2BError("coś zupełnie innego")).toBe(ogolny);
+    expect(parseB2BError("0A000: FOR UPDATE is not allowed with aggregate functions")).toBe(
+      "Nie udało się złożyć zamówienia. Spróbuj ponownie za chwilę.",
+    );
+    expect(parseB2BError("aggregate functions are not allowed in FOR UPDATE")).toBe(
+      "Nie udało się złożyć zamówienia. Spróbuj ponownie za chwilę.",
+    );
+    expect(parseB2BError("ALLOCATION_EXCEEDED:Śmietanka:weekly:6:11")).toBe(
+      "Przekroczony limit smaku „Śmietanka” na ten tydzień: możesz zamówić jeszcze 6, w koszyku 11. Zmniejsz ilość w koszyku.",
+    );
+    expect(parseB2BError("ALLOCATION_MISSING:Pistacja")).toBe("Smak „Pistacja” nie jest objęty Twoimi limitami. Usuń go z koszyka.");
   });
 });
 
