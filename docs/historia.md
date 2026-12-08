@@ -225,6 +225,7 @@ zadań `scripts/sync-status.sh`.
 
 - 2026-12-08 cykl `M13-n12-id-design-uprawnienia`: start (zlecenie_od 2026-12-08T20:48:54Z), cykl M12-n11-zaleznosci-i-lint w docs/cykle/M12-n11-zaleznosci-i-lint/
 - 2026-12-08 `00-intake`: in-progress
+- 2026-12-08 `00-intake`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
