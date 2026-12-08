@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { hasloStartowe, usunKonta, zalozKonta } from "./fikstury/konta";
 import { HASLO_SEED, klientSerwisowy, SEED, zaloguj, type Sesja } from "./fikstury/srodowisko";
+
+// W-59/K5: parseB2BError z kodu ekranu; klient przeglądarkowy i kontekst logowania nie są tu potrzebne
+// (test używa własnych klientów z fikstur), więc atrapy jak w tests/jednostkowe/alokacje-b2b.test.ts.
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+
+import { parseB2BError } from "@/hooks/useB2B";
 
 // F-25/K2 (issue #11, karta F-25, „Zachowanie do zachowania”): Given dostępne 3 kuwety smaku, When
 // dwóch klientów B2B jednocześnie składa zamówienie po 3 przez submit_b2b_order, Then jedno przechodzi,
@@ -86,6 +93,8 @@ describe("F-25/K2: współbieżne zamówienia B2B", () => {
     expect(udane).toHaveLength(1);
     expect(odrzucone).toHaveLength(1);
     expect(odrzucone[0].error?.message ?? "").toMatch(/^OVERBOOK:/);
+    // W-59/K5 (issue #104): prawdziwy komunikat bazy (bez prefiksu) daje na ekranie konkretny powód.
+    expect(parseB2BError(odrzucone[0].error?.message ?? "")).toMatch(/^Brak wystarczającej ilości/);
     expect((udane[0].data as { idempotent?: boolean }).idempotent).toBe(false);
     expect(await dostepne()).toBe(0);
   });
