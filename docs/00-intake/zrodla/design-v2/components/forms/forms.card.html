@@ -1,0 +1,28 @@
+<!-- @dsCard group="Components" viewport="700x360" name="Form controls" subtitle="Inputs, select, checkbox, radio, switch, toggle group" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:#fff}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}.cap{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:hsl(var(--muted-foreground))}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LodowatoDesignSystem_3fea07;
+
+const { Input, Label, Textarea, Select, Checkbox, RadioGroup, Switch, ToggleGroup } = NS;
+function App(){return <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+<div className="col">
+<div className="ldw-field"><Label caps>Adres Email</Label><Input size="lg" icon="Mail" placeholder="twoj@email.pl"/></div>
+<Input icon="Search" placeholder="Szukaj smaku..."/>
+<Select defaultValue="" placeholder="Wybierz lokalizację" options={['Mroźnia','POS Rynek','Auto 1']}/>
+<Textarea rows={2} placeholder="Uwagi do zamówienia..."/>
+</div>
+<div className="col" style={{gap:16}}>
+<Input size="xl" icon="Search" placeholder="Znajdź smak..."/>
+<div className="row" style={{gap:20}}><Checkbox label="Dostępny B2B" defaultChecked/><Checkbox label="Archiwum"/></div>
+<RadioGroup direction="row" defaultValue="add" options={[{value:'add',label:'Przyjęcie'},{value:'remove',label:'Rozchód'}]}/>
+<div className="row" style={{gap:20}}><Switch label="Aktywny" defaultChecked/><Switch label="Wyłączony"/></div>
+<ToggleGroup defaultValue="active" options={[{value:'active',label:'Aktywne'},{value:'history',label:'Historia'},{value:'archived',label:'Archiwum'},{value:'all',label:'Wszystkie'}]}/>
+</div></div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

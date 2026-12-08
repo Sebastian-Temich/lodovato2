@@ -1,0 +1,20 @@
+<!-- @dsCard group="Components" viewport="700x320" name="Buttons" subtitle="Bold uppercase, wide tracking; black brand CTA" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:#fff}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}.cap{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:hsl(var(--muted-foreground))}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LodowatoDesignSystem_3fea07;
+
+const { Button } = NS;
+function App(){return <div className="col" style={{gap:16}}>
+<div className="row"><Button variant="brand" size="lg">Zaloguj się</Button><Button variant="default">Zapisz</Button><Button variant="peach" icon="Plus">Dodaj smak</Button></div>
+<div className="row"><Button variant="outline" icon="History">Historia</Button><Button variant="secondary">Secondary</Button><Button variant="ghost">Ghost</Button><Button variant="link">Link</Button></div>
+<div className="row"><Button variant="destructive" icon="Trash2">Usuń</Button><Button variant="logout" size="sm" icon="LogOut">Wyloguj</Button><Button size="icon" variant="outline" icon="MoreHorizontal"></Button><Button loading>Zapisywanie</Button><Button disabled>Disabled</Button></div>
+<div className="row"><span className="cap">sizes</span><Button size="sm">sm 36</Button><Button>default 40</Button><Button size="lg">lg 48</Button></div>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

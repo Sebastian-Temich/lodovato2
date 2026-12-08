@@ -1,0 +1,19 @@
+/* Spacing — Tailwind 4px scale; radii from --radius 0.75rem. */
+:root {
+  --space-0-5: 2px; --space-1: 4px; --space-1-5: 6px; --space-2: 8px; --space-2-5: 10px; --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+
+  --radius: 0.75rem;                       /* 12px — rounded-lg */
+  --radius-sm: calc(var(--radius) - 4px);  /* 8px  — rounded-sm (tabs trigger, checkbox) */
+  --radius-md: calc(var(--radius) - 2px);  /* 10px — rounded-md (buttons, inputs) */
+  --radius-lg: var(--radius);              /* 12px — cards, alerts */
+  --radius-xl: 0.75rem;                    /* 12px — action tiles, KPI skeletons */
+  --radius-2xl: 1rem;                      /* 16px — page hero, icon wells */
+  --radius-full: 9999px;                   /* badges, PIN dots, switch */
+
+  --control-h-sm: 36px; /* @kind spacing */ --control-h: 40px; /* @kind spacing */ --control-h-lg: 48px; /* @kind spacing */ --control-h-xl: 56px; /* @kind spacing */
+  --header-h: 64px; /* @kind spacing */
+  --container-max: 1400px; /* @kind spacing */
+  --container-pad: 16px; /* @kind spacing */
+  --border-w: 1px; /* @kind spacing */ --border-w-strong: 2px; /* @kind spacing */
+}

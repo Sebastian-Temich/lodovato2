@@ -1,0 +1,8 @@
+/* Base element styles (src/index.css @layer base). */
+*, *::before, *::after { box-sizing: border-box; border-color: hsl(var(--border)); }
+body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, h4, h5, h6 { font-weight: 900; letter-spacing: var(--tracking-tight); margin: 0; }
+p { margin: 0; }
+a { color: hsl(var(--brand-black)); font-weight: 700; text-decoration: none; text-underline-offset: 4px; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
