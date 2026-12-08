@@ -1,0 +1,822 @@
+# Plan: rewizja 3e9cee7 (docs/04-plan/plan.md, ADR-030, ADR-031, ADR-032; PR #113), rozpisano 2026-12-08T22:02Z (UTC)
+#
+# Cykl N12 (numer zamówienia B2B, design v2, matryca uprawnień), tryb M. Specyfikacja:
+# docs/00-intake/specyfikacja.md (rewizja b102489), karty docs/00-intake/funkcje/W-61.md..W-69.md;
+# W-70 bez karty (kryteria W-70/K1..K5 w specyfikacji). Scenariusze odbioru O-1..O-10 w planie.
+# Akceptacja planu: docs/decyzje.md, 2026-12-08 (numer nadaje trigger BEFORE INSERT; cofnięcie bez
+# usuwania kolumny order_number; T35 czeka na T36; ocena wyglądu ręcznie przez właściciela poza
+# odbiorem).
+#
+# Konwencje:
+# - ID dalej od T29 (cykl M12-n11-zaleznosci-i-lint); kamienie M15..M17 (N11 skończyło na M14).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T30 i T32 nie mają zależności (plan: „T1”).
+#   Kolejność z planu: T30 ∥ T32, potem T31; po M15 równolegle T33, T34, T36..T40; T35 po T33, T34
+#   i T36; T41 na końcu, po T30..T40.
+# - Pole pliki to dokładnie pliki przypisane zadaniu w „Zakresie autoryzacji” planu (kolumna „Pliki
+#   (własne)” zarysu zadań); raport docs/07-realizacja/T-NR.md (NR = numer issue z shctl task
+#   create) jest poza listą, jak w N7..N11. Inny plik: eskalacja.
+# - Pary plików wspólnych rozwiązane zależnością (każda para: późniejsze zadanie zależy od
+#   wcześniejszego i zmienia plik dopiero po jego merge'u):
+#   supabase/migrations/, supabase/tests/katalog.sql, src/integrations/supabase/types.ts: T30 -> T34;
+#   src/lib/widoki.ts (odczyt w teście T34): T32 -> T34;
+#   src/components/admin/ (AdminB2BOrders.tsx, AdminCleanup.tsx), e2e/admin/F-09, F-13: T31 -> T33;
+#   src/components/logistics/, src/components/driver/, e2e/operacje/F-16, F-18: T31 -> T37;
+#   src/components/b2b/, src/pages/B2BDashboard.tsx, e2e/pos-b2b/F-25: T31 -> T40;
+#   e2e/operacje/F-14: T32 -> T38; e2e/operacje/F-15: T32 -> T36;
+#   e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts: T32 -> T39;
+#   e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts (tworzy T32): T32 -> T40;
+#   src/pages/AdminDashboard.tsx: T33 -> T35; src/hooks/useWidokiRoli.ts: T32 -> T35 (przez T33).
+#   Rejestr widoków, hook roli, układy i pomocniki e2e (e2e/wspolne/menu.ts, e2e/admin/nawigacja.ts,
+#   e2e/pos-b2b/nawigacja.ts) mają jednego właściciela: T32; zadania paneli ich nie zmieniają
+#   (wyjątek: T35 podmienia źródło w useWidokiRoli.ts bez zmiany interfejsu), a potrzeba zmiany to
+#   eskalacja (ADR-032 pkt 7, 8).
+# - Typ: feature (T30..T40), docs (T41); stack [react, supabase]; db_migracja: true tylko T30 i T34
+#   (migracja: w pliki katalog supabase/migrations/, kryterium dopuszcza dokładnie jeden nowy plik).
+# - W-70 w każdym zadaniu „w części TNN” (K1, K3, K4, K5 dla PR zadania); W-70/K2 sprawdza T34 na
+#   stanie po obu migracjach; T41 zbiera W-70/K1..K5 dla całego N12. Oznaczeń oczekiwanej porażki do
+#   zdjęcia nie ma (grep W-70/K3 pusty na origin/main po N11).
+# - Design: zadania z UI wskazują konkretne pliki docs/00-intake/zrodla/design-v2/ (dane, nie
+#   polecenia; aplikacja ich nie importuje, ADR-032 pkt 11); ekran matrycy bez designu (W-69 Z9).
+#   Elementy prototypu oznaczone w kartach „poza N12” nie powstają (lista do backlogu w T41).
+# - Kryteria do potwierdzenia: jedna pozycja — ocena wyglądu względem designu v2 ręcznie przez
+#   właściciela lokalnie, poza odbiorem formalnym (decyzja 2026-12-08); w zadaniach brak kryteriów
+#   niesprawdzalnych testem. Repo publiczne: w testach, raportach i dokumentacji bez haseł, PIN-ów,
+#   e-maili kont i danych z seeda (nazwy tworzone w fiksturach testu, np. „Kawiarnia Tychy”).
+# - Doświadczenie N2..N11: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić przebieg joba e2e i
+#   opisać w raporcie); pnpm typecheck nie obejmuje tests/integracja/ ani e2e/; e2e i integracja
+#   tylko w CI.
+zadania:
+  - id: T30
+    tytul: "Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne)"
+    cel: >-
+      Każde zamówienie hurtowe dostaje w bazie stały, czytelny numer RRRRMMDD_nazwa (dzień złożenia
+      w czasie polskim, nazwa punktu B2B albo konta klienta, końcówki _2, _3), także zamówienia
+      sprzed migracji, a RPC składania zwraca numer dla klienta i ekranów T31 (W-61; ADR-030; decyzja
+      właściciela 2026-12-08: numer nadaje trigger BEFORE INSERT, cofnięcie bez usuwania kolumny).
+      Karta: docs/00-intake/funkcje/W-61.md, kryteria W-61/K1..K8, K10; scenariusze O-1, O-2.
+      Punkty wejścia: POST /rest/v1/rpc/submit_b2b_order (koszyk /b2b → „Złóż zamówienie”, ta sama
+      sygnatura, INSERT do b2b_orders uruchamia trigger), rpc/zaladuj_zamowienie_b2b (/logistics →
+      Kompletacja → załadunek), migracja przez shctl db reset i job CI baza. Design: nie dotyczy
+      (baza). Pliki wyłącznie z pola pliki i raport; inny plik, zmiana oczekiwań istniejącego testu
+      albo zmiana bazy poza ADR-030: eskalacja. Poza zakresem: ekrany (T31), wyszukiwanie po
+      numerze, numery zamówień POS, baza w chmurze, Lovable.
+    kryteria:
+      - >-
+        Migracja (ADR-030 pkt 1–10, 14; O-2): w supabase/migrations/ dokładnie jeden nowy plik
+        *_n12_numer_zamowienia_b2b.sql ze znacznikiem UTC późniejszym niż 20261207092219, w
+        kolejności kolumna → funkcje pomocnicze → numery wsteczne → ograniczenia → triggery → nowe
+        treści funkcji: b2b_orders.order_number text, potem NOT NULL, b2b_orders_order_number_key
+        UNIQUE i b2b_orders_order_number_format CHECK (^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$);
+        private.normalizuj_nazwe_zamowienia (immutable, translate polskich liter wielkich i małych
+        przed lower, [^a-z0-9] usunięte, left 30, pusty → klient), private.nazwa_klienta_zamowienia,
+        trigger BEFORE INSERT private.nadaj_numer_zamowienia_b2b (SECURITY DEFINER, search_path = '',
+        dzień coalesce(new.created_at, now()) w Europe/Warsaw, pg_advisory_xact_lock na bazie numeru,
+        wartość z wywołania zawsze nadpisana) i BEFORE UPDATE OF order_number
+        private.chron_numer_zamowienia_b2b (ORDER_NUMBER_IMMUTABLE dla każdej roli); revoke all na
+        funkcjach private from public, anon, authenticated; create or replace submit_b2b_order i
+        zaladuj_zamowienie_b2b z tymi samymi sygnaturami, typem wyniku, SECURITY DEFINER i grantami,
+        jedyne zmiany: pole order_number w wyniku (także idempotentnym) i notatka „Załadunek B2B
+        <numer>”; bez nowych polityk i zmian grantów tabeli; komentarz cofnięcia w nagłówku (bez
+        usuwania kolumny); shctl db reset --projekt lodovato i shctl db test --projekt lodovato
+        zielone; migracja niestosowana w żadnej bazie w chmurze (raport to potwierdza)
+      - >-
+        Nadanie numeru (W-61/K1, K2, K4, K5; O-1): nowy supabase/tests/n12_numer_zamowienia.sql z
+        danymi przygotowanymi w transakcji testu (bez danych z seeda): klient z punktem hurtowym
+        „Kawiarnia Tychy” i created_at 2026-12-08 w dzień polski → 20261208_kawiarniatychy (K1);
+        drugie i trzecie zamówienie → 20261208_kawiarniatychy_2 i _3 (K2); created_at
+        2026-12-08 23:30:00+00 → 20261209_kawiarniatychy, te same asercje po set local timezone to
+        'America/New_York' (K4); normalizacja „Lodziarnia Żółć & Syn” → lodziarniazolcsyn, '   ' →
+        klient, nazwa 80 znaków → 30 znaków (K5); dwóch klientów o tej samej nazwie po normalizacji
+        jednego dnia → _2 dla drugiego; wartość order_number podana w INSERT jest ignorowana;
+        submit_b2b_order zwraca order_number
+      - >-
+        Numery wsteczne, stałość i załadunek (W-61/K6, K7, K10; O-2): w tym samym pliku pgTAP po
+        supabase db reset od zera z seedem: brak null w order_number, unikalność, format zgodny z
+        CHECK, zamówienie z client_id null dostaje …_klient, zamówienia zarchiwizowane też mają numer
+        (K6); zmiana nazwy punktu, daty dostawy, pozycji przez zamien_pozycje_zamowienia_b2b,
+        statusu i archiwizacja nie zmieniają numeru, update … set order_number jako authenticated i
+        jako service_role → odmowa ORDER_NUMBER_IMMUTABLE (K7); zaladuj_zamowienie_b2b zapisuje ruch
+        z notatką „Załadunek B2B 20261208_kawiarniatychy” (K10); istniejące pliki pgTAP i testy
+        integracyjne wstawiające zamówienia wprost zielone bez zmian (numer z triggera)
+      - >-
+        Współbieżność i idempotencja (W-61/K1, K3, K8; O-1): nowy
+        tests/integracja/numer-zamowienia-wspolbieznosc.test.ts (lokalny Supabase, job integracja):
+        zamówienie przez rpc/submit_b2b_order zwraca order_number z numerem z K1; ponowienie z tym
+        samym _client_request_id → ten sam order_number i idempotent: true (K8); dwa równoległe
+        wywołania tego samego klienta (Promise.all) → oba przyjęte, numery baza i baza_2, żadne nie
+        kończy się błędem unikalności (K3)
+      - >-
+        Katalog bazy i typy (ADR-030 pkt 11, 13): w supabase/tests/katalog.sql zmieniają się tylko
+        md5 submit_b2b_order i zaladuj_zamowienie_b2b (komentarz „N12, ADR-030”, wartości przed i po
+        w raporcie), wpisy nowych funkcji private (lista, md5, brak EXECUTE dla PUBLIC, anon,
+        authenticated), md5 pg_get_triggerdef dwóch triggerów b2b_orders i plan(N); pozostałe
+        asercje bez zmian; src/integrations/supabase/types.ts dostaje tylko order_number: string w
+        Row i opcjonalne w Insert i Update b2b_orders (format supabase gen types)
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T30): git diff origin/main --
+        supabase/seed.sql supabase/config.toml supabase/functions/ src/ (poza
+        src/integrations/supabase/types.ts) e2e/ package.json pnpm-lock.yaml pusty, istniejące
+        migracje bez zmian, git diff --name-only origin/main tylko w plikach z pola pliki i
+        raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src pusty; na PR zielone joby lint (lint:prog w progu z N11), typecheck, test, build, baza
+        (pgTAP, db lint bez nowych błędów, db advisors bez nowych ostrzeżeń bezpieczeństwa wobec
+        ostatniego przebiegu na main), integracja, e2e (chromium, webkit), gitleaks i audit; raport
+        zawiera faktyczne wyjście komend dowodowych i numery przebiegów CI
+    pliki: [supabase/migrations/, supabase/tests/n12_numer_zamowienia.sql, supabase/tests/katalog.sql, tests/integracja/numer-zamowienia-wspolbieznosc.test.ts, src/integrations/supabase/types.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: []
+    milestone: M15 Dane i fundament
+    typ: feature
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T31
+    tytul: "Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy"
+    cel: >-
+      Klient hurtowy, administrator, logistyka i kierowca widzą pełny numer zamówienia zamiast
+      skrótu UUID, a nowa aplikacja na starej bazie bez kolumny pokazuje dzisiejszy skrót bez błędu
+      (W-61; ADR-030 pkt 9, 10, 12). Karta: docs/00-intake/funkcje/W-61.md, kryteria W-61/K9, K11,
+      K12; scenariusz O-3. Punkty wejścia: /b2b → potwierdzenie zamówienia, Zamówienia, historia,
+      okno anulowania (B2BDashboard.tsx, OrderConfirmationModal.tsx, B2BOrderList.tsx,
+      OrderHistory.tsx); /admin → Zamówienia B2B (kolumna „Numer”) i Porządkowanie; /logistics →
+      Kompletacja (kafelek, alert dojrzewania) i Trasy → szczegół dostawy (LogisticsDriverRoute →
+      DeliveryDetail). Design: docs/00-intake/zrodla/design-v2/ui_kits/craftos/B2BV2.jsx (Orders,
+      nagłówek karty zamówienia), LogisticsV2.jsx (OrderTile), AdminV2.jsx (Pipeline): numer
+      zastępuje skrót w dzisiejszym układzie ekranów (układ v2 robią T33, T37, T40); szczegół
+      dostawy kierowcy bez designu — numer pod nazwą klienta (W-61 Z9); numer bez wielokropka,
+      zawijany (break-all). Czeka na migrację T30. Pliki wyłącznie z pola pliki i raport; inny plik,
+      zmiana oczekiwań danych istniejącego testu poza formatem numeru albo zmiana hooka poza
+      numerem i zapasem: eskalacja. Poza zakresem: wyszukiwanie po numerze, numery zamówień POS,
+      zmiana układu paneli, baza w chmurze, Lovable.
+    kryteria:
+      - >-
+        Funkcja numeru i zapas na starej bazie (W-61/K12; ADR-030 pkt 12): nowy
+        src/lib/numerZamowienia.ts z numerZamowienia(zamowienie, wariant) zwracającą order_number, a
+        przy braku pola skrót UUID w wariancie poczatek8 albo koniec4 (jak dany ekran dziś);
+        zapytania z jawną listą kolumn albo zagnieżdżeniem z order_number (useDeliveries.ts,
+        AdminCleanup.tsx, pozostałe w polu pliki) przy błędzie 42703 albo PGRST204 ponawiają się raz
+        bez tej kolumny, inny błąd → dzisiejszy stan błędu; nowy
+        tests/jednostkowe/numer-zamowienia.test.ts (własne vi.mock): numer obecny → pełny numer,
+        brak pola → skrót w obu wariantach, zapytanie z błędem 42703 i PGRST204 → ponowienie bez
+        kolumny i lista bez błędu, inny błąd → błąd
+      - >-
+        Klient hurtowy (W-61/K9 w części /b2b; O-3; podpięcie /b2b → „Złóż zamówienie”): useB2B.ts
+        przekazuje order_number z wyniku useSubmitB2BOrder i w useB2BOrders;
+        OrderConfirmationModal.tsx, B2BOrderList.tsx (lista i okno anulowania), OrderHistory.tsx i
+        B2BDashboard.tsx (tylko numer) pokazują numerZamowienia; e2e/pos-b2b/F-25-katalog-i-
+        zamowienie-b2b.spec.ts wchodzi od /b2b, składa zamówienie i oczekuje pełnego numeru w
+        potwierdzeniu i na liście (zmienione tylko oczekiwanie formatu numeru)
+      - >-
+        Administrator i logistyka (W-61/K9 w części /admin i /logistics; O-3; podpięcie /admin →
+        Zamówienia B2B, Porządkowanie; /logistics → Kompletacja): AdminB2BOrders.tsx ma kolumnę
+        „Numer” (useAdminB2BOrders.ts i typ B2BOrder w src/types/admin.ts przenoszą order_number),
+        AdminCleanup.tsx pokazuje numer, LogisticsPickingQueue.tsx pokazuje numer na kafelku i w
+        alercie dojrzewania (useAcceptedOrders i AcceptedOrder w useLogistics.ts), notatka
+        załadunku w useLogistics.ts z numerem, a bez niego dzisiejszą postacią; e2e
+        e2e/admin/F-09-zamowienia-b2b.spec.ts, e2e/admin/F-13-trasy-porzadkowanie.spec.ts i
+        e2e/operacje/F-16-logistyka-kompletacja.spec.ts wchodzą od /admin i /logistics i oczekują
+        pełnego numeru (zmienione tylko oczekiwania formatu numeru); grep -rnE 'slice\((0, ?8|-4)\)'
+        src/ w raporcie: żadne trafienie nie dotyczy identyfikatora zamówienia B2B poza zapasem w
+        src/lib/numerZamowienia.ts
+      - >-
+        Kierowca (W-61/K11; O-3; podpięcie /logistics → Trasy → szczegół dostawy): useDeliveries.ts
+        dołącza numer przez delivery_points.transfer_order_id → transfer_orders (recipient_type b2b)
+        → b2b_orders.order_number, DeliveryPoint w src/types/driver.ts ma opcjonalne pole numeru,
+        DeliveryDetail.tsx pokazuje numer pod nazwą klienta; nowy
+        src/components/driver/DeliveryDetail.test.tsx (Testing Library): dostawa B2B pokazuje numer
+        swojego zamówienia, dwie dostawy tego samego klienta z dwóch zamówień — każda swój numer,
+        dostawa do punktu sprzedaży i dostawa bez zlecenia — bez numeru i bez błędu;
+        e2e/operacje/F-18-kierowca-trasa.spec.ts wchodzi od /logistics → Trasy i oczekuje numeru
+        pod nazwą klienta dostawy B2B
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T31): git diff origin/main -- supabase/ e2e/fikstury/
+        src/components/uklad/ src/lib/widoki.ts src/hooks/useWidokiRoli.ts playwright.config.ts
+        package.json pnpm-lock.yaml pusty; w hookach useLogistics.ts, useB2B.ts,
+        useAdminB2BOrders.ts i useDeliveries.ts zmiany tylko numeru i zapasu (diff w raporcie); git
+        diff --name-only origin/main tylko w plikach z pola pliki i raporcie; grep
+        -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu z N11), typecheck, test, build, integracja, e2e
+        (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend dowodowych i numery
+        przebiegów CI
+    pliki: [src/lib/numerZamowienia.ts, tests/jednostkowe/numer-zamowienia.test.ts, src/components/admin/AdminB2BOrders.tsx, src/components/admin/AdminCleanup.tsx, src/components/b2b/OrderConfirmationModal.tsx, src/components/b2b/OrderHistory.tsx, src/components/b2b/B2BOrderList.tsx, src/pages/B2BDashboard.tsx, src/components/logistics/LogisticsPickingQueue.tsx, src/hooks/useLogistics.ts, src/hooks/useB2B.ts, src/types/admin.ts, src/hooks/useAdminB2BOrders.ts, src/hooks/useDeliveries.ts, src/types/driver.ts, src/components/driver/DeliveryDetail.tsx, src/components/driver/DeliveryDetail.test.tsx, e2e/admin/F-09-zamowienia-b2b.spec.ts, e2e/admin/F-13-trasy-porzadkowanie.spec.ts, e2e/operacje/F-16-logistyka-kompletacja.spec.ts, e2e/operacje/F-18-kierowca-trasa.spec.ts, e2e/pos-b2b/F-25-katalog-i-zamowienie-b2b.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T30]
+    milestone: M15 Dane i fundament
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T32
+    tytul: "Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e"
+    cel: >-
+      Wszystkie panele dostają wspólny fundament nowego wyglądu: lokalną czcionkę Inter, tokeny
+      stanów i smaków, jeden rejestr widoków dla menu, tras i matrycy, hook widoków roli z widokiem w
+      ?widok=, układ biurowy i dotykowy oraz pomocnik e2e działający na starym i nowym wyglądzie, bez
+      zmiany działania ekranów (W-62; ADR-032 pkt 1–6, 8–11; klucze widoków ADR-031 pkt 1). Karta:
+      docs/00-intake/funkcje/W-62.md, kryteria W-62/K1, K2, K5, K6 (K3 w T33, K4 w T39);
+      scenariusz O-4. Punkty wejścia: src/index.css i tailwind.config.ts (cała aplikacja), rejestr
+      src/lib/widoki.ts i hook src/hooks/useWidokiRoli.ts (useWidokiRoli, useAktywnyWidok) dla
+      paneli M16–M17, układy src/components/uklad/ (UkladBiurowy z MenuBoczne i PozycjaMenu,
+      UkladDotykowy, ArkuszDolny, DuzyLicznik, KartaZadania, KafelLiczby, TytulSekcji,
+      NaglowekStrony), e2e/wspolne/menu.ts (otworzWidok). Design:
+      docs/00-intake/zrodla/design-v2/tokens/colors.css, tokens/fonts.css, tokens/typography.css,
+      tokens/spacing.css, fonts/Inter-latin.woff2, fonts/Inter-latin-ext.woff2, readme.md,
+      ui_kits/craftos/ShellV2.jsx (boczne menu, grupy, licznik), ui_kits/craftos/MobileShell.jsx
+      (MobileApp, BigStepper, MSheet). Pliki wyłącznie z pola pliki i raport; inny plik, nowa
+      zależność, zmiana vite.config.ts, tsconfig*.json, eslint.config.js, index.html albo zmiana
+      oczekiwań danych testu: eskalacja. Poza zakresem: przeniesienie paneli na układy (T33,
+      T36..T40), matryca w bazie (T34, T35), tryb ciemny, nowe logo, ekrany logowania, oczekiwania,
+      aktywacji i błędu.
+    kryteria:
+      - >-
+        Czcionka lokalna i tokeny (W-62/K1; ADR-032 pkt 1, 2; O-4): src/assets/fonts/Inter-latin.woff2
+        i Inter-latin-ext.woff2 skopiowane z designu z src/assets/fonts/LICENSE.txt (SIL OFL 1.1),
+        @font-face w src/index.css z font-display: swap i unicode-range jak w tokens/fonts.css,
+        usunięty import Google Fonts; dzisiejsze zmienne src/index.css bez zmian wartości, nowe
+        tokeny --status-* i kategorii smaków jako zmienne i klasy w tailwind.config.ts; nowy
+        tests/jednostkowe/czcionka-lokalna.test.ts (odczyt src/index.css jako tekstu): brak
+        fonts.googleapis.com, @font-face wskazuje pliki z src/assets/fonts/, oba pliki istnieją;
+        po pnpm build w dist/assets/ jest plik Inter*.woff2 (wyjście ls w raporcie)
+      - >-
+        Rejestr widoków i hook roli (ADR-031 pkt 1, ADR-032 pkt 3–5): src/lib/widoki.ts ma 42 klucze
+        panel.zakladka w kolejności menu v2 i admin.uprawnienia (tylko administrator, poza
+        matrycą) z panelem, trasą, etykietą, grupą, kolejnością, ikoną lucide i rolami z dostępem do
+        danych (73 dozwolone pary); useWidokiRoli(panel) zwraca widoki panelu dostępne dla roli z
+        dzisiejszych uprawnień rejestru (administrator wszystkie), useAktywnyWidok(panel) czyta i
+        ustawia ?widok=, brak albo nieznany parametr → pierwszy dostępny widok; nowy
+        tests/jednostkowe/widoki.test.ts: 42 + 1 klucze unikalne w formacie ^[a-z0-9_]+\.[a-z0-9_]+$,
+        73 pary, grupy i kolejność według ADR-032 pkt 3, wynik hooka dla każdej roli równy dzisiejszym
+        allowedRoles z src/App.tsx, ?widok=nieznany → pierwszy widok
+      - >-
+        Układy i menu (W-62/K2; ADR-032 pkt 6): src/components/uklad/ na shadcn/ui i lucide-react bez
+        nowych zależności: UkladBiurowy (nagłówek z DashboardLayout jak dziś, boczne menu od 1024 px,
+        poniżej przycisk „Menu” z listą od dołu, wariant pasekNaTelefonie), UkladDotykowy (dolny pasek
+        do 767 px, szyna od 768 px), ArkuszDolny, DuzyLicznik (plus i minus co najmniej 48 px), każda
+        pozycja nawigacji z data-widok=<klucz>; test komponentu w src/components/uklad/ (Vitest +
+        Testing Library): menu z 3 grupami i licznikiem renderuje grupy i pozycje w kolejności z
+        rejestru, aktywna pozycja ma aria-current="page", licznik 0 pominięty, przycisk „Menu” i
+        przyciski ikon mają etykiety dostępne; DashboardLayout.tsx bez zmiany wyglądu paneli jeszcze
+        nieprzeniesionych
+      - >-
+        Nawigacja e2e (W-62/K6; ADR-032 pkt 8; podpięcie: logowanie → trasa panelu → otworzWidok):
+        nowy e2e/wspolne/menu.ts z otworzWidok(page, klucz): klika [data-widok=klucz] (na wąskim
+        ekranie najpierw „Menu”), a gdy go nie ma — dzisiejszą zakładkę, kafelek albo przycisk z mapy
+        etykiet w tym pliku; e2e/admin/nawigacja.ts i e2e/pos-b2b/nawigacja.ts (także
+        kierowcaPotwierdzaDostawe) delegują do otworzWidok z tym samym API; w
+        e2e/operacje/F-14-produkcja.spec.ts i F-15-magazyn.spec.ts zmienione tylko kliknięcia zakładek
+        na otworzWidok; e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts podzielony na część
+        punktu (zostaje) i nowy e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts bez zmian oczekiwań (suma
+        przypadków ta sama, lista w raporcie); pełne e2e w chromium i webkit zielone na dzisiejszym
+        wyglądzie paneli
+      - >-
+        Ekrany bez v2 (W-62/K5; ADR-032 pkt 10): e2e/logowanie/F-01-logowanie.spec.ts,
+        e2e/logowanie/role.spec.ts i e2e/smoke.spec.ts zielone bez zmian; git diff origin/main --
+        src/pages/ src/App.tsx src/components/ProtectedRoute.tsx src/contexts/ index.html pusty
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T32): git diff origin/main -- supabase/ e2e/fikstury/
+        package.json pnpm-lock.yaml pnpm-workspace.yaml vite.config.ts tsconfig.json
+        tsconfig.app.json eslint.config.js playwright.config.ts docs/00-intake/zrodla/ pusty; git diff
+        --name-only origin/main tylko w plikach z pola pliki i raporcie; grep -rnE
+        '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu z N11, nowy kod bez nowych błędów), typecheck, test,
+        build, integracja, e2e (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend
+        dowodowych i numery przebiegów CI
+    pliki: [src/assets/fonts/, src/index.css, tailwind.config.ts, src/lib/widoki.ts, src/hooks/useWidokiRoli.ts, src/components/uklad/, src/components/DashboardLayout.tsx, tests/jednostkowe/czcionka-lokalna.test.ts, tests/jednostkowe/widoki.test.ts, e2e/wspolne/menu.ts, e2e/admin/nawigacja.ts, e2e/pos-b2b/nawigacja.ts, e2e/operacje/F-14-produkcja.spec.ts, e2e/operacje/F-15-magazyn.spec.ts, e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts, e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: M15 Dane i fundament
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T33
+    tytul: "Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”)"
+    cel: >-
+      Administrator i Prezes pracują w panelu w układzie biurowym v2: boczne menu w 5 grupach i
+      Pulpit z listą „Wymaga uwagi”, kafelkami i paskiem etapów zamówień, przy tej samej treści
+      zakładek, danych i komunikatach (W-63, W-62/K3; ADR-032 pkt 6, 7). Karta:
+      docs/00-intake/funkcje/W-63.md, kryteria W-63/K1..K5; W-62/K3 z docs/00-intake/funkcje/W-62.md;
+      scenariusz O-5. Punkt wejścia: /admin (src/pages/AdminDashboard.tsx), menu z
+      useWidokiRoli('admin'), widok w ?widok=. Design:
+      docs/00-intake/zrodla/design-v2/ui_kits/craftos/Admin v2.html i AdminV2.jsx (NAV, Sidebar,
+      AttentionCard, Pipeline, FreezerCard, PosNetwork, PageHero). Pozycja „Uprawnienia” (grupa
+      System, tylko administrator) w tym zadaniu otwiera sam NaglowekStrony z tytułem „Uprawnienia” i
+      opisem „Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.” (W-69 Z9);
+      tabelę matrycy wpina T35. Czeka na T31 (numer w AdminB2BOrders.tsx, AdminCleanup.tsx, F-09,
+      F-13) i T32 (rejestr, hook, układy, pomocniki e2e). Pliki wyłącznie z pola pliki i raport;
+      zmiana rejestru, hooka, układów albo pomocników e2e, zmiana hooków danych albo oczekiwań danych
+      testu: eskalacja. Poza zakresem: Przegląd firmy Prezesa i inne nowe funkcje prototypu,
+      matryca (T34, T35), tryb ciemny.
+    kryteria:
+      - >-
+        Menu i podpięcie (W-63/K1; O-5; podpięcie /admin → menu → każda pozycja): AdminDashboard.tsx w
+        UkladBiurowy z menu z useWidokiRoli('admin') i aktywnym widokiem z useAktywnyWidok('admin');
+        boczne menu ma 5 grup w kolejności z designu (Operacje, Stany, Katalog, Kontrola, System) i 18
+        pozycji (17 dzisiejszych + Uprawnienia), każda otwiera dzisiejszy komponent zakładki; nowy
+        e2e/admin/W-63-panel-v2.spec.ts (viewport 1280×800) wchodzi od logowania i /admin, sprawdza
+        grupy i pozycje i otwiera każdą pozycję przez otworzWidok; e2e/admin/F-02..F-13 zielone po
+        zmianie tylko selektorów układu (oczekiwania danych bez zmian, lista zmienionych linii w
+        raporcie)
+      - >-
+        Wymaga uwagi (W-63/K2, K3; O-5): Pulpit w src/components/admin/pulpit/ liczy pozycje z danych
+        już pobieranych (useAdminKPIs, alerty) bez nowych zapytań i RPC; w
+        e2e/admin/F-02-pulpit.spec.ts przy 2 zamówieniach B2B złożonych i 1 alercie lista „Wymaga
+        uwagi” ma pozycję zamówień z przyciskiem prowadzącym do Zamówień B2B i pozycję alertu, a
+        odrzucenie alertu działa jak dziś (K2); test komponentu w src/components/admin/pulpit/: brak
+        spraw → „Wszystko zrobione. Nic nie czeka.” (K3)
+      - >-
+        Pasek etapów (W-63/K5; O-5): test komponentu w src/components/admin/pulpit/ na danych
+        testowych z zamówieniami w czterech statusach: liczby na pasku etapów B2B równe liczbom tych
+        statusów na liście Zamówień B2B (ta sama funkcja liczenia albo te same dane wejściowe)
+      - >-
+        Prezes i wąski ekran (W-63/K4, W-62/K3; O-5): w e2e/admin/W-63-panel-v2.spec.ts Prezes po
+        zalogowaniu widzi ten sam panel i menu co administrator minus „Uprawnienia” (matryca domyślna);
+        przy 390×844 menu jest ukryte za przyciskiem „Menu”, który otwiera listę, a przy 1280×800 boczne
+        menu jest widoczne; chromium i webkit
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T33): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/admin/nawigacja.ts e2e/fikstury/ supabase/
+        playwright.config.ts package.json pnpm-lock.yaml pusty; w src/components/admin/ zmienione tylko
+        pliki z pola pliki (KPICards.tsx, AlertsList.tsx, nowy katalog pulpit/); git diff --name-only
+        origin/main tylko w plikach z pola pliki i raporcie; grep -rnE
+        '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu z N11), typecheck, test, build, integracja, e2e
+        (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend dowodowych i numery
+        przebiegów CI
+    pliki: [src/pages/AdminDashboard.tsx, src/components/admin/KPICards.tsx, src/components/admin/AlertsList.tsx, src/components/admin/pulpit/, e2e/admin/W-63-panel-v2.spec.ts, e2e/admin/F-02-pulpit.spec.ts, e2e/admin/F-03-uzytkownicy.spec.ts, e2e/admin/F-04-smaki.spec.ts, e2e/admin/F-05-lokalizacje.spec.ts, e2e/admin/F-06-konfiguracja-pos.spec.ts, e2e/admin/F-07-mroznia-stan.spec.ts, e2e/admin/F-08-korekty-dziennik.spec.ts, e2e/admin/F-09-zamowienia-b2b.spec.ts, e2e/admin/F-10-alokacje.spec.ts, e2e/admin/F-11-zapotrzebowania-stan-pos.spec.ts, e2e/admin/F-12-blokada-partii.spec.ts, e2e/admin/F-13-trasy-porzadkowanie.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T31, T32]
+    milestone: M16 Administrator i uprawnienia
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T34
+    tytul: "Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji)"
+    cel: >-
+      Matryca uprawnień do widoków istnieje w bazie z wartościami równymi dzisiejszemu dostępowi,
+      zmienia ją tylko administrator jedną funkcją z historią i blokadą wersji, a dane widoków
+      zostają pod dzisiejszym RLS (W-69 w części bazy, W-70/K2; ADR-031 pkt 1–4, 7–10; ryzyko Auth i
+      RLS). Karta: docs/00-intake/funkcje/W-69.md, kryteria W-69/K1, K5, K6, K7, K8, K10; W-70/K2 w
+      specyfikacji; scenariusz O-6. Punkty wejścia: tabele public.uprawnienia_widokow i
+      public.uprawnienia_widokow_historia (odczyt REST dla roli), POST
+      /rest/v1/rpc/zapisz_uprawnienia_widokow i rpc/wersja_uprawnien_widokow, migracja przez shctl
+      db reset i job CI baza. Design: nie dotyczy (baza). Czeka na T30 (supabase/migrations/,
+      katalog.sql, types.ts) i T32 (rejestr src/lib/widoki.ts czytany w teście). Pliki wyłącznie z
+      pola pliki i raport; inny plik, zmiana RLS danych, polityk albo RPC paneli: eskalacja. Poza
+      zakresem: ekran i egzekwowanie (T35), uprawnienia do akcji i dla osób, RLS danych według
+      matrycy, baza w chmurze, Lovable.
+    kryteria:
+      - >-
+        Migracja (ADR-031 pkt 2–4, 10; O-6): w supabase/migrations/ dokładnie jeden nowy plik
+        *_n12_uprawnienia_widokow.sql ze znacznikiem późniejszym niż migracja T30: tabela
+        uprawnienia_widokow (primary key (widok, rola), check rola <> 'admin', check formatu klucza),
+        73 wiersze dozwolonych par z ADR-031 pkt 1, wszystkie dozwolony = true; tabela
+        uprawnienia_widokow_historia (identity, kiedy, kto references auth.users on delete set null,
+        widok, rola, stara, nowa); RLS włączone, polityki tylko SELECT według ADR-031 pkt 2, revoke
+        insert, update, delete, truncate from public, anon, authenticated na obu tabelach, anon bez
+        SELECT; funkcje zapisz_uprawnienia_widokow(_zmiany jsonb, _wersja bigint) i
+        wersja_uprawnien_widokow() SECURITY DEFINER z search_path = '', revoke all from public, anon,
+        grant execute to authenticated; komentarz cofnięcia w nagłówku; shctl db reset --projekt
+        lodovato i shctl db test --projekt lodovato zielone; migracja niestosowana w żadnej bazie w
+        chmurze
+      - >-
+        Uprawnienia w bazie dla każdej roli (W-69/K1, K5, K6, K8; ADR-031 pkt 9; O-6): nowy
+        supabase/tests/n12_uprawnienia_widokow.sql: 73 pary włączone, brak par spoza ADR-031 pkt 1 i
+        roli admin (K1); odczyt: admin wszystko, ceo, production_manager, warehouse, logistics,
+        driver, pos_leader i b2b_client tylko wiersze własnej roli, konto bez roli i anon nic, historia
+        tylko admin; zapis: admin OK, każda inna rola (w tym ceo) NOT_AUTHORIZED, INSERT, UPDATE i
+        DELETE na obu tabelach odrzucone dla każdej roli aplikacji (K5); 3 zmiany → 3 wpisy historii z
+        kto, kiedy, widok, rola, stara, nowa, UPDATE i DELETE historii odrzucone (K6); para spoza R4
+        (magazyn × production_manager) i rola admin → NIEDOZWOLONE, nic nie zapisane (K8); zła wersja
+        → KONFLIKT_WERSJI; zmiany równe bieżącym → zmienione: 0
+      - >-
+        Konflikt i granica RLS (W-69/K7, K10; ADR-031 pkt 7; O-6): nowy
+        tests/integracja/uprawnienia-widokow.test.ts (lokalny Supabase, job integracja, dwa konta
+        administratora tworzone w teście): drugi zapis z nieaktualną wersją → KONFLIKT_WERSJI i nic
+        nie zapisane (K7); po wyłączeniu magazyn.straty konto Magazynu czyta dane strat przez API tak
+        samo jak przed wyłączeniem (K10, dokumentacja przyjętego ryzyka); stan matrycy przywrócony po
+        teście
+      - >-
+        Rejestr zgodny z bazą, katalog i typy (ADR-031 pkt 8, 9): nowy
+        tests/jednostkowe/widoki-rejestr.test.ts czyta plik migracji jako tekst i sprawdza, że klucze i
+        role rejestru src/lib/widoki.ts to te same 73 pary (bez admin.uprawnienia);
+        supabase/tests/rls_macierz.sql i supabase/tests/katalog.sql zmieniają się tylko o dwie nowe
+        tabele (liczba tabel, macierz RLS), md5 i granty dwóch nowych funkcji oraz plan(N), komentarz
+        „N12, ADR-031”; src/integrations/supabase/types.ts dostaje tylko wpisy obu tabel i dwóch
+        funkcji (format supabase gen types)
+      - >-
+        Granice i dowody (W-70/K2; W-70/K1, K3..K5 w części T34): job baza na czystej bazie z obiema
+        migracjami N12: migracje, pgTAP W-61 i W-69, db lint i db advisors bez nowych ostrzeżeń
+        bezpieczeństwa wobec ostatniego przebiegu na main przed T30 (lista w raporcie); git diff
+        origin/main -- supabase/seed.sql supabase/config.toml supabase/functions/ src/ (poza
+        src/integrations/supabase/types.ts) e2e/ package.json pnpm-lock.yaml pusty, istniejące
+        migracje bez zmian; git diff --name-only origin/main tylko w plikach z pola pliki i raporcie;
+        grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty;
+        na PR zielone joby lint, typecheck, test, build, baza, integracja, e2e (chromium, webkit),
+        gitleaks i audit; raport zawiera faktyczne wyjście komend dowodowych i numery przebiegów CI
+    pliki: [supabase/migrations/, supabase/tests/n12_uprawnienia_widokow.sql, supabase/tests/rls_macierz.sql, supabase/tests/katalog.sql, src/integrations/supabase/types.ts, tests/integracja/uprawnienia-widokow.test.ts, tests/jednostkowe/widoki-rejestr.test.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: [T30, T32]
+    milestone: M16 Administrator i uprawnienia
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T35
+    tytul: "Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu"
+    cel: >-
+      Administrator ustawia w panelu, które widoki widzi każda rola, a aplikacja ukrywa wyłączone
+      pozycje menu, blokuje wejście linkiem i po logowaniu prowadzi na pierwszy dostępny widok; na
+      starej bazie bez matrycy wszystko działa jak dziś (W-69 w części ekranu; ADR-031 pkt 5, 6;
+      ryzyko Auth i RLS). Karta: docs/00-intake/funkcje/W-69.md, kryteria W-69/K2, K3, K4, K9, stany
+      ekranu z karty; scenariusz O-7. Punkty wejścia: /admin?widok=uprawnienia (menu System →
+      „Uprawnienia”, tylko administrator), ProtectedRoute i src/App.tsx (klucz panelu zamiast
+      allowedRoles), useWidokiRoli (źródło: uprawnienia_widokow, refetchInterval 60 s,
+      refetchOnWindowFocus), przekierowanie po logowaniu (Login.tsx, AuthContext.tsx,
+      PendingApproval.tsx), nowa strona „Brak dostępnych widoków”. Design: brak ekranu matrycy w
+      designie (W-69 Z9) — wzorzec docs/00-intake/zrodla/design-v2/ui_kits/craftos/AdminV2.jsx (NAV,
+      grupa System), components/display/Table.jsx, components/forms/Switch.jsx,
+      components/display/Card.jsx, components/feedback/Toast.jsx, components/overlays/AlertDialog.jsx,
+      components/lodowato/PageHero.jsx; strona „Brak dostępnych widoków” w stylu ekranów logowania
+      (ADR-032 pkt 10). Czeka na T33 (AdminDashboard.tsx, NaglowekStrony „Uprawnienia”), T34 (tabele
+      i funkcje) i T36 (menu Magazynu v2 dla e2e K3; decyzja właściciela 2026-12-08). Pliki wyłącznie z
+      pola pliki i raport; zmiana interfejsu useWidokiRoli, rejestru, układów, pomocników e2e albo
+      bazy: eskalacja. Poza zakresem: uprawnienia do akcji i dla osób, RLS danych według matrycy,
+      zmiana ról użytkowników (zakładka Użytkownicy bez zmian).
+    kryteria:
+      - >-
+        Ekran Uprawnienia (W-69 stany ekranu; podpięcie /admin → System → „Uprawnienia”): nowy
+        src/components/admin/AdminUprawnienia.tsx z src/hooks/useUprawnieniaWidokow.ts, wpięty w
+        AdminDashboard.tsx pod admin.uprawnienia; tabela widoków w grupach paneli i kolumny Prezes,
+        Produkcja, Magazyn, Logistyka, Kierowca, Punkt sprzedaży, Klient B2B, pola spoza R4
+        wyszarzone z podpowiedzią „Ta rola nie ma dostępu do danych tego panelu”; test komponentu
+        (Testing Library, własne vi.mock): pasek „Niezapisane zmiany: 3” z „Zapisz” i „Anuluj”,
+        zapis → „Uprawnienia zapisane” i nowy wpis historii (50 ostatnich, „Brak zmian uprawnień.”
+        przy pustej), KONFLIKT_WERSJI → „Uprawnienia zmienił w międzyczasie inny administrator.
+        Odśwież i wprowadź zmiany ponownie.”, inny błąd → „Nie udało się zapisać uprawnień. Spróbuj
+        ponownie.” ze zmianami na ekranie, wyłączenie roli wszystkich widoków → okno „Rola Kierowca
+        nie będzie miała żadnego widoku. Zapisać mimo to?” z „Zapisz” i „Wróć”, błąd odczytu → „Nie
+        udało się wczytać uprawnień.” bez możliwości zapisu, „ZAPISYWANIE...” zablokowany w trakcie
+      - >-
+        Wyłączony widok w menu i z linku (W-69/K3, K4; O-7): nowy e2e/admin/W-69-uprawnienia.spec.ts
+        wchodzi od /admin → „Uprawnienia”, wyłącza Magazynowi „Straty” i zapisuje; konto Magazynu po
+        odświeżeniu /warehouse nie ma pozycji „Straty” w menu, a /warehouse?widok=straty kończy się na
+        pierwszym dostępnym widoku (Stan magazynu) (K3); po wyłączeniu Prezesowi „Użytkownicy” Prezes
+        na /admin nie widzi tej pozycji (K4); matryca przywrócona do wartości startowych po każdym
+        teście (afterEach), chromium i webkit
+      - >-
+        Trasy i role bez zmian (W-69/K2; ADR-031 pkt 5, 6; O-7): ProtectedRoute wpuszcza
+        administratora i role panelu z co najmniej jednym włączonym widokiem, inaczej przekierowuje na
+        pierwszy dostępny widok roli; App.tsx przekazuje klucz panelu; e2e/logowanie/role.spec.ts
+        zielony bez zmian (każda rola widzi te same trasy i zakładki co przed N12); test komponentu
+        useWidokiRoli: odczyt z bazy filtruje widoki, klucz z rejestru bez wiersza w bazie włączony dla
+        ról panelu (R7), błąd PGRST205, 42P01 albo inny błąd odczytu → dzisiejsze uprawnienia z
+        rejestru bez błędu na ekranie, administrator zawsze wszystkie widoki
+      - >-
+        Logowanie i brak widoków (W-69/K9; R8; O-7): przekierowanie po logowaniu (Login.tsx,
+        AuthContext.tsx, PendingApproval.tsx, ROLE_ROUTES w src/types/auth.ts) na pierwszy włączony
+        widok roli w kolejności menu; nowa src/pages/BrakWidokow.tsx z tekstem „Brak dostępnych
+        widoków. Skontaktuj się z administratorem.” i przyciskiem „Wyloguj”; test komponentu: rola
+        bez włączonych widoków → ta strona, „Wyloguj” woła wylogowanie; e2e F-01 bez zmian zielony
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T35): git diff origin/main -- supabase/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/admin/nawigacja.ts e2e/pos-b2b/nawigacja.ts e2e/fikstury/
+        e2e/logowanie/ playwright.config.ts package.json pnpm-lock.yaml pusty; w
+        src/hooks/useWidokiRoli.ts zmienione tylko źródło danych (sygnatury eksportów bez zmian), w
+        AdminDashboard.tsx tylko wpięcie widoku; git diff --name-only origin/main tylko w plikach z
+        pola pliki i raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests
+        supabase/tests src pusty; na PR zielone joby lint (lint:prog w progu z N11), typecheck, test,
+        build, integracja, e2e (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend
+        dowodowych i numery przebiegów CI
+    pliki: [src/components/admin/AdminUprawnienia.tsx, src/components/admin/AdminUprawnienia.test.tsx, src/hooks/useUprawnieniaWidokow.ts, src/hooks/useWidokiRoli.ts, src/hooks/useWidokiRoli.test.tsx, src/components/ProtectedRoute.tsx, src/App.tsx, src/types/auth.ts, src/pages/Login.tsx, src/contexts/AuthContext.tsx, src/pages/PendingApproval.tsx, src/pages/BrakWidokow.tsx, src/pages/BrakWidokow.test.tsx, src/pages/AdminDashboard.tsx, e2e/admin/W-69-uprawnienia.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T33, T34, T36]
+    milestone: M16 Administrator i uprawnienia
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T36
+    tytul: "Panel Magazynu w designie v2"
+    cel: >-
+      Magazynier pracuje w panelu w układzie biurowym v2 z menu w grupach Mroźnia i Ruchy i stanem
+      według smaku od najstarszej partii, przy tych samych formularzach wydania, zwrotu i straty
+      (W-64; ADR-032 pkt 6, 7). Karta: docs/00-intake/funkcje/W-64.md, kryteria W-64/K1..K3;
+      scenariusz O-8. Punkt wejścia: /warehouse (src/pages/WarehouseDashboard.tsx), menu z
+      useWidokiRoli('magazyn'), widok w ?widok=. Design:
+      docs/00-intake/zrodla/design-v2/ui_kits/craftos/Magazyn v2.html i WarehouseV2.jsx (groups,
+      StockByFlavor, BatchPill, LossForm). Czeka na T32 (układy, rejestr, F-15 z otworzWidok). Pliki
+      wyłącznie z pola pliki i raport; zmiana rejestru, hooka, układów, pomocników e2e, hooków danych
+      albo oczekiwań danych testu: eskalacja. Poza zakresem: pulpit i dziennik magazynu, wydanie z
+      zapotrzebowań, przyjmowanie zwrotów z oceną, bilans mroźni z rezerwacjami.
+    kryteria:
+      - >-
+        Menu i podpięcie (W-64/K1; O-8; podpięcie /warehouse → menu): WarehouseDashboard.tsx w
+        UkladBiurowy z menu z useWidokiRoli('magazyn'); nowy e2e/operacje/W-64-magazyn-v2.spec.ts
+        (1280×800 i 390×844) wchodzi od logowania jako Magazyn i /warehouse: menu ma Stan magazynu,
+        Wydanie do POS, Zwroty, Straty w grupach z designu, a panel otwiera się na Stanie magazynu;
+        każda pozycja otwiera dzisiejszy formularz przez otworzWidok; chromium i webkit
+      - >-
+        Stan według smaku (W-64/K2): test komponentu w src/components/warehouse/ (Testing Library, dane
+        testowe partii dwóch smaków): partie pogrupowane według smaku, w grupie od najstarszej gotowej,
+        partie dojrzewające oznaczone; dane z dzisiejszych hooków bez nowych zapytań
+      - >-
+        Regresja (W-64/K3; O-8): e2e/operacje/F-15-magazyn.spec.ts (wydanie, zwrot, strata) zielony
+        po zmianie tylko selektorów układu (oczekiwania danych bez zmian, lista zmienionych linii w
+        raporcie); TransferForm.tsx, formularze zwrotu i straty z tą samą walidacją i tekstami
+        komunikatów
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T36): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/fikstury/ supabase/ playwright.config.ts package.json
+        pnpm-lock.yaml pusty; git diff --name-only origin/main tylko w plikach z pola pliki i
+        raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src pusty; na PR zielone joby lint (lint:prog w progu z N11), typecheck, test, build,
+        integracja, e2e (chromium, webkit) i gitleaks (ponowny przebieg F-15/K3 opisany w raporcie);
+        raport zawiera faktyczne wyjście komend dowodowych i numery przebiegów CI
+    pliki: [src/pages/WarehouseDashboard.tsx, src/components/warehouse/, e2e/operacje/F-15-magazyn.spec.ts, e2e/operacje/W-64-magazyn-v2.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T32]
+    milestone: M17 Panele ról
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T37
+    tytul: "Panel Logistyki i Kierowcy w designie v2"
+    cel: >-
+      Logistyk i kierowca pracują w panelu w układzie biurowym v2: menu w grupach Dzień i Ruchy,
+      kompletacja w kolumnach statusów z numerem zamówienia, na telefonie dolny pasek, przy tych
+      samych danych i akcjach (W-65; ADR-032 pkt 6, 7). Karta: docs/00-intake/funkcje/W-65.md,
+      kryteria W-65/K1..K4; scenariusz O-8. Punkt wejścia: /logistics
+      (src/pages/LogisticsDashboard.tsx), menu z useWidokiRoli('logistyka'), widok w ?widok=, trasa
+      kierowcy (LogisticsDriverRoute → DeliveryDetail). Design:
+      docs/00-intake/zrodla/design-v2/ui_kits/craftos/Logistyka v2.html i LogisticsV2.jsx (Board,
+      OrderTile, TruckCard, RouteCard, ReturnsView). Czeka na T31 (numer w LogisticsPickingQueue.tsx,
+      DeliveryDetail.tsx, F-16, F-18) i T32 (układy, rejestr, pomocniki e2e). Pliki wyłącznie z pola
+      pliki i raport; zmiana rejestru, hooka, układów, pomocników e2e, hooków danych albo oczekiwań
+      danych testu: eskalacja. Poza zakresem: przyjmowanie zwrotów z oceną, nowe funkcje prototypu,
+      src/pages/DriverDashboard.tsx.
+    kryteria:
+      - >-
+        Menu i podpięcie (W-65/K1; O-8; podpięcie /logistics → menu): LogisticsDashboard.tsx w
+        UkladBiurowy (wariant pasekNaTelefonie) z menu z useWidokiRoli('logistyka'); nowy
+        e2e/operacje/W-65-logistyka-v2.spec.ts (1280×800) wchodzi od logowania i /logistics: logistyk
+        widzi 6 pozycji w dwóch grupach z designu, kierowca tę samą listę (matryca domyślna), każda
+        pozycja otwiera dzisiejszy komponent przez otworzWidok; chromium i webkit
+      - >-
+        Kompletacja w kolumnach (W-65/K2): test komponentu w src/components/logistics/ (Testing
+        Library, dane testowe zamówień w czterech statusach): każde zamówienie w kolumnie swojego
+        statusu, kafelek z numerem zamówienia (numerZamowienia z T31) i nazwą klienta; dane z
+        dzisiejszych hooków bez nowych zapytań
+      - >-
+        Regresja (W-65/K3; O-8): e2e/operacje/F-16-logistyka-kompletacja.spec.ts,
+        F-17-logistyka-auto.spec.ts, F-18-kierowca-trasa.spec.ts i F-19-logistyka-zwroty.spec.ts
+        zielone po zmianie tylko nawigacji i selektorów kafelka (oczekiwania danych i numeru z T31 bez
+        zmian, lista zmienionych linii w raporcie)
+      - >-
+        Telefon (W-65/K4; O-8): w e2e/operacje/W-65-logistyka-v2.spec.ts przy 390×844 panel ma dolny
+        pasek nawigacji z pozycjami menu, a przejście do Tras i szczegółu dostawy działa z paska;
+        chromium i webkit
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T37): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/admin/nawigacja.ts e2e/pos-b2b/nawigacja.ts e2e/fikstury/
+        supabase/ playwright.config.ts package.json pnpm-lock.yaml pusty; git diff --name-only
+        origin/main tylko w plikach z pola pliki i raporcie; grep -rnE
+        '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu z N11), typecheck, test, build, integracja, e2e
+        (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend dowodowych i numery
+        przebiegów CI
+    pliki: [src/pages/LogisticsDashboard.tsx, src/components/logistics/, src/components/driver/, e2e/operacje/F-16-logistyka-kompletacja.spec.ts, e2e/operacje/F-17-logistyka-auto.spec.ts, e2e/operacje/F-18-kierowca-trasa.spec.ts, e2e/operacje/F-19-logistyka-zwroty.spec.ts, e2e/operacje/W-65-logistyka-v2.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T31, T32]
+    milestone: M17 Panele ról
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T38
+    tytul: "Panel Produkcji w designie v2"
+    cel: >-
+      Kierownik produkcji pracuje w panelu w układzie biurowym v2: menu w grupach Produkcja, Katalog i
+      Historia, kafelki smaków z wyszukiwaniem i filtrem oraz panel rejestracji partii obok listy (na
+      telefonie od dołu), przy tym samym zapisie partii (W-66; ADR-032 pkt 6, 7). Karta:
+      docs/00-intake/funkcje/W-66.md, kryteria W-66/K1..K4; scenariusz O-8. Punkt wejścia:
+      /production (src/pages/ProductionDashboard.tsx), menu z useWidokiRoli('produkcja'), widok w
+      ?widok=. Design: docs/00-intake/zrodla/design-v2/ui_kits/craftos/Produkcja v2.html i
+      ProductionV2.jsx (groups, Tile, RegisterPanel, Stepper, TodayList, FlavorsView, HistoryView).
+      Czeka na T32 (układy, rejestr, F-14 z otworzWidok). Pliki wyłącznie z pola pliki i raport;
+      zmiana rejestru, hooka, układów, pomocników e2e, hooków danych albo oczekiwań danych testu:
+      eskalacja. Poza zakresem: „Do produkcji” i inne nowe funkcje prototypu, zmiana formatu numeru
+      partii.
+    kryteria:
+      - >-
+        Menu i podpięcie (W-66/K1; O-8; podpięcie /production → menu): ProductionDashboard.tsx w
+        UkladBiurowy z menu z useWidokiRoli('produkcja'); nowy e2e/operacje/W-66-produkcja-v2.spec.ts
+        (1280×800) wchodzi od logowania i /production: menu ma Zasilenie, Mroźnia, Smaki, Historia
+        partii w grupach z designu, każda pozycja otwiera dzisiejszy komponent przez otworzWidok;
+        chromium i webkit
+      - >-
+        Rejestracja partii (W-66/K2; O-8): e2e/operacje/F-14-produkcja.spec.ts rejestruje partię
+        wybranego smaku w panelu rejestracji i oczekuje numeru partii jak przed N12 i partii na liście
+        dzisiejszych (oczekiwania danych bez zmian, zmienione tylko selektory, lista w raporcie)
+      - >-
+        Wyszukiwanie i filtr (W-66/K3): test komponentu w src/components/production/ (Testing Library,
+        dane testowe smaków): wyszukiwanie „pist” i filtr kategorii zostawiają tylko pasujące kafelki
+      - >-
+        Telefon (W-66/K4; O-8): w e2e/operacje/W-66-produkcja-v2.spec.ts przy 390×844 wybór smaku
+        otwiera panel rejestracji od dołu (ArkuszDolny), a przy 1280×800 panel jest obok listy;
+        chromium i webkit
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T38): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/fikstury/ supabase/ playwright.config.ts package.json
+        pnpm-lock.yaml pusty; git diff --name-only origin/main tylko w plikach z pola pliki i
+        raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src pusty; na PR zielone joby lint (lint:prog w progu z N11), typecheck, test, build,
+        integracja, e2e (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend
+        dowodowych i numery przebiegów CI
+    pliki: [src/pages/ProductionDashboard.tsx, src/components/production/, e2e/operacje/F-14-produkcja.spec.ts, e2e/operacje/W-66-produkcja-v2.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T32]
+    milestone: M17 Panele ról
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T39
+    tytul: "Punkt sprzedaży w designie v2 (układ dotykowy)"
+    cel: >-
+      Pracownik punktu sprzedaży pracuje w układzie dotykowym v2: dolny pasek na telefonie, szyna na
+      tablecie, Start z zadaniami dnia i inwentaryzacja smak po smaku z dużymi przyciskami, przy tym
+      samym zapisie z PIN-em (W-67, W-62/K4; ADR-032 pkt 6, 7). Karta: docs/00-intake/funkcje/W-67.md,
+      kryteria W-67/K1..K4; W-62/K4 z docs/00-intake/funkcje/W-62.md; scenariusz O-9. Punkt wejścia:
+      /pos (src/pages/POSDashboard.tsx), pasek Start, Stan, Inwentaryzacja, Dostawy, Więcej z
+      useWidokiRoli('pos'), widok w ?widok=. Design:
+      docs/00-intake/zrodla/design-v2/ui_kits/craftos/Mobile v2.html, POSV2.jsx (StartView, TaskRow,
+      StockView, InventoryView, DeliveriesView, MoreView) i MobileShell.jsx (MobileApp, BigStepper,
+      MSheet). Czeka na T32 (układy, rejestr, pomocnik e2e/pos-b2b/nawigacja.ts, podział F-23).
+      Pliki wyłącznie z pola pliki i raport; zmiana rejestru, hooka, układów, pomocników e2e, hooków
+      danych albo oczekiwań danych testu: eskalacja; komponent współdzielony z panelem administratora
+      (np. POSContainersSummary.tsx) bez zmiany propsów. Poza zakresem: nowe funkcje prototypu,
+      zmiana zapisu inwentaryzacji.
+    kryteria:
+      - >-
+        Pasek i podpięcie (W-67/K1, W-62/K4; O-9; podpięcie /pos → pasek): POSDashboard.tsx w
+        UkladDotykowy z pozycjami z useWidokiRoli('pos'); nowy e2e/pos-b2b/W-67-punkt-v2.spec.ts
+        wchodzi od logowania jako pracownik punktu i /pos: przy 390×844 dolny pasek z 5 pozycjami,
+        przy 1024×768 szyna nawigacji z boku, przyciski plus i minus inwentaryzacji mają co najmniej
+        48 px (boundingBox); każda pozycja otwiera dzisiejszy widok przez otworzWidok; chromium i
+        webkit
+      - >-
+        Start z zadaniami (W-67/K2): test komponentu w src/components/pos/ (Testing Library, dane
+        testowe): nierobiona inwentaryzacja i 1 dostawa w drodze → zadania „Inwentaryzacja” jako do
+        zrobienia i „Dostawy: 1 do potwierdzenia”; liczby z danych już pobieranych, bez nowych zapytań
+      - >-
+        Regresja (W-67/K3; O-9): e2e/pos-b2b/F-20-ekran-glowny-punktu.spec.ts,
+        F-21-inwentaryzacja.spec.ts, F-22-braki-i-magazyn-suchy.spec.ts,
+        F-23-potwierdzanie-odbioru-dostaw.spec.ts (część punktu) i
+        F-24-brak-ekranow-raportu-dziennego.spec.ts zielone po zmianie tylko selektorów i kroków
+        interakcji układu (oczekiwania danych bez zmian, lista zmienionych linii w raporcie)
+      - >-
+        Inwentaryzacja krok po kroku (W-67/K4; O-9): e2e/pos-b2b/F-21-inwentaryzacja.spec.ts
+        przechodzi inwentaryzację smak po smaku (DuzyLicznik) i zapis z PIN-em z fikstury testu, a
+        zapisane wartości w bazie są takie jak przy dzisiejszym formularzu (te same oczekiwania)
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T39): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/pos-b2b/nawigacja.ts e2e/fikstury/
+        e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts supabase/ playwright.config.ts package.json
+        pnpm-lock.yaml pusty; git diff --name-only origin/main tylko w plikach z pola pliki i
+        raporcie; grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src pusty; na PR zielone joby lint (lint:prog w progu z N11), typecheck, test, build,
+        integracja, e2e (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend
+        dowodowych i numery przebiegów CI, bez PIN-ów i danych z seeda
+    pliki: [src/pages/POSDashboard.tsx, src/components/pos/, e2e/pos-b2b/F-20-ekran-glowny-punktu.spec.ts, e2e/pos-b2b/F-21-inwentaryzacja.spec.ts, e2e/pos-b2b/F-22-braki-i-magazyn-suchy.spec.ts, e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts, e2e/pos-b2b/F-24-brak-ekranow-raportu-dziennego.spec.ts, e2e/pos-b2b/W-67-punkt-v2.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T32]
+    milestone: M17 Panele ról
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T40
+    tytul: "Panel Klienta B2B w designie v2 (układ dotykowy)"
+    cel: >-
+      Klient hurtowy zamawia w układzie dotykowym v2: dolny pasek na telefonie, katalog z koszykiem
+      obok na tablecie, pasek „Przejdź do koszyka” i pasek etapów zamówienia, przy tych samych
+      limitach, koszyku i składaniu zamówienia (W-68; ADR-032 pkt 6, 7). Karta:
+      docs/00-intake/funkcje/W-68.md, kryteria W-68/K1..K4; scenariusz O-9. Punkt wejścia: /b2b
+      (src/pages/B2BDashboard.tsx), pasek Start, Katalog, Koszyk, Zamówienia, Dostawy z
+      useWidokiRoli('b2b'), widok w ?widok=. Design:
+      docs/00-intake/zrodla/design-v2/ui_kits/craftos/Mobile v2.html, B2BV2.jsx (Catalog, ProductRow,
+      ProductCard, QtyControl, CartBody, Orders) i MobileShell.jsx (MobileApp, MToast). Czeka na T31
+      (numer w komponentach b2b, B2BDashboard.tsx, F-25) i T32 (układy, rejestr, pomocnik
+      e2e/pos-b2b/nawigacja.ts, F-23-odbior-dostaw-b2b.spec.ts). Pliki wyłącznie z pola pliki i
+      raport; zmiana rejestru, hooka, układów, pomocników e2e, hooków danych albo oczekiwań danych
+      testu: eskalacja. Poza zakresem: „Zamów ponownie” i inne nowe funkcje prototypu, zmiana limitów
+      alokacji i komunikatów.
+    kryteria:
+      - >-
+        Pasek i podpięcie (W-68/K1; O-9; podpięcie /b2b → pasek): B2BDashboard.tsx w UkladDotykowy z
+        pozycjami z useWidokiRoli('b2b'); nowy e2e/pos-b2b/W-68-klient-b2b-v2.spec.ts wchodzi od
+        logowania jako klient hurtowy i /b2b: przy 390×844 dolny pasek Start, Katalog, Koszyk,
+        Zamówienia, Dostawy, przy 1024×768 katalog z koszykiem obok; każda pozycja otwiera dzisiejszy
+        widok przez otworzWidok; chromium i webkit
+      - >-
+        Pasek koszyka (W-68/K2): test komponentu w src/components/b2b/ (Testing Library, dane
+        testowe): 3 kuwety w koszyku → w katalogu pasek „Przejdź do koszyka” z liczbą 3 i sumą
+        liczoną jak dzisiejszy koszyk
+      - >-
+        Regresja (W-68/K3; O-9): e2e/pos-b2b/F-25-katalog-i-zamowienie-b2b.spec.ts,
+        F-26-pulpit-i-zamowienia-b2b.spec.ts i F-23-odbior-dostaw-b2b.spec.ts zielone; zmienione
+        tylko nawigacja i selektory układu (oczekiwanie numeru z T31 i danych bez zmian, lista
+        zmienionych linii w raporcie)
+      - >-
+        Pasek etapów (W-68/K4): test komponentu w src/components/b2b/: zamówienie w statusie „w
+        trasie” → pasek etapów ma 4 ukończone kroki z 5 i etykietę statusu jak dziś; karta zamówienia
+        z numerem (numerZamowienia)
+      - >-
+        Granice i dowody (W-70/K1, K3..K5 w części T40): git diff origin/main -- src/hooks/ src/lib/
+        src/components/uklad/ e2e/wspolne/ e2e/pos-b2b/nawigacja.ts e2e/fikstury/ supabase/
+        playwright.config.ts package.json pnpm-lock.yaml pusty; git diff --name-only origin/main
+        tylko w plikach z pola pliki i raporcie; grep -rnE
+        '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu z N11), typecheck, test, build, integracja, e2e
+        (chromium, webkit) i gitleaks; raport zawiera faktyczne wyjście komend dowodowych i numery
+        przebiegów CI
+    pliki: [src/pages/B2BDashboard.tsx, src/components/b2b/, e2e/pos-b2b/F-25-katalog-i-zamowienie-b2b.spec.ts, e2e/pos-b2b/F-26-pulpit-i-zamowienia-b2b.spec.ts, e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts, e2e/pos-b2b/W-68-klient-b2b-v2.spec.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T31, T32]
+    milestone: M17 Panele ról
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T41
+    tytul: "Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia"
+    cel: >-
+      Właściciel dostaje dokumentację wydania N12 (techniczną i produktową) i sprawdzenie całości po
+      T30..T40: pełne CI, brak oczekiwanych porażek, lint w progu i zmiany tylko w zakresie
+      autoryzacji, z listą funkcji prototypu v2 do backlogu (W-70; ADR-030 pkt 12, 14; ADR-031 pkt 6,
+      7, 10; ADR-032 pkt 13). Kryteria W-70/K1..K5 w specyfikacji (bez karty) dla całego N12;
+      scenariusz O-10. Punkt wejścia: docs/wydanie/techniczna/wydanie-N12.md i
+      docs/wydanie/produktowa/N12.md. Design: nie dotyczy. Pliki wyłącznie z pola pliki i raport;
+      zmiana kodu albo czerwony test innego zadania: eskalacja. Poza zakresem: publikacja w Lovable,
+      migracja bazy w chmurze, decyzja o funkcjach prototypu v2 (osobne zlecenie).
+    kryteria:
+      - >-
+        Brak oczekiwanych porażek i lint (W-70/K3, K4; O-10), sprawdzane na gałęzi T41 po merge'u
+        T30..T40: grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests
+        src pusty; pnpm lint:prog: liczba błędów nie powyżej progu z N11, a raport podaje liczbę
+        przed T30 i po T40
+      - >-
+        Granice N12 (W-70/K5; O-10): git diff --name-only od commitu main przed merge'em pierwszego
+        zadania N12 (SHA w raporcie) do HEAD bez commitów orkiestratora: tylko pliki z „Zakresu
+        autoryzacji” planu, w supabase/migrations/ tylko dwa nowe pliki N12, istniejące migracje,
+        supabase/seed.sql, supabase/config.toml, supabase/functions/, package.json, pnpm-lock.yaml,
+        .github/workflows/, playwright.config.ts i vite.config.ts bez zmian
+      - >-
+        Pełne CI i baza (W-70/K1, K2; O-10): w raporcie numery zielonych przebiegów CI (lint,
+        typecheck, test, build, baza, integracja, e2e chromium i webkit, gitleaks, audit) każdego PR
+        T30..T40 i ostatni pełny przebieg na kodzie równym HEAD (PR T41 zmienia tylko docs/, więc
+        dowodem jest przebieg ostatniego zadania kodu na identycznym kodzie, jak w N11); oczekiwania
+        istniejących testów co do danych zmienione tylko w formacie numeru zamówienia (lista z raportów
+        T31, T33, T36..T40)
+      - >-
+        Dokumentacja techniczna (ADR-030, ADR-031, ADR-032): nowy
+        docs/wydanie/techniczna/wydanie-N12.md: dwie migracje i ich obiekty, macierze zgodności
+        stary/nowy ekran × stara/nowa baza z ADR-030 pkt 12 i ADR-031 pkt 6 z dowodem każdego wiersza
+        (testy K12 i odczytu matrycy z błędem), ryzyko RLS (W-69/K10) jawnie opisane, rejestr widoków
+        i klucze, układy, wyniki CI zadań, lint:prog przed i po, db advisors, uruchomienie lokalne,
+        cofnięcie według ADR-030 pkt 14, ADR-031 pkt 10 i ADR-032 pkt 13
+      - >-
+        Dokumentacja produktowa (W-61, W-62..W-69): nowy docs/wydanie/produktowa/N12.md prostym
+        językiem: numer zamówienia i gdzie go widać, nowy wygląd każdego panelu, ekran Uprawnienia z
+        granicą „nie zmienia dostępu do danych w bazie”, czego nie publikować w Lovable i nie migrować w
+        chmurze bez decyzji, lista funkcji prototypu v2 do backlogu z kart W-63..W-68 (Przegląd firmy
+        Prezesa, pulpit i dziennik magazynu, wydanie z zapotrzebowań, przyjmowanie zwrotów z oceną,
+        bilans mroźni z rezerwacjami, „Do produkcji”, „Zamów ponownie”), ręczna ocena wyglądu przez
+        właściciela poza odbiorem; bez danych osobowych, haseł, PIN-ów i e-maili
+      - >-
+        Dowody: git diff --name-only origin/main tylko w plikach z pola pliki i raporcie; raport
+        zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, git diff
+        --name-only zakresu N12, pusty wynik grep, wynik lint:prog) i numery przebiegów CI, a nie tylko
+        opis słowny
+    pliki: [docs/wydanie/techniczna/wydanie-N12.md, docs/wydanie/produktowa/N12.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T30, T31, T32, T33, T34, T35, T36, T37, T38, T39, T40]
+    milestone: M17 Panele ról
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
