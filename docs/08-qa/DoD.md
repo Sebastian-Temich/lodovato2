@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "Pominięcie 08-qa dla N11: T26–T29 z pełnym pokryciem CI na każdym PR, punkt odniesienia 48047831801, bez zmian ekranów i migracji; decyzje.md 2026-12-08"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
