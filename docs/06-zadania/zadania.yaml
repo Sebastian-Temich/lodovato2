@@ -1,0 +1,259 @@
+# Plan: rewizja f882122 (docs/04-plan/plan.md, ADR-029; PR #101), rozpisano 2026-12-08T06:01Z (UTC)
+#
+# Cykl N11 (zależności i lint: B-606, B-607, B-608 oraz W-59 z backlogu T-91), tryb M.
+# Specyfikacja: docs/00-intake/specyfikacja.md (rewizja 0d5d112), karta
+# docs/00-intake/funkcje/W-59.md; W-57, W-58 i W-60 bez kart (kryteria W-NN/Kn w specyfikacji).
+# Scenariusze odbioru O-1..O-8 w planie. Akceptacja planu: docs/decyzje.md, 2026-12-08 (pytanie 1:
+# „tak”; doprecyzowanie W-60/K1: w T26 job baza biegnie i ma być zielony).
+#
+# Konwencje:
+# - ID dalej od T25 (cykl M11-n10-interfejs-admin-magazyn-b2b); kamień M14 (N10 skończyło na M13).
+# - Szkielet T1 (#7) jest zamknięty w cyklu M1, więc T26 i T28 nie mają zależności (plan: „T1”).
+#   T27 zależy od T26 i T28 (próg liczony na kodzie po obu, ADR-029 pkt 2), T29 od T26..T28
+#   (dokumentacja wydania i pusty grep W-60/K2 po wszystkich zmianach).
+# - Pole pliki to dokładnie pliki przypisane zadaniu w „Zakresie autoryzacji” planu; raport
+#   docs/07-realizacja/T-NR.md (NR = numer issue z shctl task create) jest poza listą, jak w N7..N10.
+#   Zbiory plików są rozłączne (package.json i lock tylko w T26, useB2B.ts tylko w T28,
+#   lint-prog.mjs i lint-prog.test.ts tylko w T27). Inny plik: eskalacja.
+# - Typ: bug (T26..T28), docs (T29); stack [react, supabase]; db_migracja: false we wszystkich (bez
+#   migracji, bez zmian supabase/). Oznaczeń oczekiwanej porażki do zdjęcia nie ma.
+# - Punkt odniesienia (ADR-029 pkt 1): przed dispatchem T26 orkiestrator uruchamia pełny przebieg CI
+#   na main (workflow_dispatch); liczby „przed” (pnpm audit według wagi i pakietów, błędy lint:prog
+#   według reguł) T26 bierze z logu tego przebiegu.
+# - Design: brak we wszystkich zadaniach (plan, tabela modułów): bez zmian ekranów; W-59 używa
+#   istniejącego toastu „Błąd” koszyka (F-25).
+# - Wszystkie kryteria sprawdzalne testem, komendą w CI albo review diffu („Kryteria do
+#   potwierdzenia”: brak; decyzja 2026-12-05: odbiór na CI). Doświadczenie N2..N10: e2e F-09/K3 i
+#   F-15/K3 bywają niestabilne (ponowić przebieg joba e2e i opisać w raporcie); pnpm typecheck nie
+#   obejmuje tests/integracja/ ani e2e/.
+zadania:
+  - id: T26
+    tytul: "Zależności w zakresach semver i lista podatności major (B-606)"
+    cel: >-
+      Właściciel dostaje zależności bez znanych podatności naprawialnych bez zmiany wersji głównej
+      (droga A przez pnpm update w zakresach, droga B przez overrides w tej samej wersji głównej) i
+      listę pozostałych podatności drogi C do backlogu, przy niezmienionym działaniu aplikacji (W-57,
+      W-60/K1 dla swojego PR; ADR-029 pkt 1, 3–7; naprawa B-606). Kryteria W-57/K1..K5 w
+      specyfikacji (bez karty); scenariusze O-1..O-4. Punkt wejścia: package.json, pnpm-lock.yaml,
+      pnpm-workspace.yaml (overrides), komendy pnpm install --frozen-lockfile i pnpm audit --json,
+      job CI audit (raport) i wszystkie joby PR (zmiana locka uruchamia też baza i e2e). Liczby
+      „przed” pochodzą z pełnego przebiegu CI na main (workflow_dispatch) uruchomionego przez
+      orkiestratora przed dispatchem tego zadania (numer przebiegu w komentarzu issue albo w
+      docs/decyzje.md; gdy go brak, ostatni przebieg workflow_dispatch na main z gh run list).
+      Design: nie dotyczy. Pliki wyłącznie z pola pliki i raport; zmiana pliku spoza listy, zmiana
+      oczekiwań testu albo pakiet z advisory czerwieniący CI: najpierw wycofanie pakietu bez
+      advisory (ADR-029 pkt 4), inaczej eskalacja. Poza zakresem: zmiany wersji głównej (zod 4,
+      react-router 7, vite 6, vitest 4), pnpm, Node i Playwright, allowBuilds, job audit blokujący,
+      próg lint (T27), Lovable.
+    kryteria:
+      - >-
+        Punkt odniesienia (ADR-029 pkt 1; W-57/K1, W-58/K3, W-60/K4 w części „przed”; O-1): raport
+        podaje numer pełnego przebiegu CI na main (workflow_dispatch) uruchomionego przez
+        orkiestratora przed dispatchem T26 oraz z jego logu (gh run view RUN --log) pnpm audit
+        według wagi (krytyczne, wysokie, umiarkowane, niskie) i pakietów oraz liczbę błędów
+        lint:prog razem i według reguł; różnice wobec specyfikacji (90 wpisów, 189 błędów z
+        przebiegu 47863495181) są opisane, a dalej obowiązują liczby z main
+      - >-
+        Audit po aktualizacji (W-57/K1, K5; ADR-029 pkt 3, 5–7; O-2): pnpm update bez --latest dla
+        dependencies i devDependencies (pnpm 12.16.1, lock bez ręcznej edycji); pnpm audit --json po
+        zmianie (job audit na PR) nie ma wpisu z poprawką osiągalną w zakresie package.json ani przez
+        nadpisanie z selektorem tej samej wersji głównej; każde nadpisanie w pnpm-workspace.yaml ma
+        postać "PAKIET@^MAJOR": "^WERSJA" i wiersz w tabeli „Nadpisania” ADR-029 (pakiet, selektor,
+        wersja, advisory, rodzic, prod/dev); raport ma tabelę drogi C (pakiet, wersja, advisory,
+        wymagana wersja główna, prod/dev), audit po zmianie według wagi i pozycję do backlogu
+        „Aktualizacje major: zod 4, react-router 7, vite 6, vitest 4” z wpisami przeglądarkowymi
+        (zod, react-router) na początku
+      - >-
+        Wersje główne i lock (W-57/K2, K3; O-3): git diff origin/main -- package.json pokazuje tylko
+        przesunięte dolne granice z tym samym prefiksem i tą samą wersją główną, te same pakiety (bez
+        nowych i usuniętych), packageManager: pnpm@12.16.1 i @playwright/test 1.61.1 bez zmian; git
+        diff origin/main -- pnpm-workspace.yaml tylko w sekcji overrides (allowBuilds: esbuild,
+        @swc/core bez zmian); pnpm install --frozen-lockfile w CI przechodzi; ls package-lock.json
+        bun.lockb nic nie znajduje; każde wycofanie pakietu bez advisory (ADR-029 pkt 4) w raporcie z
+        pakietem, wersją i powodem
+      - >-
+        Regresja (W-57/K4, W-60/K1 dla PR T26; O-4): na PR zielone joby lint (pnpm lint:prog w progu
+        204, bez zmiany PROG_DOMYSLNY), typecheck, test, build, integracja, baza (biegnie, bo
+        WZORCE_BAZA obejmuje package.json i pnpm-lock.yaml; musi być zielony, choć supabase/ się nie
+        zmienia — decyzja 2026-12-08), e2e (chromium, webkit) i gitleaks, audit jako raport; bez
+        zmian oczekiwań testów; raport podaje liczbę błędów lint:prog po aktualizacji (N_po_T26)
+        razem i według reguł
+      - >-
+        Granice i dowody (W-60/K2, K3 w części T26): git diff --name-only origin/main tylko
+        package.json, pnpm-lock.yaml, pnpm-workspace.yaml, docs/04-plan/adr/ADR-029 (tylko tabela
+        „Nadpisania”) i raport; src/, tests/, supabase/, e2e/, .github/workflows/, scripts/ bez zmian;
+        grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty;
+        raport zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, git diff
+        origin/main -- package.json pnpm-workspace.yaml, wynik grep) i numery przebiegów CI
+    pliki: [package.json, pnpm-lock.yaml, pnpm-workspace.yaml, docs/04-plan/adr/ADR-029-aktualizacje-zaleznosci-n11-w-zakresach-semver.md]
+    testy: pnpm install --frozen-lockfile && pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && pnpm audit --json
+    zaleznosci: []
+    milestone: M14 Zależności i lint
+    typ: bug
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T28
+    tytul: "Konkretne komunikaty odmowy zamówienia hurtowego (W-59)"
+    cel: >-
+      Klient hurtowy po odmowie zamówienia przez bazę widzi konkretny powód (za mało towaru, smak poza
+      ofertą hurtową, nieaktywny, nie istnieje, pusty koszyk) także wtedy, gdy komunikat bazy nie ma
+      technicznego prefiksu (W-59; backlog T-91). Karta: docs/00-intake/funkcje/W-59.md (K1..K5, Z2,
+      Z3, R1..R3); scenariusz O-7. Punkt wejścia: /b2b → koszyk → „Złóż zamówienie” →
+      useSubmitB2BOrder (src/hooks/useB2B.ts, wywołanie bez zmian) → parseB2BError
+      (src/hooks/useB2B.ts) → toast „Błąd” w src/pages/B2BDashboard.tsx (bez zmian). Design: brak,
+      istniejący toast koszyka bez zmian wyglądu i tekstów (F-25, karta „Design i ADR”). Pliki
+      wyłącznie z pola pliki i raport; inny plik albo zmiana oczekiwań istniejącego testu poza
+      alokacje-b2b.test.ts:63-65: eskalacja. Poza zakresem: treści komunikatów, baza i
+      submit_b2b_order, komunikaty innych okien, osobny komunikat dla NOT_AUTHORIZED, Lovable.
+    kryteria:
+      - >-
+        Kody bez prefiksu (W-59/K1, K2; O-7; podpięcie: parseB2BError eksportowane z
+        src/hooks/useB2B.ts i wołane przez useSubmitB2BOrder w ścieżce /b2b → „Złóż zamówienie”):
+        parseB2BError wyszukuje kod (na początku komunikatu albo po prefiksie) zamiast zdejmować
+        pierwszy „X:”; w tests/jednostkowe/alokacje-b2b.test.ts oczekiwanie w liniach 63-65 zmienione
+        z ogólnego komunikatu na „Brak wystarczającej ilości "Śmietanka" (dostępne 3, zamówiono 5).
+        Zaktualizuj koszyk.” dla OVERBOOK:Śmietanka:dostępne 3, zamówiono 5, oraz nowe przypadki
+        NOT_B2B:Mango:…, INACTIVE:Mango:…, NOT_FOUND:…, EMPTY_CART:… bez prefiksu → „Smak "Mango" nie
+        jest już dostępny w B2B.”, „Smak "Mango" został wyłączony.”, „Jeden ze smaków nie istnieje.”,
+        „Koszyk jest pusty.”; nazwa smaku przy OVERBOOK czytana do ostatniego dwukropka (Z3, przypadek
+        nazwy z dwukropkiem w teście)
+      - >-
+        Kody z prefiksem (W-59/K3; R1): te same kody z prefiksem „P0001: ” dają te same teksty co bez
+        prefiksu; dotychczasowe przypadki z prefiksem w alokacje-b2b.test.ts zielone bez zmian
+        oczekiwań
+      - >-
+        Bez zmian dla pozostałych (W-59/K4, R2, R3, Z2): ALLOCATION_EXCEEDED, ALLOCATION_MISSING,
+        komunikat blokady FOR UPDATE („Spróbuj ponownie za chwilę.”), pusty komunikat,
+        NOT_AUTHORIZED:… i nieznany tekst dają wyniki jak przed N11; testy W-50/K6 w
+        alokacje-b2b.test.ts zielone bez zmian oczekiwań; teksty komunikatów w useB2B.ts bez zmian
+      - >-
+        Prawdziwy komunikat bazy (W-59/K5; O-7): w tests/integracja/b2b-wspolbieznosc.test.ts nowa
+        asercja: przy odmowie równoległego zamówienia tego samego smaku
+        parseB2BError(error.message) zaczyna się od „Brak wystarczającej ilości”; istniejące asercje
+        (/^OVERBOOK:/) bez zmian; job integracja zielony
+      - >-
+        Karta, granice i dowody (W-60/K1..K3 w części T28): docs/00-analiza/funkcje/F-25.md ma „Było →
+        ma być” z kryteriami W-59; git diff --name-only origin/main tylko w plikach z pola pliki i
+        raporcie; w src/hooks/useB2B.ts zmienia się tylko parseB2BError; supabase/, e2e/,
+        src/pages/B2BDashboard.tsx, package.json i pnpm-lock.yaml bez zmian; grep -rnE
+        '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty; na PR
+        zielone joby lint (lint:prog w progu), typecheck, test, build, integracja, e2e (chromium,
+        webkit) i gitleaks; raport zawiera faktyczne wyjście komend dowodowych (git diff --stat
+        origin/main, wynik grep) i numery przebiegów CI
+    pliki: [src/hooks/useB2B.ts, tests/jednostkowe/alokacje-b2b.test.ts, tests/integracja/b2b-wspolbieznosc.test.ts, docs/00-analiza/funkcje/F-25.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test tests/jednostkowe/alokacje-b2b.test.ts && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: M14 Zależności i lint
+    typ: bug
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T27
+    tytul: "Stałe i typowane zapytania do bazy, próg lint (B-607, B-608)"
+    cel: >-
+      Wykonawca dostaje hooki bez prefer-const i zapytania do bazy przez typowany klient Supabase tam,
+      gdzie src/integrations/supabase/types.ts to pozwala, oraz próg lint:prog równy liczbie błędów
+      po N11, bez zmiany działania aplikacji (W-58; ADR-029 pkt 2; naprawa B-607 w zakresie odp. 3,
+      B-608; pytanie 1 planu: „tak”). Kryteria W-58/K1..K4 w specyfikacji (bez karty); scenariusze
+      O-5, O-6. Punkt wejścia: hooki ekranów panelu /admin, magazynu, logistyki i dostaw (ekrany bez
+      zmian) oraz src/components/admin/AdminCleanup.tsx; komendy pnpm lint:prog (job lint) i pnpm
+      typecheck; scripts/lint-prog.mjs (PROG_DOMYSLNY). Design: nie dotyczy (bez zmian ekranu).
+      Czeka na scalenie T26 i T28: gałąź aktualizowana o main po ich merge'u, próg liczony na tym
+      kodzie. Pliki wyłącznie z pola pliki i raport; zmiana types.ts, zapytania, filtra albo
+      kształtu wyniku albo oczekiwań testu (poza asercją progu): eskalacja. Poza zakresem: pozostałe
+      no-explicit-any poza (supabase as any), no-empty-object-type, no-require-imports, ostrzeżenia
+      eslint, generowanie types.ts, eslint.config.js, Lovable.
+    kryteria:
+      - >-
+        Stałe (W-58/K1; O-5): let → const w src/hooks/useAdminB2BOrders.ts, useAdminLedger.ts,
+        useAdminPOSOrders.ts i useStorageLocationStock.ts; pnpm lint:prog (job lint) zgłasza 0 błędów
+        prefer-const w repo
+      - >-
+        Typowane zapytania (W-58/K2; O-5): (supabase as any) zastąpione przez supabase w plikach z
+        pola pliki dla każdej tabeli, widoku albo funkcji obecnej w types.ts, bez zmiany nazw tabel,
+        kolumn, filtrów, kolejności wywołań i kształtu wyniku; grep -rn "(supabase as any)" src na PR:
+        każde pozostałe wystąpienie ma w raporcie plik, linię i powód (np. obiekt bez typu w
+        types.ts); w zmienianych plikach nie przybywa any, as unknown as ani
+        @ts-ignore/@ts-expect-error (git diff origin/main w raporcie); pnpm typecheck zielony
+      - >-
+        Nowy próg (W-58/K3; O-6): PROG_DOMYSLNY w scripts/lint-prog.mjs równy liczbie błędów eslint na
+        gałęzi T27 zaktualizowanej o main po scaleniu T26 i T28, komunikat joba lint „równo z
+        progiem”; PROG_DOMYSLNY ≤ N_po_T26 (z raportu T26) − 4 − liczba usuniętych (supabase as
+        any); w scripts/lint-prog.mjs zmienia się tylko PROG_DOMYSLNY i komentarz; w
+        tests/jednostkowe/lint-prog.test.ts zmienia się tylko asercja wartości PROG_DOMYSLNY i nazwa
+        tego przypadku (decyzja 2026-12-08), pozostałe przypadki bez zmian; raport podaje liczbę
+        błędów lint:prog razem i według reguł po T27
+      - >-
+        Regresja (W-58/K4, W-60/K1 dla PR T27; O-6): na PR zielone joby lint, typecheck, test, build,
+        integracja, e2e (chromium, webkit) i gitleaks bez zmian oczekiwań testów (poza asercją progu);
+        audit jako raport (wynik w raporcie do dokumentacji wydania)
+      - >-
+        Granice i dowody (W-60/K2, K3 w części T27): git diff --name-only origin/main tylko w plikach
+        z pola pliki i raporcie; src/integrations/supabase/types.ts, supabase/, e2e/,
+        .github/workflows/, eslint.config.js, tsconfig*.json, package.json i pnpm-lock.yaml bez zmian;
+        grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src pusty;
+        raport zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, grep
+        (supabase as any), grep oznaczeń) i numery przebiegów CI
+    pliki: [src/hooks/useAdminB2BOrders.ts, src/hooks/useAdminLedger.ts, src/hooks/useAdminPOSOrders.ts, src/hooks/useStorageLocationStock.ts, src/hooks/useLogistics.ts, src/hooks/useInventory.ts, src/hooks/useAdmin.ts, src/hooks/useIncomingDeliveries.ts, src/hooks/useArchive.ts, src/hooks/useDeliveryRegistry.ts, src/hooks/useAdminLocationDetails.ts, src/hooks/useDriverReturns.ts, src/hooks/useProductionModule.ts, src/components/admin/AdminCleanup.tsx, scripts/lint-prog.mjs, tests/jednostkowe/lint-prog.test.ts]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T26, T28]
+    milestone: M14 Zależności i lint
+    typ: bug
+    kategoria: refaktoryzacja
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T29
+    tytul: "Dokumentacja wydania N11"
+    cel: >-
+      Właściciel odbiera N11 na dokumentacji wydania z liczbami audit i lint przed i po, listą
+      podatności drogi C i granicami zmian po T26..T28 (W-60; ADR-029 pkt 7, 9, 10; B-606..B-608
+      jako zamknięte). Kryteria W-60/K1..K4 w specyfikacji (bez karty) dla całego N11; scenariusz
+      O-8. Punkt wejścia: docs/wydanie/techniczna/wydanie-N11.md i docs/wydanie/produktowa/N11.md.
+      Design: nie dotyczy. Pliki wyłącznie z pola pliki i raport; zmiana kodu, testów albo
+      zależności: eskalacja. Poza zakresem: publikacja w Lovable, wpisy w backlog-drobne.md (robi
+      orkiestrator z raportów), zmiany major.
+    kryteria:
+      - >-
+        Brak oczekiwanych porażek i regresja (W-60/K1, K2; O-8), na gałęzi T29 po merge'u T26, T27 i
+        T28: grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src
+        pusty; na PR zielone joby lint (lint:prog „równo z progiem”), typecheck, test, build,
+        integracja, e2e (chromium, webkit) i gitleaks, audit jako raport (liczby w dokumentacji)
+      - >-
+        Granice N11 (W-60/K3; O-8): git diff --name-only od commitu main przed merge'em pierwszego
+        zadania N11 (SHA w raporcie) do HEAD obejmuje tylko pliki z „Zakresu autoryzacji” planu
+        (package.json, pnpm-lock.yaml, pnpm-workspace.yaml, ADR-029, useB2B.ts, dwa testy W-59,
+        F-25.md, 14 plików src/ T27, lint-prog.mjs, lint-prog.test.ts, dokumenty wydania, raporty
+        T-NR); supabase/, src/integrations/supabase/types.ts, .github/workflows/, scripts/ci-zakres.sh
+        i e2e/ bez zmian
+      - >-
+        Dokumentacja techniczna (W-60/K4; ADR-029 pkt 7, 9, 10): nowy
+        docs/wydanie/techniczna/wydanie-N11.md z tabelą pnpm audit przed (przebieg main z raportu T26)
+        i po (pełny przebieg CI na PR T29 albo ostatni job audit na PR T27) według wagi (krytyczne,
+        wysokie, umiarkowane, niskie); listą drogi C z raportu T26 (pakiet, wersja, advisory, wymagana
+        wersja główna, prod/dev); nadpisaniami z tabeli ADR-029; błędami lint:prog przed (main), po
+        T26 i po T27 oraz nowym progiem; B-606, B-607 (w zakresie odp. 3, reszta any jako znana
+        pozostałość) i B-608 jako zamknięte; numerami przebiegów CI T26..T29; cofnięciem przez rewert
+        PR (kolejność T27 przed T26); skutkami dla Lovable (nowe dolne granice z package.json, bez
+        overrides)
+      - >-
+        Dokumentacja produktowa (W-60/K4): nowy docs/wydanie/produktowa/N11.md prostym językiem: co
+        się zmienia dla klienta hurtowego (konkretne komunikaty odmowy), że reszta aplikacji działa
+        jak przed N11, jakie znane podatności zostają i co zrobić dalej (zlecenie major z zod i
+        react-router na początku), czego nie publikować w Lovable bez decyzji; bez danych osobowych,
+        haseł, PIN-ów i e-maili
+      - >-
+        Dowody (O-8): git diff --name-only origin/main tylko w plikach z pola pliki i raporcie; raport
+        zawiera faktyczne wyjście komend dowodowych (git diff --stat origin/main, pusty wynik grep
+        W-60/K2, git diff --name-only zakresu N11) i numery przebiegów CI, a nie tylko opis słowny
+    pliki: [docs/wydanie/techniczna/wydanie-N11.md, docs/wydanie/produktowa/N11.md]
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T26, T27, T28]
+    milestone: M14 Zależności i lint
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
