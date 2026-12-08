@@ -253,17 +253,27 @@ zadania:
         Układy i menu (W-62/K2; ADR-032 pkt 6): src/components/uklad/ na shadcn/ui i lucide-react bez
         nowych zależności: UkladBiurowy (nagłówek z DashboardLayout jak dziś, boczne menu od 1024 px,
         poniżej przycisk „Menu” z listą od dołu, wariant pasekNaTelefonie), UkladDotykowy (dolny pasek
-        do 767 px, szyna od 768 px), ArkuszDolny, DuzyLicznik (plus i minus co najmniej 48 px), każda
-        pozycja nawigacji z data-widok=<klucz>; test komponentu w src/components/uklad/ (Vitest +
-        Testing Library): menu z 3 grupami i licznikiem renderuje grupy i pozycje w kolejności z
-        rejestru, aktywna pozycja ma aria-current="page", licznik 0 pominięty, przycisk „Menu” i
-        przyciski ikon mają etykiety dostępne; DashboardLayout.tsx bez zmiany wyglądu paneli jeszcze
-        nieprzeniesionych
+        do 767 px, szyna od 768 px; najwyżej 4 widoki w pasku i piąta pozycja „Więcej” otwierająca
+        ArkuszDolny z pozostałymi widokami panelu, np. Punkt sprzedaży: Start, Stan, Inwentaryzacja,
+        Dostawy w pasku, a pos.braki, pos.magazyn_suchy, pos.historia w „Więcej”, W-67), ArkuszDolny,
+        DuzyLicznik (plus i minus co najmniej 48 px), każda pozycja nawigacji (także pozycje listy
+        „Więcej”) z data-widok=<klucz>, a każdy klucz najwyżej raz w nawigacji: pozycja pomocnicza bez
+        własnego klucza (np. Koszyk klienta B2B w widoku b2b.katalog) ma data-pozycja=<nazwa> zamiast
+        data-widok, a data-widok="b2b.katalog" niesie tylko pozycja „Katalog”; test komponentu w
+        src/components/uklad/ (Vitest + Testing Library): menu z 3 grupami i licznikiem renderuje
+        grupy i pozycje w kolejności z rejestru, aktywna pozycja ma aria-current="page", licznik 0
+        pominięty, przycisk „Menu” i przyciski ikon mają etykiety dostępne; UkladDotykowy z 7 widokami
+        Punktu ma w pasku 4 widoki i „Więcej”, po kliknięciu „Więcej” lista z [data-widok="pos.braki"]
+        otwiera ten widok (aria-current na „Więcej”), a data-widok nie powtarza się w nawigacji;
+        DashboardLayout.tsx bez zmiany wyglądu paneli jeszcze nieprzeniesionych
       - >-
         Nawigacja e2e (W-62/K6; ADR-032 pkt 8; podpięcie: logowanie → trasa panelu → otworzWidok):
-        nowy e2e/wspolne/menu.ts z otworzWidok(page, klucz): klika [data-widok=klucz] (na wąskim
-        ekranie najpierw „Menu”), a gdy go nie ma — dzisiejszą zakładkę, kafelek albo przycisk z mapy
-        etykiet w tym pliku; e2e/admin/nawigacja.ts i e2e/pos-b2b/nawigacja.ts (także
+        nowy e2e/wspolne/menu.ts z otworzWidok(page, klucz): klika widoczne [data-widok=klucz], a gdy
+        pozycja jest ukryta, najpierw rozwija listę — „Menu” układu biurowego na wąskim ekranie albo
+        „Więcej” układu dotykowego (np. pos.braki, pos.magazyn_suchy, pos.historia) — a gdy na stronie
+        nie ma [data-widok], klika dzisiejszą zakładkę, kafelek albo przycisk z mapy etykiet w tym
+        pliku (otworzWidok(page, 'pos.braki') działa na dzisiejszym wyglądzie punktu i na układzie
+        dotykowym z „Więcej”); e2e/admin/nawigacja.ts i e2e/pos-b2b/nawigacja.ts (także
         kierowcaPotwierdzaDostawe) delegują do otworzWidok z tym samym API; w
         e2e/operacje/F-14-produkcja.spec.ts i F-15-magazyn.spec.ts zmienione tylko kliknięcia zakładek
         na otworzWidok; e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts podzielony na część
@@ -462,7 +472,10 @@ zadania:
         Odśwież i wprowadź zmiany ponownie.”, inny błąd → „Nie udało się zapisać uprawnień. Spróbuj
         ponownie.” ze zmianami na ekranie, wyłączenie roli wszystkich widoków → okno „Rola Kierowca
         nie będzie miała żadnego widoku. Zapisać mimo to?” z „Zapisz” i „Wróć”, błąd odczytu → „Nie
-        udało się wczytać uprawnień.” bez możliwości zapisu, „ZAPISYWANIE...” zablokowany w trakcie
+        udało się wczytać uprawnień.” bez możliwości zapisu, ładowanie → szkielet tabeli,
+        „ZAPISYWANIE...” zablokowany w trakcie; brak dostępu: w e2e/admin/W-69-uprawnienia.spec.ts
+        Prezes nie ma pozycji „Uprawnienia”, a /admin?widok=uprawnienia kończy się na jego pierwszym
+        dostępnym widoku
       - >-
         Wyłączony widok w menu i z linku (W-69/K3, K4; O-7): nowy e2e/admin/W-69-uprawnienia.spec.ts
         wchodzi od /admin → „Uprawnienia”, wyłącza Magazynowi „Straty” i zapisuje; konto Magazynu po
@@ -674,8 +687,8 @@ zadania:
         UkladDotykowy z pozycjami z useWidokiRoli('pos'); nowy e2e/pos-b2b/W-67-punkt-v2.spec.ts
         wchodzi od logowania jako pracownik punktu i /pos: przy 390×844 dolny pasek z 5 pozycjami,
         przy 1024×768 szyna nawigacji z boku, przyciski plus i minus inwentaryzacji mają co najmniej
-        48 px (boundingBox); każda pozycja otwiera dzisiejszy widok przez otworzWidok; chromium i
-        webkit
+        48 px (boundingBox); każda pozycja otwiera dzisiejszy widok przez otworzWidok, w tym
+        pos.braki, pos.magazyn_suchy i pos.historia przez „Więcej” przy 390×844; chromium i webkit
       - >-
         Start z zadaniami (W-67/K2): test komponentu w src/components/pos/ (Testing Library, dane
         testowe): nierobiona inwentaryzacja i 1 dostawa w drodze → zadania „Inwentaryzacja” jako do
@@ -729,8 +742,10 @@ zadania:
         Pasek i podpięcie (W-68/K1; O-9; podpięcie /b2b → pasek): B2BDashboard.tsx w UkladDotykowy z
         pozycjami z useWidokiRoli('b2b'); nowy e2e/pos-b2b/W-68-klient-b2b-v2.spec.ts wchodzi od
         logowania jako klient hurtowy i /b2b: przy 390×844 dolny pasek Start, Katalog, Koszyk,
-        Zamówienia, Dostawy, przy 1024×768 katalog z koszykiem obok; każda pozycja otwiera dzisiejszy
-        widok przez otworzWidok; chromium i webkit
+        Zamówienia, Dostawy, przy 1024×768 katalog z koszykiem obok; data-widok="b2b.katalog" ma tylko
+        pozycja „Katalog”, a „Koszyk” (ten sam widok b2b.katalog) ma data-pozycja="koszyk" z
+        UkladDotykowy (T32); każda pozycja z kluczem otwiera dzisiejszy widok przez otworzWidok, a
+        „Koszyk” otwiera koszyk; chromium i webkit
       - >-
         Pasek koszyka (W-68/K2): test komponentu w src/components/b2b/ (Testing Library, dane
         testowe): 3 kuwety w koszyku → w katalogu pasek „Przejdź do koszyka” z liczbą 3 i sumą
