@@ -4,11 +4,11 @@ tryb: M
 cykl: "M12-n11-zaleznosci-i-lint"
 etap_opis: "Realizacja, kamień M14 Zależności i lint"
 postep_etapy: "4/6"
-postep_zadania: "0/4"
+postep_zadania: "1/4"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #104, potem #103"
-ostatnia_synchronizacja: 2026-12-08T06:07:06Z
+nastepny_krok: "Start #103"
+ostatnia_synchronizacja: 2026-12-08T06:26:54Z
 ---
 
 # lodovato
@@ -19,22 +19,16 @@ ostatnia_synchronizacja: 2026-12-08T06:07:06Z
 
 - **Etap:** Realizacja, kamień M14 Zależności i lint
 - **Cykl:** M12-n11-zaleznosci-i-lint (od 2026-12-07); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/4 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) (worker, od 0 min)
-- **Następny krok:** Dokończenie #104, potem #103
-- **Szacowany czas:** ok. 4 h 10 min pracy agentów (4 zadań, średnio 2 h 5 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 1/4 w bieżącym zleceniu (łącznie 31)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #103
+- **Szacowany czas:** ok. 2 h 1 min pracy agentów (3 zadań, średnio 2 h 1 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
 Nic. Agenci pracują sami.
 
 ## Zadania
-
-### W realizacji (1)
-
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M14 Zależności i lint | worker | 0 | - | - | 0 min |
 
 ### Gotowe do startu (1)
 
@@ -46,12 +40,14 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M14 Zależności i lint | #103, #104 |
-| #106 Dokumentacja wydania N11 | M14 Zależności i lint | #103, #104, #105 |
+| #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M14 Zależności i lint | #103 |
+| #106 Dokumentacja wydania N11 | M14 Zależności i lint | #103, #105 |
 
-### Zrobione w bieżącym zleceniu (0)
+### Zrobione w bieżącym zleceniu (1)
 
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | M14 Zależności i lint | #107 |
 
 Wcześniejsze zlecenia (27 zadań): [Historia](historia.md).
 
