@@ -1,0 +1,26 @@
+<!-- @dsCard group="Components" viewport="700x560" name="Lodowato patterns" subtitle="Header, hero, action tiles, KPI, flavor tiles, status badges, PIN pad" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:#fff}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}.cap{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:hsl(var(--muted-foreground))}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LodowatoDesignSystem_3fea07;
+
+const { AppHeader, PageHero, ActionTile, KPICard, FlavorTile, StatusBadge, SummaryTile, PinPad, Button } = NS;
+function App(){return <div className="col" style={{gap:14,margin:-20}}>
+<AppHeader role="PUNKT SPRZEDAŻY" userName="Anna Nowak"/>
+<div className="col" style={{padding:'0 16px 16px',gap:14}}>
+<PageHero title="Panel B2B" description="Przeglądaj katalog, składaj zamówienia i śledź dostawy."><Button variant="brand" icon="ShoppingCart">Koszyk</Button></PageHero>
+<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}>
+<KPICard icon="Snowflake" label="Stan mroźni" value="142 kuw."/><KPICard icon="ClipboardList" tone="amber" label="Do akceptacji" value="5"/><KPICard icon="Truck" tone="blue" label="W dostawie" value="2"/><KPICard icon="AlertTriangle" tone="red" label="Alerty" value="3"/></div>
+<div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr) 1.2fr',gap:12}}>
+<ActionTile icon="ClipboardCheck" label="Inwentaryzacja" description="Wpisz stan faktyczny" highlight/><ActionTile icon="PackageCheck" label="Dostawy" description="2 do potwierdzenia"/>
+<FlavorTile name="Pistacja" color="#D1FAE5"/><FlavorTile name="Czekolada" color="#92400E"/></div>
+<div className="row"><StatusBadge status="submitted"/><StatusBadge status="accepted" showIcon/><StatusBadge status="ready_for_dispatch"/><StatusBadge status="in_route" showIcon/><StatusBadge status="delivered"/><StatusBadge status="partial"/><StatusBadge status="cancelled"/><StatusBadge status="rejected"/></div>
+<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:8}}><SummaryTile icon="Package" label="W witrynie" value={14}/><SummaryTile icon="Archive" label="Szafa" value={6}/><SummaryTile icon="Truck" label="W drodze" value={4} highlight/><SummaryTile icon="Recycle" label="Puste" value={9}/></div>
+</div></div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

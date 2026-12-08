@@ -1,0 +1,29 @@
+<!-- @dsCard group="Components" viewport="700x420" name="Overlays" subtitle="Dialog, alert dialog, sheet, popover, tooltip, menu, calendar (inline previews)" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:#fff}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}.cap{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:hsl(var(--muted-foreground))}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LodowatoDesignSystem_3fea07;
+
+const { Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu, Calendar, Button, Input, Label, Badge } = NS;
+function App(){return <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,alignItems:'start'}}>
+<div className="col">
+<Dialog inline title="Nowa partia — Pistacja" description="Wpisz liczbę kuwet z tej produkcji." footer={<><Button variant="outline">Anuluj</Button><Button variant="brand">Zapisz</Button></>}>
+<div className="ldw-field"><Label caps>Ilość kuwet</Label><Input type="number" defaultValue="6"/></div></Dialog>
+<AlertDialog inline title="Anulować zamówienie?" description="Zarezerwowany towar wróci do puli." actionLabel="Anuluj zamówienie" actionVariant="destructive"/>
+</div>
+<div className="col">
+<div className="row">
+<DropdownMenu align="start" trigger={<Button variant="outline" size="sm" icon="MoreHorizontal">Akcje</Button>} items={[{label:'Edytuj nazwę',icon:'Pencil'},{label:'Archiwizuj',icon:'Archive'},'separator',{label:'Usuń',icon:'Trash2',danger:true}]}/>
+<Popover align="start" width={220} trigger={<Button variant="peach" size="sm">Popover</Button>}><div style={{fontSize:14}}>Wybierz ilość kuwet</div></Popover>
+<Tooltip content="Część partii jest świeża (<18h)"><Badge variant="outline" icon="Clock">DOJRZEWA</Badge></Tooltip>
+</div>
+<div className="ldw-card" style={{width:'fit-content'}}><Calendar value={new Date(2026,11,9)} today={new Date(2026,11,5)} minDate={new Date(2026,11,6)}/></div>
+<div style={{border:'1px solid hsl(var(--border))',borderRadius:12,overflow:'hidden'}}><Sheet inline title="Koszyk" description="2 pozycje"><div style={{fontSize:14}}>Pistacja × 4 kuwety</div></Sheet></div>
+</div></div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

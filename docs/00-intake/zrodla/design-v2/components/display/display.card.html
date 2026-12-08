@@ -1,0 +1,25 @@
+<!-- @dsCard group="Components" viewport="700x400" name="Display" subtitle="Card, badge, table, progress, alert, skeleton" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:#fff}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}.cap{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:hsl(var(--muted-foreground))}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LodowatoDesignSystem_3fea07;
+
+const { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Table, Progress, Alert, Skeleton, Separator } = NS;
+function App(){return <div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:16}}>
+<Card variant="strong"><CardHeader><CardTitle icon="Warehouse">Stan mroźni</CardTitle><CardDescription>Ilości w kuwetach, wg smaku</CardDescription></CardHeader>
+<CardContent><Table compact columns={[{key:'f',label:'Smak'},{key:'q',label:'Ilość',align:'right',render:r=><b style={{fontWeight:900}}>{r.q}</b>}]} rows={[{f:'Pistacja',q:12},{f:'Śmietanka',q:8},{f:'Mango sorbet',q:3}]}/></CardContent></Card>
+<div className="col">
+<div className="row"><Badge>Default</Badge><Badge variant="secondary">Owocowe</Badge><Badge variant="outline">Stan: 42 szt</Badge><Badge variant="destructive" icon="AlertTriangle">3 niski</Badge></div>
+<div><div className="cap" style={{marginBottom:6}}>Zajętość 68%</div><Progress value={68} height={8}/></div>
+<Alert variant="error" title="Niski stan">Pistacja — POS Rynek: 1 kuweta</Alert>
+<Alert variant="warning">Dostawa częściowa — Auto 1</Alert>
+<Separator/>
+<div className="row" style={{flexWrap:'nowrap'}}><Skeleton height={40} radius={12}/><Skeleton height={40} radius={12}/></div>
+</div></div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
