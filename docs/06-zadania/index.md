@@ -32,6 +32,10 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #92 | Wydanie towaru z mroźni z wybraną ilością | done | 1 | M13 Interfejs panelu admina, magazynu i B2B | #95 merged | pass |
 | #93 | Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | done | 1 | M13 Interfejs panelu admina, magazynu i B2B | #97 merged | pass |
 | #94 | Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | done | 2 | M13 Interfejs panelu admina, magazynu i B2B | #98 merged | pass |
+| #103 | Zależności w zakresach semver i lista podatności major (B-606) | todo | 0 | M14 Zależności i lint | - | - |
+| #104 | Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | todo | 0 | M14 Zależności i lint | - | - |
+| #105 | Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | todo | 0 | M14 Zależności i lint | - | - |
+| #106 | Dokumentacja wydania N11 | todo | 0 | M14 Zależności i lint | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -68,4 +72,8 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T24 | #92 | Wydanie towaru z mroźni z wybraną ilością | - |
 | T23 | #93 | Panel admina: powody odmowy, „Dostępne” w Mroźni, braki suche i kafelek, lista po edycji zamówienia | #91 |
 | T25 | #94 | Karta F-13 (B-340, wariant A) i dokumentacja wydania N10 | #91, #93, #92 |
+| T26 | #103 | Zależności w zakresach semver i lista podatności major (B-606) | - |
+| T28 | #104 | Konkretne komunikaty odmowy zamówienia hurtowego (W-59) | - |
+| T27 | #105 | Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | #103, #104 |
+| T29 | #106 | Dokumentacja wydania N11 | #103, #105, #104 |
 <!-- shctl:mapa:end -->
