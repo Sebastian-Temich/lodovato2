@@ -78,7 +78,7 @@ nowe menu i nagłówek); ekranu matrycy uprawnień (W-69 Z9); widoku telefonu dl
 | Administrator | Jeden numer zamówienia; czytelne menu; decyzja, kto widzi które widoki | Wszystkie widoki zawsze; jedyny edytuje matrycę (W-69) |
 | Prezes | Ten sam numer; czytelny pulpit | Dziś jak administrator; po N12 widoki według matrycy (domyślnie wszystkie) |
 | Klient B2B | Numer zamówienia do rozmowy z firmą; wygodne zamawianie z telefonu | Panel B2B według matrycy (domyślnie jak dziś) |
-| Logistyka, Kierowca | Numer zamówienia przy kompletacji i dostawie; kompletacja w kolumnach | Panel Logistyki według matrycy; kierowca może mieć mniej zakładek niż logistyk |
+| Logistyka, Kierowca | Numer zamówienia przy kompletacji i przy dostawie do klienta hurtowego (dostawy do punktów bez numeru); kompletacja w kolumnach | Panel Logistyki według matrycy; kierowca może mieć mniej zakładek niż logistyk |
 | Produkcja, Magazyn | Szybsza nawigacja | Swoje panele według matrycy (domyślnie jak dziś) |
 | Punkt sprzedaży | Praca palcem na telefonie i tablecie | Panel Punktu według matrycy (domyślnie jak dziś) |
 | Wykonawcy (agenci) | Jedno źródło listy widoków (menu, trasy, matryca) | Rejestr widoków w kodzie (W-69) |
@@ -120,6 +120,9 @@ czytelny numer z datą i nazwą klienta, aby rozmawiać o zamówieniu bez pomył
   (W-61/K6).
 - Given zamówienie, when ekrany klienta, administratora i logistyki, then wszędzie pełny numer, nigdzie
   skrót identyfikatora (W-61/K9).
+- Given trasa z dostawą do klienta hurtowego i do punktu sprzedaży, when kierowca otwiera szczegóły
+  dostawy, then dostawa hurtowa pokazuje numer swojego zamówienia, a dostawa do punktu nie pokazuje
+  numeru (W-61/K11).
 
 ### W-62: Fundament designu v2 (musi)
 
@@ -193,9 +196,12 @@ aby odebrać zlecenie bez ręcznych scenariuszy.
 
 - W-70/K1: Given pełny przebieg CI na PR każdego zadania N12, when joby `lint`, `typecheck`, `test`,
   `build`, `baza`, `integracja`, `e2e` (chromium, webkit), `gitleaks` i `audit` się kończą, then
-  wymagane są zielone; oczekiwania istniejących testów bez zmian poza: format numeru zamówienia
-  (W-61, cztery spec e2e wymienione w karcie) i nawigacja (pomocniki `e2e/admin/nawigacja.ts`,
-  `e2e/pos-b2b/nawigacja.ts` i selektory zakładek).
+  wymagane są zielone; oczekiwania istniejących testów co do danych (stany, ilości, statusy, zapisy,
+  komunikaty) bez zmian poza formatem numeru zamówienia (W-61: cztery spec e2e wymienione w karcie i
+  F-18 według W-61/K11). Selektory, pomocniki nawigacji (`e2e/admin/nawigacja.ts`,
+  `e2e/pos-b2b/nawigacja.ts`) i kroki interakcji w e2e mogą się zmieniać tam, gdzie zmienia się układ
+  ekranu (np. kafelki kompletacji W-65/K3, panel rejestracji partii W-66/K2, inwentaryzacja smak po
+  smaku W-67/K4).
 - W-70/K2: Given migracje N12, when job `baza` na czystej bazie, then migracje, pgTAP W-61 i W-69,
   `db lint` i `db advisors` bez nowych ostrzeżeń bezpieczeństwa.
 - W-70/K3: Given `grep -rnE '^[[:space:]]*(test\.fails?\(|select todo\()' e2e tests supabase/tests src`,
@@ -320,7 +326,7 @@ ograniczony do wyglądu istniejących funkcji, żeby nie przejść w tryb L.
 | 1 | W-61 (Z1–Z3) | Postać numeru, data, nazwa | Osobny numer, data złożenia czasu polskiego, nazwa punktu albo konta, normalizacja do 30 znaków | pytanie 1 |
 | 2 | W-61 (Z4–Z6) | Końcówki, numery wsteczne, stałość | _2, _3; wstecznie; numer stały | pytanie 2 |
 | 3 | W-61 (Z7) | Przykład „kawiarnitychy” | Reguła daje „kawiarniatychy” dla „Kawiarnia Tychy” | luka bez pytania |
-| 4 | W-61 (Z8) | Notatka ruchu przy załadunku | Nowe wpisy z numerem, stare bez zmian | luka bez pytania |
+| 4 | W-61 (Z8, Z9) | Notatka ruchu przy załadunku; numer u kierowcy | Nowe wpisy z numerem, stare bez zmian; numer w szczegółach dostawy do klienta hurtowego (jedna dostawa = jedno zlecenie = najwyżej jeden numer), dostawa do punktu bez numeru | luka bez pytania |
 | 5 | W-62 (Z1), W-63 (Z1), W-64 (Z1), W-65 (Z2), W-66 (Z1), W-67 (Z1), W-68 (Z1) | Nowe funkcje z prototypu | Do backlogu; N12 tylko wygląd i układ | pytanie 3 |
 | 6 | W-62 (Z2), W-63 (Z2), W-65 (Z1) | Wariant nawigacji, kierowca, kamienie | Boczne menu; kierowca w panelu Logistyki; 3 kamienie | pytanie 4 |
 | 7 | W-62 (Z3), W-65 (Z3) | Telefon w panelach biurowych | Przycisk „Menu” z listą od dołu; logistyka i kierowca: dolny pasek | luka bez pytania |
