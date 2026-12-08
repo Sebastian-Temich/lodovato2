@@ -90,6 +90,7 @@ Uzupełnia zadanie zależności N11 (pkt 5) w swoim PR; pusta tabela oznacza bra
 
 | Pakiet | Selektor | Wersja | Advisory | Rodzic | prod/dev |
 |---|---|---|---|---|---|
+| `postcss-selector-parser` | `postcss-selector-parser@^6` | `^6.1.5` (lock: 6.1.6) | GHSA-rj75-hqrm-r3gf (umiarkowana; podatne `<6.1.5`) | `@tailwindcss/typography` 0.5.20 (przypina dokładnie 6.0.10) | dev |
 
 ## Rozważane opcje
 
