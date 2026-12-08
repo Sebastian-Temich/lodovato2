@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ocenLint, policzBledy, PROG_DOMYSLNY } from "../../scripts/lint-prog.mjs";
 
 describe("scripts/lint-prog.mjs", () => {
-  it("próg domyślny to 204 błędy ze stanu wyjściowego analizy", () => {
-    expect(PROG_DOMYSLNY).toBe(204);
+  it("próg domyślny to 152 błędy po N11 (T27, #105)", () => {
+    expect(PROG_DOMYSLNY).toBe(152);
   });
 
   it("liczy tylko błędy (severity 2), bez ostrzeżeń", () => {
