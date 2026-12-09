@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { LogOut, Loader2 } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardLayout';
-import { ActionGrid, POSAction } from '@/components/pos/ActionGrid';
+import { UkladDotykowy } from '@/components/uklad';
+import { StartPunktu } from '@/components/pos/StartPunktu';
+import { inwentaryzacjaZDzisiaj } from '@/components/pos/zadaniaDnia';
 import { POSStockView } from '@/components/pos/POSStockView';
 import { InventoryForm } from '@/components/pos/InventoryForm';
 import { ShortageView } from '@/components/pos/ShortageView';
@@ -9,16 +13,22 @@ import { IncomingDeliveries } from '@/components/pos/IncomingDeliveries';
 import { POSContainersSummary } from '@/components/pos/POSContainersSummary';
 import { POSHistoryView } from '@/components/pos/POSHistoryView';
 import { Badge } from '@/components/ui/badge';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
 import { usePOSLocation, usePOSStock, usePOSRealtime } from '@/hooks/usePOS';
 import { useIncomingDeliveries } from '@/hooks/useIncomingDeliveries';
 import { useLatestShortages } from '@/hooks/usePOSInventory';
-import { Skeleton } from '@/components/ui/skeleton';
 
-type ViewState = 'main' | 'stock' | 'inventory' | 'shortages' | 'incoming-deliveries' | 'dry-storage' | 'history';
+// Panel Punktu Sprzedaży w designie v2 (W-67, W-62/K4; ADR-032 pkt 6, 7): układ dotykowy z paskiem z
+// rejestru widoków (useWidokiRoli('pos') przez useAktywnyWidok), aktywny widok w ?widok=, pierwszy widok
+// to Start z zadaniami dnia. Treść pozostałych widoków to dzisiejsze komponenty; ich „Wróć” prowadzi na
+// Start. Liczniki i zadania z danych już pobieranych (bez nowych zapytań).
 
 export default function POSDashboard() {
-  const [view, setView] = useState<ViewState>('main');
+  const { widoki, aktywny, ustawWidok } = useAktywnyWidok('pos');
+  const { logout } = useAuth();
+  const navigate = useNavigate();
 
   const { data: location, isLoading: locationLoading } = usePOSLocation();
   const { data: stock = [], isLoading: stockLoading } = usePOSStock(location?.id);
@@ -26,26 +36,26 @@ export default function POSDashboard() {
   const { data: shortageData } = useLatestShortages(location?.id);
   usePOSRealtime(location?.id);
 
-  const handleAction = (action: POSAction) => {
-    setView(action);
-  };
+  const naStart = () => ustawWidok('pos.start');
 
-  const handleBack = () => {
-    setView('main');
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
   };
 
   const totalStock = stock.reduce((sum, item) => sum + item.systemQuantity, 0);
   const lowStockCount = stock.filter((item) => item.systemQuantity <= 2).length;
   const shortagesCount = shortageData?.shortages?.length ?? 0;
+  const inventoryDate = shortageData?.inventoryDate ?? null;
 
   if (locationLoading) {
     return (
       <DashboardLayout>
         <div className="space-y-6">
-          <Skeleton className="h-32 w-full rounded-2xl" />
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
-            {[...Array(6)].map((_, i) => (
-              <Skeleton key={i} className="aspect-square min-h-[120px] rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <div className="flex flex-col gap-3 max-w-xl">
+            {[...Array(3)].map((_, i) => (
+              <Skeleton key={i} className="h-[76px] w-full rounded-2xl" />
             ))}
           </div>
         </div>
@@ -64,78 +74,72 @@ export default function POSDashboard() {
     );
   }
 
+  const tresc: Record<string, ReactNode> = {
+    start: (
+      <StartPunktu
+        ostatniaInwentaryzacja={inventoryDate}
+        dostawyDoPotwierdzenia={pendingDeliveries.length}
+        niskiStan={lowStockCount}
+        onPrzejdz={ustawWidok}
+      >
+        <h2 className="text-[11px] font-bold uppercase tracking-[.05em] text-muted-foreground">Stan punktu</h2>
+        <POSContainersSummary locationId={location.id} />
+      </StartPunktu>
+    ),
+    stan: <POSStockView stock={stock} isLoading={stockLoading} onBack={naStart} locationId={location.id} />,
+    inwentaryzacja: <InventoryForm locationId={location.id} onBack={naStart} />,
+    dostawy: <IncomingDeliveries locationId={location.id} onBack={naStart} />,
+    braki: <ShortageView locationId={location.id} onBack={naStart} />,
+    magazyn_suchy: <DryStorageForm locationId={location.id} onBack={naStart} />,
+    historia: <POSHistoryView locationId={location.id} onBack={naStart} />,
+  };
+
   return (
-    <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="bg-brand-peach rounded-2xl p-4 sm:p-6 relative overflow-hidden">
-          <div className="absolute inset-0 polka-dots opacity-30" />
-          <div className="relative z-10">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <h1 className="text-lg sm:text-2xl font-black text-brand-black tracking-tight uppercase">
-                  {location.name}
-                </h1>
-                <p className="text-brand-black/70 text-sm sm:text-base font-medium">
-                  Panel Punktu Sprzedaży — aktualny stan, braki na żywo, dostawy i historia operacyjna.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {stockLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    <Badge variant="outline" className="bg-white/80 text-brand-black font-bold text-xs">
-                      Stan: {totalStock} szt
-                    </Badge>
-                    {lowStockCount > 0 && (
-                      <Badge className="bg-brand-red text-white font-bold text-xs">
-                        {lowStockCount} niski stan
-                      </Badge>
-                    )}
-                  </>
+    <UkladDotykowy
+      widoki={widoki}
+      aktywny={aktywny?.klucz}
+      onWybierz={ustawWidok}
+      liczniki={{
+        'pos.inwentaryzacja': inwentaryzacjaZDzisiaj(inventoryDate) ? 0 : 1,
+        'pos.dostawy': pendingDeliveries.length,
+        'pos.braki': shortagesCount,
+      }}
+      stopkaWiecej={
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex min-h-[60px] w-full items-center gap-3.5 border-t border-border px-4 text-left font-sans text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <LogOut aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />
+          <span className="flex-1 text-base font-bold">Wyloguj</span>
+        </button>
+      }
+    >
+      {/* Miejsce pracy (MTopBar z MobileShell.jsx): nazwa punktu i stan jak w dzisiejszym nagłówku. */}
+      <div className="rounded-2xl bg-brand-peach px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="min-w-0 truncate text-lg font-black uppercase tracking-tight text-brand-black sm:text-2xl">
+            {location.name}
+          </h1>
+          <div className="flex items-center gap-2">
+            {stockLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                <Badge variant="outline" className="bg-white/80 text-brand-black font-bold text-xs">
+                  Stan: {totalStock} szt
+                </Badge>
+                {lowStockCount > 0 && (
+                  <Badge className="bg-brand-red text-white font-bold text-xs">{lowStockCount} niski stan</Badge>
                 )}
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </div>
-
-        {/* Content based on view */}
-        {view === 'main' && (
-          <>
-            <POSContainersSummary locationId={location.id} />
-            <ActionGrid
-              onAction={handleAction}
-              pendingDeliveries={pendingDeliveries.length}
-              shortagesCount={shortagesCount}
-            />
-          </>
-        )}
-
-        {view === 'stock' && (
-          <POSStockView stock={stock} isLoading={stockLoading} onBack={handleBack} locationId={location.id} />
-        )}
-
-        {view === 'inventory' && (
-          <InventoryForm locationId={location.id} onBack={handleBack} />
-        )}
-
-        {view === 'shortages' && (
-          <ShortageView locationId={location.id} onBack={handleBack} />
-        )}
-
-        {view === 'incoming-deliveries' && (
-          <IncomingDeliveries locationId={location.id} onBack={handleBack} />
-        )}
-
-        {view === 'dry-storage' && (
-          <DryStorageForm locationId={location.id} onBack={handleBack} />
-        )}
-
-        {view === 'history' && (
-          <POSHistoryView locationId={location.id} onBack={handleBack} />
-        )}
       </div>
-    </DashboardLayout>
+
+      {/* key: zmiana widoku montuje komponent od nowa, jak dzisiejsze przejście z kafelka. */}
+      {aktywny && <div key={aktywny.klucz}>{tresc[aktywny.zakladka]}</div>}
+    </UkladDotykowy>
   );
 }
