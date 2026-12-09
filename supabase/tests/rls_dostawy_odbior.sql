@@ -20,8 +20,14 @@
 --
 -- Zarząd i magazyn nie mają polityki UPDATE delivery_points (macierz: komórka UPDATE delivery_points
 -- {logistics, driver, pos_leader, b2b_client}). Regułę strażnika dla nich sprawdzają fikstury, w których
--- konto admin, ceo albo warehouse jest liderem punktu (is_pos_leader_for_location nie sprawdza roli),
--- a „jak dziś” dla punktu Rynku sprawdza asercja 0 wierszy.
+-- konto admin, ceo albo warehouse jest liderem punktu, a „jak dziś” dla punktu Rynku sprawdza asercja 0
+-- wierszy.
+--
+-- N13 (issue #143, ADR-034 pkt 3 i 5; W-78/K2, K3): is_pos_leader_for_location sprawdza rolę pos_leader,
+-- więc konta admin, ceo i warehouse-liderzy fikstur dostają w tej transakcji dodatkową rolę pos_leader
+-- (ścieżka polityki odbiorcy bez zmian, strażnik ocenia je jak wcześniej). Dwa oczekiwania zmienione
+-- celowo: kierownik z rolą usuniętą nie dochodzi do strażnika (RLS, 0 wierszy zamiast 42501; W-78/K2), a
+-- magazyn nie zmienia zamówienia (stan bez zmian zamiast delivered; W-78/K3).
 begin;
 
 -- ---------------------------------------------------------------------------------------------
@@ -40,6 +46,12 @@ insert into public.pos_locations (id, name, address, type, leader_id) values
   ('7e570000-0000-4000-8000-000000000602', 'Fikstura N6 ceo', 'ul. Testowa 62, 00-001 Testowo', 'pos', 'a0000000-0000-4000-8000-000000000002'),
   ('7e570000-0000-4000-8000-000000000603', 'Fikstura N6 magazyn', 'ul. Testowa 63, 00-001 Testowo', 'pos', 'a0000000-0000-4000-8000-000000000004'),
   ('7e570000-0000-4000-8000-000000000604', 'Fikstura N6 klient b2b', 'ul. Testowa 64, 00-001 Testowo', 'b2b', 'a0000000-0000-4000-8000-000000000008');
+-- N13 (ADR-034 pkt 3): lider punktu jest kierownikiem tylko z rolą pos_leader; konta-liderzy fikstur
+-- dostają ją obok swojej roli.
+insert into public.user_roles (user_id, role) values
+  ('a0000000-0000-4000-8000-000000000001', 'pos_leader'),
+  ('a0000000-0000-4000-8000-000000000002', 'pos_leader'),
+  ('a0000000-0000-4000-8000-000000000004', 'pos_leader');
 
 -- Zapotrzebowania punktów (w drodze) i zamówienia klienta (w drodze).
 insert into public.pos_requests (id, location_id, created_by, status, notes) values
@@ -366,9 +378,10 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('B-502, W-29/K4: b2b_client, cofnięcie potwierdzenia, wiersz bez zmian', 'po', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP5}'$q$,
    $q$select pg_temp.dost('{DP5}')$q$, false, pg_temp.dost('92000000-0000-4000-8000-000000000005')),
-  ('W-29/K4: pos_leader z rolą usuniętą nie cofa potwierdzenia (42501)', 'proba', 'pos_leader',
+  -- N13 (W-78/K2): bez roli pos_leader polityka odbiorcy nie obejmuje wiersza (do N13: 42501 strażnika).
+  ('W-29/K4, W-78/K2: pos_leader z rolą usuniętą nie cofa potwierdzenia (RLS, 0 wierszy)', 'proba', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP6}'$q$, null, true,
-   '^blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru$'),
+   '^ok:0$'),
   ('W-29/K4: pos_leader z rolą usuniętą, cofnięcie, wiersz bez zmian', 'po', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP6}'$q$,
    $q$select pg_temp.dost('{DP6}')$q$, true, pg_temp.dost('92000000-0000-4000-8000-000000000006')),
@@ -561,9 +574,10 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('W-30/K5: driver zmienia zamówienie z własnego punktu trasy in_route → delivered jak po N5', 'po', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = '{O8}'$q$,
    $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'delivered'),
-  ('W-30/K5: warehouse zmienia zamówienie jak po N5', 'po', 'warehouse',
+  -- N13 (ADR-034 pkt 5, W-78/K3): magazyn nie zmienia zamówień (do N13: delivered jak po N5).
+  ('W-30/K5, W-78/K3: warehouse nie zmienia zamówienia (stan bez zmian)', 'po', 'warehouse',
    $q$update public.b2b_orders set status = 'delivered' where id = '{O8}'$q$,
-   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'delivered'),
+   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'in_route'),
   ('W-30/K5: service_role zmienia zamówienie bez strażnika jak po N5', 'po', 'service_role',
    $q$update public.b2b_orders set status = 'cancelled', notes = 'rls-n6' where id = '{O8}'$q$,
    $q$select status || '|' || notes from public.b2b_orders where id = '{O8}'$q$, false, 'cancelled|rls-n6');

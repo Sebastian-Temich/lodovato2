@@ -51,6 +51,14 @@
 -- fikstury); INSERT, UPDATE i DELETE obu tabel „nie” dla każdej tożsamości (brak grantów, 42501).
 -- Komórki pozostałych tabel bez zmian.
 --
+-- N13, ADR-034 pkt 4–6 (issue #143, T42; W-78/K4): dwie komórki zmienione celowo. UPDATE b2b_orders ×
+-- warehouse z „tak” na „nie” (polityka „Warehouse can update order status” usunięta, W-78 R3). INSERT
+-- inventory_moves × pos_leader z „tak” na „nie”: sonda zapisuje ruch do Mroźni, a kierownik zapisuje tylko
+-- ruchy z udziałem swojego punktu (W-78 R1). Nowe przypadki pos_leader pod macierzą: ruch do swojego
+-- punktu (tak), między dwoma cudzymi punktami (nie) i do swojego punktu bez roli pos_leader (nie, W-78
+-- R2). Komórki admin i ceo × delivery_points UPDATE bez zmian (archiwizacja przez RPC, ADR-034 pkt 1;
+-- testy w n13_uprawnienia.sql).
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -246,7 +254,8 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_orders', 'SELECT', $q$select 1 from public.b2b_orders$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_orders', 'INSERT', $q$insert into public.b2b_orders (client_id, status) values (auth.uid(), 'submitted')$q$,
     '{admin,ceo,b2b_client}'),
-  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set status = status where id = '7e570000-0000-4000-8000-000000000038'$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
+  -- N13, ADR-034 pkt 5 (W-78/K3): bez warehouse (do N13: {admin,ceo,warehouse,logistics,driver,b2b_client}).
+  ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set status = status where id = '7e570000-0000-4000-8000-000000000038'$q$, '{admin,ceo,logistics,driver,b2b_client}'),
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
   ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
@@ -295,8 +304,10 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- inventory_moves
   ('inventory_moves', 'SELECT', $q$select 1 from public.inventory_moves$q$,
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader}'),
+  -- N13, ADR-034 pkt 4 (W-78/K1): sonda do Mroźni, więc bez pos_leader (do N13: z pos_leader); ruch do
+  -- punktu kierownika sprawdzają przypadki pod macierzą.
   ('inventory_moves', 'INSERT', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', '4e26573c-b007-4136-aea4-c2ba110dcda2', 1, 'production', auth.uid())$q$,
-    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader}'),
+    '{admin,ceo,production_manager,warehouse,logistics,driver}'),
   ('inventory_moves', 'UPDATE', $q$update public.inventory_moves set notes = notes$q$, '{production_manager}'),
   ('inventory_moves', 'DELETE', $q$delete from public.inventory_moves where id = '7e570000-0000-4000-8000-000000000013'$q$, '{admin,ceo}'),
   -- location_stocks
@@ -459,7 +470,7 @@ begin
 end
 $$;
 
-select plan(7 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
+select plan(10 + (select count(*)::int from macierz) * (select count(*)::int from role_testowe));
 
 select set_eq(
   $$select distinct tabela from macierz$$,
@@ -505,6 +516,38 @@ select is(
   pg_temp.dostep('ceo', $q$insert into public.pos_shortage_reports (location_id, flavor_id, system_quantity, actual_quantity, reported_by) values ('b0000000-0000-4000-8000-000000000003', '7e570000-0000-4000-8000-000000000035', 1, 1, auth.uid())$q$),
   'tak',
   'pos_shortage_reports INSERT jako ceo dla punktu bez kierownika: ma dostęp (W-14)'
+);
+
+-- N13, ADR-034 pkt 3–4 (W-78/K1, K2): INSERT inventory_moves kierownika punktu Rynek (b…02). Korekta
+-- przychodu (bez from_location), więc wynik rozstrzyga polityka, nie kontrola stanu.
+select is(
+  pg_temp.dostep('pos_leader', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', 'b0000000-0000-4000-8000-000000000002', 1, 'correction', auth.uid())$q$),
+  'tak',
+  'N13: inventory_moves INSERT jako pos_leader do swojego punktu: ma dostęp (W-78/K1)'
+);
+select is(
+  pg_temp.dostep('pos_leader', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', 'b0000000-0000-4000-8000-000000000003', 1, 'correction', auth.uid())$q$),
+  'nie',
+  'N13: inventory_moves INSERT jako pos_leader do cudzego punktu (Park): nie ma dostępu (W-78/K1)'
+);
+create function pg_temp.ruch_bez_roli() returns text language plpgsql as $$
+declare
+  _w text;
+begin
+  begin
+    delete from public.user_roles where user_id = 'a0000000-0000-4000-8000-000000000007';
+    _w := pg_temp.dostep('pos_leader', $q$insert into public.inventory_moves (batch_id, to_location, quantity, type, created_by) values ('7e570000-0000-4000-8000-000000000036', 'b0000000-0000-4000-8000-000000000002', 1, 'correction', auth.uid())$q$);
+    raise exception using errcode = 'PT001', message = 'koniec', detail = _w;
+  exception when sqlstate 'PT001' then
+    get stacked diagnostics _w = pg_exception_detail;
+    return _w;
+  end;
+end
+$$;
+select is(
+  pg_temp.ruch_bez_roli(),
+  'nie',
+  'N13: inventory_moves INSERT do punktu Rynek jako jego lider bez roli pos_leader: nie ma dostępu (W-78/K2)'
 );
 
 select * from finish();

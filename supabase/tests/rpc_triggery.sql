@@ -10,6 +10,9 @@
 -- N3 (issue #43, ADR-011): check_negative_stock jest SECURITY DEFINER z pustym search_path i
 -- pg_advisory_xact_lock per (partia, lokalizacja wydania). B-119 jako zwykłe asercje: blokada dla każdej z 7 ról
 -- z zapisem ruchów, przy zerowej widoczności ruchów i asercje katalogu.
+-- N13 (issue #143, ADR-034 pkt 4, W-78/K1): kierownik punktu zapisuje tylko ruchy z udziałem swojego
+-- punktu, a RLS sprawdza ruch przed triggerem AFTER, więc jego sonda B-119 wydaje z Mroźni do jego
+-- punktu (Rynek) zamiast na auto; cel asercji (blokada stanu dla kierownika) bez zmian.
 begin;
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
@@ -68,6 +71,12 @@ create function pg_temp.wydanie_ponad_stan() returns text language sql as $$
     values ('d0000000-0000-4000-8000-000000000001', '4e26573c-b007-4136-aea4-c2ba110dcda2', 'b0000000-0000-4000-8000-000000000005', 9999, 'transfer', auth.uid())$q$
 $$;
 
+-- N13 (W-78/K1): to samo wydanie do punktu kierownika …07 (Rynek), czyli ruch z udziałem jego punktu.
+create function pg_temp.wydanie_ponad_stan_do_punktu() returns text language sql as $$
+  select $q$insert into public.inventory_moves (batch_id, from_location, to_location, quantity, type, created_by)
+    values ('d0000000-0000-4000-8000-000000000001', '4e26573c-b007-4136-aea4-c2ba110dcda2', 'b0000000-0000-4000-8000-000000000002', 9999, 'transfer', auth.uid())$q$
+$$;
+
 select plan(23);
 
 -- check_negative_stock / block_negative_stock
@@ -116,8 +125,8 @@ select ok(pg_temp.wartosc('logistics', pg_temp.wydanie_ponad_stan()) like 'blad:
   'B-119: logistics nie wydaje 9999 szt. LOD-2026-9001 z Mroźni (P0001)');
 select ok(pg_temp.wartosc('driver', pg_temp.wydanie_ponad_stan()) like 'blad:P0001:Niewystarczający stan magazynowy%',
   'B-119: driver nie wydaje 9999 szt. LOD-2026-9001 z Mroźni (P0001)');
-select ok(pg_temp.wartosc('pos_leader', pg_temp.wydanie_ponad_stan()) like 'blad:P0001:Niewystarczający stan magazynowy%',
-  'B-119: pos_leader nie wydaje 9999 szt. LOD-2026-9001 z Mroźni (P0001)');
+select ok(pg_temp.wartosc('pos_leader', pg_temp.wydanie_ponad_stan_do_punktu()) like 'blad:P0001:Niewystarczający stan magazynowy%',
+  'B-119: pos_leader nie wydaje 9999 szt. LOD-2026-9001 z Mroźni do swojego punktu (P0001)');
 
 -- Katalog (W-10/K2, ADR-011 pkt 1–2): SECURITY DEFINER, pusty search_path, blokada transakcyjna.
 select is(

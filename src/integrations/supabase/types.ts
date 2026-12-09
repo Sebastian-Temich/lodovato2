@@ -1882,6 +1882,15 @@ export type Database = {
         Args: { _batch_id: string; _new_quantity: number }
         Returns: Database["public"]["Tables"]["production_batches"]["Row"]
       }
+      archiwizuj_rekord: {
+        Args: {
+          p_archiwizuj: boolean
+          p_id: string
+          p_powod?: string
+          p_tabela: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
