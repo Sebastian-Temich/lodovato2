@@ -30,6 +30,12 @@ interface ArchiveActionMenuProps {
   variant?: 'archive' | 'cleanup';
 }
 
+/** Opis błędu do toastu: Error i błąd PostgREST mają `message` (W-73: tekst karty albo „jak dziś”). */
+function opisBledu(e: unknown): string | undefined {
+  const message = (e as { message?: unknown } | null)?.message;
+  return typeof message === 'string' ? message : undefined;
+}
+
 export function ArchiveActionMenu({ table, id, isArchived, defaultReason = '', recordLabel = 'rekord', variant = 'archive' }: ArchiveActionMenuProps) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState(defaultReason);
@@ -53,8 +59,8 @@ export function ArchiveActionMenu({ table, id, isArchived, defaultReason = '', r
       toast({ title: successTitle, description: successDescription });
       setOpen(false);
       setReason(defaultReason);
-    } catch (e: any) {
-      toast({ title: 'Błąd archiwizacji', description: e.message, variant: 'destructive' });
+    } catch (e: unknown) {
+      toast({ title: 'Błąd archiwizacji', description: opisBledu(e), variant: 'destructive' });
     }
   };
 
@@ -62,8 +68,8 @@ export function ArchiveActionMenu({ table, id, isArchived, defaultReason = '', r
     try {
       await unarchive.mutateAsync({ table, id });
       toast({ title: 'Przywrócono', description: `${recordLabel} powrócił do widoku operacyjnego.` });
-    } catch (e: any) {
-      toast({ title: 'Błąd', description: e.message, variant: 'destructive' });
+    } catch (e: unknown) {
+      toast({ title: 'Błąd', description: opisBledu(e), variant: 'destructive' });
     }
   };
 

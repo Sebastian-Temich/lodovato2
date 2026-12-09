@@ -5,6 +5,7 @@ import {
   pobierz,
   unikalny,
   usunKlientaB2BzDanymi,
+  usunKonto,
   usunTrasyFikstury,
   wstawTraseFikstury,
   wstawZamowienieKlienta,
@@ -197,13 +198,72 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
     }
   });
 
+  // W-73/K1 (issue #147, ADR-034 pkt 2): trasa kierowcy A (konto testowe z rolą driver, nie admin, którym
+  // test się loguje); archiwizacja z /admin?widok=trasy przez menu ArchiveActionMenu idzie przez RPC
+  // archiwizuj_rekord. Przed N13 zapis zarządu zmieniał 0 wierszy, a ekran pokazywał „Zarchiwizowano”.
+  test("W-73/K1: administrator archiwizuje w „Trasach” punkt trasy innego kierowcy; punkt ma znacznik archiwum w bazie i znika z widoku", async ({
+    page,
+  }) => {
+    const kierowca = await zalozKonto({ prefiks: "e2e-w73-k1-kierowca", rola: "driver" });
+    const nazwa = unikalny("E2E W73 K1 trasa kierowcy A");
+    const trasy: string[] = [];
+    try {
+      trasy.push(await wstawTraseFikstury({ nazwa, status: "pending", kierowcaId: kierowca.id }));
+      const stan = async () =>
+        (
+          await pobierz<{ driver_id: string; status: string; archived_at: string | null; archive_reason: string | null }>(
+            "delivery_points",
+            `select=driver_id,status,archived_at,archive_reason&id=eq.${trasy[0]}`,
+          )
+        )[0];
+
+      // Punkt wejścia z kryterium: /admin › „Trasy” (otworzWidok admin.trasy) › menu karty › „Archiwizuj”.
+      await otworzPanelAdmina(page, "Trasy");
+      await expect(page.getByRole("heading", { name: "Rejestr Dostaw" })).toBeVisible();
+      const karta = kartaTrasy(page, nazwa);
+      await expect(karta).toContainText(kierowca.imie);
+      await expect(karta).toContainText("W drodze");
+
+      await karta.getByRole("button").press("Enter");
+      await page.getByRole("menuitem", { name: "Archiwizuj" }).press("Enter");
+      const okno = page.getByRole("dialog", { name: "Archiwizacja rekordu" });
+      await expect(okno).toBeVisible();
+      await okno.getByLabel("Powód archiwizacji").fill("E2E W-73/K1 stara trasa");
+      await okno.getByRole("button", { name: "Archiwizuj" }).click();
+
+      await expect(okno).toBeHidden();
+      await expect(page.getByText("Zarchiwizowano", { exact: true }).first()).toBeVisible();
+      await expect(page.getByText("Błąd archiwizacji", { exact: true })).toHaveCount(0);
+      await expect
+        .poll(async () => {
+          const t = await stan();
+          return [t.archived_at != null, t.archive_reason, t.driver_id, t.status];
+        })
+        .toEqual([true, "E2E W-73/K1 stara trasa", kierowca.id, "pending"]);
+      await expect(napisTrasy(page, nazwa)).toHaveCount(0);
+
+      // Zarchiwizowany punkt jest w „Archiwalne” ze znacznikiem „Archiwum”.
+      await page.getByRole("radio", { name: "Archiwalne" }).click();
+      await expect(kartaTrasy(page, nazwa)).toContainText("Archiwum");
+    } finally {
+      await usunTrasyFikstury(trasy);
+      await usunKonto(kierowca.id);
+    }
+  });
+
   test("F-13/K3: przywrócona trasa wraca do „Aktywne” albo „Historia” zależnie od statusu", async ({ page }) => {
     const nazwaOczekujaca = unikalny("E2E F13 K3 trasa oczekująca");
     const nazwaDostarczona = unikalny("E2E F13 K3 trasa dostarczona");
     const trasy: string[] = [];
+    // W-73/K6 (issue #147): trasy kierowcy innego niż konto admina testu.
+    const kierowca = await zalozKonto({ prefiks: "e2e-f13-k3-kierowca", rola: "driver" });
     try {
-      trasy.push(await wstawTraseFikstury({ nazwa: nazwaOczekujaca, status: "pending", archiwalna: true }));
-      trasy.push(await wstawTraseFikstury({ nazwa: nazwaDostarczona, status: "delivered", archiwalna: true }));
+      trasy.push(
+        await wstawTraseFikstury({ nazwa: nazwaOczekujaca, status: "pending", archiwalna: true, kierowcaId: kierowca.id }),
+      );
+      trasy.push(
+        await wstawTraseFikstury({ nazwa: nazwaDostarczona, status: "delivered", archiwalna: true, kierowcaId: kierowca.id }),
+      );
 
       await otworzPanelAdmina(page, "Trasy");
       await expect(page.getByRole("heading", { name: "Rejestr Dostaw" })).toBeVisible();
@@ -238,6 +298,7 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
       await expect(napisTrasy(page, nazwaOczekujaca)).toHaveCount(0);
     } finally {
       await usunTrasyFikstury(trasy);
+      await usunKonto(kierowca.id);
     }
   });
 });
