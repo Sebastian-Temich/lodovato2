@@ -41,3 +41,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #118: Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) (PR #131)
 - #117: Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy (PR #129)
 - #120: Panel Produkcji w designie v2 (PR #133)
+- #121: Punkt sprzedaży w designie v2 (układ dotykowy) (PR #132)

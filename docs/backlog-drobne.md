@@ -163,3 +163,10 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-09 | T-120 | Lint: po usunięciu `ProductionModal.tsx` 151 błędów przy progu 152; próg może obniżyć zadanie, które zmienia `scripts/lint-prog.mjs` (poza zakresem T38). | otwarta |
 | 2026-12-09 | T-120 | Dzisiejsze `no-explicit-any` w `AddFlavorForm.tsx:39`, `ProductionHistory.tsx:72`, `TodayProduction.tsx:97` zostają (linie poza zmianą). | otwarta |
 | 2026-12-09 | T-120 | Historia partii „dzień po dniu” (`HistoryView`) i nowy wygląd Mroźni/Smaków z prototypu: do backlogu albo osobnego zadania. | otwarta |
+| 2026-12-09 | T-121 | `PinPadModal.tsx`, `DailyReportForm.tsx`, `SalesPanel.tsx` i `ReportShortageForm.tsx` dalej są martwym kodem (F-24); do decyzji w przyszłym zleceniu panelu sprzedaży. | otwarta |
+| 2026-12-09 | T-121 | `e2e/wspolne/menu.ts` (mapa `DZISIAJ`, `kafelekPos`) i `e2e/pos-b2b/nawigacja.ts` (`KAFELKI_POS`, `kafelek`) opisują już nieistniejące kafelki /pos; do usunięcia razem z mapą dzisiejszych etykiet (ADR-032, Konsekwencje). | otwarta |
+| 2026-12-09 | T-121 | `src/types/pos.ts:13` w komentarzu wspomina usunięty `ActionGrid`. | otwarta |
+| 2026-12-09 | T-121 | `lint:prog` ma 149 błędów przy progu 152: próg można obniżyć do 149 (plik poza zakresem). | otwarta |
+| 2026-12-09 | review PR #132 (a3089bb) | E2E F-21 przechodzi „smak po smaku” tylko z jednym smakiem; przejścia między smakami sprawdza wyłącznie `InventoryForm.test.tsx`. Dodać w W-67 e2e przejście „Dalej” przez dwa smaki. (`e2e/pos-b2b/F-21-inwentaryzacja.spec.ts:46`) | otwarta |
+| 2026-12-09 | review PR #132 (a3089bb) | `tresc[aktywny.zakladka]` daje pustą treść dla zakładki `pos.*` spoza mapy; dodać jawny fallback (Start albo komunikat). (`src/pages/POSDashboard.tsx:145`) | otwarta |
+| 2026-12-09 | review PR #132 (a3089bb) | Teksty interfejsu wpisane w komponenty (`InventoryForm.tsx`, `StartPunktu.tsx`) zamiast w pliku treści (sh-kat-frontend pkt 9); wzorzec dzisiejszego kodu. (`src/components/pos/InventoryForm.tsx:376`) | otwarta |

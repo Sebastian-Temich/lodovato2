@@ -12,7 +12,7 @@ import {
   zalozKierownikaZPunktem,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { kafelek, komunikat, otworzKafelek } from "./nawigacja";
+import { komunikat, otworzKafelek } from "./nawigacja";
 
 // F-22 (docs/00-analiza/funkcje/F-22.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
 // Każdy test ma własny punkt i kierownika (fikstura): braki i raporty suche nie dotykają Rynku z seeda.
@@ -68,7 +68,8 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
 
     await expect(komunikat(page, "Raport zapisany")).toBeVisible();
     await expect(komunikat(page, "1 braków zgłoszonych")).toBeVisible();
-    await expect(kafelek(page, "MAGAZYN SUCHY")).toBeVisible();
+    // Po zapisie powrót na Start (#121, W-67; w dzisiejszym wyglądzie: ekran kafelków).
+    await expect(page.locator('[data-zadanie="inwentaryzacja"]')).toBeVisible();
 
     await expect
       .poll(async () =>
