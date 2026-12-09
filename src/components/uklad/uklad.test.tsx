@@ -1,9 +1,9 @@
 // Układy design v2: boczne menu, układ biurowy, układ dotykowy, duży licznik
 // (issue #116, T32; W-62/K2; ADR-032 pkt 6). Szerokość okna przez atrapę window.matchMedia.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ShoppingCart } from "lucide-react";
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -23,23 +23,46 @@ import { KartaZadania } from "./KartaZadania";
 
 const oryginalneMatchMedia = window.matchMedia;
 
-/** Atrapa matchMedia dla okna o szerokości `px` (obsługuje min-width i max-width). */
+/** Bieżąca szerokość atrapy i słuchacze `change` zarejestrowane przez useZapytanieMedialne. */
+const okno = { szerokosc: 1280, sluchacze: new Set<() => void>() };
+
+/** Atrapa matchMedia dla okna o szerokości `px` (obsługuje min-width i max-width, zdarzenie change). */
 function ustawSzerokosc(px: number) {
+  okno.szerokosc = px;
   window.matchMedia = ((zapytanie: string) => {
     const min = /min-width:\s*(\d+)px/.exec(zapytanie);
     const max = /max-width:\s*(\d+)px/.exec(zapytanie);
-    const pasuje = (!min || px >= Number(min[1])) && (!max || px <= Number(max[1]));
     return {
-      matches: pasuje,
+      get matches() {
+        return (!min || okno.szerokosc >= Number(min[1])) && (!max || okno.szerokosc <= Number(max[1]));
+      },
       media: zapytanie,
       onchange: null,
       addListener: () => {},
       removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
+      addEventListener: (_typ: string, f: () => void) => okno.sluchacze.add(f),
+      removeEventListener: (_typ: string, f: () => void) => okno.sluchacze.delete(f),
       dispatchEvent: () => false,
     };
-  }) as typeof window.matchMedia;
+  }) as unknown as typeof window.matchMedia;
+}
+
+/** Zmiana szerokości okna w trakcie testu (obrót tabletu, zmiana rozmiaru okna). */
+function zmienSzerokosc(px: number) {
+  okno.szerokosc = px;
+  act(() => {
+    for (const f of [...okno.sluchacze]) f();
+  });
+}
+
+/** Treść panelu ze stanem (np. niezapisany formularz), który ginie przy odmontowaniu. */
+function TrescZeStanem() {
+  const [ile, ustawIle] = useState(0);
+  return (
+    <button type="button" data-testid="tresc" onClick={() => ustawIle(ile + 1)}>
+      Kliknięcia: {ile}
+    </button>
+  );
 }
 
 function zRouterem(ui: ReactNode) {
@@ -53,6 +76,7 @@ function kluczeNawigacji(korzen: HTMLElement = document.body): string[] {
 
 afterEach(() => {
   window.matchMedia = oryginalneMatchMedia;
+  okno.sluchacze.clear();
 });
 
 describe("MenuBoczne (W-62/K2)", () => {
@@ -156,6 +180,32 @@ describe("UkladBiurowy (ADR-032 pkt 6)", () => {
     expect(kluczeNawigacji(pasek)).toEqual(logistyka.map((w) => w.klucz));
     expect(within(pasek).getByRole("button", { name: "Trasy" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+  });
+
+  test("zmiana szerokości przez progi 1024 px i 768 px nie odmontowuje treści panelu (stan zostaje)", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu("logistyka")} aktywny="logistyka.pulpit" onWybierz={() => {}} pasekNaTelefonie>
+        <TrescZeStanem />
+      </UkladBiurowy>,
+    );
+    const tresc = screen.getByTestId("tresc");
+    fireEvent.click(tresc);
+    fireEvent.click(tresc);
+    expect(tresc).toHaveTextContent("Kliknięcia: 2");
+
+    for (const [px, nawigacja] of [
+      [1280, "boczne menu"],
+      [800, "przycisk Menu"],
+      [390, "dolny pasek"],
+      [1024, "boczne menu"],
+    ] as const) {
+      zmienSzerokosc(px);
+      if (nawigacja === "przycisk Menu") expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+      else expect(screen.getByRole("navigation", { name: "Menu panelu" })).toBeInTheDocument();
+      expect(screen.getByTestId("tresc"), `${px} px`).toBe(tresc);
+      expect(tresc).toHaveTextContent("Kliknięcia: 2");
+    }
   });
 
   test("wariant pasekNaTelefonie od 768 px do 1023 px: przycisk „Menu”", () => {
