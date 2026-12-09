@@ -53,3 +53,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #148: Migracja publikacji realtime dla tabel łańcucha z pgTAP (PR #157)
 - #147: Archiwizacja tras na ekranie przez RPC z kontrolą błędu (PR #159)
 - #150: Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) (PR #160)
+- #146: Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (PR #158)

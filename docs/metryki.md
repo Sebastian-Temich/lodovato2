@@ -53,6 +53,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M | 46min | 1 | 1 | 0 | PR #157 |
 | #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M | 23min | 1 | 1 | 0 | PR #159 |
 | #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M | 49min | 1 | 1 | 0 | PR #160 |
+| #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M | 2h 40min | 1 | 2 | 0 | PR #158, pytania: 1 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -103,3 +104,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #157 (#148 Migracja publikacji realtime dla tabel łańcucha z pgTAP) | 0 | 0 | 1 | 0 | 0 |
 | review PR #159 (#147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu) | 0 | 1 | 0 | 0 | 0 |
 | review PR #160 (#150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja)) | 0 | 1 | 0 | 0 | 0 |
+| review PR #158 (#146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10)) | 0 | 2 | 0 | 0 | 0 |

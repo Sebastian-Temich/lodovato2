@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M14-porzadki-e2e"
-etap_opis: "Realizacja, kamień M18 Błędy i uprawnienia"
+etap_opis: "Realizacja, kamień M19 Zmiany na żywo"
 postep_etapy: "4/6"
-postep_zadania: "6/11"
+postep_zadania: "7/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #146"
-ostatnia_synchronizacja: 2026-12-09T17:56:31Z
+nastepny_krok: "Start #149"
+ostatnia_synchronizacja: 2026-12-09T18:14:40Z
 ---
 
 # lodovato
@@ -17,12 +17,12 @@ ostatnia_synchronizacja: 2026-12-09T17:56:31Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M18 Błędy i uprawnienia
+- **Etap:** Realizacja, kamień M19 Zmiany na żywo
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 6/11 w bieżącym zleceniu (łącznie 54)
-- **Co się dzieje:** #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (worker, iteracja 2, od 2 h 22 min)
-- **Następny krok:** Dokończenie #146
-- **Szacowany czas:** ok. 3 h 38 min pracy agentów (5 zadań, średnio 1 h 49 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 7/11 w bieżącym zleceniu (łącznie 54)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #149
+- **Szacowany czas:** ok. 3 h 40 min pracy agentów (4 zadań, średnio 1 h 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,25 +30,25 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M18 Błędy i uprawnienia | worker | 2 | #158 | pass | 2 h 22 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | #144 ✓, #145 ✓, #146 ✓, #148 ✓ |
 
-### Zaplanowane (4)
+### Zaplanowane (3)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | #146 |
 | #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M20 Test łańcucha, porządki i wydanie | #149 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M20 Test łańcucha, porządki i wydanie | #151 |
-| #153 Dokumentacja wydania N13 | M20 Test łańcucha, porządki i wydanie | #146, #149, #151, #152 |
+| #153 Dokumentacja wydania N13 | M20 Test łańcucha, porządki i wydanie | #149, #151, #152 |
 
-### Zrobione w bieżącym zleceniu (6)
+### Zrobione w bieżącym zleceniu (7)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M18 Błędy i uprawnienia | #158 |
 | #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M20 Test łańcucha, porządki i wydanie | #160 |
 | #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M18 Błędy i uprawnienia | #159 |
 | #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M19 Zmiany na żywo | #157 |
