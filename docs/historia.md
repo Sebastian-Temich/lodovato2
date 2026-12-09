@@ -240,10 +240,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (42)
+## Wszystkie zadania zrobione (43)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M13-n12-id-design-uprawnienia | M17 Panele ról | #138 | 2026-12-09 |
 | #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M13-n12-id-design-uprawnienia | M17 Panele ról | #136 | 2026-12-09 |
 | #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M13-n12-id-design-uprawnienia | M16 Administrator i uprawnienia | #137 | 2026-12-09 |
 | #123 Panel Logistyki i Kierowcy w designie v2 | M13-n12-id-design-uprawnienia | M17 Panele ról | #135 | 2026-12-09 |

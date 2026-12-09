@@ -47,7 +47,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #123 | Panel Logistyki i Kierowcy w designie v2 | done | 1 | M17 Panele ról | #135 merged | pass |
 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | done | 1 | M17 Panele ról | #136 merged | pass |
 | #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | done | 1 | M16 Administrator i uprawnienia | #137 merged | pass |
-| #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | in-progress | 0 | M17 Panele ról | - | - |
+| #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | done | 1 | M17 Panele ról | #138 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

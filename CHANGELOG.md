@@ -46,3 +46,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #123: Panel Logistyki i Kierowcy w designie v2 (PR #135)
 - #125: Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu (PR #137)
 - #124: Panel Klienta B2B w designie v2 (układ dotykowy) (PR #136)
+- #126: Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia (PR #138)
