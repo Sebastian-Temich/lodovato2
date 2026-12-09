@@ -20,6 +20,28 @@ export interface RuchStanu {
   created_at: string;
 }
 
+/** Rozmiar strony odczytu: PostgREST zwraca najwyżej 1000 wierszy na zapytanie (max_rows). */
+export const STRONA_ODCZYTU = 1000;
+
+/**
+ * Wszystkie wiersze zapytania stronami (`pobierzStrone(od, do)` z `.order` po kluczu i `.range(od, do)`),
+ * do pierwszej niepełnej strony, jak w useB2B.ts (W-75/K2). Błąd dowolnej strony zwraca ten błąd
+ * zamiast uciętej listy.
+ */
+export async function wszystkieStrony<T>(
+  pobierzStrone: (od: number, doIndeksu: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  rozmiar: number = STRONA_ODCZYTU,
+): Promise<{ wiersze: T[]; blad: unknown }> {
+  const wiersze: T[] = [];
+  for (let od = 0; ; od += rozmiar) {
+    const { data, error } = await pobierzStrone(od, od + rozmiar - 1);
+    if (error) return { wiersze, blad: error };
+    const strona = data ?? [];
+    wiersze.push(...strona);
+    if (strona.length < rozmiar) return { wiersze, blad: null };
+  }
+}
+
 /** Wiersze stanu z ruchami po ostatniej inwentaryzacji punktów z `ostatnie` (id punktu → chwila inwentaryzacji). */
 export function dodajRuchyPoInwentaryzacji(
   stan: WierszStanu[],

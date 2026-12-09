@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { dodajRuchyPoInwentaryzacji, type RuchStanu, type WierszStanu } from './stanEfektywny';
+import { dodajRuchyPoInwentaryzacji, wszystkieStrony, type RuchStanu, type WierszStanu } from './stanEfektywny';
+
+// Review iteracji 1 (#151): PostgREST zwraca najwyżej 1000 wierszy na zapytanie, więc ruchy i
+// inwentaryzacje czytamy stronami do pierwszej niepełnej strony.
+describe('wszystkieStrony', () => {
+  const zrodlo = Array.from({ length: 2501 }, (_, i) => i);
+  const strona = (rozmiar: number) => {
+    const zakresy: Array<[number, number]> = [];
+    const pobierz = async (od: number, doIndeksu: number) => {
+      zakresy.push([od, doIndeksu]);
+      return { data: zrodlo.slice(od, doIndeksu + 1), error: null };
+    };
+    return { zakresy, pobierz, rozmiar };
+  };
+
+  it('ponad 1000 wierszy: czyta kolejne strony do niepełnej, bez ucięcia', async () => {
+    const s = strona(1000);
+    const { wiersze, blad } = await wszystkieStrony(s.pobierz, s.rozmiar);
+    expect(blad).toBeNull();
+    expect(wiersze).toHaveLength(2501);
+    expect(s.zakresy).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
+  });
+
+  it('liczba wierszy równa wielokrotności strony: dodatkowa pusta strona kończy odczyt', async () => {
+    const zakresy: number[] = [];
+    const { wiersze } = await wszystkieStrony(async (od, d) => {
+      zakresy.push(od);
+      return { data: zrodlo.slice(0, 2000).slice(od, d + 1), error: null };
+    }, 1000);
+    expect(wiersze).toHaveLength(2000);
+    expect(zakresy).toEqual([0, 1000, 2000]);
+  });
+
+  it('błąd na kolejnej stronie zwraca błąd (stan bez doliczenia ruchów, a nie ucięta suma)', async () => {
+    const blad = new Error('timeout');
+    const { blad: wynik } = await wszystkieStrony(
+      async (od, d) => (od === 0 ? { data: zrodlo.slice(od, d + 1), error: null } : { data: null, error: blad }),
+      1000,
+    );
+    expect(wynik).toBe(blad);
+  });
+});
 
 // W-76/K6 (issue #151): „Stan globalny” i „Całkowity stan” prezesa liczą punkt sprzedaży z ostatniej
 // inwentaryzacji (widok location_effective_stock) i ruchów po niej, tak jak „Stan punktu” (usePOSStock)

@@ -2,17 +2,25 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { FlavorProduct, Alert, POSLocation, LocationStock, LocationType } from '@/types/admin';
 import { ACTIVE_POS_STATUSES } from '@/lib/recordLifecycle';
-import { dodajRuchyPoInwentaryzacji, type WierszStanu } from './stanEfektywny';
+import { dodajRuchyPoInwentaryzacji, wszystkieStrony, type WierszStanu } from './stanEfektywny';
 
 /**
  * Stan efektywny lokalizacji (W-76/K6, #151): widok location_effective_stock i ruchy lokalizacji z
  * inwentaryzacją późniejsze niż jej ostatnia inwentaryzacja (reguła usePOSStock). Błąd odczytu widoku
  * jak dotąd daje pustą listę; błąd odczytu inwentaryzacji albo ruchów zostawia stan z widoku.
+ * Inwentaryzacje i ruchy czytane stronami (limit 1000 wierszy PostgREST, review iteracji 1).
  */
 export async function pobierzStanEfektywny(): Promise<WierszStanu[]> {
   const [stanRes, inwRes] = await Promise.all([
     supabase.from('location_effective_stock').select('location_id, flavor_id, current_qty'),
-    supabase.from('pos_inventories').select('location_id, created_at').order('created_at', { ascending: false }),
+    wszystkieStrony<{ location_id: string; created_at: string }>((od, doIndeksu) =>
+      supabase
+        .from('pos_inventories')
+        .select('location_id, created_at')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(od, doIndeksu),
+    ),
   ]);
   const stan: WierszStanu[] = ((stanRes.data ?? []) as Array<{
     location_id: string | null;
@@ -21,33 +29,39 @@ export async function pobierzStanEfektywny(): Promise<WierszStanu[]> {
   }>)
     .filter((w) => w.location_id && w.flavor_id)
     .map((w) => ({ location_id: w.location_id!, flavor_id: w.flavor_id!, current_qty: Number(w.current_qty) || 0 }));
-  if (inwRes.error) return stan;
+  if (inwRes.blad) return stan;
 
   const ostatnie = new Map<string, string>();
-  for (const i of (inwRes.data ?? []) as Array<{ location_id: string; created_at: string }>) {
+  for (const i of inwRes.wiersze) {
     if (!ostatnie.has(i.location_id)) ostatnie.set(i.location_id, i.created_at);
   }
   if (ostatnie.size === 0) return stan;
 
   const punkty = [...ostatnie.keys()].join(',');
   const najwczesniejsza = [...ostatnie.values()].reduce((a, b) => (Date.parse(a) <= Date.parse(b) ? a : b));
-  const { data: ruchy, error } = await supabase
-    .from('inventory_moves')
-    .select('quantity, from_location, to_location, created_at, production_batches!inner(flavor_id)')
-    .or(`from_location.in.(${punkty}),to_location.in.(${punkty})`)
-    .gt('created_at', najwczesniejsza);
-  if (error) return stan;
+  type RuchZPartia = {
+    quantity: number;
+    from_location: string | null;
+    to_location: string | null;
+    created_at: string;
+    production_batches: { flavor_id: string } | null;
+  };
+  const { wiersze: ruchy, blad } = await wszystkieStrony<RuchZPartia>(
+    (od, doIndeksu) =>
+      supabase
+        .from('inventory_moves')
+        .select('quantity, from_location, to_location, created_at, production_batches!inner(flavor_id)')
+        .or(`from_location.in.(${punkty}),to_location.in.(${punkty})`)
+        .gt('created_at', najwczesniejsza)
+        .order('id')
+        .range(od, doIndeksu) as unknown as PromiseLike<{ data: RuchZPartia[] | null; error: unknown }>,
+  );
+  if (blad) return stan;
 
   return dodajRuchyPoInwentaryzacji(
     stan,
     ostatnie,
-    ((ruchy ?? []) as unknown as Array<{
-      quantity: number;
-      from_location: string | null;
-      to_location: string | null;
-      created_at: string;
-      production_batches: { flavor_id: string } | null;
-    }>)
+    ruchy
       .filter((r) => r.production_batches?.flavor_id)
       .map((r) => ({
         quantity: r.quantity,
