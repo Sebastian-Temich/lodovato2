@@ -891,19 +891,24 @@ export async function usunPartieDoBlokady(partia: PartiaDoBlokady): Promise<void
 }
 
 /**
- * Trasa dostawy testowa (delivery_points) do Punktu Testowego Park z seeda, kierowca: admin z seeda
- * (konto kierowcy z seeda nie dostaje cudzych punktów na swoją trasę). `archiwalna`: wstawiona od razu
- * jako zarchiwizowana (trigger guard_archive_columns pilnuje tylko UPDATE). Zwraca id.
+ * Trasa dostawy testowa (delivery_points) do Punktu Testowego Park z seeda. Kierowca: `kierowcaId`,
+ * konto kierowcy założone w teście (`zalozKonto({ rola: "driver" })`), inne niż konto admina, którym
+ * test się loguje. Celowo (W-73/K6, issue #147): dawniej `driver_id = admin`, więc archiwizacja
+ * przechodziła przez politykę „Drivers can update own deliveries” i test nie wykrywał błędu zapisu
+ * zarządu dla tras innych kierowców. Konto kierowcy z seeda nie dostaje cudzych punktów na swoją trasę.
+ * `archiwalna`: wstawiona od razu jako zarchiwizowana (trigger guard_archive_columns pilnuje tylko
+ * UPDATE). Zwraca id.
  */
 export async function wstawTraseFikstury(opcje: {
   nazwa: string;
   status: "pending" | "delivered";
+  kierowcaId: string;
   archiwalna?: boolean;
   utworzono?: string;
 }): Promise<string> {
   const dostarczona = opcje.status === "delivered";
   const [punkt] = await wstaw<{ id: string }>("delivery_points", {
-    driver_id: UZYTKOWNICY_SEEDA.admin,
+    driver_id: opcje.kierowcaId,
     location_id: LOKALIZACJE_SEEDA.park,
     name: opcje.nazwa,
     address: "ul. Testowa 3, 00-001 Testowo",
