@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ROLE_ROUTES } from '@/types/auth';
+import { sciezkaStartowa, useMatrycaRoli } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,15 +22,15 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   
   const { login, register, resetPassword, isAuthenticated, user } = useAuth();
+  const { matryca, ladowanie } = useMatrycaRoli();
   const navigate = useNavigate();
 
-  // Redirect authenticated users
+  // Redirect authenticated users: pierwszy włączony widok roli (R8), po odczycie matrycy.
   useEffect(() => {
-    if (isAuthenticated && user) {
-      const target = user.role ? ROLE_ROUTES[user.role] : '/oczekiwanie';
-      navigate(target, { replace: true });
+    if (isAuthenticated && user && !ladowanie) {
+      navigate(sciezkaStartowa(user.role, matryca), { replace: true });
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, matryca, ladowanie]);
 
   const resetForm = () => {
     setEmail('');

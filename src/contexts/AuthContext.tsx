@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { UserRole, ROLE_ROUTES } from '@/types/auth';
+import { UserRole } from '@/types/auth';
+import { pobierzSciezkeStartowa } from '@/hooks/useUprawnieniaWidokow';
 
 interface AppUser {
   id: string;
@@ -126,7 +127,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const appUser = await buildAppUser(data.user);
       if (appUser) {
         setUser(appUser);
-        const redirectTo = appUser.role ? ROLE_ROUTES[appUser.role] : '/oczekiwanie';
+        // R8: pierwszy włączony widok roli w kolejności menu (W-69, ADR-031 pkt 5).
+        const redirectTo = await pobierzSciezkeStartowa(appUser.role);
         return { success: true, redirectTo };
       }
     }

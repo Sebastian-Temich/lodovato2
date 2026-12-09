@@ -1,25 +1,36 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { UserRole, ROLE_ROUTES } from '@/types/auth';
+import { PANELE, widokiPanelu, type PanelWidokow } from '@/lib/widoki';
+import { TRASA_OCZEKIWANIA, sciezkaStartowa, useMatrycaRoli, widokiRoli } from '@/types/auth';
 import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: UserRole[];
+  /**
+   * Klucz panelu z rejestru widoków (ADR-031 pkt 5): wpuszcza administratora i role panelu z co najmniej
+   * jednym włączonym widokiem; inaczej przekierowuje na pierwszy dostępny widok roli.
+   */
+  panel?: PanelWidokow;
 }
 
-export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+function Ladowanie() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-content">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="w-8 h-8 animate-spin text-brand-black" />
+        <p className="text-sm font-medium text-muted-foreground">Ładowanie...</p>
+      </div>
+    </div>
+  );
+}
+
+export function ProtectedRoute({ children, panel }: ProtectedRouteProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { matryca, ladowanie } = useMatrycaRoli();
+  const { search } = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-content">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-black" />
-          <p className="text-sm font-medium text-muted-foreground">Ładowanie...</p>
-        </div>
-      </div>
-    );
+    return <Ladowanie />;
   }
 
   if (!isAuthenticated || !user) {
@@ -28,11 +39,28 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   // User is authenticated but has no role assigned yet — show pending screen
   if (!user.role) {
-    return <Navigate to="/oczekiwanie" replace />;
+    return <Navigate to={TRASA_OCZEKIWANIA} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to={ROLE_ROUTES[user.role]} replace />;
+  if (!panel) {
+    return <>{children}</>;
+  }
+
+  // Pierwszy odczyt matrycy: bez niego wyłączony widok mignąłby przed przekierowaniem.
+  if (ladowanie) {
+    return <Ladowanie />;
+  }
+
+  const widokiPaneluRoli = widokiRoli(user.role, matryca).filter((w) => w.panel === panel);
+  if (widokiPaneluRoli.length === 0) {
+    return <Navigate to={sciezkaStartowa(user.role, matryca)} replace />;
+  }
+
+  // ?widok= wskazuje widok tego panelu wyłączony dla roli → pierwszy dostępny widok panelu (W-69/K3).
+  const zakladka = new URLSearchParams(search).get('widok');
+  const znany = zakladka !== null && widokiPanelu(panel).some((w) => w.zakladka === zakladka);
+  if (znany && !widokiPaneluRoli.some((w) => w.zakladka === zakladka)) {
+    return <Navigate to={`${PANELE[panel].trasa}?widok=${widokiPaneluRoli[0].zakladka}`} replace />;
   }
 
   return <>{children}</>;
