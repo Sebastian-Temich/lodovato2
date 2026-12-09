@@ -56,7 +56,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | done | 1 | M19 Zmiany na żywo | #157 merged | pass |
 | #149 | Odświeżanie na żywo we wszystkich panelach | done | 1 | M19 Zmiany na żywo | #161 merged | pass |
 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | done | 1 | M20 Test łańcucha, porządki i wydanie | #160 merged | pass |
-| #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | in-progress | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
+| #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | in-progress | 2 | M20 Test łańcucha, porządki i wydanie | #162 open | pass |
 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 | #153 | Dokumentacja wydania N13 | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 <!-- sync-status:end -->
