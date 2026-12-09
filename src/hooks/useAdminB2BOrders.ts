@@ -5,6 +5,8 @@ import { applyLifecycleFilter, type RecordView } from '@/lib/recordLifecycle';
 
 export interface AdminB2BOrder {
   id: string;
+  /** Numer zamówienia z bazy (N12, ADR-030); null na starej bazie bez kolumny. */
+  order_number: string | null;
   clientId: string;
   clientName: string;
   clientEmail: string;
@@ -72,6 +74,7 @@ export function useAdminB2BOrders(filters?: { status?: string; clientId?: string
 
       return (orders ?? []).map((o: any) => ({
         id: o.id,
+        order_number: o.order_number ?? null,
         clientId: o.client_id,
         clientName: profileMap[o.client_id]?.name ?? '—',
         clientEmail: profileMap[o.client_id]?.email ?? '',

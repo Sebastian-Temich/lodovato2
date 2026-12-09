@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { geocodeAddress } from '@/lib/geocode';
 import { dzisWarszawa } from '@/lib/dataLokalna';
+import { numerZamowienia, zapytanieZNumerem } from '@/lib/numerZamowienia';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -71,6 +72,8 @@ export interface ShortageOrderItem {
 
 export interface AcceptedOrder {
   id: string;
+  /** Numer zamówienia B2B (N12, ADR-030); brak dla zapotrzebowań punktów i na starej bazie. */
+  order_number?: string | null;
   client_id: string;
   client_name: string;
   delivery_date: string | null;
@@ -86,13 +89,24 @@ export function useAcceptedOrders() {
   return useQuery({
     queryKey: ['logistics-accepted-orders'],
     queryFn: async () => {
-      const { data: orders, error } = await supabase
-        .from('b2b_orders')
-        .select('id, client_id, delivery_date, status, notes')
-        .in('status', ['submitted', 'accepted', 'ready_for_dispatch'])
-        .is('archived_at', null)
-        .order('delivery_date', { ascending: true });
+      // N12 (W-61/K12, ADR-030 pkt 12): stara baza bez order_number → jedno ponowienie bez tej kolumny.
+      const { data, error } = await zapytanieZNumerem((zNumerem) =>
+        supabase
+          .from('b2b_orders')
+          .select(zNumerem ? 'id, client_id, delivery_date, status, notes, order_number' : 'id, client_id, delivery_date, status, notes')
+          .in('status', ['submitted', 'accepted', 'ready_for_dispatch'])
+          .is('archived_at', null)
+          .order('delivery_date', { ascending: true }),
+      );
       if (error) throw error;
+      const orders = data as {
+        id: string;
+        client_id: string;
+        delivery_date: string | null;
+        status: string;
+        notes: string | null;
+        order_number?: string | null;
+      }[] | null;
       if (!orders || orders.length === 0) return [];
 
       const orderIds = orders.map(o => o.id);
@@ -107,6 +121,7 @@ export function useAcceptedOrders() {
 
       return orders.map((o): AcceptedOrder => ({
         id: o.id,
+        order_number: o.order_number ?? null,
         client_id: o.client_id,
         client_name: profileMap.get(o.client_id) || 'Nieznany',
         delivery_date: o.delivery_date,
@@ -211,11 +226,14 @@ export function useDispatchToVehicle() {
   return useMutation({
     mutationFn: async ({
       orderId,
+      orderNumber,
       truckLocationId,
       items,
       isB2B = true,
     }: {
       orderId: string;
+      /** Numer zamówienia B2B do notatki załadunku (N12, ADR-030 pkt 9); bez niego dzisiejsza postać. */
+      orderNumber?: string | null;
       truckLocationId: string;
       items: { batchId: string; quantity: number; flavorName: string; batchType?: string }[];
       isB2B?: boolean;
@@ -250,7 +268,10 @@ export function useDispatchToVehicle() {
           _quantity: item.quantity,
           _type: 'dispatch',
           _batch_type: item.batchType || 'full',
-          _notes: `Załadunek ${isB2B ? 'B2B' : 'POS'} #${orderId.slice(0, 8)}`,
+          // N12 (ADR-030 pkt 9): B2B z numerem zamówienia, bez numeru (stara baza) jak dziś.
+          _notes: isB2B
+            ? `Załadunek B2B ${numerZamowienia({ id: orderId, order_number: orderNumber }, 'poczatek8', { przedSkrotem: '#' })}`
+            : `Załadunek POS #${orderId.slice(0, 8)}`,
           _created_by: user.id,
         });
         if (moveErr) throw moveErr;

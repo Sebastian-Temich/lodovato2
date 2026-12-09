@@ -39,6 +39,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M | 9h 14min | 1 | 2 | 0 | PR #128 |
 | #119 Panel Magazynu w designie v2 | M | 31min | 1 | 1 | 0 | PR #130 |
 | #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M | 38min | 1 | 1 | 0 | PR #131 |
+| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M | 1h 8min | 1 | 1 | 1 | PR #129 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -77,3 +78,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #128 (#116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e) | 0 | 4 | 0 | 0 | 0 |
 | review PR #130 (#119 Panel Magazynu w designie v2) | 0 | 2 | 1 | 1 | 0 |
 | review PR #131 (#118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji)) | 0 | 0 | 1 | 0 | 0 |
+| review PR #129 (#117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy) | 0 | 1 | 1 | 0 | 0 |

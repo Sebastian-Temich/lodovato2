@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 const STATUS_ICON_MAP: Record<B2BOrderStatus, React.ElementType> = {
   submitted: Clock,
@@ -119,8 +120,8 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <Package className="w-4 h-4 flex-shrink-0 text-muted-foreground" />
-                    <CardTitle className="text-sm md:text-base font-bold">
-                      #{order.id.slice(-4).toUpperCase()}
+                    <CardTitle className="text-sm md:text-base font-bold break-all">
+                      {numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}
                     </CardTitle>
                     <span className="text-xs text-muted-foreground hidden sm:inline">
                       {format(order.createdAt, 'd MMM yyyy', { locale: pl })}
@@ -220,7 +221,7 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
                         <AlertDialogHeader>
                           <AlertDialogTitle>Anulować zamówienie?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Zamówienie #{order.id.slice(-4).toUpperCase()} zostanie anulowane, a zarezerwowany towar zwrócony do puli.
+                            Zamówienie <span className="break-all">{numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}</span> zostanie anulowane, a zarezerwowany towar zwrócony do puli.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>

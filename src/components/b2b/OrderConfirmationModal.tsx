@@ -9,12 +9,15 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { CartItem } from '@/types/admin';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 interface OrderConfirmationModalProps {
   open: boolean;
   onClose: () => void;
   onGoToOrders: () => void;
   orderId?: string;
+  /** Numer z wyniku submit_b2b_order (N12); bez niego (stara baza) dzisiejszy skrót. */
+  orderNumber?: string | null;
   items: CartItem[];
   deliveryDate?: Date;
 }
@@ -24,6 +27,7 @@ export function OrderConfirmationModal({
   onClose,
   onGoToOrders,
   orderId,
+  orderNumber,
   items,
   deliveryDate,
 }: OrderConfirmationModalProps) {
@@ -48,8 +52,8 @@ export function OrderConfirmationModal({
           {orderId && (
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Numer zamówienia</p>
-              <p className="text-2xl font-black tracking-wider">
-                #{orderId.slice(-4).toUpperCase()}
+              <p className="text-2xl font-black tracking-wider break-all">
+                {numerZamowienia({ id: orderId, order_number: orderNumber }, 'koniec4', { przedSkrotem: '#' })}
               </p>
             </div>
           )}

@@ -3,7 +3,6 @@ import { zaloguj } from "../fikstury/konta";
 import {
   dodajZamowienieB2B,
   nowaScena,
-  numerZamowienia,
   odczytajZamowienie,
   sprzatnij,
   zalozKonto,
@@ -26,14 +25,25 @@ test.afterEach(async () => {
   await sprzatnij(scena);
 });
 
-/** Karta zamówienia na liście „Zamówienia” (tytuł `#XXXX`). */
-function kartaZamowienia(page: Page, id: string): Locator {
-  return page.locator("div.border-2").filter({ has: page.getByText(numerZamowienia(id), { exact: true }) });
+/** Numer zamówienia z bazy (N12, W-61/K9, ADR-030): `b2b_orders.order_number`. */
+async function numerZamowienia(id: string): Promise<string> {
+  const { data, error } = await scena.db.from("b2b_orders").select("order_number").eq("id", id).single();
+  expect(error).toBeNull();
+  expect(data?.order_number).toMatch(FORMAT_NUMERU);
+  return data!.order_number as string;
+}
+
+/** Format numeru zamówienia z ADR-030: `RRRRMMDD_klient` z opcjonalnym `_N`. */
+const FORMAT_NUMERU = /^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/;
+
+/** Karta zamówienia na liście „Zamówienia” (tytuł: numer zamówienia). */
+function kartaZamowienia(page: Page, numer: string): Locator {
+  return page.locator("div.border-2").filter({ has: page.getByText(numer, { exact: true }) });
 }
 
 /** Numery zamówień widoczne na liście „Zamówienia” (tytuły kart). */
 function numeryNaLiscie(page: Page): Locator {
-  return page.getByText(/^#[0-9A-F]{4}$/);
+  return page.getByText(FORMAT_NUMERU);
 }
 
 test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", () => {
@@ -46,8 +56,9 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
 
     await zaloguj(page, klient.konto);
     await otworzZakladkeB2B(page, "Zamówienia");
-    const karta = kartaZamowienia(page, id);
-    await karta.getByText(numerZamowienia(id), { exact: true }).click();
+    const numer = await numerZamowienia(id);
+    const karta = kartaZamowienia(page, numer);
+    await karta.getByText(numer, { exact: true }).click();
     await expect(karta.getByText("Pozycje", { exact: true })).toBeVisible();
     await karta.getByRole("button", { name: "Anuluj zamówienie" }).click();
 
@@ -71,9 +82,10 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
 
     await zaloguj(page, klient.konto);
     await otworzZakladkeB2B(page, "Zamówienia");
-    const karta = kartaZamowienia(page, id);
+    const numer = await numerZamowienia(id);
+    const karta = kartaZamowienia(page, numer);
     await expect(karta.getByText("Przyjęte do realizacji")).toBeVisible();
-    await karta.getByText(numerZamowienia(id), { exact: true }).click();
+    await karta.getByText(numer, { exact: true }).click();
 
     await expect(karta.getByText("Pozycje", { exact: true })).toBeVisible();
     await expect(karta.getByRole("button", { name: "Anuluj zamówienie" })).toHaveCount(0);
@@ -97,7 +109,9 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
     for (const status of statusy) {
       zamowienia.set(status, await dodajZamowienieB2B(scena, klient.userId, status, "smietanka", 1, `E2E F-26/K3 ${status}`));
     }
-    const numery = (lista: StatusB2B[]) => lista.map((s) => numerZamowienia(zamowienia.get(s)!)).sort();
+    const numerStatusu = new Map<StatusB2B, string>();
+    for (const [status, id] of zamowienia) numerStatusu.set(status, await numerZamowienia(id));
+    const numery = (lista: StatusB2B[]) => lista.map((s) => numerStatusu.get(s)!).sort();
 
     await zaloguj(page, klient.konto);
     await otworzZakladkeB2B(page, "Zamówienia");

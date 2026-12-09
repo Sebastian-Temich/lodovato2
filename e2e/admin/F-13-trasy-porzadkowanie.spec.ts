@@ -48,6 +48,13 @@ async function liczbaStarychB2B(): Promise<number> {
   return wiersze.length;
 }
 
+/** Numer zamówienia nadany przez bazę (b2b_orders.order_number, N12). */
+async function numerZamowienia(zamowienieId: string): Promise<string> {
+  const [z] = await pobierz<{ order_number: string }>("b2b_orders", `select=order_number&id=eq.${zamowienieId}`);
+  expect(z?.order_number).toMatch(/^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/);
+  return z.order_number;
+}
+
 /** Zamówienie B2B fikstury w statusie submitted sprzed `dni` dni, z unikalną notatką. */
 async function zalozStareZamowienie(klientId: string, notatka: string, dni: number): Promise<string> {
   return wstawZamowienieKlienta({
@@ -82,7 +89,8 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
 
       const wiersz = wierszPorzadkowania(page, notatkaStara);
       await expect(wiersz).toHaveCount(1);
-      await expect(wiersz).toContainText(`${stare.slice(0, 8)}…`);
+      // N12 (W-61/K9): pełny numer zamówienia bez wielokropka zamiast skrótu UUID.
+      await expect(wiersz.getByText(await numerZamowienia(stare), { exact: true })).toBeVisible();
       await expect(wiersz).toContainText("submitted");
       // Próg 14 dni: zamówienie sprzed 13 dni nie jest „stare”.
       await expect(wierszPorzadkowania(page, notatkaMloda)).toHaveCount(0);
@@ -116,7 +124,9 @@ test.describe("F-13: rejestr tras i porządkowanie danych", () => {
 
       // Punkt wejścia z kryterium: /admin › „B2B” › menu wiersza › „Archiwizuj” › „Archiwizacja rekordu”.
       await otworzPanelAdmina(page, "B2B");
-      const wiersz = page.getByRole("row").filter({ hasText: id.slice(0, 8) });
+      // N12 (W-61/K9): wiersz po pełnym numerze w kolumnie „Numer”.
+      const numer = await numerZamowienia(id);
+      const wiersz = page.getByRole("row").filter({ has: page.getByRole("cell", { name: numer, exact: true }) });
       await expect(wiersz).toContainText("Złożone");
       await wiersz.locator('button[aria-haspopup="menu"]').click();
       await page.getByRole("menuitem", { name: "Archiwizuj" }).click();
