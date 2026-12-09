@@ -37,3 +37,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #106: Dokumentacja wydania N11 (PR #110)
 - #115: Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) (PR #127)
 - #116: Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e (PR #128)
+- #119: Panel Magazynu w designie v2 (PR #130)

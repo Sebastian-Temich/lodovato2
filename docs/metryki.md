@@ -37,6 +37,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #106 Dokumentacja wydania N11 | M | 7min | 1 | 1 | 0 | PR #110 |
 | #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M | 8h 58min | 1 | 1 | 1 | PR #127 |
 | #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M | 9h 14min | 1 | 2 | 0 | PR #128 |
+| #119 Panel Magazynu w designie v2 | M | 31min | 1 | 1 | 0 | PR #130 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -73,3 +74,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #109 (#105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608)) | 0 | 1 | 1 | 0 | 0 |
 | review PR #127 (#115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne)) | 2 | 1 | 1 | 0 | 0 |
 | review PR #128 (#116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e) | 0 | 4 | 0 | 0 | 0 |
+| review PR #130 (#119 Panel Magazynu w designie v2) | 0 | 2 | 1 | 1 | 0 |

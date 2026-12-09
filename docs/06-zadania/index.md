@@ -38,9 +38,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #106 | Dokumentacja wydania N11 | done | 1 | M14 Zależności i lint | #110 merged | pass |
 | #115 | Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | done | 1 | M15 Dane i fundament | #127 merged | pass |
 | #116 | Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | done | 2 | M15 Dane i fundament | #128 merged | pass |
-| #117 | Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | in-progress | 1 | M15 Dane i fundament | #129 open | fail |
+| #117 | Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | in-progress | 1 | M15 Dane i fundament | #129 open | pending |
 | #118 | Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | in-progress | 1 | M16 Administrator i uprawnienia | #131 open | pending |
-| #119 | Panel Magazynu w designie v2 | review | 1 | M17 Panele ról | #130 open | pending |
+| #119 | Panel Magazynu w designie v2 | done | 1 | M17 Panele ról | #130 merged | pass |
 | #120 | Panel Produkcji w designie v2 | todo | 0 | M17 Panele ról | - | - |
 | #121 | Punkt sprzedaży w designie v2 (układ dotykowy) | todo | 0 | M17 Panele ról | - | - |
 | #122 | Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | todo | 0 | M16 Administrator i uprawnienia | - | - |
