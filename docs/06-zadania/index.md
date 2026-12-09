@@ -48,9 +48,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | done | 1 | M17 Panele ról | #136 merged | pass |
 | #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | done | 1 | M16 Administrator i uprawnienia | #137 merged | pass |
 | #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | done | 1 | M17 Panele ról | #138 merged | pass |
-| #143 | Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | todo | 0 | M18 Błędy i uprawnienia | - | - |
-| #144 | Kolumna „W trasie” w Kompletacji logistyki | todo | 0 | M18 Błędy i uprawnienia | - | - |
-| #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #143 | Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | in-progress | 1 | M18 Błędy i uprawnienia | - | - |
+| #144 | Kolumna „W trasie” w Kompletacji logistyki | in-progress | 1 | M18 Błędy i uprawnienia | - | - |
+| #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | in-progress | 0 | M18 Błędy i uprawnienia | - | - |
 | #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | todo | 0 | M18 Błędy i uprawnienia | - | - |
 | #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | todo | 0 | M18 Błędy i uprawnienia | - | - |
 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | todo | 0 | M19 Zmiany na żywo | - | - |
