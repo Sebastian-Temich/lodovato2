@@ -32,11 +32,9 @@ function kartaSmaku(page: Page, nazwa: string): Locator {
   return page.locator("div.border-2").filter({ has: page.getByRole("heading", { name: nazwa, exact: true }) });
 }
 
-/** Przycisk koszyka w nagłówku panelu (ikona koszyka, bez napisu „DODAJ”). */
+/** Pozycja „Koszyk” w pasku układu dotykowego v2 (W-68, data-pozycja z UkladDotykowy). */
 function przyciskKoszyka(page: Page): Locator {
-  return page
-    .locator("button", { has: page.locator("svg.lucide-shopping-cart") })
-    .filter({ hasNotText: "DODAJ" });
+  return page.locator('[data-pozycja="koszyk"]').filter({ visible: true });
 }
 
 /** Dodaje do koszyka 1 kuwetę smaku z katalogu i otwiera koszyk. */
@@ -45,7 +43,7 @@ async function dodajDoKoszykaIOtworz(page: Page, nazwa: string): Promise<Locator
   await expect(page.getByText("Wybierz ilość", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "POTWIERDŹ", exact: true }).click();
   await przyciskKoszyka(page).click();
-  const koszyk = page.getByRole("dialog", { name: /^Koszyk \(1\)$/ });
+  const koszyk = page.getByRole("region", { name: /^Koszyk \(1\)$/ });
   await expect(koszyk).toBeVisible();
   await expect(koszyk.getByRole("heading", { name: nazwa, exact: true })).toBeVisible();
   return koszyk;

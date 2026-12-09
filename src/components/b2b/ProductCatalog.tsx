@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Plus, Minus, ShoppingCart, Search, Clock } from 'lucide-react';
+import { ShoppingCart, Search, Clock } from 'lucide-react';
+import { DuzyLicznik } from '@/components/uklad';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -100,23 +101,22 @@ export function ProductCatalog({ products, onAddToCart, allocations = [], cartIt
     <div className="space-y-4">
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
         <Input
           placeholder="Szukaj smaku..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9"
+          className="h-12 rounded-xl pl-10 text-base"
         />
       </div>
 
-      {/* Category filter */}
+      {/* Category filter: kategorie jako duże przyciski (W-68; Catalog z B2BV2.jsx) */}
       {categories.length > 1 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           <Button
             variant={selectedCategory === null ? 'default' : 'outline'}
-            size="sm"
             onClick={() => setSelectedCategory(null)}
-            className="text-xs"
+            className="h-11 shrink-0 rounded-full border-2 px-4 text-sm font-bold"
           >
             Wszystkie
           </Button>
@@ -124,9 +124,8 @@ export function ProductCatalog({ products, onAddToCart, allocations = [], cartIt
             <Button
               key={cat}
               variant={selectedCategory === cat ? 'default' : 'outline'}
-              size="sm"
               onClick={() => setSelectedCategory(cat)}
-              className="text-xs"
+              className="h-11 shrink-0 rounded-full border-2 px-4 text-sm font-bold"
             >
               {cat}
             </Button>
@@ -134,8 +133,8 @@ export function ProductCatalog({ products, onAddToCart, allocations = [], cartIt
         </div>
       )}
 
-      {/* Products grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+      {/* Products grid (na tablecie obok koszyka, stąd 2 kolumny od lg) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
         {filteredProducts.map((product) => {
           const quantity = quantities[product.id] || 1;
           const alloc = allocMap.get(product.id);
@@ -213,8 +212,7 @@ export function ProductCatalog({ products, onAddToCart, allocations = [], cartIt
                   <PopoverTrigger asChild>
                     <Button
                       variant="brand"
-                      className="w-full mt-3 text-xs md:text-sm"
-                      size="sm"
+                      className="w-full mt-3 h-12 rounded-xl text-xs md:text-sm"
                       disabled={isExhausted}
                     >
                       <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
@@ -222,30 +220,19 @@ export function ProductCatalog({ products, onAddToCart, allocations = [], cartIt
                       <span className="sm:hidden">DODAJ</span>
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-56 md:w-64">
+                  <PopoverContent className="w-64">
                     <div className="space-y-3 md:space-y-4">
                       <p className="font-bold text-center text-sm md:text-base">Wybierz ilość</p>
 
-                      <div className="flex items-center justify-center gap-2 md:gap-3">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="w-10 h-10 md:w-12 md:h-12 rounded-full"
-                          onClick={() => updateQuantity(product.id, -1)}
-                          disabled={quantity <= 1}
-                        >
-                          <Minus className="w-4 h-4 md:w-5 md:h-5" />
-                        </Button>
-                        <span className="text-2xl md:text-3xl font-black w-10 md:w-12 text-center">{quantity}</span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="w-10 h-10 md:w-12 md:h-12 rounded-full"
-                          onClick={() => updateQuantity(product.id, 1)}
-                          disabled={quantity >= available}
-                        >
-                          <Plus className="w-4 h-4 md:w-5 md:h-5" />
-                        </Button>
+                      {/* Duże plus i minus (≥ 48 px, W-68; QtyControl z B2BV2.jsx) */}
+                      <div className="flex justify-center">
+                        <DuzyLicznik
+                          wartosc={quantity}
+                          min={1}
+                          max={Math.max(1, available)}
+                          etykieta={product.name}
+                          onZmiana={(n) => updateQuantity(product.id, n - quantity)}
+                        />
                       </div>
 
                       <p className="text-center text-xs text-muted-foreground">

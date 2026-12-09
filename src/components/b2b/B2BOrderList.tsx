@@ -24,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { numerZamowienia } from '@/lib/numerZamowienia';
+import { PasekEtapow } from './PasekEtapow';
 
 const STATUS_ICON_MAP: Record<B2BOrderStatus, React.ElementType> = {
   submitted: Clock,
@@ -35,10 +36,6 @@ const STATUS_ICON_MAP: Record<B2BOrderStatus, React.ElementType> = {
   cancelled: XCircle,
   rejected: XCircle,
 };
-
-const TIMELINE_STEPS: B2BOrderStatus[] = [
-  'submitted', 'accepted', 'ready_for_dispatch', 'in_route', 'delivered'
-];
 
 type FilterType = 'active' | 'completed' | 'all';
 
@@ -77,11 +74,6 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
     );
   }
 
-  const getStatusIndex = (status: B2BOrderStatus): number => {
-    const idx = TIMELINE_STEPS.indexOf(status);
-    return idx >= 0 ? idx : -1;
-  };
-
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -96,7 +88,7 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
             variant={filter === key ? 'default' : 'outline'}
             size="sm"
             onClick={() => setFilter(key)}
-            className="text-xs md:text-sm"
+            className="min-h-11 rounded-full px-4 text-sm font-bold"
           >
             {label}
           </Button>
@@ -107,11 +99,12 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
       <div className="space-y-3 md:space-y-4">
         {filteredOrders.map((order) => {
           const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
+          const totalPrice = order.items.reduce((sum, item) => sum + item.quantity * (item.price ?? 0), 0);
           const isExpanded = expandedOrder === order.id;
           const Icon = STATUS_ICON_MAP[order.status];
 
           return (
-            <Card key={order.id} className="border-2">
+            <Card key={order.id} data-zamowienie={order.id} className="border-2 rounded-2xl">
               {/* Header - clickable */}
               <CardHeader
                 className="pb-2 p-3 md:p-6 md:pb-2 cursor-pointer"
@@ -142,55 +135,27 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
                 </div>
 
                 {/* Summary line */}
-                <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
+                <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground mt-1">
                   <span>
                     Dostawa: {format(order.deliveryDate, 'd MMM yyyy', { locale: pl })}
                   </span>
-                  <span className="font-bold text-foreground">
-                    {totalItems} kuwet
+                  <span className="flex items-baseline gap-2">
+                    <span className="font-bold text-foreground">{totalItems} kuwet</span>
+                    <span className="text-base font-black text-foreground">{totalPrice} zł</span>
                   </span>
                 </div>
               </CardHeader>
 
+              {/* Pasek etapów (W-68/K4), widoczny bez rozwijania karty */}
+              {!['cancelled', 'rejected'].includes(order.status) && (
+                <div className="px-3 pb-3 md:px-6 md:pb-4">
+                  <PasekEtapow status={order.status} />
+                </div>
+              )}
+
               {/* Expanded details */}
               {isExpanded && (
                 <CardContent className="p-3 md:p-6 pt-0 md:pt-0 space-y-4">
-                  {/* Timeline */}
-                  {!['cancelled', 'rejected'].includes(order.status) && (
-                    <div className="flex items-center gap-1 overflow-x-auto py-2">
-                      {TIMELINE_STEPS.map((step, i) => {
-                        const currentIdx = getStatusIndex(
-                          order.status === 'partial' ? 'delivered' : order.status
-                        );
-                        const isActive = i <= currentIdx;
-                        const StepIcon = STATUS_ICON_MAP[step];
-                        return (
-                          <div key={step} className="flex items-center">
-                            <div className={`flex flex-col items-center gap-1 min-w-[56px]`}>
-                              <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                                isActive 
-                                  ? 'bg-primary text-primary-foreground' 
-                                  : 'bg-muted text-muted-foreground'
-                              }`}>
-                                <StepIcon className="w-3.5 h-3.5" />
-                              </div>
-                              <span className={`text-[10px] text-center leading-tight ${
-                                isActive ? 'text-foreground font-medium' : 'text-muted-foreground'
-                              }`}>
-                                {B2B_STATUS_LABELS[step].split(' ')[0]}
-                              </span>
-                            </div>
-                            {i < TIMELINE_STEPS.length - 1 && (
-                              <div className={`w-4 h-0.5 mt-[-16px] ${
-                                i < currentIdx ? 'bg-primary' : 'bg-muted'
-                              }`} />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
                   {/* Items */}
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-muted-foreground uppercase">Pozycje</p>

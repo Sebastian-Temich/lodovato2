@@ -1,28 +1,31 @@
-import { useState, useCallback } from 'react';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useState, useCallback, type ReactNode } from 'react';
+import { ShoppingCart } from 'lucide-react';
+import { UkladDotykowy } from '@/components/uklad';
+import { OD_BIURKA, useZapytanieMedialne } from '@/components/uklad/useZapytanieMedialne';
 import { ProductCatalog } from '@/components/b2b/ProductCatalog';
-import { CartDrawer } from '@/components/b2b/CartDrawer';
+import { KoszykPanel } from '@/components/b2b/KoszykPanel';
+import { PasekKoszyka } from '@/components/b2b/PasekKoszyka';
+import { StartKlienta } from '@/components/b2b/StartKlienta';
+import { podsumujKoszyk } from '@/components/b2b/koszyk';
 import { B2BOrderList } from '@/components/b2b/B2BOrderList';
 import { B2BIncomingDeliveries } from '@/components/b2b/IncomingDeliveries';
 import { OrderConfirmationModal } from '@/components/b2b/OrderConfirmationModal';
-import { 
-  useB2BProducts, useB2BOrders, useSubmitB2BOrder, 
+import {
+  useB2BProducts, useB2BOrders, useSubmitB2BOrder,
   useB2BAllocations, useB2BAvailability, useCancelB2BOrder, useB2BRealtime
 } from '@/hooks/useB2B';
-import { CartItem, B2B_STATUS_LABELS, B2B_STATUS_COLORS, B2B_ACTIVE_STATUSES } from '@/types/admin';
-import { ShoppingBag, History, PackageCheck, LayoutDashboard, ShoppingCart, Clock } from 'lucide-react';
+import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { CartItem } from '@/types/admin';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
-import { numerZamowienia } from '@/lib/numerZamowienia';
+
+// Panel Klienta B2B w designie v2 (W-68; ADR-032 pkt 6, 7): układ dotykowy z paskiem z rejestru widoków
+// (useWidokiRoli('b2b') przez useAktywnyWidok), aktywny widok w ?widok=. Koszyk to pozycja pomocnicza
+// widoku b2b.katalog: na telefonie osobny ekran koszyka (z katalogu pasek „Przejdź do koszyka”), od
+// 1024 px koszyk obok katalogu. Treść widoków to dzisiejsze komponenty z tą samą logiką i tekstami.
 
 function useB2BLocation() {
   const { user } = useAuth();
@@ -47,8 +50,12 @@ function useB2BLocation() {
 
 export default function B2BDashboard() {
   useB2BRealtime();
+  const { widoki, aktywny, ustawWidok } = useAktywnyWidok('b2b');
+  const koszykObok = useZapytanieMedialne(OD_BIURKA);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [pokazKoszyk, setPokazKoszyk] = useState(false);
+  const [dataDostawy, setDataDostawy] = useState<Date>();
+  const [uwagi, setUwagi] = useState('');
   const [confirmationData, setConfirmationData] = useState<{
     orderId: string;
     orderNumber: string | null;
@@ -64,6 +71,16 @@ export default function B2BDashboard() {
   const submitOrder = useSubmitB2BOrder();
   const cancelOrder = useCancelB2BOrder();
   const { toast } = useToast();
+
+  const wybierzWidok = (klucz: string) => {
+    setPokazKoszyk(false);
+    ustawWidok(klucz);
+  };
+
+  const otworzKoszyk = () => {
+    setPokazKoszyk(true);
+    ustawWidok('b2b.katalog');
+  };
 
   const handleAddToCart = useCallback((item: CartItem) => {
     setCart((prev) => {
@@ -86,23 +103,24 @@ export default function B2BDashboard() {
   const handleClearCart = () => setCart([]);
 
   const handleSubmitOrder = async (deliveryDate: Date, notes: string) => {
-    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const cartSnapshot = [...cart];
     try {
-      const result = await submitOrder.mutateAsync({ 
-        cart, deliveryDate, notes, allocations, availability 
+      const result = await submitOrder.mutateAsync({
+        cart, deliveryDate, notes, allocations, availability
       });
       setCart([]);
+      // Jak dzisiejsza szuflada koszyka, która zamykała się po złożeniu: na telefonie powrót do katalogu.
+      setPokazKoszyk(false);
       setConfirmationData({
         orderId: result.id,
         orderNumber: result.order_number,
         items: cartSnapshot,
         deliveryDate,
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Błąd',
-        description: err?.message || 'Nie udało się złożyć zamówienia. Spróbuj ponownie.',
+        description: (err as { message?: string } | null)?.message || 'Nie udało się złożyć zamówienia. Spróbuj ponownie.',
         variant: 'destructive',
       });
     }
@@ -124,185 +142,112 @@ export default function B2BDashboard() {
     }
   };
 
-  const recentOrders = orders.slice(0, 5);
-  const activeOrders = orders.filter((o) => B2B_ACTIVE_STATUSES.includes(o.status));
+  const koszyk = (
+    <KoszykPanel
+      items={cart}
+      onRemoveItem={handleRemoveFromCart}
+      onClearCart={handleClearCart}
+      onSubmitOrder={handleSubmitOrder}
+      isSubmitting={submitOrder.isPending}
+      deliveryDate={dataDostawy}
+      onDeliveryDateChange={setDataDostawy}
+      notes={uwagi}
+      onNotesChange={setUwagi}
+      className={koszykObok ? 'lg:sticky lg:top-4' : undefined}
+    />
+  );
+
+  const katalog = productsLoading ? (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
+      {[...Array(6)].map((_, i) => (
+        <Skeleton key={i} className="h-60 rounded-xl" />
+      ))}
+    </div>
+  ) : (
+    <ProductCatalog
+      products={products}
+      onAddToCart={handleAddToCart}
+      allocations={allocations}
+      cartItems={cart}
+      availability={availability}
+    />
+  );
+
+  const tresc: Record<string, ReactNode> = {
+    start: (
+      <StartKlienta
+        orders={orders}
+        isLoading={ordersLoading}
+        onZamow={() => wybierzWidok('b2b.katalog')}
+        onZamowienia={() => wybierzWidok('b2b.zamowienia')}
+      />
+    ),
+    katalog: koszykObok ? (
+      // Tablet i szerzej: katalog z koszykiem obok (Catalog + CartBody z B2BV2.jsx).
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
+        {katalog}
+        {koszyk}
+      </div>
+    ) : pokazKoszyk ? (
+      koszyk
+    ) : (
+      <div className="flex flex-col gap-4">
+        {katalog}
+        <div className="sticky bottom-[92px] z-30 md:bottom-4">
+          <PasekKoszyka pozycje={cart} onPrzejdz={otworzKoszyk} />
+        </div>
+      </div>
+    ),
+    zamowienia: ordersLoading ? (
+      <div className="space-y-3">
+        {[...Array(3)].map((_, i) => (
+          <Skeleton key={i} className="h-32 rounded-xl" />
+        ))}
+      </div>
+    ) : (
+      <B2BOrderList
+        orders={orders}
+        onCancelOrder={handleCancelOrder}
+        isCancelling={cancelOrder.isPending}
+      />
+    ),
+    dostawy: b2bLocation ? (
+      <B2BIncomingDeliveries locationId={b2bLocation.id} />
+    ) : (
+      <div className="text-center py-8 text-muted-foreground">
+        Brak przypisanej lokalizacji B2B
+      </div>
+    ),
+  };
+
+  const koszykAktywny = pokazKoszyk && aktywny?.klucz === 'b2b.katalog';
 
   return (
-    <DashboardLayout>
-      <div className="space-y-4 md:space-y-6">
-        {/* Header with Cart */}
-        <div className="bg-brand-peach rounded-xl md:rounded-2xl p-4 md:p-6 relative overflow-hidden">
-          <div className="absolute inset-0 polka-dots opacity-30" />
-          <div className="relative z-10 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="text-lg md:text-2xl font-black text-brand-black tracking-tight uppercase">
-                Panel B2B
-              </h1>
-              <p className="text-brand-black/70 mt-1 font-medium text-sm md:text-base">
-                Przeglądaj katalog dostępnych smaków, składaj zamówienia hurtowe, śledź status realizacji i odbieraj dostawy.
-              </p>
-            </div>
-            <CartDrawer
-              items={cart}
-              onRemoveItem={handleRemoveFromCart}
-              onClearCart={handleClearCart}
-              onSubmitOrder={handleSubmitOrder}
-              isSubmitting={submitOrder.isPending}
-            />
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 md:space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="dashboard" className="flex items-center gap-1 text-xs md:text-sm py-2 md:py-3">
-              <LayoutDashboard className="w-4 h-4" />
-              <span className="hidden sm:inline">Pulpit</span>
-            </TabsTrigger>
-            <TabsTrigger value="catalog" className="flex items-center gap-1 text-xs md:text-sm py-2 md:py-3">
-              <ShoppingBag className="w-4 h-4" />
-              <span className="hidden sm:inline">Katalog</span>
-            </TabsTrigger>
-            <TabsTrigger value="orders" className="flex items-center gap-1 text-xs md:text-sm py-2 md:py-3">
-              <History className="w-4 h-4" />
-              <span className="hidden sm:inline">Zamówienia</span>
-            </TabsTrigger>
-            <TabsTrigger value="deliveries" className="flex items-center gap-1 text-xs md:text-sm py-2 md:py-3">
-              <PackageCheck className="w-4 h-4" />
-              <span className="hidden sm:inline">Dostawy</span>
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Dashboard tab */}
-          <TabsContent value="dashboard">
-            <div className="space-y-4">
-              {/* Quick Actions */}
-              <div className="grid grid-cols-2 gap-3">
-                <Card 
-                  className="border-2 cursor-pointer hover:border-primary/30 transition-colors"
-                  onClick={() => setActiveTab('catalog')}
-                >
-                  <CardContent className="p-4 flex flex-col items-center gap-2 text-center">
-                    <ShoppingCart className="w-8 h-8 text-primary" />
-                    <p className="font-bold text-sm">Złóż zamówienie</p>
-                  </CardContent>
-                </Card>
-                <Card 
-                  className="border-2 cursor-pointer hover:border-primary/30 transition-colors"
-                  onClick={() => setActiveTab('orders')}
-                >
-                  <CardContent className="p-4 flex flex-col items-center gap-2 text-center">
-                    <History className="w-8 h-8 text-primary" />
-                    <p className="font-bold text-sm">Historia zamówień</p>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Active orders count */}
-              {activeOrders.length > 0 && (
-                <Card className="border-2 border-amber-200 bg-amber-50">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-amber-600" />
-                    <p className="text-sm font-medium">
-                      Masz <span className="font-bold">{activeOrders.length}</span> aktywn{activeOrders.length === 1 ? 'e' : 'ych'} zamówień
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Recent Orders */}
-              <div>
-                <h2 className="font-bold text-sm text-muted-foreground uppercase mb-3">
-                  Ostatnie zamówienia
-                </h2>
-                {ordersLoading ? (
-                  <div className="space-y-2">
-                    {[...Array(3)].map((_, i) => (
-                      <Skeleton key={i} className="h-16 rounded-lg" />
-                    ))}
-                  </div>
-                ) : recentOrders.length === 0 ? (
-                  <p className="text-muted-foreground text-sm text-center py-6">
-                    Brak zamówień
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {recentOrders.map((order) => {
-                      const totalItems = order.items.reduce((s, i) => s + i.quantity, 0);
-                      return (
-                        <Card 
-                          key={order.id} 
-                          className="border cursor-pointer hover:bg-muted/50 transition-colors"
-                          onClick={() => setActiveTab('orders')}
-                        >
-                          <CardContent className="p-3 flex items-center justify-between">
-                            <div className="min-w-0">
-                              <p className="font-bold text-sm break-all">
-                                {numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}
-                                <span className="font-normal text-muted-foreground ml-2">
-                                  {format(order.createdAt, 'd MMM', { locale: pl })}
-                                </span>
-                              </p>
-                              <p className="text-xs text-muted-foreground">{totalItems} kuwet</p>
-                            </div>
-                            <Badge className={`${B2B_STATUS_COLORS[order.status]} text-xs`}>
-                              {B2B_STATUS_LABELS[order.status]}
-                            </Badge>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="catalog">
-            {productsLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-                {[...Array(6)].map((_, i) => (
-                  <Skeleton key={i} className="h-60 rounded-xl" />
-                ))}
-              </div>
-            ) : (
-              <ProductCatalog 
-                products={products} 
-                onAddToCart={handleAddToCart} 
-                allocations={allocations} 
-                cartItems={cart}
-                availability={availability}
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="orders">
-            {ordersLoading ? (
-              <div className="space-y-3">
-                {[...Array(3)].map((_, i) => (
-                  <Skeleton key={i} className="h-32 rounded-xl" />
-                ))}
-              </div>
-            ) : (
-              <B2BOrderList 
-                orders={orders} 
-                onCancelOrder={handleCancelOrder}
-                isCancelling={cancelOrder.isPending}
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="deliveries">
-            {b2bLocation ? (
-              <B2BIncomingDeliveries locationId={b2bLocation.id} />
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                Brak przypisanej lokalizacji B2B
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+    <UkladDotykowy
+      widoki={widoki}
+      aktywny={aktywny?.klucz}
+      onWybierz={wybierzWidok}
+      pozycjePomocnicze={[
+        {
+          nazwa: 'koszyk',
+          etykieta: 'Koszyk',
+          ikona: ShoppingCart,
+          po: 'b2b.katalog',
+          licznik: podsumujKoszyk(cart).sztuki,
+          aktywna: koszykAktywny,
+          onClick: otworzKoszyk,
+        },
+      ]}
+    >
+      {/* Miejsce pracy (MTopBar z MobileShell.jsx): nagłówek panelu jak dziś. */}
+      <div className="rounded-2xl bg-brand-peach px-4 py-3 sm:px-6 sm:py-4">
+        <h1 className="text-lg font-black uppercase tracking-tight text-brand-black sm:text-2xl">Panel B2B</h1>
+        <p className="mt-1 hidden text-sm font-medium text-brand-black/70 sm:block">
+          Przeglądaj katalog dostępnych smaków, składaj zamówienia hurtowe, śledź status realizacji i odbieraj dostawy.
+        </p>
       </div>
+
+      {aktywny && <div key={aktywny.klucz}>{tresc[aktywny.zakladka]}</div>}
 
       {/* Order Confirmation Modal */}
       <OrderConfirmationModal
@@ -310,13 +255,13 @@ export default function B2BDashboard() {
         onClose={() => setConfirmationData(null)}
         onGoToOrders={() => {
           setConfirmationData(null);
-          setActiveTab('orders');
+          wybierzWidok('b2b.zamowienia');
         }}
         orderId={confirmationData?.orderId}
         orderNumber={confirmationData?.orderNumber}
         items={confirmationData?.items ?? []}
         deliveryDate={confirmationData?.deliveryDate}
       />
-    </DashboardLayout>
+    </UkladDotykowy>
   );
 }

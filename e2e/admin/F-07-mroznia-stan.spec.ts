@@ -16,6 +16,7 @@ import {
   zalozZamowienieZRezerwacja,
 } from "../fikstury/dane-admin";
 import { otworzPanelAdmina, przejdzDoZakladki } from "./nawigacja";
+import { otworzWidok } from "../wspolne/menu";
 
 // F-07 (docs/00-analiza/funkcje/F-07.md): podgląd mroźni i macierz stanów; kryteria K1–K3 z
 // „Zachowania do zachowania”; issue #12. Każdy test ma własny smak z partią w Mroźni Centralnej
@@ -127,7 +128,7 @@ test.describe("F-07: podgląd mroźni i macierz stanów", () => {
       // Katalog klienta B2B (klient testowy bez alokacji widzi wszystkie aktywne smaki B2B).
       const p = await ctx.newPage();
       await zaloguj(p, klient);
-      await p.getByRole("tab", { name: "Katalog" }).click();
+      await otworzWidok(p, "b2b.katalog");
       await p.getByPlaceholder("Szukaj smaku...").fill(smak.nazwa);
       const karta = p
         .locator("div")
