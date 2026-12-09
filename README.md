@@ -79,6 +79,22 @@ Stan po M1 (`docs/04-plan/plan.md`, „Środowiska i droga na produkcję”; ADR
 Agenci nie publikują w Lovable, nie zmieniają ustawień projektu Lovable i nie łączą się z bazą w
 chmurze. Synchronizacja Lovable z GitHubem zostaje włączona.
 
+### Realtime (od N13)
+
+Zmiany na żywo między panelami (W-71, `docs/04-plan/adr/ADR-033-odswiezanie-na-zywo-n13.md`)
+korzystają z Supabase Realtime (Postgres Changes):
+
+| Środowisko | Realtime |
+|---|---|
+| LOCAL | Działa w lokalnym Supabase (`shctl db start`); publikację `supabase_realtime` z tabelami łańcucha zakłada migracja `20261209180100_n13_publikacja_realtime.sql` przy `shctl db reset` |
+| CI | Działa w Supabase runnera (`supabase start` bez studio, imgproxy, logflare, vector); propagację między panelami sprawdza test łańcucha (`e2e/lancuch/`, projekt Playwright `lancuch`, tylko chromium) w jobie `e2e` |
+| PROD | Stara baza w chmurze nie ma migracji N13: publikacja ma tylko 5 tabel sprzed N13, więc reszta widoków odświeża się jak dawniej albo co 30 s (zapas ADR-033 pkt 4). Pełne działanie wymaga migracji publikacji w bazie docelowej, a przed produkcją sprawdzenia limitu połączeń Realtime planu Supabase (jedno połączenie na otwartą kartę zalogowanej osoby). Decyzja właściciela przy zleceniu produkcyjnym |
+
+Jeden kanał na zalogowaną sesję otwiera `src/hooks/useOdswiezanieNaZywo.ts` (montowany w
+`DashboardLayout.tsx`); mapa tabela → klucze zapytań jest w `src/lib/naZywo.ts`. Nowa tabela łańcucha
+wymaga wpisu w publikacji (nowa migracja) i w mapie. Szczegóły, zgodność ze starą bazą i cofnięcie:
+`docs/wydanie/techniczna/wydanie-N13.md`.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
