@@ -12,17 +12,22 @@
 #   (NR = numer issue) jest poza listą. Inny plik albo zmiana oczekiwań istniejącego testu poza
 #   miejscami wymienionymi w kryteriach: eskalacja.
 # - Pary plików wspólnych rozwiązane zależnością:
-#   supabase/tests/katalog.sql, src/integrations/supabase/types.ts: T42 -> T47 -> T51;
+#   supabase/migrations/, supabase/tests/katalog.sql: T42 -> T47 -> T51 (T51 zależy od obu);
+#   src/integrations/supabase/types.ts zmienia tylko T42;
 #   src/hooks/useLogistics.ts, LogisticsPickingQueue.tsx: T44 -> T48;
 #   src/hooks/useB2B.ts, src/pages/B2BDashboard.tsx: T45 -> T48;
-#   src/components/uklad/, src/components/pos/InventoryForm.tsx, AdminPOSOverview.tsx: T46 -> T48;
+#   src/components/pos/InventoryForm.tsx (W-71/K4, formularz bez resetu): T46 -> T48;
+#   src/hooks/, src/components/, src/pages/ (naprawy z testu łańcucha): T43..T48 -> T49;
 #   e2e/ (fikstury, specyfikacje), playwright.config.ts: T43, T44 -> T49 -> T50;
-#   src/ (martwy kod, dostępność): T42..T49 -> T50; rpc_pos_inventory.sql: T42 -> T51.
-#   e2e/fikstury/dane-admin.ts zmienia tylko T43.
+#   src/ (martwy kod, dostępność): T42..T49 -> T50.
+#   e2e/fikstury/dane-admin.ts zmienia tylko T43; rpc_pos_inventory.sql tylko T51 (T42 testuje RPC
+#   inwentaryzacji dla W-78/K2 w nowym n13_uprawnienia.sql).
 # - Poprawki z review planu (backlog 2026-12-09, PR #141): warunek startu M19 to T47 po T42 i T48 po
 #   T44..T46; test łańcucha uruchamia `pnpm test:e2e --project=lancuch`, projekty chromium i webkit
 #   pomijają e2e/lancuch/ (testIgnore); W-73/K3 ma negatywne UPDATE kolumn archiwum delivery_points
 #   dla 5 ról w n13_uprawnienia.sql; pełna ścieżka src/components/warehouse/StanWedlugSmaku.tsx.
+#   Korekta ścieżki z planu: EditB2BOrderModal.tsx jest w src/components/admin/ (plan podawał
+#   src/components/b2b/, gdzie pliku nie ma); T45 używa ścieżki istniejącej.
 # - Typ: feature (T42..T51; T49 test z naprawami, T50 i T51 porządki), docs (T52);
 #   stack [react, supabase]; db_migracja: true tylko T42, T47, T51 (każde dokładnie jeden nowy plik
 #   w supabase/migrations/).
@@ -345,6 +350,7 @@ zadania:
       - src/hooks/usePOS.ts
       - src/pages/POSDashboard.tsx
       - src/hooks/useAdminPOSOverview.ts
+      - src/components/pos/InventoryForm.tsx
       - tests/jednostkowe/na-zywo.test.ts
       - tests/jednostkowe/na-zywo-formularze.test.tsx
     testy: pnpm test src/hooks/useOdswiezanieNaZywo tests/jednostkowe/na-zywo && pnpm typecheck && pnpm build
