@@ -36,3 +36,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #105: Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) (PR #109)
 - #106: Dokumentacja wydania N11 (PR #110)
 - #115: Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) (PR #127)
+- #116: Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e (PR #128)

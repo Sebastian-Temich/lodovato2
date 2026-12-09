@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { zaloguj } from "../fikstury/konta";
+import { otworzWidok } from "../wspolne/menu";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 import {
   MROZNIA_ID,
@@ -24,7 +25,7 @@ async function otworzZasilenie(page: Page, dane: DaneOperacji, chwila?: Date): P
   await page.goto("/login");
   await zaloguj(page, kierownik);
   if (chwila) await zamrozZegarPanelu(page, kierownik, chwila);
-  await page.getByRole("tab", { name: "Zasilenie" }).click();
+  await otworzWidok(page, "produkcja.zasilenie");
 }
 
 async function otworzSmak(page: Page, smak: Smak): Promise<void> {

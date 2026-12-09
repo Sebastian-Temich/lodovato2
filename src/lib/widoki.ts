@@ -1,0 +1,175 @@
+// Rejestr widoków: jedno źródło dla menu, tras, przekierowań i matrycy uprawnień
+// (ADR-031 pkt 1, ADR-032 pkt 3). Klucz `panel.zakladka`, kolejność = kolejność menu v2.
+// Zadania paneli (M16, M17) czytają rejestr i go nie zmieniają.
+import {
+  AlertTriangle,
+  BarChart3,
+  BookOpen,
+  ClipboardCheck,
+  ClipboardList,
+  Eye,
+  Grid3X3,
+  History,
+  Home,
+  IceCream,
+  KeyRound,
+  LayoutDashboard,
+  MapPin,
+  Package,
+  PackageCheck,
+  Plus,
+  RotateCcw,
+  Route,
+  Settings,
+  Shield,
+  ShoppingBag,
+  ShoppingCart,
+  Snowflake,
+  Sparkles,
+  Truck,
+  Users,
+  Warehouse,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import type { UserRole } from "@/types/auth";
+
+export type PanelWidokow = "admin" | "produkcja" | "magazyn" | "logistyka" | "pos" | "b2b";
+
+/** Rola z wpisem w matrycy: administrator jest poza matrycą i ma zawsze wszystkie widoki. */
+export type RolaMatrycy = Exclude<UserRole, "admin">;
+
+export interface Panel {
+  /** Trasa panelu w src/App.tsx. */
+  trasa: string;
+  /** Role z dostępem do danych panelu (ADR-031 pkt 1, R4); administrator poza listą. */
+  role: readonly RolaMatrycy[];
+}
+
+export interface Widok {
+  /** `panel.zakladka`, wspólny z migracją matrycy (ADR-031). */
+  klucz: string;
+  panel: PanelWidokow;
+  /** Wartość parametru `?widok=` (ADR-032 pkt 5). */
+  zakladka: string;
+  trasa: string;
+  etykieta: string;
+  grupa: string;
+  /** Pozycja w menu całej aplikacji (rośnie w kolejności rejestru). */
+  kolejnosc: number;
+  ikona: LucideIcon;
+  /** Role z dostępem do danych (dozwolone pary matrycy); pusta dla widoku tylko administratora. */
+  role: readonly RolaMatrycy[];
+  /** Widok poza matrycą, tylko dla administratora (`admin.uprawnienia`). */
+  tylkoAdministrator: boolean;
+}
+
+export const PANELE: Record<PanelWidokow, Panel> = {
+  admin: { trasa: "/admin", role: ["ceo"] },
+  produkcja: { trasa: "/production", role: ["production_manager", "ceo"] },
+  magazyn: { trasa: "/warehouse", role: ["warehouse", "ceo"] },
+  logistyka: { trasa: "/logistics", role: ["logistics", "driver", "ceo"] },
+  pos: { trasa: "/pos", role: ["pos_leader", "ceo"] },
+  b2b: { trasa: "/b2b", role: ["b2b_client", "ceo"] },
+};
+
+type Wpis = [zakladka: string, etykieta: string, grupa: string, ikona: LucideIcon];
+
+const WPISY: Record<PanelWidokow, Wpis[]> = {
+  // W-63: Operacje, Stany, Katalog, Kontrola, System (AdminV2.jsx NAV) + Uprawnienia (W-69 Z9).
+  admin: [
+    ["pulpit", "Pulpit", "Operacje", LayoutDashboard],
+    ["zamowienia_b2b", "Zamówienia B2B", "Operacje", ShoppingCart],
+    ["zamowienia_pos", "Zamówienia POS", "Operacje", ClipboardList],
+    ["trasy", "Trasy", "Operacje", Route],
+    ["mroznia", "Mroźnia", "Operacje", Snowflake],
+    ["stan_pos", "Stan POS", "Stany", Eye],
+    ["stan_globalny", "Stan globalny", "Stany", Grid3X3],
+    ["magazyn_suchy", "Magazyn suchy", "Stany", Warehouse],
+    ["produkty", "Produkty", "Katalog", Package],
+    ["lokalizacje", "Lokalizacje", "Katalog", MapPin],
+    ["alokacje", "Alokacje", "Katalog", BarChart3],
+    ["dziennik", "Dziennik", "Kontrola", BookOpen],
+    ["korekty", "Korekty", "Kontrola", Wrench],
+    ["bezpieczenstwo", "Bezpieczeństwo", "Kontrola", Shield],
+    ["porzadkowanie", "Porządkowanie", "Kontrola", Sparkles],
+    ["uzytkownicy", "Użytkownicy", "System", Users],
+    ["konfiguracja_pos", "Konfig. POS", "System", Settings],
+    ["uprawnienia", "Uprawnienia", "System", KeyRound],
+  ],
+  // W-66: Produkcja, Katalog, Historia (ProductionV2.jsx groups).
+  produkcja: [
+    ["zasilenie", "Zasilenie", "Produkcja", Plus],
+    ["mroznia", "Mroźnia", "Produkcja", Snowflake],
+    ["smaki", "Smaki", "Katalog", IceCream],
+    ["historia", "Historia partii", "Historia", History],
+  ],
+  // W-64: Mroźnia, Ruchy (WarehouseV2.jsx groups; bez Pulpitu i Historii, W-64 Z1, Z3).
+  magazyn: [
+    ["stan", "Stan magazynu", "Mroźnia", Package],
+    ["wydanie", "Wydanie do POS", "Ruchy", Truck],
+    ["zwroty", "Zwroty", "Ruchy", RotateCcw],
+    ["straty", "Straty", "Ruchy", AlertTriangle],
+  ],
+  // W-65: Dzień, Ruchy (LogisticsV2.jsx groups).
+  logistyka: [
+    ["pulpit", "Pulpit", "Dzień", LayoutDashboard],
+    ["kompletacja", "Kompletacja", "Dzień", Package],
+    ["auto", "Auto", "Dzień", Truck],
+    ["trasy", "Trasy", "Dzień", Route],
+    ["zwroty", "Zwroty i puste", "Ruchy", RotateCcw],
+    ["mroznia", "Stan mroźni", "Ruchy", Snowflake],
+  ],
+  // W-67: pasek Start, Stan, Inwentaryzacja, Dostawy; „Więcej”: Zgłoś brak, Magazyn suchy, Historia.
+  pos: [
+    ["start", "Start", "Pasek", Home],
+    ["stan", "Stan", "Pasek", IceCream],
+    ["inwentaryzacja", "Inwentaryzacja", "Pasek", ClipboardCheck],
+    ["dostawy", "Dostawy", "Pasek", PackageCheck],
+    ["braki", "Zgłoś brak", "Więcej", AlertTriangle],
+    ["magazyn_suchy", "Magazyn suchy", "Więcej", Warehouse],
+    ["historia", "Historia", "Więcej", History],
+  ],
+  // W-68: pasek Start, Katalog (z pozycją pomocniczą Koszyk), Zamówienia, Dostawy.
+  b2b: [
+    ["start", "Start", "Pasek", Home],
+    ["katalog", "Katalog", "Pasek", ShoppingBag],
+    ["zamowienia", "Zamówienia", "Pasek", ClipboardList],
+    ["dostawy", "Dostawy", "Pasek", PackageCheck],
+  ],
+};
+
+const KOLEJNOSC_PANELI: PanelWidokow[] = ["admin", "produkcja", "magazyn", "logistyka", "pos", "b2b"];
+
+export const WIDOKI: readonly Widok[] = KOLEJNOSC_PANELI.flatMap((panel) =>
+  WPISY[panel].map(([zakladka, etykieta, grupa, ikona]) => {
+    const tylkoAdministrator = panel === "admin" && zakladka === "uprawnienia";
+    return {
+      klucz: `${panel}.${zakladka}`,
+      panel,
+      zakladka,
+      trasa: PANELE[panel].trasa,
+      etykieta,
+      grupa,
+      kolejnosc: 0,
+      ikona,
+      role: tylkoAdministrator ? [] : PANELE[panel].role,
+      tylkoAdministrator,
+    };
+  }),
+).map((w, i) => ({ ...w, kolejnosc: i + 1 }));
+
+/** Widoki panelu w kolejności menu. */
+export function widokiPanelu(panel: PanelWidokow): Widok[] {
+  return WIDOKI.filter((w) => w.panel === panel);
+}
+
+/** Widok o kluczu `panel.zakladka` albo `undefined`. */
+export function widok(klucz: string): Widok | undefined {
+  return WIDOKI.find((w) => w.klucz === klucz);
+}
+
+/** Czy rola ma widok według dzisiejszych uprawnień (administrator: każdy widok). */
+export function rolaMaWidok(rola: UserRole, w: Widok): boolean {
+  return rola === "admin" || (w.role as readonly UserRole[]).includes(rola);
+}
