@@ -6,7 +6,7 @@ odbior_S: reczny
 # Początek bieżącego zlecenia (UTC, np. 2026-12-01T09:00:00Z) dla „Zrobione” i postępu zadań w
 # Projekt.md. Wpisuje orkiestrator przy zleceniu S, a przy kolejnym zleceniu M shctl cykl new; puste:
 # od początku.
-zlecenie_od: "2026-12-09T11:24:31Z"
+zlecenie_od: "2026-12-09T21:43:00Z"
 # cykl, cykl_od: bieżący cykl etapów trybu M (np. M2-bezpieczenstwo) i jego start (UTC). Ustawia je
 # shctl cykl new; bez pól projekt jest w pierwszym cyklu (M1), a zamknięte cykle są w docs/cykle/.
 # max_local: limit workerów Maca jest w /Users/Shared/sh/konfiguracja.md (domyślnie 2). Wpis tutaj

@@ -59,6 +59,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | done | 2 | M20 Test łańcucha, porządki i wydanie | #162 merged | pass |
 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | done | 1 | M20 Test łańcucha, porządki i wydanie | #163 merged | pass |
 | #153 | Dokumentacja wydania N13 | done | 1 | M20 Test łańcucha, porządki i wydanie | #164 merged | pass |
+| #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | todo | 0 | - | - | - |
+| #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | todo | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -122,4 +124,6 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T49 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | #147, #144, #149 |
 | T50 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | #151 |
 | T52 | #153 | Dokumentacja wydania N13 | #143, #147, #144, #145, #146, #148, #149, #151, #152, #150 |
+| S-20261209-stan-lokalizacji | #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | - |
+| S-20261209-wydanie-zapotrzebowan | #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | - |
 <!-- shctl:mapa:end -->
