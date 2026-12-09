@@ -371,7 +371,8 @@ select is(
 select is(
   (select array_agg(format('%s|%s|%s|%s|%s|%s', m.type, m.from_location, m.to_location, m.quantity, m.created_by, m.notes))
      from public.inventory_moves m where m.batch_id = '7e570000-0000-4000-8000-000000000821' and m.type <> 'production'),
-  array['dispatch|4e26573c-b007-4136-aea4-c2ba110dcda2|b0000000-0000-4000-8000-000000000006|2|a0000000-0000-4000-8000-000000000005|Załadunek B2B #7e570000'],
+  array['dispatch|4e26573c-b007-4136-aea4-c2ba110dcda2|b0000000-0000-4000-8000-000000000006|2|a0000000-0000-4000-8000-000000000005|Załadunek B2B '
+        || (select o.order_number from public.b2b_orders o where o.id = '7e570000-0000-4000-8000-000000000862')],
   'W-38/K1 B-613: ruch dispatch mroźnia → auto logistyka 2 szt. z notatką jak na ekranie'
 );
 select is((select status from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000862'), 'in_route',

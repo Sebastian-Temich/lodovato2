@@ -72,8 +72,15 @@
 -- private.sprawdz_limit_alokacji (lista funkcji private, md5, granty) i widoku braki_suche_najnowsze
 -- (lista widoków public, md5 pg_get_viewdef, granty). Suma „reszty”, polityki, liczba tabel i 21 funkcji
 -- SECURITY DEFINER w public bez zmian.
+--
+-- N12 (issue #115, ADR-030 pkt 11, 13): nowe sumy md5 submit_b2b_order i zaladuj_zamowienie_b2b
+-- (komentarz „N12, ADR-030”; sygnatury, SECURITY DEFINER/INVOKER, search_path i granty bez zmian);
+-- schemat private dostaje normalizuj_nazwe_zamowienia, nazwa_klienta_zamowienia (SECURITY INVOKER),
+-- nadaj_numer_zamowienia_b2b (SECURITY DEFINER) i chron_numer_zamowienia_b2b (SECURITY INVOKER), wszystkie
+-- z pustym search_path, bez EXECUTE dla PUBLIC, anon i authenticated; dwa triggery b2b_orders (md5
+-- pg_get_triggerdef). Polityki, liczba tabel, funkcje public i suma „reszty” bez zmian.
 begin;
-select plan(44);
+select plan(47);
 
 -- RLS włączone na wszystkich 33 tabelach public.
 select is(
@@ -518,7 +525,9 @@ select set_eq(
     -- N7, ADR-022 pkt 1: wydanie z mroźni w jednej transakcji (W-37).
     ('wydaj_z_mrozni', '0ec97942a034f92661eba9a4d0835d24'),
     -- N7, ADR-022 pkt 1: załadunek, kompletacja i przypisanie trasy w jednej transakcji (W-38).
-    ('zaladuj_zamowienie_b2b', 'e44a7ffc9ac693d784538ac7ea37d868'),
+    -- N12, ADR-030 pkt 9: notatka załadunku z numerem zamówienia (W-61/K10). Wartość przed N12 (N7):
+    -- e44a7ffc9ac693d784538ac7ea37d868.
+    ('zaladuj_zamowienie_b2b', 'd14a326982d7be3184c60abfa1e8c7a7'),
     ('skompletuj_zapotrzebowanie', '4be133c35946b91b896fa8ab8e1fd228'),
     ('przypisz_trase', 'fa5973ddb5aac6e749b7d8fae5c4d2d1'),
     -- N7, ADR-022 pkt 3: lista kierowców z aktualną rolą (W-38/K5).
@@ -598,7 +607,9 @@ select set_eq(
   $$values
     -- N10, ADR-028: blokada klienta, limit alokacji i pusty search_path (B-114). Wartość po N2 (ADR-007
     -- pkt 5, kontrola roli zaraz po „Not authenticated”): 895da2e9b5844ebe81a2cc244355fa06.
-    ('submit_b2b_order', '5fcc9d6c3c0d7c8dd899a8c8adcce07b'),
+    -- N12, ADR-030 pkt 8: order_number w wyniku (także idempotentnym, W-61/K8). Wartość przed N12
+    -- (N10): 5fcc9d6c3c0d7c8dd899a8c8adcce07b.
+    ('submit_b2b_order', '554f9811a59ab72c4336b295fcf1fa26'),
     -- N2, ADR-007 pkt 6: pusty wynik dla zalogowanego bez roli.
     ('get_b2b_availability', 'bc5502a91bbd6be76abe30e094249955')$$,
   'pg_proc: definicje submit_b2b_order i get_b2b_availability po N2 (ADR-007, md5)'
@@ -625,8 +636,49 @@ select set_eq(
            ('nastepny_numer_partii', '_flavor_id uuid, _prefiks text', true, '{"search_path=\"\""}'),
            ('nadaj_numer_partii', '', false, '{"search_path=\"\""}'),
            -- N10, ADR-028 pkt 3: reguła limitu alokacji (SECURITY INVOKER).
-           ('sprawdz_limit_alokacji', '_client_id uuid, _items jsonb, _chwila timestamp with time zone', false, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7 i jedną N10 (search_path pusty)'
+           ('sprawdz_limit_alokacji', '_client_id uuid, _items jsonb, _chwila timestamp with time zone', false, '{"search_path=\"\""}'),
+           -- N12, ADR-030 pkt 3–6: normalizacja, nazwa klienta, nadanie numeru (DEFINER) i ochrona numeru.
+           ('normalizuj_nazwe_zamowienia', '_nazwa text', false, '{"search_path=\"\""}'),
+           ('nazwa_klienta_zamowienia', '_client_id uuid', false, '{"search_path=\"\""}'),
+           ('nadaj_numer_zamowienia_b2b', '', true, '{"search_path=\"\""}'),
+           ('chron_numer_zamowienia_b2b', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10 i cztery N12 (search_path pusty)'
+);
+
+-- N12, ADR-030 pkt 3–6: treść czterech funkcji private (md5 pg_get_functiondef), granty (bez EXECUTE dla
+-- PUBLIC, anon i authenticated) i definicje dwóch triggerów b2b_orders (md5 pg_get_triggerdef).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'private'::regnamespace
+      and p.proname in ('normalizuj_nazwe_zamowienia', 'nazwa_klienta_zamowienia', 'nadaj_numer_zamowienia_b2b',
+                        'chron_numer_zamowienia_b2b')$$,
+  $$values
+    ('normalizuj_nazwe_zamowienia', '55fbb048288713f1d9188f08fe8ba896'),
+    ('nazwa_klienta_zamowienia', '83523f3a2eedbaf4b36edca295132359'),
+    ('nadaj_numer_zamowienia_b2b', 'f9b7007ae1331345d03ed61d8a03e09d'),
+    ('chron_numer_zamowienia_b2b', '822c06106530ccaa49b8248f56fbb62a')$$,
+  'N12, ADR-030: definicje czterech funkcji private numeru zamówienia (md5)'
+);
+select is(
+  (select array_agg(format('%s|%s|%s|%s', p.proname,
+            exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                    where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('anon', p.oid, 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE')) order by p.proname)
+   from pg_proc p where p.pronamespace = 'private'::regnamespace
+     and p.proname in ('normalizuj_nazwe_zamowienia', 'nazwa_klienta_zamowienia', 'nadaj_numer_zamowienia_b2b',
+                       'chron_numer_zamowienia_b2b')),
+  array['chron_numer_zamowienia_b2b|f|f|f', 'nadaj_numer_zamowienia_b2b|f|f|f',
+        'nazwa_klienta_zamowienia|f|f|f', 'normalizuj_nazwe_zamowienia|f|f|f'],
+  'N12, ADR-030 pkt 3–5: funkcje private numeru zamówienia bez EXECUTE dla PUBLIC, anon i authenticated'
+);
+select set_eq(
+  $$select t.tgname::text, md5(pg_get_triggerdef(t.oid))
+    from pg_trigger t where t.tgrelid = 'public.b2b_orders'::regclass and not t.tgisinternal
+      and t.tgname in ('nadaj_numer_zamowienia_b2b', 'chron_numer_zamowienia_b2b')$$,
+  $$values ('nadaj_numer_zamowienia_b2b', '7d79a631437e506ccf812534481b7011'),
+           ('chron_numer_zamowienia_b2b', '205f267e82edf6ca64d27a45cc5eaaf2')$$,
+  'N12, ADR-030 pkt 5–6: triggery b2b_orders BEFORE INSERT nadaj_numer_zamowienia_b2b i BEFORE UPDATE OF order_number chron_numer_zamowienia_b2b (md5)'
 );
 
 -- N10, ADR-028 pkt 3–4: treść private.sprawdz_limit_alokacji (md5 pg_get_functiondef) i granty: bez
