@@ -186,8 +186,9 @@ Kryteria:
 - W-77/K4: Given martwe pliki z punktu 4, when `grep` w `src/`, then brak plików i importów; build i
   testy zielone.
 - W-77/K5: Given migracja contract, when job `baza`, then istnieje tylko `submit_pos_inventory_v2`
-  z 6 argumentami, pgTAP sprawdza brak pozostałych, a stara aplikacja (ekran woła tylko 6-argumentową)
-  działa.
+  z 6 argumentami, pgTAP sprawdza brak pozostałych (celowa zmiana oczekiwań `katalog.sql`, dziś linie
+  478–479, i testów `rpc_pos_inventory.sql` starych wersji), a stara aplikacja (ekran woła tylko
+  6-argumentową) działa.
 - W-77/K6: Given `git ls-files supabase/.temp`, when po zmianie, then pusto.
 
 ### W-78: Domknięcie dwóch luk uprawnień (musi)
@@ -223,7 +224,7 @@ Przejęta aplikacja webowa (SPA z Lovable, backend Supabase); zmiany w migracjac
 | Konsekwencja | Ustalenie |
 |---|---|
 | Narzędzia testowe | Vitest i Testing Library (hooki odświeżania, W-74, W-75, dostępność); pgTAP (job `baza`: publikacja realtime, polityki W-73 i W-78 z testami negatywnymi, contract funkcji inwentaryzacji); integracja (job `integracja`: archiwizacja przez prezesa); e2e Playwright 1.61.1 (job `e2e`: test łańcucha w chromium, pozostałe w chromium i webkit) |
-| Dodatkowe punkty DoD | Test łańcucha bez oznaczeń oczekiwanej porażki; dotychczasowe e2e i pgTAP bez zmiany oczekiwań poza fiksturą W-73 |
+| Dodatkowe punkty DoD | Test łańcucha bez oznaczeń oczekiwanej porażki. Dotychczasowe e2e i pgTAP bez zmiany oczekiwań poza celowymi zmianami: `rls_macierz.sql` (`admin`/`ceo` × `delivery_points` UPDATE archiwum, W-73/K6; `warehouse` × `b2b_orders` UPDATE i nowe przypadki `pos_leader`, W-78/K4), `katalog.sql` (polityki i funkcje zmienione w W-73, W-78 i usunięte `submit_pos_inventory*`, W-77/K5), `rls_logistyka_b2b.sql` (strażnik bez `warehouse`, W-78/K4), fikstura `e2e/fikstury/dane-admin.ts:906` (W-73/K6). Każda zmiana oczekiwania opisana w raporcie zadania |
 | Ograniczenia runnera | E2E, integracja i realtime tylko w CI (lokalny Supabase w runnerze); siedem kontekstów chromium w jednym jobie zwiększa czas `e2e` |
 | Kroki ręczne właściciela | Checkpoint specyfikacji i planu, odbiór; opcjonalnie lokalny podgląd dwóch paneli obok siebie |
 
@@ -284,14 +285,14 @@ Zlecono 2026-12-09T11:25Z (UTC).
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
 | S-Z1 | W-76 | Co z błędem wykrytym testem łańcucha, który wymaga nowej funkcji? | Naprawa w N13, gdy mieści się w istniejącej funkcji; nowa funkcja do backlogu jako decyzja właściciela | luka bez pytania |
-| W-71 Z1 | W-71 | Powiadomienie wyskakujące przy nowej rzeczy? | Nie: tylko zmiana list i liczb | pytanie 1 |
-| W-71 Z2 | W-71 | Zachowanie przy zerwanym połączeniu na żywo | Odświeżanie co 30 s i od razu po powrocie połączenia, bez komunikatu | pytanie 2 |
-| W-71 Z3 | W-71 | Co znaczy „na bieżąco” | Do 5 s; test z zapasem do 15 s | pytanie 3 |
+| W-71 Z1 | W-71 | Powiadomienie wyskakujące przy nowej rzeczy? | Nie: tylko zmiana list i liczb | pytanie 1, potwierdzone przez właściciela 2026-12-09 |
+| W-71 Z2 | W-71 | Zachowanie przy zerwanym połączeniu na żywo | Odświeżanie co 30 s i od razu po powrocie połączenia, bez komunikatu | pytanie 2, potwierdzone przez właściciela 2026-12-09 |
+| W-71 Z3 | W-71 | Co znaczy „na bieżąco” | Do 5 s; test z zapasem do 15 s | pytanie 3, potwierdzone przez właściciela 2026-12-09 |
 | W-72 Z1 | W-72 | Jak długo kafelek jest w „W trasie” | Od załadunku albo przydziału trasy do potwierdzenia dostawy, bez względu na dzień | luka bez pytania |
-| W-73 Z1 | W-73 | Prezes archiwizuje trasy jak administrator | Tak, trasy wszystkich kierowców | pytanie 4 |
+| W-73 Z1 | W-73 | Prezes archiwizuje trasy jak administrator | Tak, trasy wszystkich kierowców | pytanie 4, potwierdzone przez właściciela 2026-12-09 |
 | W-73 Z2 | W-73 | Brak zmiany przy archiwizacji we wspólnym menu | Zawsze komunikat błędu, także dla innych rekordów | luka bez pytania |
 | W-74 Z1 | W-74 | Zapis przy wyjściu z pola bez zmiany | Nie zapisuje | luka bez pytania |
 | W-75 Z1 | W-75 | Wyłączony kafel pulpitu | Wyszarzony | luka bez pytania |
-| W-75 Z2 | W-75 | Która liczba złożonych zamówień | Hurtowe „złożone”, bez anulowanych | pytanie 5 |
-| W-78 Z1 | W-78 | Magazyn a zmiana zamówień hurtowych | Bez żadnej zmiany | pytanie 6 |
+| W-75 Z2 | W-75 | Która liczba złożonych zamówień | Hurtowe „złożone”, bez anulowanych | pytanie 5, potwierdzone przez właściciela 2026-12-09 |
+| W-78 Z1 | W-78 | Magazyn a zmiana zamówień hurtowych | Bez żadnej zmiany | pytanie 6, potwierdzone przez właściciela 2026-12-09 |
 | W-78 Z2 | W-78 | Kierownik punktu a ruchy z innym punktem | Tylko ruchy z udziałem jego punktu | luka bez pytania |
