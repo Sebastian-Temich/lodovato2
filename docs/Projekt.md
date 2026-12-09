@@ -7,8 +7,8 @@ postep_etapy: "4/6"
 postep_zadania: "8/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #123, #124, potem #125"
-ostatnia_synchronizacja: 2026-12-09T09:13:12Z
+nastepny_krok: "Dokończenie #123, #124, #125"
+ostatnia_synchronizacja: 2026-12-09T09:13:41Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-09T09:13:12Z
 - **Etap:** Realizacja, kamień M16 Administrator i uprawnienia
 - **Cykl:** M13-n12-id-design-uprawnienia (od 2026-12-08); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 8/12 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** #123 Panel Logistyki i Kierowcy w designie v2 (worker, od 11 min); #124 Panel Klienta B2B w designie v2 (układ dotykowy) (worker, od 8 min)
-- **Następny krok:** Dokończenie #123, #124, potem #125
+- **Co się dzieje:** #123 Panel Logistyki i Kierowcy w designie v2 (worker, od 11 min); #124 Panel Klienta B2B w designie v2 (układ dotykowy) (worker, od 9 min); #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu (worker, od 0 min)
+- **Następny krok:** Dokończenie #123, #124, #125
 - **Szacowany czas:** ok. 4 h 8 min pracy agentów (4 zadań, średnio 2 h 4 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,18 +30,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (3)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
 | #123 Panel Logistyki i Kierowcy w designie v2 | M17 Panele ról | worker | 1 | - | - | 11 min |
-| #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | worker | 1 | - | - | 8 min |
-
-### Gotowe do startu (1)
-
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | #118 ✓, #119 ✓, #122 ✓ |
+| #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | worker | 1 | - | - | 9 min |
+| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (1)
 
