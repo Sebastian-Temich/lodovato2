@@ -35,6 +35,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #103 Zależności w zakresach semver i lista podatności major (B-606) | M | 41min | 1 | 1 | 0 | PR #108 |
 | #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M | 37min | 1 | 1 | 0 | PR #109 |
 | #106 Dokumentacja wydania N11 | M | 7min | 1 | 1 | 0 | PR #110 |
+| #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M | 8h 58min | 1 | 1 | 1 | PR #127 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -69,3 +70,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #107 (#104 Konkretne komunikaty odmowy zamówienia hurtowego (W-59)) | 0 | 2 | 0 | 0 | 0 |
 | review PR #108 (#103 Zależności w zakresach semver i lista podatności major (B-606)) | 1 | 0 | 1 | 0 | 0 |
 | review PR #109 (#105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608)) | 0 | 1 | 1 | 0 | 0 |
+| review PR #127 (#115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne)) | 2 | 1 | 1 | 0 | 0 |

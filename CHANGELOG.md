@@ -35,3 +35,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #103: Zależności w zakresach semver i lista podatności major (B-606) (PR #108)
 - #105: Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) (PR #109)
 - #106: Dokumentacja wydania N11 (PR #110)
+- #115: Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) (PR #127)
