@@ -56,3 +56,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #146: Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (PR #158)
 - #149: Odświeżanie na żywo we wszystkich panelach (PR #161)
 - #151: Test całego łańcucha z 7 panelami i naprawa wykrytych błędów (PR #162)
+- #152: Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) (PR #163)

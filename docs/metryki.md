@@ -56,6 +56,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M | 2h 40min | 1 | 2 | 0 | PR #158, pytania: 1 |
 | #149 Odświeżanie na żywo we wszystkich panelach | M | 33min | 1 | 1 | 0 | PR #161 |
 | #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M | 1h 39min | 1 | 2 | 0 | PR #162 |
+| #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M | 35min | 1 | 1 | 0 | PR #163 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -109,3 +110,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #158 (#146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10)) | 0 | 2 | 0 | 0 | 0 |
 | review PR #161 (#149 Odświeżanie na żywo we wszystkich panelach) | 0 | 2 | 0 | 0 | 0 |
 | review PR #162 (#151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów) | 0 | 3 | 2 | 0 | 0 |
+| review PR #163 (#152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e)) | 0 | 0 | 1 | 1 | 0 |

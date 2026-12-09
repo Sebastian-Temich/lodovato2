@@ -57,7 +57,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #149 | Odświeżanie na żywo we wszystkich panelach | done | 1 | M19 Zmiany na żywo | #161 merged | pass |
 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | done | 1 | M20 Test łańcucha, porządki i wydanie | #160 merged | pass |
 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | done | 2 | M20 Test łańcucha, porządki i wydanie | #162 merged | pass |
-| #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | in-progress | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
+| #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | done | 1 | M20 Test łańcucha, porządki i wydanie | #163 merged | pass |
 | #153 | Dokumentacja wydania N13 | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 <!-- sync-status:end -->
 
