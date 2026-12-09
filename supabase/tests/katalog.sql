@@ -93,8 +93,24 @@
 -- EXECUTE tylko authenticated), a is_pos_leader_for_location ma pusty search_path; obie poza sumą
 -- „reszty” funkcji, z osobną asercją md5 i grantów; nowa suma straz_zamowien_b2b (bez warehouse); 24
 -- funkcje DEFINER, 22 z authenticated i service_role.
+--
+-- N13 publikacja (issue #148, T47; ADR-033 pkt 1): nowa asercja składu publikacji supabase_realtime
+-- (14 tabel public: 5 sprzed N13 i 9 dopisanych w N13). Polityki, funkcje, granty i liczba tabel bez
+-- zmian; szczegóły (tabela po tabeli, idempotencja, polityki SELECT) w n13_realtime.sql.
 begin;
-select plan(52);
+select plan(53);
+
+-- Publikacja supabase_realtime (N13, ADR-033 pkt 1; do N13: b2b_orders, b2b_reservations, flavors,
+-- pos_inventories, pos_inventory_items).
+select is(
+  (select array_agg(schemaname::text || '.' || tablename::text order by schemaname, tablename)
+   from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime'),
+  array['public.b2b_order_items', 'public.b2b_orders', 'public.b2b_reservations', 'public.delivery_items',
+        'public.delivery_points', 'public.flavors', 'public.inventory_moves', 'public.pos_inventories',
+        'public.pos_inventory_items', 'public.pos_locations', 'public.pos_request_items', 'public.pos_requests',
+        'public.production_batches', 'public.transfer_orders'],
+  'publikacja supabase_realtime: 14 tabel public (N13, ADR-033 pkt 1)'
+);
 
 -- RLS włączone na wszystkich 35 tabelach public (N12, ADR-031: uprawnienia_widokow i
 -- uprawnienia_widokow_historia; do N12: 33).
