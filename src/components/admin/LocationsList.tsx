@@ -102,7 +102,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
     const sellers = d?.employees.filter((e) => e.role === 'seller') ?? [];
 
     return (
-      <AccordionItem key={location.id} value={location.id} className="border-2 rounded-lg mb-3 border-brand-black/10 hover:border-brand-black/20 transition-colors">
+      <AccordionItem key={location.id} value={location.id} data-lokalizacja={location.id} className="border-2 rounded-lg mb-3 border-brand-black/10 hover:border-brand-black/20 transition-colors">
         <AccordionTrigger className="px-3 md:px-4 py-3 hover:no-underline">
           <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
             <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-peach rounded-xl flex items-center justify-center flex-shrink-0">
@@ -118,9 +118,10 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
               <p className="text-xs md:text-sm text-muted-foreground truncate">{location.address}</p>
             </div>
              <div className="flex items-center gap-2 flex-shrink-0">
-              <Badge variant="outline" className="flex items-center gap-1 text-xs">
+              {/* Stan efektywny z useAdminLocations, ten sam co w „Stanie globalnym” (Ł1, #167). */}
+              <Badge variant="outline" className="flex items-center gap-1 text-xs" data-stan-lokalizacji>
                 <Package className="w-3 h-3" />
-                {d?.currentStock ?? location.currentStock} szt
+                {location.currentStock} szt
               </Badge>
               <Button
                 variant="ghost"
@@ -198,7 +199,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
               </div>
               <div className="rounded-lg border p-3 text-center">
                 <Package className="w-4 h-4 mx-auto mb-1 text-foreground" />
-                <p className="text-lg font-bold">{d?.currentStock ?? 0}</p>
+                <p className="text-lg font-bold">{location.currentStock}</p>
                 <p className="text-[10px] text-muted-foreground uppercase">Stan</p>
               </div>
             </div>
