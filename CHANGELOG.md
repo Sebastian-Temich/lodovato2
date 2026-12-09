@@ -44,3 +44,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #121: Punkt sprzedaży w designie v2 (układ dotykowy) (PR #132)
 - #122: Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) (PR #134)
 - #123: Panel Logistyki i Kierowcy w designie v2 (PR #135)
+- #125: Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu (PR #137)

@@ -46,7 +46,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #122 | Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | done | 1 | M16 Administrator i uprawnienia | #134 merged | pass |
 | #123 | Panel Logistyki i Kierowcy w designie v2 | done | 1 | M17 Panele ról | #135 merged | pass |
 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | in-progress | 1 | M17 Panele ról | #136 open | pending |
-| #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | in-progress | 1 | M16 Administrator i uprawnienia | #137 open | pending |
+| #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | done | 1 | M16 Administrator i uprawnienia | #137 merged | pass |
 | #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | todo | 0 | M17 Panele ról | - | - |
 <!-- sync-status:end -->
 

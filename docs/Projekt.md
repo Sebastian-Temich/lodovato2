@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M13-n12-id-design-uprawnienia"
-etap_opis: "Realizacja, kamień M16 Administrator i uprawnienia"
+etap_opis: "Realizacja, kamień M17 Panele ról"
 postep_etapy: "4/6"
-postep_zadania: "9/12"
+postep_zadania: "10/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #124, #125"
-ostatnia_synchronizacja: 2026-12-09T09:44:55Z
+nastepny_krok: "Dokończenie #124"
+ostatnia_synchronizacja: 2026-12-09T10:07:16Z
 ---
 
 # lodovato
@@ -17,12 +17,12 @@ ostatnia_synchronizacja: 2026-12-09T09:44:55Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień M16 Administrator i uprawnienia
+- **Etap:** Realizacja, kamień M17 Panele ról
 - **Cykl:** M13-n12-id-design-uprawnienia (od 2026-12-08); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 9/12 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** #124 Panel Klienta B2B w designie v2 (układ dotykowy) (worker, od 40 min); #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu (worker, od 31 min)
-- **Następny krok:** Dokończenie #124, #125
-- **Szacowany czas:** ok. 2 h 2 min pracy agentów (3 zadań, średnio 2 h 2 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 10/12 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** #124 Panel Klienta B2B w designie v2 (układ dotykowy) (worker, od 1 h 2 min)
+- **Następny krok:** Dokończenie #124
+- **Szacowany czas:** ok. 2 h pracy agentów (2 zadań, średnio 2 h na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,23 +30,23 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | worker | 1 | #136 | pending | 40 min |
-| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | worker | 1 | #137 | pending | 31 min |
+| #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | worker | 1 | #136 | pending | 1 h 2 min |
 
 ### Zaplanowane (1)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M17 Panele ról | #124, #125 |
+| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M17 Panele ról | #124 |
 
-### Zrobione w bieżącym zleceniu (9)
+### Zrobione w bieżącym zleceniu (10)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | #137 |
 | #123 Panel Logistyki i Kierowcy w designie v2 | M17 Panele ról | #135 |
 | #122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | M16 Administrator i uprawnienia | #134 |
 | #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M17 Panele ról | #132 |
