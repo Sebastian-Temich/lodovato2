@@ -16,6 +16,7 @@ import { EditB2BOrderModal } from './EditB2BOrderModal';
 import { LifecycleFilter } from '@/components/common/LifecycleFilter';
 import { ArchiveActionMenu } from '@/components/common/ArchiveActionMenu';
 import type { RecordView } from '@/lib/recordLifecycle';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 const isArtifactReason = (reason?: string | null) => reason?.startsWith('ARTEFAKT:') ?? false;
 
@@ -71,7 +72,7 @@ export function AdminB2BOrders() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
+              <TableHead>Numer</TableHead>
               <TableHead>Klient</TableHead>
               <TableHead>Data dostawy</TableHead>
               <TableHead>Status</TableHead>
@@ -92,8 +93,8 @@ export function AdminB2BOrders() {
                       <CollapsibleTrigger asChild>
                         <TableCell className="font-mono text-xs">
                           <div className="flex items-center gap-1">
-                            <ChevronDown className={`w-3 h-3 transition-transform ${expandedId === order.id ? 'rotate-180' : ''}`} />
-                            {order.id.slice(0, 8)}
+                            <ChevronDown className={`w-3 h-3 shrink-0 transition-transform ${expandedId === order.id ? 'rotate-180' : ''}`} />
+                            <span className="break-all">{numerZamowienia(order, 'poczatek8')}</span>
                           </div>
                         </TableCell>
                       </CollapsibleTrigger>

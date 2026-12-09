@@ -96,6 +96,56 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     await expect(page.getByRole("button", { name: "ROZPOCZNIJ" })).toHaveCount(0);
   });
 
+  test("W-61/K11: szczegół dostawy B2B pokazuje numer swojego zamówienia pod nazwą klienta, dostawa do punktu bez numeru", async ({
+    page,
+    dane,
+  }) => {
+    // N12 (issue #117, O-3, Z9): dostawa → zlecenie wydania typu b2b → zamówienie → order_number.
+    const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca numer");
+    const smak = await dane.smak("Trasa numer");
+    const partia = await dane.partia(smak, { ilosc: 6, wiekGodzin: 72 });
+    await dane.naAuto(partia, auto, 6);
+    const klient = await dane.konto("b2b_client", "Klient numer");
+    const odbiorcaB2b = await dane.lokalizacja("b2b_virtual", "Hurt numer", klient.id);
+    const punktSprzedazy = await dane.lokalizacja("pos", "Punkt bez numeru");
+    const numery: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const zamowienie = await dane.zamowienieB2b(klient.id, "in_route", [{ smak, ilosc: 1 }]);
+      const zlecenie = await dane.zlecenie("b2b", odbiorcaB2b, zamowienie);
+      await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: odbiorcaB2b, zlecenieId: zlecenie, pozycje: [{ partia, ilosc: 1 }] });
+      numery.push((await dane.wiersz<{ order_number: string }>("b2b_orders", zamowienie, "order_number")).order_number);
+    }
+    expect(new Set(numery).size).toBe(2);
+    const zleceniePos = await dane.zlecenie("pos", punktSprzedazy, null);
+    await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktSprzedazy, zlecenieId: zleceniePos, pozycje: [{ partia, ilosc: 1 }] });
+    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await expect(page.getByText("Punkty Dostawy (3 pozostało)")).toBeVisible();
+
+    const kartyB2b = page.locator("div.border-2").filter({ has: page.getByRole("heading", { name: odbiorcaB2b.nazwa, exact: true }) });
+    const wsteczSzczegolu = page.locator("button:has(svg.lucide-arrow-left)");
+    const pokazane: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      await kartyB2b.nth(i).getByRole("button", { name: "ROZPOCZNIJ" }).click();
+      const naglowek = page.getByRole("heading", { level: 2, name: odbiorcaB2b.nazwa, exact: true });
+      await expect(naglowek).toBeVisible();
+      // Numer bezpośrednio pod nazwą klienta; każda dostawa pokazuje tylko numer swojego zamówienia.
+      const podNazwa = naglowek.locator("xpath=following-sibling::*[1]");
+      await expect(podNazwa).toHaveText(/^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/);
+      const numer = (await podNazwa.textContent()) ?? "";
+      expect(numery).toContain(numer);
+      await expect(page.getByText(numery.find((n) => n !== numer)!, { exact: true })).toHaveCount(0);
+      pokazane.push(numer);
+      await wsteczSzczegolu.click();
+    }
+    expect([...pokazane].sort()).toEqual([...numery].sort());
+
+    await karta(page, punktSprzedazy.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
+    const naglowekPunktu = page.getByRole("heading", { level: 2, name: punktSprzedazy.nazwa, exact: true });
+    await expect(naglowekPunktu).toBeVisible();
+    await expect(naglowekPunktu.locator("xpath=following-sibling::*[1]")).toHaveText(punktSprzedazy.adres);
+    await expect(page.getByText(/^[0-9]{8}_/)).toHaveCount(0);
+  });
+
   test("B-602 po północy w Polsce: „Moja Trasa” pokazuje punkt dnia polskiego, a punktu z dniem UTC (wczoraj w Polsce) nie", async ({
     page,
     dane,

@@ -97,7 +97,15 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
 
     await expect.poll(() => zamowieniaKlienta(scena, klient.userId)).toHaveLength(1);
     const [zamowienie] = await zamowieniaKlienta(scena, klient.userId);
-    await expect(potwierdzenie.getByText(`#${zamowienie.id.slice(-4).toUpperCase()}`)).toBeVisible();
+    // N12 (W-61/K9, O-3): pełny numer zamówienia z bazy zamiast skrótu UUID, w potwierdzeniu i na liście.
+    const { data: numer, error: bladNumeru } = await scena.db
+      .from("b2b_orders")
+      .select("order_number")
+      .eq("id", zamowienie.id)
+      .single();
+    expect(bladNumeru).toBeNull();
+    expect(numer?.order_number).toMatch(/^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/);
+    await expect(potwierdzenie.getByText(numer!.order_number, { exact: true })).toBeVisible();
     expect(await odczytajZamowienie(scena, zamowienie.id)).toEqual({
       status: "submitted",
       rezerwacje: 1,
@@ -106,6 +114,9 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
 
     await potwierdzenie.getByRole("button", { name: "Zamknij" }).click();
     await expect(kartaSmaku(page, "Śmietanka").getByText(`${przed - 1} szt`, { exact: true })).toBeVisible();
+
+    await otworzZakladkeB2B(page, "Zamówienia");
+    await expect(page.getByText(numer!.order_number, { exact: true })).toBeVisible();
   });
 
   test("F-25/K4: smak bez flagi B2B nie pojawia się w katalogu", async ({ page }) => {

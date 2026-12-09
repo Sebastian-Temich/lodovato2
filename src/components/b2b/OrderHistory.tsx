@@ -4,6 +4,7 @@ import { Package, Clock, Truck, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { B2BOrder, B2B_STATUS_LABELS, B2B_STATUS_COLORS, B2BOrderStatus } from '@/types/admin';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 // @deprecated - Use B2BOrderList instead
 interface OrderHistoryProps {
@@ -40,9 +41,11 @@ export function OrderHistory({ orders }: OrderHistoryProps) {
           <Card key={order.id} className="border-2">
             <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <CardTitle className="text-sm md:text-base font-bold flex items-center gap-2">
+                <CardTitle className="text-sm md:text-base font-bold flex items-center gap-2 min-w-0">
                   <Package className="w-4 h-4 flex-shrink-0" />
-                  Zamówienie #{order.id.slice(-4).toUpperCase()}
+                  <span className="break-all">
+                    Zamówienie {numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}
+                  </span>
                 </CardTitle>
                 <Badge className={B2B_STATUS_COLORS[order.status]}>
                   <Icon className="w-3 h-3 mr-1" />

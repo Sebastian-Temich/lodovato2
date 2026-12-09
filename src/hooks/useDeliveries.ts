@@ -1,7 +1,44 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { dzisWarszawa } from '@/lib/dataLokalna';
+import { zapytanieZNumerem } from '@/lib/numerZamowienia';
 import type { DeliveryPoint, DeliveryItem, TruckStockItem } from '@/types/driver';
+
+/**
+ * Numery zamówień B2B dostaw (W-61/K11, Z9; ADR-030 pkt 10): delivery_points.transfer_order_id →
+ * transfer_orders z recipient_type 'b2b' → b2b_orders.order_number. Zlecenie typu pos albo brak zlecenia:
+ * bez numeru. Stara baza bez kolumny (42703, PGRST204): bez numerów, bez błędu (W-61/K12). Mapa
+ * id zlecenia → numer.
+ */
+async function numeryZamowienDostaw(zlecenia: (string | null)[]): Promise<Map<string, string>> {
+  const numery = new Map<string, string>();
+  const idZlecen = [...new Set(zlecenia.filter((id): id is string => !!id))];
+  if (idZlecen.length === 0) return numery;
+
+  const { data: transfery, error: toErr } = await supabase
+    .from('transfer_orders')
+    .select('id, recipient_type, order_id')
+    .in('id', idZlecen);
+  if (toErr) throw toErr;
+  const zleceniaB2B = (transfery ?? []).filter((t) => t.recipient_type === 'b2b' && t.order_id);
+  if (zleceniaB2B.length === 0) return numery;
+
+  const idZamowien = [...new Set(zleceniaB2B.map((t) => t.order_id as string))];
+  const { data, error: zamErr } = await zapytanieZNumerem((zNumerem) =>
+    supabase
+      .from('b2b_orders')
+      .select(zNumerem ? 'id, order_number' : 'id')
+      .in('id', idZamowien),
+  );
+  if (zamErr) throw zamErr;
+  const zamowienia = (data ?? []) as { id: string; order_number?: string | null }[];
+  const numerZamowienia = new Map(zamowienia.map((z) => [z.id, z.order_number]));
+  for (const t of zleceniaB2B) {
+    const numer = numerZamowienia.get(t.order_id as string);
+    if (numer) numery.set(t.id, numer);
+  }
+  return numery;
+}
 
 // Fetch today's delivery points for the logged-in driver
 export function useDriverDeliveries() {
@@ -33,6 +70,8 @@ export function useDriverDeliveries() {
 
       if (itemsError) throw itemsError;
 
+      const numery = await numeryZamowienDostaw(points.map((p) => p.transfer_order_id));
+
       // Map to our types
       return points.map((p): DeliveryPoint => ({
         id: p.id,
@@ -46,6 +85,7 @@ export function useDriverDeliveries() {
         locationId: p.location_id,
         lat: (p as any).lat ?? null,
         lng: (p as any).lng ?? null,
+        orderNumber: (p.transfer_order_id && numery.get(p.transfer_order_id)) || null,
         items: (items || [])
           .filter((i) => i.delivery_point_id === p.id)
           .map((i): DeliveryItem => ({
