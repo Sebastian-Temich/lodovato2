@@ -50,3 +50,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #143: Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP (PR #156)
 - #144: Kolumna „W trasie” w Kompletacji logistyki (PR #154)
 - #145: Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) (PR #155)
+- #148: Migracja publikacji realtime dla tabel łańcucha z pgTAP (PR #157)
