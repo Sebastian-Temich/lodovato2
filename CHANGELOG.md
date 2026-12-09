@@ -59,3 +59,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #152: Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) (PR #163)
 - #153: Dokumentacja wydania N13 (PR #164)
 - #167: Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji (PR #169)
+- #168: Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji (PR #170)

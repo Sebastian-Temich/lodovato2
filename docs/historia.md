@@ -270,10 +270,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (55)
+## Wszystkie zadania zrobione (56)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #168 Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | M14-porzadki-e2e · S | - | #170 | 2026-12-09 |
 | #167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | M14-porzadki-e2e · S | - | #169 | 2026-12-09 |
 | #153 Dokumentacja wydania N13 | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #164 | 2026-12-09 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #163 | 2026-12-09 |
