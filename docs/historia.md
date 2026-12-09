@@ -5,7 +5,16 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napraw N1–N11 z „Kolejności napraw” raportu M1
+2026-12-09, N13 (cykl `M14-porzadki-e2e`, kamienie M18–M20) zrealizowane: T42–T52 (#143–#153) zmergowane
+(PR #154–#164), 08-qa pominięte decyzją (kod `main` = głowica PR #163, run 48401691989 zielony),
+wydanie w PR #166 z review PASS czeka na odbiór właściciela.
+
+- Stan: brak otwartych zadań i eskalacji; produkcja dalej w Lovable, stara baza w chmurze bez zmian.
+- Następny krok: „odbieram” → `shctl decision add --rola wlasciciel`, merge #166, Checkpoint,
+  `shctl stage done wydanie`, `shctl repo opis` (komenda z pytania o odbiór), `shctl sprzataj`.
+- Do decyzji po N13: Ł1, Ł2 i D1–D14 (`docs/wydanie/produktowa/N13.md`).
+
+Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napraw N1–N11 z „Kolejności napraw” raportu M1
 (`docs/cykle/M1/wydanie/techniczna/raport-testow-M1.md`) są odebrane; ostatni cykl:
 `M12-n11-zaleznosci-i-lint` (kamień M14, zadania #103–#106, ADR-029).
 
