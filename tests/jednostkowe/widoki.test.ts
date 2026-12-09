@@ -1,11 +1,9 @@
 // Rejestr widoków i hook roli (issue #116, T32; ADR-031 pkt 1, ADR-032 pkt 3–5).
-// Dzisiejsze uprawnienia tras czytane z src/App.tsx jako tekst (allowedRoles przy każdej trasie).
+// Dzisiejsze uprawnienia tras ze stałej tabeli karty W-69 (do T35: allowedRoles z src/App.tsx).
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { UserRole } from "@/types/auth";
 
 const auth = vi.hoisted(() => ({ rola: null as string | null }));
@@ -18,14 +16,20 @@ import { useAktywnyWidok, useWidokiRoli } from "@/hooks/useWidokiRoli";
 
 const ROLE: UserRole[] = ["ceo", "admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
 
-/** Trasa → allowedRoles z dzisiejszego src/App.tsx. */
+/**
+ * Trasa → role sprzed N12: stała tabela „Trasa | Role dziś” z karty docs/00-intake/funkcje/W-69.md.
+ * Do T35 czytana z allowedRoles w src/App.tsx; od T35 App.tsx przekazuje klucz panelu (ADR-031 pkt 5;
+ * E-006, opcja A).
+ */
 function dzisiejszeUprawnieniaTras(): Record<string, string[]> {
-  const app = readFileSync(path.resolve(__dirname, "../../src/App.tsx"), "utf8");
-  const wynik: Record<string, string[]> = {};
-  for (const [, trasa, role] of app.matchAll(/path="([^"]+)"\s*element=\{\s*<ProtectedRoute allowedRoles=\{\[([^\]]*)\]\}/g)) {
-    wynik[trasa] = [...role.matchAll(/'([a-z0-9_]+)'/g)].map(([, r]) => r);
-  }
-  return wynik;
+  return {
+    "/admin": ["admin", "ceo"],
+    "/production": ["production_manager", "admin", "ceo"],
+    "/warehouse": ["warehouse", "admin", "ceo"],
+    "/pos": ["pos_leader", "admin", "ceo"],
+    "/b2b": ["b2b_client", "admin", "ceo"],
+    "/logistics": ["logistics", "driver", "admin", "ceo"],
+  };
 }
 
 const MATRYCA = WIDOKI.filter((w) => !w.tylkoAdministrator);

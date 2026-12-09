@@ -18,6 +18,7 @@ import { AdminAdjustment } from '@/components/admin/AdminAdjustment';
 import { POSConfigPanel } from '@/components/admin/POSConfigPanel';
 import { AdminPOSOverview } from '@/components/admin/AdminPOSOverview';
 import { AdminCleanup } from '@/components/admin/AdminCleanup';
+import { AdminUprawnienia } from '@/components/admin/AdminUprawnienia';
 import {
   useAdminFlavors,
   useAdminLocations,
@@ -31,7 +32,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // układ biurowy z menu z rejestru widoków (useWidokiRoli('admin') przez useAktywnyWidok), aktywny
 // widok w ?widok=, pierwszy widok to Pulpit. Treść zakładek to dzisiejsze komponenty bez zmian.
 
-/** Opis „Uprawnień” (W-69 Z9); tabelę matrycy wpina T35. */
+/** Opis „Uprawnień” (W-69 Z9); tabela matrycy: AdminUprawnienia (T35). */
 const OPIS_UPRAWNIEN = 'Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.';
 
 export default function AdminDashboard() {
@@ -96,6 +97,8 @@ export default function AdminDashboard() {
         return <UsersList />;
       case 'konfiguracja_pos':
         return <POSConfigPanel />;
+      case 'uprawnienia':
+        return <AdminUprawnienia />;
       default:
         return null;
     }

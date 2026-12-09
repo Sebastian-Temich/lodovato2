@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ROLE_ROUTES } from '@/types/auth';
+import { sciezkaStartowa, useMatrycaRoli } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { IceCream, Hourglass, LogOut, RefreshCw } from 'lucide-react';
 
 export default function PendingApproval() {
   const { user, logout, refreshUser, isAuthenticated, isLoading } = useAuth();
+  const { matryca, ladowanie } = useMatrycaRoli();
   const navigate = useNavigate();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // If user has a role, send them to their dashboard
+  // If user has a role, send them to the first enabled view of the role (R8; W-69, ADR-031 pkt 5)
   useEffect(() => {
-    if (!isLoading && isAuthenticated && user?.role) {
-      navigate(ROLE_ROUTES[user.role], { replace: true });
+    if (!isLoading && !ladowanie && isAuthenticated && user?.role) {
+      navigate(sciezkaStartowa(user.role, matryca), { replace: true });
     }
-  }, [isLoading, isAuthenticated, user, navigate]);
+  }, [isLoading, ladowanie, isAuthenticated, user, navigate, matryca]);
 
   // If not authenticated at all, kick to login
   useEffect(() => {

@@ -47,6 +47,7 @@ vi.mock("@/components/admin/AdminAdjustment", () => ({ AdminAdjustment: () => <p
 vi.mock("@/components/admin/POSConfigPanel", () => ({ POSConfigPanel: () => <p>atrapa: POSConfigPanel</p> }));
 vi.mock("@/components/admin/AdminPOSOverview", () => ({ AdminPOSOverview: () => <p>atrapa: AdminPOSOverview</p> }));
 vi.mock("@/components/admin/AdminCleanup", () => ({ AdminCleanup: () => <p>atrapa: AdminCleanup</p> }));
+vi.mock("@/components/admin/AdminUprawnienia", () => ({ AdminUprawnienia: () => null }));
 
 import AdminDashboard from "@/pages/AdminDashboard";
 

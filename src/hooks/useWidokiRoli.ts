@@ -1,16 +1,19 @@
 // Widoki panelu dostępne dla zalogowanej roli i aktywny widok w `?widok=` (ADR-032 pkt 4, 5).
-// Źródło w M15: dzisiejsze uprawnienia z rejestru src/lib/widoki.ts. Zadanie W-69 podmienia je na
-// matrycę z bazy (ADR-031 pkt 5) bez zmiany interfejsu.
+// Źródło (W-69, T35; ADR-031 pkt 5, 6): matryca `uprawnienia_widokow` roli z MatrycaWidokowProvider
+// (src/hooks/useUprawnieniaWidokow.ts, kontekst w src/types/auth.ts); bez matrycy (brak dostawcy,
+// administrator, błąd odczytu) dzisiejsze uprawnienia z rejestru src/lib/widoki.ts. Interfejs bez zmian.
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { rolaMaWidok, widokiPanelu, type PanelWidokow, type Widok } from "@/lib/widoki";
+import { useMatrycaRoli, widokiRoli } from "@/types/auth";
+import type { PanelWidokow, Widok } from "@/lib/widoki";
 
 /** Widoki panelu dostępne dla roli zalogowanego użytkownika, w kolejności menu. */
 export function useWidokiRoli(panel: PanelWidokow): Widok[] {
   const { user } = useAuth();
   const rola = user?.role;
-  return useMemo(() => (rola ? widokiPanelu(panel).filter((w) => rolaMaWidok(rola, w)) : []), [panel, rola]);
+  const { matryca } = useMatrycaRoli();
+  return useMemo(() => widokiRoli(rola, matryca).filter((w) => w.panel === panel), [panel, rola, matryca]);
 }
 
 export interface AktywnyWidok {
