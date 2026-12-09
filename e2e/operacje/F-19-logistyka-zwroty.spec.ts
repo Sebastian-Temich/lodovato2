@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
-import { MROZNIA_ID, expect, otworzLogistyke, test, type DaneOperacji, type Partia } from "../fikstury/dane-operacje";
+import { MROZNIA_ID, atrapaMap, expect, test, type DaneOperacji, type Partia } from "../fikstury/dane-operacje";
+import { zaloguj } from "../fikstury/konta";
+import { otworzWidok } from "../wspolne/menu";
 
 // F-19: Logistyka – zakładka „Zwroty”: zwrot z auta do mroźni i strata na aucie
 // (docs/00-analiza/funkcje/F-19.md, „Zachowanie do zachowania” K1–K3). Wejście: /logistics › Zwroty,
@@ -10,7 +12,11 @@ async function przygotuj(page: Page, dane: DaneOperacji): Promise<{ partia: Part
   const smak = await dane.smak("Zwroty");
   const partia = await dane.partia(smak, { ilosc: 5, wiekGodzin: 72 });
   await dane.naAuto(partia, auto, 3);
-  await otworzLogistyke(page, logistyk, "Zwroty");
+  // W-65 v2: zakładki „Zwroty” nie ma (pozycja „Zwroty i puste”); wspólny pomocnik (E-005).
+  await atrapaMap(page);
+  await page.goto("/login");
+  await zaloguj(page, logistyk);
+  await otworzWidok(page, "logistyka.zwroty");
   await expect(page.getByText("Zwroty / Straty")).toBeVisible();
   await page.getByText(partia.numer, { exact: true }).click();
   await expect(page.getByRole("spinbutton")).toHaveValue("1");

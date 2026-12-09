@@ -1,5 +1,16 @@
-import { MROZNIA_ID, PRODUKT_SUCHY_SEED, expect, karta, otworzLogistyke, test } from "../fikstury/dane-operacje";
+import type { Page } from "@playwright/test";
+import { MROZNIA_ID, PRODUKT_SUCHY_SEED, atrapaMap, expect, karta, test, type KontoTestowe } from "../fikstury/dane-operacje";
+import { zaloguj } from "../fikstury/konta";
+import { otworzWidok } from "../wspolne/menu";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
+
+/** /logistics od logowania i widok Kompletacja wspólnym pomocnikiem (W-65 v2: zakładki „Zamówienia” nie ma; E-005). */
+async function otworzKompletacje(page: Page, konto: KontoTestowe): Promise<void> {
+  await atrapaMap(page);
+  await page.goto("/login");
+  await zaloguj(page, konto);
+  await otworzWidok(page, "logistyka.kompletacja");
+}
 
 // F-16: Logistyka – kolejka zamówień, kompletacja, załadunek na auto i przypisanie kierowcy
 // (docs/00-analiza/funkcje/F-16.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Zamówienia,
@@ -16,7 +27,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const klient = await dane.konto("b2b_client", "Klient K1");
     const zamowienie = await dane.zamowienieB2b(klient.id, "submitted", [{ smak, ilosc: 2 }]);
     const { konto: logistyk } = await dane.kontoZAutem("logistics", "Logistyk");
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     const zam = karta(page, klient.imie);
     await expect(zam).toBeVisible();
@@ -37,7 +48,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const klient = await dane.konto("b2b_client", "Klient K2");
     await dane.zamowienieB2b(klient.id, "accepted", [{ smak, ilosc: 5 }]);
     const { konto: logistyk } = await dane.kontoZAutem("logistics", "Logistyk");
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     const zam = karta(page, klient.imie);
     await expect(zam).toBeVisible();
@@ -60,7 +71,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const klient = await dane.konto("b2b_client", "Klient K3");
     const zamowienie = await dane.zamowienieB2b(klient.id, "accepted", [{ smak, ilosc: 2 }]);
     const { konto: logistyk } = await dane.kontoZAutem("logistics", "Logistyk");
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     // N12 (W-61/K9, O-3): pełny numer zamówienia na kafelku i w alercie dojrzewania zamiast skrótu UUID.
     const { order_number: numer } = await dane.wiersz<{ order_number: string }>("b2b_orders", zamowienie, "order_number");
@@ -95,7 +106,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const zapotrzebowanie = await dane.zapotrzebowanie(punkt, logistyk.id, "accepted", [
       { typ: "category", klucz: kategoria, ilosc: 2 },
     ]);
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     await karta(page, punkt.nazwa).getByRole("button", { name: "Skompletuj" }).click();
     const kompletacja = page.getByRole("dialog", { name: `Kompletacja: ${punkt.nazwa}` });
@@ -131,7 +142,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const zapotrzebowanie = await dane.zapotrzebowanie(punkt, logistyk.id, "accepted", [
       { typ: "category", klucz: kategoria, ilosc: 2 },
     ]);
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     await karta(page, punkt.nazwa).getByRole("button", { name: "Skompletuj" }).click();
     const kompletacja = page.getByRole("dialog", { name: `Kompletacja: ${punkt.nazwa}` });
@@ -168,7 +179,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
       { typ: "category", klucz: kategoria, ilosc: 2 },
       { typ: "dry", klucz: PRODUKT_SUCHY_SEED.id, ilosc: 1 },
     ]);
-    await otworzLogistyke(page, logistyk, "Zamówienia");
+    await otworzKompletacje(page, logistyk);
 
     await karta(page, punkt.nazwa).getByRole("button", { name: "Skompletuj" }).click();
     const kompletacja = page.getByRole("dialog", { name: `Kompletacja: ${punkt.nazwa}` });

@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { LayoutDashboard, Snowflake, Package, Truck, RotateCcw, MapPin } from 'lucide-react';
-import { DashboardLayout } from '@/components/DashboardLayout';
+import type { ReactNode } from 'react';
+import { NaglowekStrony, UkladBiurowy } from '@/components/uklad';
+import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { useAcceptedOrders, usePOSOrders } from '@/hooks/useLogistics';
 import { LogisticsSummary } from '@/components/logistics/LogisticsSummary';
 import { LogisticsFreezerView } from '@/components/logistics/LogisticsFreezerView';
 import { LogisticsPickingQueue } from '@/components/logistics/LogisticsPickingQueue';
@@ -8,85 +9,88 @@ import { LogisticsVehicle } from '@/components/logistics/LogisticsVehicle';
 import { LogisticsReturns } from '@/components/logistics/LogisticsReturns';
 import { LogisticsDriverRoute } from '@/components/logistics/LogisticsDriverRoute';
 
-const TABS = [
-  { id: 'panel', label: 'Panel', icon: LayoutDashboard },
-  { id: 'freezer', label: 'Mroźnia', icon: Snowflake },
-  { id: 'picking', label: 'Zamówienia', icon: Package },
-  { id: 'vehicle', label: 'Auto', icon: Truck },
-  { id: 'route', label: 'Moja Trasa', icon: MapPin },
-  { id: 'returns', label: 'Zwroty', icon: RotateCcw },
-] as const;
+// Panel Logistyki i Kierowcy w designie v2 (W-65, ADR-032 pkt 6, 7): układ biurowy z menu z rejestru
+// widoków (useWidokiRoli('logistyka') przez useAktywnyWidok) w grupach Dzień i Ruchy, na telefonie dolny
+// pasek (pasekNaTelefonie, W-65 Z3), aktywny widok w ?widok=, pierwszy widok to Pulpit. Kierowca używa
+// tego samego panelu (W-65 Z1). Widoki to dzisiejsze komponenty; Kompletacja w kolumnach statusów (K2).
 
-type TabId = typeof TABS[number]['id'];
+interface Tresc {
+  tytul: string;
+  opis: string;
+  widok: (przejdz: (zakladka: string) => void) => ReactNode;
+}
+
+/** Dzisiejsze identyfikatory zakładek z kafelków Pulpitu (LogisticsSummary) → zakładki rejestru. */
+const ZAKLADKA_Z_PULPITU: Record<string, string> = {
+  panel: 'pulpit',
+  picking: 'kompletacja',
+  vehicle: 'auto',
+  route: 'trasy',
+  returns: 'zwroty',
+  freezer: 'mroznia',
+};
+
+const TRESC: Record<string, Tresc> = {
+  pulpit: {
+    tytul: 'Pulpit',
+    opis: 'Zamówienia do kompletacji, dostawy na dziś i stan auta.',
+    widok: (przejdz) => <LogisticsSummary onNavigate={(t) => przejdz(ZAKLADKA_Z_PULPITU[t] ?? t)} />,
+  },
+  kompletacja: {
+    tytul: 'Kompletacja',
+    opis: 'Przesuwaj zamówienia przez kolejne etapy: przyjęcie, pakowanie, załadunek na auto.',
+    widok: () => <LogisticsPickingQueue />,
+  },
+  auto: {
+    tytul: 'Auto',
+    opis: 'Stan na pace i dostawy na dziś.',
+    widok: () => <LogisticsVehicle />,
+  },
+  trasy: {
+    tytul: 'Trasy',
+    opis: 'Punkty dostaw na dziś, mapa trasy i zwroty z auta.',
+    widok: () => <LogisticsDriverRoute />,
+  },
+  zwroty: {
+    tytul: 'Zwroty i puste',
+    opis: 'Zwrot towaru z auta do mroźni i zgłoszenie straty na aucie.',
+    widok: () => <LogisticsReturns />,
+  },
+  mroznia: {
+    tytul: 'Stan mroźni',
+    opis: 'Stan mroźni centralnej według smaku.',
+    widok: () => <LogisticsFreezerView />,
+  },
+};
+
+/** Statusy zamówień do obsłużenia w Kompletacji (licznik menu, LogisticsV2.jsx). */
+const DO_OBSLUZENIA = new Set(['submitted', 'accepted', 'ready_for_dispatch']);
 
 export default function LogisticsDashboard() {
-  const [tab, setTab] = useState<TabId>('panel');
+  const { widoki, aktywny, ustawWidok } = useAktywnyWidok('logistyka');
+  // Te same zapytania co Kompletacja (wspólna pamięć TanStack Query, bez nowych zapytań).
+  const { data: b2b = [] } = useAcceptedOrders();
+  const { data: pos = [] } = usePOSOrders();
+  const doObsluzenia = [...b2b, ...pos].filter((o) => DO_OBSLUZENIA.has(o.status)).length;
+
+  const tresc = aktywny ? TRESC[aktywny.zakladka] : undefined;
+  const przejdz = (zakladka: string) => ustawWidok(`logistyka.${zakladka}`);
 
   return (
-    <DashboardLayout>
-      <div className="pb-20 md:pb-6 max-w-lg md:max-w-4xl lg:max-w-6xl mx-auto px-2 md:px-4">
-        {/* Header z opisem */}
-        <div className="bg-brand-peach rounded-2xl p-4 md:p-6 mb-4 relative overflow-hidden">
-          <div className="absolute inset-0 polka-dots opacity-30" />
-          <div className="relative z-10">
-            <h1 className="text-xl md:text-2xl font-black text-brand-black tracking-tight uppercase">Logistyka</h1>
-            <p className="text-brand-black/70 mt-1 font-medium text-sm md:text-base">
-              Zarządzaj kompletacją zamówień, załadunkiem auta, dostawami i zwrotami.
-              <span className="hidden md:inline"> Wybierz sekcję z nawigacji poniżej.</span>
-              <span className="md:hidden"> Używaj dolnej nawigacji do przełączania widoków.</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Desktop/tablet: horizontal tab bar */}
-        <div className="hidden md:flex gap-1 mb-6 bg-muted rounded-xl p-1">
-          {TABS.map(t => {
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold uppercase tracking-wide transition-colors ${
-                  active
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
-                }`}
-              >
-                <t.icon className={`w-4 h-4 ${active ? 'stroke-[2.5]' : ''}`} />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {tab === 'panel' && <LogisticsSummary onNavigate={(t) => setTab(t as TabId)} />}
-        {tab === 'freezer' && <LogisticsFreezerView />}
-        {tab === 'picking' && <LogisticsPickingQueue />}
-        {tab === 'vehicle' && <LogisticsVehicle />}
-        {tab === 'route' && <LogisticsDriverRoute />}
-        {tab === 'returns' && <LogisticsReturns />}
-      </div>
-
-      {/* Bottom nav - mobile only */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t-2 border-border z-50 safe-area-pb">
-        <div className="flex">
-          {TABS.map(t => {
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex-1 flex flex-col items-center gap-1 py-3 transition-colors ${
-                  active ? 'text-primary' : 'text-muted-foreground'
-                }`}
-              >
-                <t.icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[9px] font-bold uppercase tracking-wider">{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-    </DashboardLayout>
+    <UkladBiurowy
+      widoki={widoki}
+      aktywny={aktywny?.klucz}
+      onWybierz={ustawWidok}
+      liczniki={{ 'logistyka.kompletacja': doObsluzenia }}
+      pasekNaTelefonie
+    >
+      {tresc && (
+        <>
+          <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
+          {/* key: zmiana widoku montuje widok od nowa, jak przełączenie dzisiejszej zakładki. */}
+          <div key={aktywny?.klucz}>{tresc.widok(przejdz)}</div>
+        </>
+      )}
+    </UkladBiurowy>
   );
 }
