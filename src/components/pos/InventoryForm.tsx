@@ -20,6 +20,8 @@ import {
 } from '@/hooks/usePOSInventory';
 import { useToast } from '@/hooks/use-toast';
 import { liczbaBrakow, odmiana } from '@/lib/odmiana';
+import { zakresDniaWarszawa } from '@/lib/dataLokalna';
+import { supabase } from '@/integrations/supabase/client';
 
 // Inwentaryzacja krok po kroku v2 (W-67/K4; POSV2.jsx InventoryView, InvField, BigStepper): jeden krok
 // na smak z listy (wstępnie wypełnionej ostatnią inwentaryzacją, smaki dodawane z listy jak dziś), a na
@@ -89,6 +91,38 @@ function PoleLiczby({
       </div>
     </div>
   );
+}
+
+/**
+ * W-75 B9 (E-009): czy punkt ma dzisiejsze (dzień polski) otwarte zapotrzebowanie, złożone albo przyjęte,
+ * które zapis inwentaryzacji zastąpi (ten sam warunek co anulowanie w submit_pos_inventory_v2). Błąd
+ * zapytania nie blokuje zapisu: wtedy `false` i komunikaty jak dotąd.
+ */
+async function czyDzisiejszeZapotrzebowanie(locationId: string): Promise<boolean> {
+  const { od, do: doChwili } = zakresDniaWarszawa();
+  const { data, error } = await supabase
+    .from('pos_requests')
+    .select('id')
+    .eq('location_id', locationId)
+    .in('status', ['submitted', 'accepted'])
+    .gte('created_at', od)
+    .lt('created_at', doChwili)
+    .limit(1);
+  if (error) return false;
+  return (data?.length ?? 0) > 0;
+}
+
+/** Komunikat po zapisie inwentaryzacji (W-46 przebieg 3; W-75 B9, odpowiedź E-009 wariant A). */
+function komunikatZapisu(z: { idempotent: boolean; maBraki: boolean; liczbaBrakow: number; zastepuje: boolean }): string {
+  if (z.idempotent) return 'Ta inwentaryzacja była już zapisana. Dzisiejsze zapotrzebowanie bez zmian.';
+  if (z.zastepuje) {
+    return z.maBraki
+      ? `Wykryto ${liczbaBrakow(z.liczbaBrakow)}. Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki.`
+      : 'Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane.';
+  }
+  return z.maBraki
+    ? `Wykryto ${liczbaBrakow(z.liczbaBrakow)} — zapotrzebowanie wysłane do logistyki.`
+    : 'Brak braków — zapotrzebowanie nie zostało wygenerowane.';
 }
 
 export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
@@ -305,6 +339,8 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
     }));
 
     try {
+      // Przed zapisem, bo zapis anuluje dzisiejsze otwarte zapotrzebowanie punktu (W-46 R4).
+      const zastepuje = await czyDzisiejszeZapotrzebowanie(locationId);
       const result = await submitInventory.mutateAsync({
         locationId,
         iceItems,
@@ -316,9 +352,12 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       clientRequestIdRef.current = crypto.randomUUID();
       toast({
         title: 'Inwentaryzacja zapisana!',
-        description: result.hasShortages
-          ? `Wykryto ${liczbaBrakow(shortages.length)} — zapotrzebowanie wysłane do logistyki.`
-          : 'Brak braków — zapotrzebowanie nie zostało wygenerowane.',
+        description: komunikatZapisu({
+          idempotent: result.idempotent,
+          maBraki: result.hasShortages,
+          liczbaBrakow: shortages.length,
+          zastepuje,
+        }),
       });
       onBack();
     } catch (e) {

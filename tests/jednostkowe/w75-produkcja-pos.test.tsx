@@ -48,6 +48,29 @@ vi.mock("@/hooks/usePOSInventory", () => ({
   useSubmitInventory: () => ({ mutateAsync: zapiszInwentaryzacje, isPending: false }),
 }));
 
+// B9: zapytanie o dzisiejsze otwarte zapotrzebowanie punktu (łańcuch supabase-js zapisany jako lista wywołań).
+const dzisiejsze: {
+  wynik: { data: { id: string }[] | null; error: { message: string } | null };
+  wywolania: unknown[][][];
+} = { wynik: { data: [], error: null }, wywolania: [] };
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    from: (tabela: string) => {
+      const lancuch: unknown[][] = [["from", tabela]];
+      dzisiejsze.wywolania.push(lancuch);
+      const zapytanie = {
+        select: (...a: unknown[]) => (lancuch.push(["select", ...a]), zapytanie),
+        eq: (...a: unknown[]) => (lancuch.push(["eq", ...a]), zapytanie),
+        in: (...a: unknown[]) => (lancuch.push(["in", ...a]), zapytanie),
+        gte: (...a: unknown[]) => (lancuch.push(["gte", ...a]), zapytanie),
+        lt: (...a: unknown[]) => (lancuch.push(["lt", ...a]), zapytanie),
+        limit: (...a: unknown[]) => (lancuch.push(["limit", ...a]), Promise.resolve(dzisiejsze.wynik)),
+      };
+      return zapytanie;
+    },
+  },
+}));
+
 const punkty: { lista: unknown[] } = { lista: [] };
 vi.mock("@/hooks/useAdminPOSOverview", () => ({
   useAdminPOSOverview: () => ({ data: punkty.lista, isLoading: false }),
@@ -60,6 +83,7 @@ import { DryStorageForm } from "@/components/pos/DryStorageForm";
 import { InventoryForm } from "@/components/pos/InventoryForm";
 import { AdminPOSOverview } from "@/components/admin/AdminPOSOverview";
 import { widokiPanelu } from "@/lib/widoki";
+import { zakresDniaWarszawa } from "@/lib/dataLokalna";
 
 function godzinTemu(godzin: number): string {
   return new Date(Date.now() - godzin * 3_600_000).toISOString();
@@ -72,6 +96,8 @@ beforeEach(() => {
   zapiszInwentaryzacje.mockReset();
   optimumKlasykow = [];
   suche.lista = [];
+  dzisiejsze.wynik = { data: [], error: null };
+  dzisiejsze.wywolania = [];
 });
 
 // --- B5 ------------------------------------------------------------------------------------------
@@ -253,16 +279,92 @@ describe("W-75/K3 B7: odmiana „brak” na ekranach punktu i administratora", (
 
 // --- B9 ------------------------------------------------------------------------------------------
 
-describe("W-75/K1 B9: ponowna wysyłka inwentaryzacji tego samego dnia", () => {
-  // Treść komunikatu czeka na odpowiedź właściciela (pytanie E-009): karta N9 nie podaje tekstu.
-  test.skip("ponowna wysyłka (idempotent) nie pokazuje „Brak braków”, tylko komunikat o zastąpieniu zapotrzebowania (E-009)", async () => {
-    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: false, idempotent: true });
+describe("W-75/K1 B9: ponowna wysyłka inwentaryzacji tego samego dnia (odpowiedź E-009, wariant A)", () => {
+  async function zapisz() {
     render(<InventoryForm locationId="punkt-1" onBack={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Dalej/ }));
     fireEvent.click(screen.getByRole("button", { name: /Zapisz inwentaryzację/ }));
-
     await waitFor(() => expect(toast).toHaveBeenCalled());
+  }
+
+  test("ta sama inwentaryzacja wysłana drugi raz (idempotent): „Ta inwentaryzacja była już zapisana. …”, bez „Brak braków”", async () => {
+    dzisiejsze.wynik = { data: [{ id: "z-1" }], error: null };
+    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: false, idempotent: true });
+    await zapisz();
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Ta inwentaryzacja była już zapisana. Dzisiejsze zapotrzebowanie bez zmian." }),
+    );
     expect(toast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ description: expect.stringMatching(/^Brak braków/) }),
+    );
+  });
+
+  test.each([
+    [1, "Wykryto 1 brak. Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki."],
+    [2, "Wykryto 2 braki. Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki."],
+  ])(
+    "nowa inwentaryzacja przy dzisiejszym otwartym zapotrzebowaniu, %i brak(i): „%s”",
+    async (n, komunikat) => {
+      optimumKlasykow = [{ classic_type: "cream", optimal_qty: 4 }];
+      if (n === 2) suche.lista = [{ id: "d-wafle", name: "Wafle", optimal_qty: 2 }];
+      dzisiejsze.wynik = { data: [{ id: "z-1" }], error: null };
+      zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: true, idempotent: false });
+      await zapisz();
+
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Inwentaryzacja zapisana!", description: komunikat }));
+    },
+  );
+
+  test("nowa inwentaryzacja bez braków przy dzisiejszym otwartym zapotrzebowaniu: „Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane.”", async () => {
+    dzisiejsze.wynik = { data: [{ id: "z-1" }], error: null };
+    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: false, idempotent: false });
+    await zapisz();
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane." }),
+    );
+  });
+
+  test("pierwsza inwentaryzacja dnia (brak otwartego zapotrzebowania): komunikaty jak dziś", async () => {
+    optimumKlasykow = [{ classic_type: "cream", optimal_qty: 4 }];
+    dzisiejsze.wynik = { data: [], error: null };
+    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: true, idempotent: false });
+    await zapisz();
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Wykryto 1 brak — zapotrzebowanie wysłane do logistyki." }),
+    );
+  });
+
+  test("sprawdzenie przed zapisem: otwarte (złożone albo przyjęte) zapotrzebowanie tego punktu z dzisiejszego dnia w Polsce", async () => {
+    dzisiejsze.wynik = { data: [], error: null };
+    zapiszInwentaryzacje.mockImplementation(async () => {
+      // Zapis anuluje poprzednie zapotrzebowanie, więc sprawdzenie musi być wcześniej.
+      expect(dzisiejsze.wywolania.length).toBe(1);
+      return { inventoryId: "i", hasShortages: false, idempotent: false };
+    });
+    await zapisz();
+
+    const { od, do: doChwili } = zakresDniaWarszawa();
+    expect(dzisiejsze.wywolania[0]).toEqual([
+      ["from", "pos_requests"],
+      ["select", "id"],
+      ["eq", "location_id", "punkt-1"],
+      ["in", "status", ["submitted", "accepted"]],
+      ["gte", "created_at", od],
+      ["lt", "created_at", doChwili],
+      ["limit", 1],
+    ]);
+  });
+
+  test("błąd sprawdzenia nie blokuje zapisu: komunikaty jak dziś", async () => {
+    dzisiejsze.wynik = { data: null, error: { message: "błąd sieci" } };
+    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: false, idempotent: false });
+    await zapisz();
+
+    expect(zapiszInwentaryzacje).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({ description: "Brak braków — zapotrzebowanie nie zostało wygenerowane." }),
     );
   });
