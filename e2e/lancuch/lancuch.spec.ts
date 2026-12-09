@@ -418,11 +418,19 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(String(ILOSCI.szafaPunktu));
         await expect(punkt.locator('[data-zadanie="dostawy"]')).toBeVisible();
 
-        for (const [nazwa, ilosc] of [
-          [s.punkt.nazwa, BRAK_PUNKTU],
-          [s.klient.imie, ILOSCI.zamowienie],
+        // Punkt: partia dojrzała, bez ostrzeżenia. Klient: partia świeża (R5), kierowca potwierdza
+        // ostrzeżenie „Produkt w fazie dojrzewania” (DeliveryDetail).
+        for (const [nazwa, ilosc, swieza] of [
+          [s.punkt.nazwa, BRAK_PUNKTU, false],
+          [s.klient.imie, ILOSCI.zamowienie, true],
         ] as const) {
           await karta(trasaKierowcy, nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
+          if (swieza) {
+            const dojrzewanieKierowcy = trasaKierowcy.getByRole("alertdialog", { name: "Produkt w fazie dojrzewania" });
+            await expect(dojrzewanieKierowcy.getByText(s.smakHurt.nazwa, { exact: true })).toBeVisible();
+            await dojrzewanieKierowcy.getByRole("button", { name: "Potwierdzam — kontynuuj" }).click();
+            await expect(dojrzewanieKierowcy).toBeHidden();
+          }
           await expect(trasaKierowcy.getByRole("heading", { level: 2, name: nazwa, exact: true })).toBeVisible();
           await expect(trasaKierowcy.getByText(`Towar do wydania (${ilosc} szt)`)).toBeVisible();
           await podpisz(trasaKierowcy);
