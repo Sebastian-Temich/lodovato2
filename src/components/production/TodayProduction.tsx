@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useTodayBatches, useUpdateBatchQuantity } from '@/hooks/useBatches';
 import { toast } from 'sonner';
+import { isRipening } from '@/types/production';
 
 export function TodayProduction() {
   const { data: todayBatches = [], isLoading } = useTodayBatches();
@@ -116,9 +117,12 @@ export function TodayProduction() {
                     <span className="font-bold text-brand-black">
                       {batch.flavors?.name || 'Nieznany'}
                     </span>
-                    <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-xs">
-                      DOJRZEWANIE
-                    </Badge>
+                    {/* W-75 B5: znacznik tylko przy partii młodszej niż RIPENING_THRESHOLD_HOURS (18 h). */}
+                    {isRipening(batch.production_date) && (
+                      <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-xs">
+                        DOJRZEWANIE
+                      </Badge>
+                    )}
                     {batch.batch_type === 'leftover' ? (
                       <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs">
                         RESZTKA {batch.weight_net_total ? `(${batch.weight_net_total}g)` : ''}

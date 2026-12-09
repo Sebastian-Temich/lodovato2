@@ -19,6 +19,7 @@ import {
   ShortageItem,
 } from '@/hooks/usePOSInventory';
 import { useToast } from '@/hooks/use-toast';
+import { liczbaBrakow, odmiana } from '@/lib/odmiana';
 
 // Inwentaryzacja krok po kroku v2 (W-67/K4; POSV2.jsx InventoryView, InvField, BigStepper): jeden krok
 // na smak z listy (wstępnie wypełnionej ostatnią inwentaryzacją, smaki dodawane z listy jak dziś), a na
@@ -316,7 +317,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       toast({
         title: 'Inwentaryzacja zapisana!',
         description: result.hasShortages
-          ? `Wykryto ${shortages.length} braków — zapotrzebowanie wysłane do logistyki.`
+          ? `Wykryto ${liczbaBrakow(shortages.length)} — zapotrzebowanie wysłane do logistyki.`
           : 'Brak braków — zapotrzebowanie nie zostało wygenerowane.',
       });
       onBack();
@@ -526,7 +527,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
                 <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
                   <p className="font-bold text-sm text-orange-800 mb-2 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4" />
-                    {shortages.length} braków wykrytych
+                    {`${shortages.length} ${odmiana(shortages.length, ['brak wykryty', 'braki wykryte', 'braków wykrytych'])}`}
                   </p>
                   {shortages.filter(s => s.shortage_type === 'classic').length > 0 && (
                     <div className="mb-2">

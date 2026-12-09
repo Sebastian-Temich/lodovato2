@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,11 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
   const telefon = useZapytanieMedialne(DO_TELEFONU);
   const [menuOtwarte, ustawMenuOtwarte] = useState(false);
   const tryb = odBiurka ? "menu-boczne" : pasekNaTelefonie && telefon ? "pasek" : "przycisk-menu";
+  // W-75 B6: arkusz „Menu” znika razem z trybem przycisku, więc jego stan otwarcia też; inaczej po
+  // powrocie poniżej 1024 px arkusz otwierał się sam.
+  useEffect(() => {
+    if (tryb !== "przycisk-menu") ustawMenuOtwarte(false);
+  }, [tryb]);
   const aktywnyWidok = widoki.find((w) => w.klucz === aktywny);
 
   let nawigacja: ReactNode;
