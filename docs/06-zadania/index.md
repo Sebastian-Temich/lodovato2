@@ -42,7 +42,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #118 | Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | in-progress | 1 | M16 Administrator i uprawnienia | #131 open | pending |
 | #119 | Panel Magazynu w designie v2 | done | 1 | M17 Panele ról | #130 merged | pass |
 | #120 | Panel Produkcji w designie v2 | todo | 0 | M17 Panele ról | - | - |
-| #121 | Punkt sprzedaży w designie v2 (układ dotykowy) | todo | 0 | M17 Panele ról | - | - |
+| #121 | Punkt sprzedaży w designie v2 (układ dotykowy) | in-progress | 0 | M17 Panele ról | - | - |
 | #122 | Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | todo | 0 | M16 Administrator i uprawnienia | - | - |
 | #123 | Panel Logistyki i Kierowcy w designie v2 | todo | 0 | M17 Panele ról | - | - |
 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | todo | 0 | M17 Panele ról | - | - |
