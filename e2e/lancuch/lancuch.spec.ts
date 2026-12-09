@@ -394,6 +394,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await kompletacja.getByRole("option", { name: s.kierowca.imie }).click();
         await przypisanie.getByRole("button", { name: "Przypisz" }).click();
         await expect(przypisanie).toBeHidden();
+        // Ł2 (#168): zapotrzebowanie po kompletacji i przydziale trasy w stanie in_route.
+        await expect.poll(async () => (await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["in_route"]);
 
         // Kierowca: oba punkty na trasie; logistyk: oba kafelki w „W trasie” (W-72).
         await expect(trasaKierowcy.getByText("Punkty Dostawy (2 pozostało)")).toBeVisible({ timeout: NA_ZYWO });
@@ -438,6 +440,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           await expect(trasaKierowcy.getByText(/^Punkty Dostawy \(/)).toBeVisible();
         }
         await expect(trasaKierowcy.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible();
+        // Ł2 (#168), W-30: kierowca nie domyka zapotrzebowania; czeka ono na odbiór w punkcie.
+        expect((await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["in_route"]);
 
         // Dostawy do odbioru u punktu (Start) i klienta, stan punktu rośnie o dostarczoną ilość.
         await expect(punkt.locator('[data-zadanie="dostawy"]').getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
@@ -456,6 +460,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           .getByRole("button", { name: "Potwierdź odbiór" })
           .click();
         await expect(toast(punkt, "Odbiór potwierdzony!")).toBeVisible();
+        // Ł2 (#168): zapotrzebowanie dostarczone po odbiorze w punkcie.
+        await expect.poll(async () => (await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["delivered"]);
         await dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" }).click();
         await expect(toast(dostawyKlienta, "Odbiór potwierdzony!")).toBeVisible();
         // Zamówienie dostarczone schodzi z filtra „Aktywne” (domyślny, B2BOrderList) na żywo; pasek
