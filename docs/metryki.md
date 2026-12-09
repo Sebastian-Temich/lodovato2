@@ -47,6 +47,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M | 53min | 1 | 1 | 1 | PR #137, pytania: 1 |
 | #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M | 1h 8min | 1 | 1 | 1 | PR #136 |
 | #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M | 12min | 1 | 1 | 0 | PR #138 |
+| #143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | M | 48min | 1 | 1 | 0 | PR #156 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -91,3 +92,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #135 (#123 Panel Logistyki i Kierowcy w designie v2) | 1 | 1 | 2 | 0 | 0 |
 | review PR #137 (#125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu) | 0 | 1 | 0 | 0 | 0 |
 | review PR #136 (#124 Panel Klienta B2B w designie v2 (układ dotykowy)) | 0 | 2 | 0 | 0 | 0 |
+| review PR #156 (#143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP) | 1 | 1 | 1 | 0 | 0 |
