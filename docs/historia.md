@@ -240,10 +240,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (34)
+## Wszystkie zadania zrobione (35)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M13-n12-id-design-uprawnienia | M16 Administrator i uprawnienia | #131 | 2026-12-09 |
 | #119 Panel Magazynu w designie v2 | M13-n12-id-design-uprawnienia | M17 Panele ról | #130 | 2026-12-09 |
 | #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M13-n12-id-design-uprawnienia | M15 Dane i fundament | #128 | 2026-12-09 |
 | #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M13-n12-id-design-uprawnienia | M15 Dane i fundament | #127 | 2026-12-09 |

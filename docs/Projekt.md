@@ -4,11 +4,11 @@ tryb: M
 cykl: "M13-n12-id-design-uprawnienia"
 etap_opis: "Realizacja, kamień M15 Dane i fundament"
 postep_etapy: "4/6"
-postep_zadania: "3/12"
+postep_zadania: "4/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #117, #118, #121, potem #120"
-ostatnia_synchronizacja: 2026-12-09T08:05:32Z
+nastepny_krok: "Dokończenie #117, #121, potem #120"
+ostatnia_synchronizacja: 2026-12-09T08:12:05Z
 ---
 
 # lodovato
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-09T08:05:32Z
 
 - **Etap:** Realizacja, kamień M15 Dane i fundament
 - **Cykl:** M13-n12-id-design-uprawnienia (od 2026-12-08); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 3/12 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy (worker, od 49 min); #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) (worker, od 32 min); #121 Punkt sprzedaży w designie v2 (układ dotykowy) (worker, od 0 min)
-- **Następny krok:** Dokończenie #117, #118, #121, potem #120
-- **Szacowany czas:** ok. 6 h 45 min pracy agentów (9 zadań, średnio 2 h 15 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 4/12 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy (worker, od 56 min); #121 Punkt sprzedaży w designie v2 (układ dotykowy) (worker, od 6 min)
+- **Następny krok:** Dokończenie #117, #121, potem #120
+- **Szacowany czas:** ok. 6 h 36 min pracy agentów (8 zadań, średnio 2 h 12 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,13 +30,12 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (3)
+### W realizacji (2)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M15 Dane i fundament | worker | 1 | #129 | pending | 49 min |
-| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M16 Administrator i uprawnienia | worker | 1 | #131 | pending | 32 min |
-| #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M17 Panele ról | worker | 0 | - | - | 0 min |
+| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M15 Dane i fundament | worker | 1 | #129 | pending | 56 min |
+| #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M17 Panele ról | worker | 1 | - | - | 6 min |
 
 ### Gotowe do startu (1)
 
@@ -51,13 +50,14 @@ Nic. Agenci pracują sami.
 | #122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | M16 Administrator i uprawnienia | #117 |
 | #123 Panel Logistyki i Kierowcy w designie v2 | M17 Panele ról | #117 |
 | #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M17 Panele ról | #117 |
-| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | #118, #122 |
-| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M17 Panele ról | #117, #118, #120, #121, #122, #123, #124, #125 |
+| #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M16 Administrator i uprawnienia | #122 |
+| #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M17 Panele ról | #117, #120, #121, #122, #123, #124, #125 |
 
-### Zrobione w bieżącym zleceniu (3)
+### Zrobione w bieżącym zleceniu (4)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M16 Administrator i uprawnienia | #131 |
 | #119 Panel Magazynu w designie v2 | M17 Panele ról | #130 |
 | #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M15 Dane i fundament | #128 |
 | #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M15 Dane i fundament | #127 |
@@ -68,7 +68,7 @@ Wcześniejsze zlecenia (31 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md).
+Zamknięte (4): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md).
 
 ## Dokumenty
 
