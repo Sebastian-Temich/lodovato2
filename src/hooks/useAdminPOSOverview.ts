@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export type POSStatus = 'OK' | 'WARNING' | 'ERROR';
@@ -31,25 +30,9 @@ export interface AdminPOSOverviewRow {
 
 const STALE_HOURS = 24;
 
+// Zmiany na żywo (inwentaryzacje, ruchy, dostawy): klucz 'admin-pos-overview' w mapie src/lib/naZywo.ts,
+// kanał useOdswiezanieNaZywo w DashboardLayout (W-71, ADR-033 pkt 2).
 export function useAdminPOSOverview() {
-  const qc = useQueryClient();
-
-  useEffect(() => {
-    const ch = supabase
-      .channel('admin-pos-overview')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'pos_inventories' }, () => {
-        qc.invalidateQueries({ queryKey: ['admin-pos-overview'] });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_moves' }, () => {
-        qc.invalidateQueries({ queryKey: ['admin-pos-overview'] });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_points' }, () => {
-        qc.invalidateQueries({ queryKey: ['admin-pos-overview'] });
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [qc]);
-
   return useQuery({
     queryKey: ['admin-pos-overview'],
     queryFn: async (): Promise<AdminPOSOverviewRow[]> => {

@@ -4,6 +4,7 @@ import { ROLE_LABELS } from '@/types/auth';
 import { LogOut, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConnectionStatus } from '@/components/ConnectionStatus';
+import { useOdswiezanieNaZywo } from '@/hooks/useOdswiezanieNaZywo';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -12,6 +13,9 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout, isLoading } = useAuth();
   const navigate = useNavigate();
+  // Zmiany na żywo dla każdego panelu ról (W-71, ADR-033 pkt 2): jeden kanał na zalogowaną sesję,
+  // zamykany przy wylogowaniu i zmianie roli.
+  useOdswiezanieNaZywo(isLoading ? undefined : user?.id, user?.role);
 
   const handleLogout = async () => {
     await logout();

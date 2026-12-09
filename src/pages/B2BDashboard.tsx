@@ -12,7 +12,7 @@ import { B2BIncomingDeliveries } from '@/components/b2b/IncomingDeliveries';
 import { OrderConfirmationModal } from '@/components/b2b/OrderConfirmationModal';
 import {
   useB2BProducts, useB2BOrders, useSubmitB2BOrder,
-  useB2BAllocations, useB2BAvailability, useCancelB2BOrder, useB2BRealtime
+  useB2BAllocations, useB2BAvailability, useCancelB2BOrder
 } from '@/hooks/useB2B';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
 import { CartItem } from '@/types/admin';
@@ -51,7 +51,7 @@ function useB2BLocation() {
 }
 
 export default function B2BDashboard() {
-  useB2BRealtime();
+  // Zmiany na żywo: useOdswiezanieNaZywo w DashboardLayout (przez UkladDotykowy; W-71, ADR-033 pkt 2).
   const { widoki, aktywny, ustawWidok } = useAktywnyWidok('b2b');
   const koszykObok = useZapytanieMedialne(OD_BIURKA);
   const [cart, setCart] = useState<CartItem[]>([]);

@@ -51,6 +51,8 @@ vi.mock("@/integrations/supabase/client", () => {
     },
   };
 });
+// Kanał na żywo z DashboardLayout (#149) sprawdza src/components/DashboardLayout.test.tsx.
+vi.mock("@/hooks/useOdswiezanieNaZywo", () => ({ useOdswiezanieNaZywo: () => {} }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     user: { id: "u", email: "klient@example.com", name: "Klient Testowy", role: "b2b_client" },

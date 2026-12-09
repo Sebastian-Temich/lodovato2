@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { POSStockItem } from '@/types/pos';
-import { useEffect } from 'react';
 
 // Fetch POS location for the logged-in pos_leader
 export function usePOSLocation() {
@@ -184,37 +183,8 @@ export function usePOSStock(locationId: string | undefined) {
   });
 }
 
-// Realtime: refresh POS-related queries when inventories or location config change.
-export function usePOSRealtime(locationId: string | undefined) {
-  const queryClient = useQueryClient();
-  useEffect(() => {
-    if (!locationId) return;
-    const invalidate = () => {
-      queryClient.invalidateQueries({ queryKey: ['pos-stock', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-inventories', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-latest-shortages', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-last-inventory-values', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-location-summary', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['incoming-deliveries', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-delivery-history', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['pos-requests', locationId] });
-      queryClient.invalidateQueries({ queryKey: ['admin-location-details'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-pos-inventory-detail'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-pos-overview'] });
-    };
-    const channel = supabase
-      .channel(`pos-sync-${locationId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'pos_inventories' }, invalidate)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pos_locations', filter: `id=eq.${locationId}` }, invalidate)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'inventory_moves', filter: `to_location=eq.${locationId}` }, invalidate)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'inventory_moves', filter: `from_location=eq.${locationId}` }, invalidate)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_points', filter: `location_id=eq.${locationId}` }, invalidate)
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [locationId, queryClient]);
-}
+// Zmiany na żywo w panelu punktu (inwentaryzacje, ruchy, dostawy, konfiguracja punktu):
+// useOdswiezanieNaZywo w DashboardLayout, mapa src/lib/naZywo.ts (W-71, ADR-033 pkt 2).
 
 // Verify employee PIN via RPC
 export function useVerifyPin() {
