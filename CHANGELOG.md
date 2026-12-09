@@ -58,3 +58,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #151: Test całego łańcucha z 7 panelami i naprawa wykrytych błędów (PR #162)
 - #152: Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) (PR #163)
 - #153: Dokumentacja wydania N13 (PR #164)
+- #167: Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji (PR #169)

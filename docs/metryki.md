@@ -58,6 +58,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M | 1h 39min | 1 | 2 | 0 | PR #162 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M | 35min | 1 | 1 | 0 | PR #163 |
 | #153 Dokumentacja wydania N13 | M | 11min | 1 | 1 | 0 | PR #164 |
+| #167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | S | 33min | 1 | 1 | 0 | PR #169 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -112,3 +113,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #161 (#149 Odświeżanie na żywo we wszystkich panelach) | 0 | 2 | 0 | 0 | 0 |
 | review PR #162 (#151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów) | 0 | 3 | 2 | 0 | 0 |
 | review PR #163 (#152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e)) | 0 | 0 | 1 | 1 | 0 |
+| review PR #169 (#167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji) | 0 | 0 | 1 | 0 | 0 |
