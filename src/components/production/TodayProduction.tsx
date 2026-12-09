@@ -112,7 +112,7 @@ export function TodayProduction() {
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-bold text-brand-black">
                       {batch.flavors?.name || 'Nieznany'}
                     </span>
@@ -138,7 +138,7 @@ export function TodayProduction() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="break-words text-sm text-muted-foreground">
                     {batch.batch_number} • {format(new Date(batch.production_date), 'HH:mm', { locale: pl })}
                   </p>
                   {batch.notes && (
