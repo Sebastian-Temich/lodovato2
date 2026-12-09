@@ -8,11 +8,21 @@ import { dodajRuchyPoInwentaryzacji, wszystkieStrony, type WierszStanu } from '.
  * Stan efektywny lokalizacji (W-76/K6, #151): widok location_effective_stock i ruchy lokalizacji z
  * inwentaryzacją późniejsze niż jej ostatnia inwentaryzacja (reguła usePOSStock). Błąd odczytu widoku
  * jak dotąd daje pustą listę; błąd odczytu inwentaryzacji albo ruchów zostawia stan z widoku.
- * Inwentaryzacje i ruchy czytane stronami (limit 1000 wierszy PostgREST, review iteracji 1).
+ * Widok, inwentaryzacje i ruchy czytane stronami (limit 1000 wierszy PostgREST, review iteracji 1 #151;
+ * widok od #167). Wspólne źródło „Stanu globalnego”, kafla „Całkowity stan” i listy lokalizacji.
  */
 export async function pobierzStanEfektywny(): Promise<WierszStanu[]> {
+  type WierszWidoku = { location_id: string | null; flavor_id: string | null; current_qty: number | null };
   const [stanRes, inwRes] = await Promise.all([
-    supabase.from('location_effective_stock').select('location_id, flavor_id, current_qty'),
+    // (location_id, flavor_id) jest w widoku jednoznaczne, więc porządek stron jest stały.
+    wszystkieStrony<WierszWidoku>((od, doIndeksu) =>
+      supabase
+        .from('location_effective_stock')
+        .select('location_id, flavor_id, current_qty')
+        .order('location_id')
+        .order('flavor_id')
+        .range(od, doIndeksu),
+    ),
     wszystkieStrony<{ location_id: string; created_at: string }>((od, doIndeksu) =>
       supabase
         .from('pos_inventories')
@@ -22,11 +32,7 @@ export async function pobierzStanEfektywny(): Promise<WierszStanu[]> {
         .range(od, doIndeksu),
     ),
   ]);
-  const stan: WierszStanu[] = ((stanRes.data ?? []) as Array<{
-    location_id: string | null;
-    flavor_id: string | null;
-    current_qty: number | null;
-  }>)
+  const stan: WierszStanu[] = (stanRes.blad ? [] : stanRes.wiersze)
     .filter((w) => w.location_id && w.flavor_id)
     .map((w) => ({ location_id: w.location_id!, flavor_id: w.flavor_id!, current_qty: Number(w.current_qty) || 0 }));
   if (inwRes.blad) return stan;
@@ -290,14 +296,12 @@ export function useAdminLocations() {
         );
       }
 
-      // Fetch stock totals per location from effective stock view (POS = last inventory, others = ledger)
-      const { data: stocksRaw } = await supabase
-        .from('location_effective_stock')
-        .select('location_id, current_qty');
-      const stocks = (stocksRaw ?? []) as Array<{ location_id: string | null; current_qty: number | null }>;
+      // Stan efektywny jak w „Stanie globalnym” (Ł1, #167): punkt z inwentaryzacją = jej pozycje + ruchy
+      // po niej, pozostałe lokalizacje z ledgera; odczyt stronami (pobierzStanEfektywny, W-76/K6, #151).
+      const stocks = await pobierzStanEfektywny();
       const stockByLocation: Record<string, number> = {};
       stocks.forEach((s) => {
-        if (s.location_id && s.current_qty) {
+        if (s.current_qty) {
           stockByLocation[s.location_id] = (stockByLocation[s.location_id] || 0) + Number(s.current_qty);
         }
       });

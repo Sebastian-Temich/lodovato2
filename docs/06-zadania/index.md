@@ -59,8 +59,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | done | 2 | M20 Test łańcucha, porządki i wydanie | #162 merged | pass |
 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | done | 1 | M20 Test łańcucha, porządki i wydanie | #163 merged | pass |
 | #153 | Dokumentacja wydania N13 | done | 1 | M20 Test łańcucha, porządki i wydanie | #164 merged | pass |
-| #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | todo | 0 | - | - | - |
-| #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | todo | 0 | - | - | - |
+| #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | in-progress | 1 | - | - | - |
+| #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | in-progress | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
