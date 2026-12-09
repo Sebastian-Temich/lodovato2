@@ -1,0 +1,527 @@
+# Plan: rewizja 0ddb4ff (docs/04-plan/plan.md, ADR-033, ADR-034; PR #141), rozpisano 2026-12-09T14:13Z (UTC)
+#
+# Cykl N13 (porządki, zmiany na żywo, test całego łańcucha), tryb M. Specyfikacja:
+# docs/00-intake/specyfikacja.md (rewizja 5d518b2), karty docs/00-intake/funkcje/W-71..W-75.md, W-78.md;
+# W-76 i W-77 bez karty (kryteria w specyfikacji). Scenariusze odbioru O-1..O-8 w planie.
+# Akceptacja planu: docs/decyzje.md, 2026-12-09 (zakres autoryzacji: pliki z kolumny „Pliki (własne)”).
+#
+# Konwencje:
+# - ID dalej od T41 (cykl M13-n12-id-design-uprawnienia); kamienie M18..M20 (N12 skończyło na M17).
+# - Szkielet T1 (#7) zamknięty w cyklu M1: zadania bez zależności od T1 (jak w N7..N12).
+# - Pole pliki to pliki zadania z „Zakresu autoryzacji” planu; raport docs/07-realizacja/T-NR.md
+#   (NR = numer issue) jest poza listą. Inny plik albo zmiana oczekiwań istniejącego testu poza
+#   miejscami wymienionymi w kryteriach: eskalacja.
+# - Pary plików wspólnych rozwiązane zależnością:
+#   supabase/tests/katalog.sql, src/integrations/supabase/types.ts: T42 -> T47 -> T51;
+#   src/hooks/useLogistics.ts, LogisticsPickingQueue.tsx: T44 -> T48;
+#   src/hooks/useB2B.ts, src/pages/B2BDashboard.tsx: T45 -> T48;
+#   src/components/uklad/, src/components/pos/InventoryForm.tsx, AdminPOSOverview.tsx: T46 -> T48;
+#   e2e/ (fikstury, specyfikacje), playwright.config.ts: T43, T44 -> T49 -> T50;
+#   src/ (martwy kod, dostępność): T42..T49 -> T50; rpc_pos_inventory.sql: T42 -> T51.
+#   e2e/fikstury/dane-admin.ts zmienia tylko T43.
+# - Poprawki z review planu (backlog 2026-12-09, PR #141): warunek startu M19 to T47 po T42 i T48 po
+#   T44..T46; test łańcucha uruchamia `pnpm test:e2e --project=lancuch`, projekty chromium i webkit
+#   pomijają e2e/lancuch/ (testIgnore); W-73/K3 ma negatywne UPDATE kolumn archiwum delivery_points
+#   dla 5 ról w n13_uprawnienia.sql; pełna ścieżka src/components/warehouse/StanWedlugSmaku.tsx.
+# - Typ: feature (T42..T51; T49 test z naprawami, T50 i T51 porządki), docs (T52);
+#   stack [react, supabase]; db_migracja: true tylko T42, T47, T51 (każde dokładnie jeden nowy plik
+#   w supabase/migrations/).
+# - W-75/K1 jest podzielone pozycjami B między T45 i T46 (każda pozycja w dokładnie jednym zadaniu).
+#   W-73/K6 (dotychczasowe testy) w T42 dla pgTAP i w T43 dla fikstury dane-admin.ts:906.
+# - Kryteria do potwierdzenia: brak (wszystkie kryteria sprawdzalne testem w CI; decyzja 2026-12-05:
+#   bez stagingu i ręcznych scenariuszy w odbiorze). Repo publiczne: w testach, raportach i
+#   dokumentacji bez haseł, PIN-ów, e-maili kont i danych z seeda.
+# - Doświadczenie N2..N12: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić joba e2e, opisać w
+#   raporcie); e2e, integracja i Realtime tylko w CI.
+zadania:
+  - id: T42
+    tytul: "Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP"
+    cel: >-
+      Zarząd (admin, ceo) archiwizuje i przywraca trasy, zamówienia B2B, zapotrzebowania i zlecenia
+      przesunięć jedną funkcją bazy, kierownik punktu zapisuje tylko w swoim punkcie i tylko z rolą
+      pos_leader, a magazyn nie zmienia zamówień B2B (W-73, W-78; ADR-034 pkt 1, 3, 4, 5, 6). Karty:
+      docs/00-intake/funkcje/W-73.md (K3, K4, K6 w części pgTAP), docs/00-intake/funkcje/W-78.md
+      (K1..K4). Punkty wejścia: POST /rest/v1/rpc/archiwizuj_rekord (nowa), polityki RLS
+      inventory_moves i b2b_orders, funkcja is_pos_leader_for_location, strażnik
+      private.straz_zamowien_b2b; migracja przez shctl db reset i job CI baza. Design: nie dotyczy
+      (baza). Poza zakresem: ekran archiwizacji i fikstura e2e (T43), publikacja realtime (T47).
+    kryteria:
+      - >-
+        Migracja `<ts>_n13_uprawnienia.sql` (jeden nowy plik) przechodzi shctl db reset od zera i job
+        CI baza (db lint, db advisors bez nowych ostrzeżeń); zgodna wstecz: istniejące migracje bez
+        zmian, sygnatura is_pos_leader_for_location bez zmian, archiwizuj_rekord SECURITY DEFINER z
+        search_path '' i grantem dla authenticated, lista tabel jak w ADR-034 pkt 1 (inna tabela
+        22023, brak roli 42501 „Brak uprawnień do tej operacji.”, brak zmiany P0002)
+      - >-
+        W-73/K3: Given role driver (cudza trasa), logistics, warehouse, pos_leader, b2b_client, when
+        UPDATE kolumn archiwum delivery_points wprost i przez archiwizuj_rekord, then 0 wierszy albo
+        błąd (pgTAP supabase/tests/n13_uprawnienia.sql, przypadek na rolę); admin i ceo przez RPC:
+        archiwizacja i przywrócenie przechodzą
+      - >-
+        W-73/K4: Given administrator, when archiwizuj_rekord dla tabeli spoza listy albo próba zmiany
+        innej kolumny niż archiwum (wprost UPDATE delivery_points), then odmowa (pgTAP
+        n13_uprawnienia.sql)
+      - >-
+        W-78/K1, K2, K3: Given kierownik punktu A, when INSERT ruchu między dwoma innymi punktami,
+        then odmowa, a ruch z udziałem A przechodzi; Given osoba przypisana do A bez roli pos_leader,
+        when inwentaryzacja albo zapis w A, then odmowa (polityki i RPC); Given warehouse, when
+        UPDATE dowolnej kolumny b2b_orders, then 0 wierszy albo 42501 (pgTAP n13_uprawnienia.sql dla
+        8 ról, pozytywne i negatywne)
+      - >-
+        W-78/K4 i W-73/K6 (część pgTAP): dotychczasowe pgTAP zielone; oczekiwania zmienione celowo
+        tylko w rls_macierz.sql (warehouse × b2b_orders UPDATE z „tak” na „nie”, nowe przypadki
+        pos_leader; komórki admin/ceo × delivery_points bez zmian, bo polityki delivery_points
+        zostają, ADR-034 pkt 1), rls_logistyka_b2b.sql (strażnik bez warehouse) i katalog.sql
+        (obiekty N13); każda zmiana z linią i powodem w raporcie
+      - >-
+        src/integrations/supabase/types.ts zawiera archiwizuj_rekord (tylko dopisanie);
+        pnpm typecheck, pnpm test i shctl db test --projekt lodovato przechodzą; seed i fikstury
+        sprawdzone pod kątem kont przypisanych do punktu bez roli pos_leader (wynik w raporcie)
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n13_uprawnienia.sql
+      - supabase/tests/rls_macierz.sql
+      - supabase/tests/rls_logistyka_b2b.sql
+      - supabase/tests/katalog.sql
+      - src/integrations/supabase/types.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
+    zaleznosci: []
+    milestone: M18 Błędy i uprawnienia
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T43
+    tytul: "Archiwizacja tras na ekranie przez RPC z kontrolą błędu"
+    cel: >-
+      Administrator i prezes archiwizują i przywracają trasę innego kierowcy w „Trasach” i
+      „Porządkowaniu”, a wspólne menu archiwizacji zawsze zgłasza błąd, gdy nic się nie zmieniło
+      (W-73; ADR-034 pkt 2). Karta: docs/00-intake/funkcje/W-73.md, kryteria W-73/K1, K2, K5, K6 (w
+      części fikstury). Punkty wejścia: /admin?widok=trasy i /admin?widok=porzadkowanie, menu
+      ArchiveActionMenu. Design: bez zmian wyglądu (menu i toasty jak dziś). Czeka na T42 (RPC). Poza
+      zakresem: polityki i migracje (T42).
+    kryteria:
+      - >-
+        Archiwizacja jest osiągalna z /admin?widok=trasy przez menu ArchiveActionMenu (e2e
+        e2e/admin/F-13-trasy-porzadkowanie.spec.ts wchodzi przez otworzWidok)
+      - >-
+        W-73/K1: Given punkt trasy kierowcy A (fikstura e2e/fikstury/dane-admin.ts z trasą innego
+        kierowcy niż konto testu), when administrator archiwizuje go w „Trasach”, then punkt ma
+        znacznik archiwum w bazie i znika z widoku (e2e F-13)
+      - >-
+        W-73/K2: Given to samo, when prezes archiwizuje i przywraca, then oba zapisy się udają (test
+        integracyjny tests/integracja/archiwizacja-tras.test.ts)
+      - >-
+        W-73/K5: Given RPC albo zapas UPDATE zwracający 0 wierszy (także PGRST202 → UPDATE z .select()),
+        when archiwizacja we wspólnym menu, then toast „Błąd archiwizacji”, nie „Zarchiwizowano”
+        (test komponentu Vitest dla useArchive i ArchiveActionMenu)
+      - >-
+        W-73/K6 (część e2e): dotychczasowe e2e zielone; fikstura dane-admin.ts:906 zmieniona celowo
+        (trasa innego kierowcy), opis w raporcie; pnpm lint:prog, pnpm typecheck, pnpm test
+        przechodzą
+    pliki:
+      - src/hooks/useArchive.ts
+      - src/components/common/ArchiveActionMenu.tsx
+      - src/components/common/ArchiveActionMenu.test.tsx
+      - src/hooks/useArchive.test.ts
+      - e2e/fikstury/dane-admin.ts
+      - e2e/admin/F-13-trasy-porzadkowanie.spec.ts
+      - tests/integracja/archiwizacja-tras.test.ts
+    testy: pnpm test src/hooks/useArchive src/components/common && pnpm typecheck
+    zaleznosci: [T42]
+    milestone: M18 Błędy i uprawnienia
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T44
+    tytul: "Kolumna „W trasie” w Kompletacji logistyki"
+    cel: >-
+      Logistyk widzi w Kompletacji zamówienia B2B i zapotrzebowania punktów, które są już na trasie,
+      aż do potwierdzenia dostawy (W-72). Karta: docs/00-intake/funkcje/W-72.md, kryteria
+      W-72/K1..K4. Punkt wejścia: /logistics?widok=kompletacja (logistyka.kompletacja). Design:
+      docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/Logistyka
+      v2.html i LogisticsV2.jsx (kolumna „W trasie”). Poza zakresem: odświeżanie na żywo (T48; tu
+      wystarczy dotychczasowe odświeżanie po akcji), liczniki Pulpitu bez zmian.
+    kryteria:
+      - >-
+        Kolumna jest osiągalna z /logistics?widok=kompletacja (e2e e2e/operacje/W-72-w-trasie.spec.ts
+        wchodzi przez otworzWidok)
+      - >-
+        W-72/K1: Given zamówienie B2B załadowane (in_route), when logistyk otwiera Kompletację, then
+        kafelek jest w kolumnie „W trasie” (e2e W-72-w-trasie.spec.ts)
+      - >-
+        W-72/K2: Given zapotrzebowanie punktu na trasie kierowcy, when Kompletacja, then kafelek jest
+        w „W trasie” (e2e W-72-w-trasie.spec.ts)
+      - >-
+        W-72/K3: Given kafelek w „W trasie”, when kierowca potwierdza dostawę (potwierdz_dostawe),
+        then kafelek znika bez przeładowania (e2e W-72-w-trasie.spec.ts; dopuszczalne odświeżenie
+        zapytania po akcji albo polling istniejący dziś)
+      - >-
+        W-72/K4: Given te same dane, when Pulpit logistyki, then liczniki są takie jak przed zmianą
+        (test komponentu src/components/logistics/LogisticsPickingQueue.test.tsx; useAcceptedOrders
+        i usePOSOrders bez zmian)
+      - pnpm lint:prog, pnpm typecheck i pnpm test przechodzą
+    pliki:
+      - src/hooks/useLogistics.ts
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/components/logistics/LogisticsPickingQueue.test.tsx
+      - e2e/operacje/W-72-w-trasie.spec.ts
+    testy: pnpm test src/components/logistics && pnpm typecheck
+    zaleznosci: []
+    milestone: M18 Błędy i uprawnienia
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T45
+    tytul: "Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12)"
+    cel: >-
+      Pole „Witryna (miejsca)” pokazuje i zapisuje pojemność wybranego punktu, a drobne błędy
+      pulpitu administratora, matrycy uprawnień i ekranów klienta hurtowego znikają (W-74, W-75
+      pozycje B1, B2, B3, B4, B8, B11, B12). Karty: docs/00-intake/funkcje/W-74.md (K1..K4),
+      docs/00-intake/funkcje/W-75.md (K1 dla tych pozycji, K2). Punkty wejścia:
+      /admin?widok=konfiguracja_pos, /admin?widok=pulpit, /admin?widok=uprawnienia, /b2b
+      (b2b.katalog, b2b.zamowienia), edycja zamówienia w /admin?widok=zamowienia_b2b. Design: bez
+      zmian wyglądu (teksty z tabeli karty W-75). Poza zakresem: B5, B6, B7, B9, B10 (T46), nowe
+      kafle i liczby (prototyp v2).
+    kryteria:
+      - >-
+        W-74/K1, K2, K3: Given punkty A (10) i B (20), when administrator wybiera A, potem B, then
+        pole pokazuje 20, a A i B bez zmian; wpisanie 25 i wyjście z pola zapisuje tylko B; wyjście
+        bez zmiany nie zapisuje (test komponentu src/components/admin/POSConfigPanel.test.tsx
+        renderowany jak w /admin?widok=konfiguracja_pos)
+      - >-
+        W-74/K4: Given pole, when czytnik ekranu, then etykieta „Witryna (miejsca)” jest powiązana z
+        polem (getByLabelText w POSConfigPanel.test.tsx)
+      - >-
+        W-75/K1 (B1, B3, B4, B8, B11, B12): co najmniej jeden test komponentu albo jednostkowy na
+        pozycję z zachowaniem z kolumny „Po zmianie” karty (kafel wyłączonego widoku nieaktywny;
+        „Nie udało się wczytać danych klienta. Odśwież stronę.”; niezapisane zmiany matrycy zostają
+        po powrocie do karty; „Ilość musi być większa od zera.” i minimum 1; jedna liczba złożonych
+        zamówień według Z2 karty; pełna nazwa etapu bez ucinania do litery)
+      - >-
+        W-75/K2 (B2): Given błąd zapytania zamówień, when katalog, then brak liczby dostępności i
+        komunikat błędu; liczenie obejmuje więcej niż 1000 pozycji (test hooka useB2B w
+        tests/jednostkowe/limit-alokacji-bledy.test.ts)
+      - pnpm lint:prog, pnpm typecheck i pnpm test przechodzą
+    pliki:
+      - src/components/admin/POSConfigPanel.tsx
+      - src/components/admin/POSConfigPanel.test.tsx
+      - src/components/admin/pulpit/
+      - src/components/admin/KPICards.tsx
+      - src/components/admin/EditB2BOrderModal.tsx
+      - src/hooks/useB2B.ts
+      - src/pages/B2BDashboard.tsx
+      - src/hooks/useUprawnieniaWidokow.ts
+      - src/components/b2b/B2BOrderList.tsx
+      - tests/jednostkowe/limit-alokacji-bledy.test.ts
+      - tests/jednostkowe/w75-admin-b2b.test.tsx
+    testy: pnpm test src/components/admin tests/jednostkowe && pnpm typecheck
+    zaleznosci: []
+    milestone: M18 Błędy i uprawnienia
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T46
+    tytul: "Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10)"
+    cel: >-
+      Znacznik dojrzewania, menu boczne, odmiana „brak/braki/braków”, komunikat ponownej
+      inwentaryzacji i pusty wynik wyszukiwania smaku działają zgodnie z kartą (W-75 pozycje B5, B6,
+      B7, B9, B10). Karta: docs/00-intake/funkcje/W-75.md, kryteria W-75/K1 (te pozycje) i K3.
+      Punkty wejścia: /production (Dzisiejsza produkcja), menu paneli biurowych (UkladBiurowy),
+      /pos?widok=inwentaryzacja i braki suche, /admin?widok=stan_pos, Stan w panelu magazynu. Design:
+      bez zmian wyglądu (teksty z tabeli karty). Poza zakresem: pozycje T45 i nowe teksty spoza
+      tabeli.
+    kryteria:
+      - >-
+        W-75/K1 (B5, B6, B9, B10): co najmniej jeden test komponentu na pozycję: znacznik
+        „DOJRZEWANIE” tylko przy partii młodszej niż 18 h; menu zostaje w stanie wybranym po zmianie
+        szerokości okna; po ponownej wysyłce inwentaryzacji tego dnia komunikat o zastąpieniu
+        poprzedniego zapotrzebowania; „Brak smaków pasujących do wyszukiwania.” w
+        src/components/warehouse/StanWedlugSmaku.tsx
+      - >-
+        W-75/K3 (B7): Given funkcja odmiany src/lib/odmiana.ts, when 1, 2, 5, 12, 22, then „brak”,
+        „braki”, „braków”, „braków”, „braki” (test jednostkowy tests/jednostkowe/odmiana.test.ts), a
+        DryStorageForm, InventoryForm i AdminPOSOverview jej używają (test komponentu)
+      - pnpm lint:prog, pnpm typecheck i pnpm test przechodzą
+    pliki:
+      - src/components/production/TodayProduction.tsx
+      - src/components/uklad/UkladBiurowy.tsx
+      - src/lib/odmiana.ts
+      - src/components/pos/DryStorageForm.tsx
+      - src/components/pos/InventoryForm.tsx
+      - src/components/admin/AdminPOSOverview.tsx
+      - src/components/warehouse/StanWedlugSmaku.tsx
+      - src/components/warehouse/StanWedlugSmaku.test.tsx
+      - tests/jednostkowe/odmiana.test.ts
+      - tests/jednostkowe/w75-produkcja-pos.test.tsx
+    testy: pnpm test tests/jednostkowe src/components/warehouse && pnpm typecheck
+    zaleznosci: []
+    milestone: M18 Błędy i uprawnienia
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T47
+    tytul: "Migracja publikacji realtime dla tabel łańcucha z pgTAP"
+    cel: >-
+      Zmiany w tabelach łańcucha (partie, ruchy, zapotrzebowania, pozycje zamówień, dostawy,
+      przesunięcia, punkty) trafiają do Supabase Realtime, a zdarzenia dostaje tylko rola, która widzi
+      wiersz (W-71; ADR-033 pkt 1). Karta: docs/00-intake/funkcje/W-71.md, kryteria W-71/K1, K3.
+      Punkt wejścia: publikacja supabase_realtime; migracja przez shctl db reset i job CI baza.
+      Design: nie dotyczy (baza). Czeka na T42 (katalog.sql). Poza zakresem: hook odświeżania (T48),
+      REPLICA IDENTITY FULL.
+    kryteria:
+      - >-
+        Migracja `<ts>_n13_publikacja_realtime.sql` (jeden nowy plik) idempotentnie dopisuje tabele z
+        ADR-033 pkt 1, przechodzi shctl db reset od zera i job CI baza; zgodna wstecz (tylko
+        dopisanie do publikacji, istniejące tabele publikacji zostają)
+      - >-
+        W-71/K1: Given migracje N13, when job baza, then publikacja supabase_realtime zawiera tabele
+        źródłowe z „Zakresu widoków” karty (pgTAP supabase/tests/n13_realtime.sql, tabela po
+        tabeli)
+      - >-
+        W-71/K3: Given klient B2B A, when zmiana dotyczy zamówienia klienta B, then polityki SELECT
+        tabel z publikacji nie pokazują mu wiersza (pgTAP n13_realtime.sql dla b2b_orders,
+        b2b_order_items, delivery_points, delivery_items i pos_requests)
+      - >-
+        katalog.sql: tylko wpis publikacji N13 (zmiana opisana w raporcie); shctl db test --projekt
+        lodovato przechodzi
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n13_realtime.sql
+      - supabase/tests/katalog.sql
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato
+    zaleznosci: [T42]
+    milestone: M19 Zmiany na żywo
+    typ: feature
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T48
+    tytul: "Odświeżanie na żywo we wszystkich panelach"
+    cel: >-
+      Każdy panel po zalogowaniu pokazuje zmiany innych osób bez przeładowania, a przy kłopocie z
+      połączeniem odświeża dane co 30 s (W-71; ADR-033 pkt 2..7). Karta:
+      docs/00-intake/funkcje/W-71.md, kryteria W-71/K4, K5 (K2 sprawdza test łańcucha T49). Punkt
+      wejścia: src/components/DashboardLayout.tsx montuje useOdswiezanieNaZywo dla każdego panelu.
+      Design: bez zmian wyglądu. Czeka na T47 (publikacja) i T44..T46 (te same hooki i układy).
+      Poza zakresem: powiadomienia na ekranie, filtry kanału.
+    kryteria:
+      - >-
+        Hook jest zamontowany w DashboardLayout.tsx dla każdego panelu (test komponentu
+        src/components/DashboardLayout.test.tsx: jeden kanał na panel, removeChannel przy
+        wylogowaniu); useB2BRealtime, usePOSRealtime i subskrypcja useAdminPOSOverview usunięte
+        (grep w src/ pusty)
+      - >-
+        Mapa src/lib/naZywo.ts: każda tabela z ADR-033 pkt 1 ma klucze zapytań z ADR-033 pkt 7;
+        zdarzenie unieważnia tylko te klucze, łączone 300 ms (test jednostkowy
+        tests/jednostkowe/na-zywo.test.ts)
+      - >-
+        W-71/K4: Given formularz w trakcie wpisywania (koszyk B2B, inwentaryzacja), when przychodzi
+        zmiana innej osoby, then wpisane dane zostają (test komponentu Vitest
+        tests/jednostkowe/na-zywo-formularze.test.tsx)
+      - >-
+        W-71/K5: Given kanał w stanie błędu (nie SUBSCRIBED), when mija 30 s, then zapytania widoku są
+        ponowione, a po ponownym połączeniu unieważnione od razu (test hooka z udawanym zegarem
+        src/hooks/useOdswiezanieNaZywo.test.ts)
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą; e2e bez nowych porażek
+    pliki:
+      - src/hooks/useOdswiezanieNaZywo.ts
+      - src/hooks/useOdswiezanieNaZywo.test.ts
+      - src/lib/naZywo.ts
+      - src/components/DashboardLayout.tsx
+      - src/components/DashboardLayout.test.tsx
+      - src/hooks/useB2B.ts
+      - src/pages/B2BDashboard.tsx
+      - src/hooks/usePOS.ts
+      - src/pages/POSDashboard.tsx
+      - src/hooks/useAdminPOSOverview.ts
+      - tests/jednostkowe/na-zywo.test.ts
+      - tests/jednostkowe/na-zywo-formularze.test.tsx
+    testy: pnpm test src/hooks/useOdswiezanieNaZywo tests/jednostkowe/na-zywo && pnpm typecheck && pnpm build
+    zaleznosci: [T47, T44, T45, T46]
+    milestone: M19 Zmiany na żywo
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T49
+    tytul: "Test całego łańcucha z 7 panelami i naprawa wykrytych błędów"
+    cel: >-
+      Jeden test e2e prowadzi towar od partii w produkcji przez mroźnię, zamówienie B2B,
+      zapotrzebowanie punktu, kompletację, trasę i dostawę do analizy stanów prezesa na 7 otwartych
+      panelach i sprawdza, że każda zmiana pojawia się bez przeładowania (W-76, W-71/K2; decyzja
+      właściciela 2026-12-09: tylko chromium). Wymagania: docs/00-intake/specyfikacja.md W-76/K1..K7
+      (R1..R5), karta docs/00-intake/funkcje/W-71.md K2 (zakres widoków). Punkt wejścia:
+      `pnpm test:e2e --project=lancuch`, job CI e2e. Design: nie dotyczy (test). Błędy wykryte
+      testem naprawiane w plikach istniejących funkcji łańcucha (zakres autoryzacji planu), każdy
+      opisany w raporcie. Czeka na T43, T44, T48. Poza zakresem: nowe funkcje (S-Z1: backlog i
+      decyzja właściciela), webkit.
+    kryteria:
+      - >-
+        playwright.config.ts ma projekt lancuch (chromium, testDir e2e/lancuch/), a projekty chromium
+        i webkit pomijają e2e/lancuch/ (testIgnore); `pnpm test:e2e --project=lancuch` uruchamia
+        test (job CI e2e)
+      - >-
+        W-76/K1, K2, K3: partia → „Stan magazynu”, „Stan mroźni”, „Mroźnia” i „Stan globalny” bez
+        przeładowania do 15 s; zamówienie B2B z datą na dziś → Kompletacja i „Zamówienia B2B” prezesa
+        z numerem RRRRMMDD_nazwa, dostępność w katalogu spada; inwentaryzacja z brakiem →
+        Kompletacja, „Zamówienia POS” i „Stan POS” (e2e/lancuch/lancuch.spec.ts)
+      - >-
+        W-76/K4, K5: przyjęcie, kompletacja, załadunek i trasa → etapy u klienta, oba punkty u
+        kierowcy, kafelki w „W trasie”; potwierdzenie obu dostaw z podpisem → „Dostawy” punktu i
+        klienta, po odbiorze stan punktu rośnie o dostarczoną ilość, bez przeładowania
+        (lancuch.spec.ts)
+      - >-
+        W-76/K6 i W-71/K2: liczby prezesa na Pulpicie, w „Stanie globalnym” i „Mroźni” zgadzają się z
+        sumą ruchów testu; każdy wiersz „Zakresu widoków” karty W-71 sprawdzony co najmniej raz w
+        ciągu 15 s (lancuch.spec.ts, dane z e2e/fikstury/dane-lancuch.ts, bez danych seeda)
+      - >-
+        W-76/K7: test przechodzi w CI bez test.fail(), test.fixme i test.skip poza oknem północy (R5)
+        w limicie 10 min; czasy kroków i numer przebiegu CI w raporcie; pozostałe e2e zielone
+    pliki:
+      - e2e/lancuch/
+      - e2e/fikstury/dane-lancuch.ts
+      - playwright.config.ts
+      - src/hooks/
+      - src/components/
+      - src/pages/
+      - src/lib/naZywo.ts
+    testy: pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T43, T44, T48]
+    milestone: M20 Test łańcucha, porządki i wydanie
+    typ: feature
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T50
+    tytul: "Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e)"
+    cel: >-
+      Kod i testy są tańsze w utrzymaniu: typy sprawdzają też testy, próg lint odpowiada stanowi po
+      N13, przyciski i pola mają nazwy dostępne, martwy kod znika, niestabilne lokatory e2e są
+      poprawione (W-77 grupy 1, 2, 3, 4, 7). Wymagania: docs/00-intake/specyfikacja.md W-77/K1..K4
+      (numery wierszy backlogu w opisie grup). Punkty wejścia: pnpm typecheck, pnpm lint:prog, ekrany
+      z grupy 3 (panel administratora, formularze, menu „Więcej”, sheet, dialog edycji zamówienia).
+      Design: bez zmian wyglądu. Czeka na T49. Poza zakresem: baza i repo (T51), reszta grupy C
+      backlogu.
+    kryteria:
+      - >-
+        W-77/K1: Given pnpm typecheck, when CI, then sprawdza src/, tests/ i e2e/ (nowy
+        tsconfig.test.json w tym samym skrypcie) i przechodzi; błąd e2e/fikstury/dane-operacje.ts:604
+        poprawiony
+      - >-
+        W-77/K2: Given pnpm lint:prog, when CI, then próg w scripts/lint-prog.mjs równa się liczbie
+        błędów po zmianie (wynik przed i po w raporcie)
+      - >-
+        W-77/K3: Given ekrany z grupy 3, when testy komponentów getByRole/getByLabelText, then każdy
+        przycisk i pole ma nazwę dostępną (tests/jednostkowe/dostepnosc-n13.test.tsx)
+      - >-
+        W-77/K4: Given martwe pliki z grupy 4 (DriverDashboard.tsx, PinPadModal, DailyReportForm,
+        SalesPanel, ReportShortageForm, OrderHistory.tsx, ROLE_ROUTES), when grep w src/, then brak
+        plików i importów; pnpm build i pnpm test zielone; lokatory F-15/K3 i nieaktualne komentarze
+        e2e z grupy 7 poprawione, e2e zielone
+    pliki:
+      - tsconfig.test.json
+      - package.json
+      - scripts/lint-prog.mjs
+      - src/
+      - e2e/
+      - tests/jednostkowe/dostepnosc-n13.test.tsx
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T49]
+    milestone: M20 Test łańcucha, porządki i wydanie
+    typ: feature
+    kategoria: refaktoryzacja
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T51
+    tytul: "Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja)"
+    cel: >-
+      Baza nie ma starych wersji funkcji inwentaryzacji ani zdublowanych polityk, ma brakujące
+      indeksy, edge function nie zwraca treści błędu bazy, a repo nie trzyma plików CLI (W-77 grupy 5
+      i 6). Wymagania: docs/00-intake/specyfikacja.md W-77/K5, K6. Punkty wejścia: migracja przez
+      shctl db reset i job CI baza, supabase/functions/update-b2b-order, .gitignore. Design: nie
+      dotyczy. Czeka na T47 (katalog.sql). Poza zakresem: porty w config.toml, seed, inne edge
+      functions.
+    kryteria:
+      - >-
+        Migracja `<ts>_n13_porzadki_bazy.sql` (jeden nowy plik) przechodzi shctl db reset od zera i job
+        CI baza; scalenie polityk SELECT profiles bez zmiany wyniku dla żadnej z 8 ról (pgTAP
+        rls_macierz.sql bez zmian oczekiwań), indeksy delivery_items(delivery_point_id) i z N10
+      - >-
+        W-77/K5: Given migracja contract, when job baza, then istnieje tylko submit_pos_inventory_v2 z
+        6 argumentami; pgTAP sprawdza brak pozostałych (celowa zmiana katalog.sql, dziś linie
+        478–479, i testów starych wersji w rpc_pos_inventory.sql); grep w src/ i
+        supabase/functions/ bez wywołań usuniętych wersji (stara aplikacja działa)
+      - >-
+        update-b2b-order zwraca przy błędzie 500 ogólny komunikat bez treści błędu bazy (test
+        integracyjny tests/integracja/edge-update-b2b-order.test.ts)
+      - >-
+        W-77/K6: Given git ls-files supabase/.temp, when po zmianie, then pusto; .gitignore ma
+        supabase/.temp/; [inbucket] w config.toml zgodny z CLI (porty bez zmian); .env.example z
+        komentarzem zmiennych testów bez wartości
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/katalog.sql
+      - supabase/tests/rpc_pos_inventory.sql
+      - supabase/functions/update-b2b-order/
+      - tests/integracja/edge-update-b2b-order.test.ts
+      - .gitignore
+      - supabase/.temp/
+      - supabase/config.toml
+      - .env.example
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck
+    zaleznosci: [T47, T42]
+    milestone: M20 Test łańcucha, porządki i wydanie
+    typ: feature
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T52
+    tytul: "Dokumentacja wydania N13"
+    cel: >-
+      Właściciel dostaje opis wydania N13 prostym językiem i dokumentację techniczną z migracjami,
+      planem cofnięcia i ryzykiem Realtime na produkcji (W-71..W-78; ADR-033, ADR-034). Scenariusz
+      odbioru O-8 planu. Punkt wejścia: docs/wydanie/. Design: nie dotyczy. Poza zakresem: publikacja
+      w Lovable i migracja bazy w chmurze (decyzja właściciela).
+    kryteria:
+      - >-
+        Granice N13: grep -rnE '^[[:space:]]*(test\.(fails?|fixme)\(|select todo\()' e2e tests
+        supabase/tests src bez nowych wpisów N13; git diff --name-only zakresu N12..N13 tylko w
+        plikach z „Zakresu autoryzacji” planu; istniejące migracje bez zmian (wyniki komend w
+        raporcie)
+      - >-
+        Dokumentacja techniczna docs/wydanie/techniczna/wydanie-N13.md: trzy migracje i ich obiekty,
+        mapa realtime, zgodność nowego kodu ze starą bazą (zapasy ADR-033 pkt 4 i ADR-034 pkt 2),
+        plan cofnięcia, ryzyko limitu połączeń Realtime na produkcji, wyniki CI zadań, lint:prog
+        przed i po
+      - >-
+        Dokumentacja produktowa docs/wydanie/produktowa/N13.md prostym językiem: co się zmieniło na
+        ekranach, co działa na żywo, czego nie publikować w Lovable i nie migrować w chmurze bez
+        decyzji, backlog decyzji (14 pozycji D) i błędy z testu łańcucha do decyzji; bez danych
+        osobowych, haseł, PIN-ów i e-maili; README.md „Środowiska” uzupełnione o Realtime
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą
+    pliki:
+      - docs/wydanie/techniczna/wydanie-N13.md
+      - docs/wydanie/produktowa/N13.md
+      - README.md
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T42, T43, T44, T45, T46, T47, T48, T49, T50, T51]
+    milestone: M20 Test łańcucha, porządki i wydanie
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
