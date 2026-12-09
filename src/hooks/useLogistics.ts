@@ -372,33 +372,29 @@ export function useDispatchToVehicle() {
       orderNumber,
       truckLocationId,
       items,
-      isB2B = true,
     }: {
       orderId: string;
       /** Numer zamówienia B2B do notatki załadunku (N12, ADR-030 pkt 9); bez niego dzisiejsza postać. */
       orderNumber?: string | null;
       truckLocationId: string;
       items: { batchId: string; quantity: number; flavorName: string; batchType?: string }[];
-      isB2B?: boolean;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
       // N7 (W-38 R1, K1, B-613, ADR-022): załadunek zamówienia hurtowego w jednej transakcji bazy (ruchy
       // pozycji i stan in_route). Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak dziś.
-      if (isB2B) {
-        const { error: rpcErr } = await supabase.rpc('zaladuj_zamowienie_b2b', {
-          _order_id: orderId,
-          _truck_id: truckLocationId,
-          _items: items.map((item) => ({
-            batch_id: item.batchId,
-            quantity: item.quantity,
-            batch_type: item.batchType || 'full',
-          })),
-        });
-        if (!rpcErr) return;
-        if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
-      }
+      const { error: rpcErr } = await supabase.rpc('zaladuj_zamowienie_b2b', {
+        _order_id: orderId,
+        _truck_id: truckLocationId,
+        _items: items.map((item) => ({
+          batch_id: item.batchId,
+          quantity: item.quantity,
+          batch_type: item.batchType || 'full',
+        })),
+      });
+      if (!rpcErr) return;
+      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
 
       // BUG-017: Use safe_dispatch_move RPC for atomic stock check
       // BUG-019: Use 'dispatch' type instead of 'transfer'
@@ -412,22 +408,18 @@ export function useDispatchToVehicle() {
           _type: 'dispatch',
           _batch_type: item.batchType || 'full',
           // N12 (ADR-030 pkt 9): B2B z numerem zamówienia, bez numeru (stara baza) jak dziś.
-          _notes: isB2B
-            ? `Załadunek B2B ${numerZamowienia({ id: orderId, order_number: orderNumber }, 'poczatek8', { przedSkrotem: '#' })}`
-            : `Załadunek POS #${orderId.slice(0, 8)}`,
+          _notes: `Załadunek B2B ${numerZamowienia({ id: orderId, order_number: orderNumber }, 'poczatek8', { przedSkrotem: '#' })}`,
           _created_by: user.id,
         });
         if (moveErr) throw moveErr;
       }
 
-      // Update B2B order status only for actual B2B orders
-      if (isB2B) {
-        const { error: statusErr } = await supabase
-          .from('b2b_orders')
-          .update({ status: 'in_route', updated_at: new Date().toISOString() })
-          .eq('id', orderId);
-        if (statusErr) throw statusErr;
-      }
+      // Status zamówienia B2B (zapis zapasowy bez funkcji bazy).
+      const { error: statusErr } = await supabase
+        .from('b2b_orders')
+        .update({ status: 'in_route', updated_at: new Date().toISOString() })
+        .eq('id', orderId);
+      if (statusErr) throw statusErr;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });

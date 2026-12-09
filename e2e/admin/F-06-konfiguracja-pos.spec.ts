@@ -46,7 +46,7 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
       await expect(page.getByText(`Pojemność punktu — ${punkt.nazwa}`)).toBeVisible();
       await expect(page.getByText("Razem: 6 miejsc", { exact: true })).toBeVisible();
 
-      // Pole „Witryna (miejsca)” (Label bez htmlFor, więc input obok etykiety); zapis przy opuszczeniu pola.
+      // Pole „Witryna (miejsca)” (input tuż za etykietą); zapis przy opuszczeniu pola.
       const witryna = page.getByText("Witryna (miejsca)", { exact: true }).locator("xpath=following-sibling::input");
       await witryna.fill("9");
       await witryna.press("Tab");

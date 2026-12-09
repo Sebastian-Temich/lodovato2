@@ -64,13 +64,6 @@ export function useStorageLocationStock(locationType: LocationType) {
       const totalQty = stock.reduce((sum, s) => sum + s.totalQty, 0);
 
       // 3. Recent inventory moves
-      // Build OR filter for from_location or to_location
-      const movesQuery = supabase
-        .from('inventory_moves')
-        .select('id, batch_id, type, quantity, from_location, to_location, notes, created_at')
-        .order('created_at', { ascending: false })
-        .limit(20);
-
       // We need moves where from_location or to_location is in locationIds
       // Supabase doesn't support OR on different columns easily, so fetch both
       const { data: movesFrom } = await supabase

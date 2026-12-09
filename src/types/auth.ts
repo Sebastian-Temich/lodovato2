@@ -35,22 +35,6 @@ export const TRASA_OCZEKIWANIA = '/oczekiwanie';
 /** Rola bez żadnego włączonego widoku w matrycy (W-69/K9, Z8). */
 export const TRASA_BRAK_WIDOKOW = '/brak-widokow';
 
-/**
- * Panel roli według dostępu do danych (ADR-031 pkt 1). Przekierowanie po logowaniu idzie na pierwszy
- * włączony widok roli w kolejności menu (`sciezkaStartowa` niżej; R8); przy matrycy domyślnej to ta sama
- * trasa.
- */
-export const ROLE_ROUTES: Record<UserRole, string> = {
-  ceo: '/admin',
-  admin: '/admin',
-  production_manager: '/production',
-  warehouse: '/warehouse',
-  driver: '/logistics',
-  pos_leader: '/pos',
-  b2b_client: '/b2b',
-  logistics: '/logistics',
-};
-
 // ---------------------------------------------------------------------------------------------------
 // Widoki roli według matrycy uprawnień (W-69, ADR-031 pkt 5, 6; issue #125, T35). Bez klienta Supabase:
 // odczyt matrycy i jej dostawca są w src/hooks/useUprawnieniaWidokow.ts.

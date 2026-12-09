@@ -151,7 +151,11 @@ test.describe("F-15 Magazyn", () => {
     await page.getByPlaceholder("Opisz przyczynę straty...").fill(powod);
     await page.getByRole("button", { name: "Zgłoś stratę" }).click();
 
-    await expect(page.getByText("Odnotowano stratę 2 szt.")).toBeVisible();
+    // Lokator zawężony do regionu toastów: sam getByText trafiał też w kopię dla czytnika ekranu
+    // (aria-live Radix Toast), co dawało strict mode w webkit (backlog 56, 112, 133, 136; #152).
+    await expect(
+      page.getByRole("region", { name: "Notifications (F8)" }).getByText("Odnotowano stratę 2 szt.", { exact: true }),
+    ).toBeVisible();
     await expect.poll(() => dane.stan(partia.id, MROZNIA_ID)).toBe(3);
     const straty = (await dane.ruchy(partia.id)).filter((r) => r.type === "loss");
     expect(straty).toHaveLength(1);
@@ -162,9 +166,9 @@ test.describe("F-15 Magazyn", () => {
     page,
     dane,
   }) => {
-    // Formularz nie ma pola ilości (B-401), więc ilość ponad stan powstaje tylko wtedy, gdy stan spadnie
-    // między wyborem partii a zapisem (np. strata zgłoszona równolegle). Trigger block_negative_stock
-    // ma wtedy odrzucić ruch.
+    // Pole ilości (od #92, W-49) nie dopuszcza ilości ponad stan widoczny przy wyborze partii, więc
+    // ilość ponad stan powstaje tylko wtedy, gdy stan spadnie między wyborem partii a zapisem (np. strata
+    // zgłoszona równolegle). Trigger block_negative_stock ma wtedy odrzucić ruch.
     const w = await przygotujWydanie(dane, 5, 72);
     await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);

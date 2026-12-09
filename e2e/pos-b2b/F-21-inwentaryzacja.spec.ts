@@ -12,7 +12,7 @@ import {
   zapotrzebowaniaPunktu,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { komunikat, otworzKafelek } from "./nawigacja";
+import { komunikat, otworzWidokPos } from "./nawigacja";
 
 // F-21 (docs/00-analiza/funkcje/F-21.md), kryteria K1, K2 i K4 z „Zachowania do zachowania”; issue #14.
 // F-21/K3 (idempotencja client_request_id) sprawdza T3 w pgTAP (#10), poza zakresem.
@@ -80,7 +80,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     await dodajOptimumKlasyka(scena, kierownik.punkt.id, "cream", 4);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "INWENTARYZACJA");
+    await otworzWidokPos(page, "Inwentaryzacja");
     await ustawSmietanke(page, 1, false);
     await expect(page.getByText("Klasyki", { exact: true })).toBeVisible();
     await expect(page.getByText("Śmietanka: brak 3 (stan: 1/4)", { exact: true })).toBeVisible();
@@ -104,7 +104,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     await dodajOptimumKlasyka(scena, kierownik.punkt.id, "cream", 4);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "INWENTARYZACJA");
+    await otworzWidokPos(page, "Inwentaryzacja");
     await ustawSmietanke(page, 1, false);
     await expect(page.getByText("Śmietanka: brak 3 (stan: 1/4)", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
@@ -135,7 +135,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
         // Nowa nawigacja zamiast page.reload(): reload na webkit bywa przerywany („internal error”).
         await page.goto("/pos");
       }
-      await otworzKafelek(page, "INWENTARYZACJA");
+      await otworzWidokPos(page, "Inwentaryzacja");
       await ustawSmietanke(page, 1, zapis === 2);
       await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
       await expect(komunikat(page, "Inwentaryzacja zapisana!")).toBeVisible();
@@ -154,7 +154,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     const kierownik = await zalozKierownikaZPunktem(scena);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "INWENTARYZACJA");
+    await otworzWidokPos(page, "Inwentaryzacja");
     await expect(page.getByText("Wybierz smak z listy powyżej, aby dodać pozycję.")).toBeVisible();
     await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
 
@@ -182,7 +182,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     );
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "INWENTARYZACJA");
+    await otworzWidokPos(page, "Inwentaryzacja");
     await expect(krokSmaku(page, "Śmietanka")).toBeVisible();
     await krokSmaku(page, "Śmietanka").getByRole("button", { name: "Usuń Śmietanka" }).click();
     await expect(page.getByText("Wybierz smak z listy powyżej, aby dodać pozycję.")).toBeVisible();

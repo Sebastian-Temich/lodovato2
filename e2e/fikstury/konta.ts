@@ -23,7 +23,7 @@ export interface Konto {
   email: string;
   /** Imię i nazwisko w profilu (raw_user_meta_data.name). */
   imie: string;
-  /** Ścieżka, na którą aplikacja przenosi po zalogowaniu (ROLE_ROUTES albo /oczekiwanie). */
+  /** Ścieżka, na którą aplikacja przenosi po zalogowaniu (`sciezkaStartowa` albo /oczekiwanie). */
   panel: string;
   /** Napis roli w górnym pasku panelu (ROLE_LABELS); null dla konta bez roli. */
   etykieta: string | null;

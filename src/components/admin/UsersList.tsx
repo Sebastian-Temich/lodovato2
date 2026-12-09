@@ -210,8 +210,9 @@ export function UsersList() {
               onClick={fetchUsers}
               variant="outline"
               size="sm"
+              aria-label="Odśwież listę użytkowników"
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw aria-hidden="true" className="w-4 h-4" />
             </Button>
             <Button
               onClick={() => setIsAddModalOpen(true)}
@@ -257,7 +258,7 @@ export function UsersList() {
                               value={user.role ?? undefined}
                               onValueChange={(v) => handleChangeRole(user, v as UserRole)}
                             >
-                              <SelectTrigger className="w-[160px] h-8 text-xs">
+                              <SelectTrigger className="w-[160px] h-8 text-xs" aria-label={`Rola: ${user.name}`}>
                                 <SelectValue placeholder="Przypisz rolę" />
                               </SelectTrigger>
                               <SelectContent>
@@ -280,9 +281,10 @@ export function UsersList() {
                           <Button
                             variant="destructive"
                             size="sm"
+                            aria-label={`Usuń użytkownika: ${user.name}`}
                             onClick={() => setUserToDelete(user)}
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 aria-hidden="true" className="w-4 h-4" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -317,7 +319,7 @@ export function UsersList() {
                         value={user.role ?? undefined}
                         onValueChange={(v) => handleChangeRole(user, v as UserRole)}
                       >
-                        <SelectTrigger className="w-[140px] h-8 text-xs">
+                        <SelectTrigger className="w-[140px] h-8 text-xs" aria-label={`Rola: ${user.name}`}>
                           <SelectValue placeholder="Przypisz rolę" />
                         </SelectTrigger>
                         <SelectContent>
@@ -332,16 +334,18 @@ export function UsersList() {
                           size="sm"
                           onClick={() => openResetModal(user)}
                           className="h-8 px-2"
+                          aria-label={`Resetuj hasło: ${user.name}`}
                         >
-                          <KeyRound className="w-3.5 h-3.5" />
+                          <KeyRound aria-hidden="true" className="w-3.5 h-3.5" />
                         </Button>
                         <Button
                           variant="destructive"
                           size="sm"
                           onClick={() => setUserToDelete(user)}
                           className="h-8 px-2"
+                          aria-label={`Usuń użytkownika: ${user.name}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
                         </Button>
                       </div>
                     </div>

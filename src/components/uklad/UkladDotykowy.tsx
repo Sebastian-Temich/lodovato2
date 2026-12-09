@@ -117,6 +117,7 @@ export function UkladDotykowy({
               etykieta="Więcej"
               ikona={Menu}
               aktywna={wiecejAktywne}
+              rozwiniete={wiecejOtwarte}
               onClick={() => ustawWiecejOtwarte(true)}
             />
           )}

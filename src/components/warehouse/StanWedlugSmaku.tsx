@@ -138,7 +138,8 @@ export function StanWedlugSmaku({ stock }: StanWedlugSmakuProps) {
             <div className="flex min-w-0 items-center gap-2.5">
               {/* Kolor smaku z bazy (dowolna wartość), jak w dzisiejszej liście. */}
               <span aria-hidden="true" className="h-7 w-7 flex-shrink-0 rounded-lg" style={{ backgroundColor: g.kolor }} />
-              <h3 className="truncate text-sm font-bold text-brand-black">{g.nazwa}</h3>
+              {/* h4 pod tytułem karty „Stan wg smaku” (CardTitle to h3), W-77 pkt 3. */}
+              <h4 className="truncate text-sm font-bold text-brand-black">{g.nazwa}</h4>
             </div>
             <span data-testid="suma-smaku" className="text-xl font-black tabular-nums text-brand-black">
               {g.suma} <span className="text-[11px] font-bold text-muted-foreground">szt</span>

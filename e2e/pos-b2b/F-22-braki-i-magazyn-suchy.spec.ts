@@ -12,7 +12,7 @@ import {
   zalozKierownikaZPunktem,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { komunikat, otworzKafelek } from "./nawigacja";
+import { komunikat, otworzWidokPos } from "./nawigacja";
 
 // F-22 (docs/00-analiza/funkcje/F-22.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
 // Każdy test ma własny punkt i kierownika (fikstura): braki i raporty suche nie dotykają Rynku z seeda.
@@ -37,7 +37,7 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
     const kierownik = await zalozKierownikaZPunktem(scena);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "BRAKI");
+    await otworzWidokPos(page, "Zgłoś brak");
 
     await expect(page.getByRole("heading", { name: "Braki", exact: true })).toBeVisible();
     await expect(page.getByText("Brak danych", { exact: true })).toBeVisible();
@@ -51,7 +51,7 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
     expect(wafle, "aktywny produkt suchy z optimum 10 (seed: Wafle)").toBeDefined();
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "MAGAZYN SUCHY");
+    await otworzWidokPos(page, "Magazyn suchy");
     await expect(page.getByRole("heading", { name: "Magazyn suchy", exact: true })).toBeVisible();
 
     // Badany produkt: 4 z optimum 10. Pozostałe: ilość równa optimum (bez braku), żeby toast liczył
@@ -85,7 +85,7 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
     await dodajInwentaryzacje(scena, kierownik.punkt.id, kierownik.userId, [{ smak: "smietanka", szafa: 1 }]);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "BRAKI");
+    await otworzWidokPos(page, "Zgłoś brak");
     await expect(page.getByText("Klasyki", { exact: true })).toBeVisible();
     await expect(kartaBraku(page, "Truskawka").getByText("-2", { exact: true })).toBeVisible();
     await expect(
@@ -104,7 +104,7 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
     });
     // Nowa nawigacja zamiast page.reload(): reload na webkit bywa przerywany („internal error”).
     await page.goto("/pos");
-    await otworzKafelek(page, "BRAKI");
+    await otworzWidokPos(page, "Zgłoś brak");
 
     await expect(page.getByText("Brak braków!", { exact: true })).toBeVisible();
     await expect(kartaBraku(page, "Truskawka")).toHaveCount(0);

@@ -10,7 +10,7 @@ import {
   zamowieniaKlienta,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { komunikat, otworzZakladkeB2B } from "./nawigacja";
+import { komunikat, otworzWidokB2B } from "./nawigacja";
 import { dataKalendarza, dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // F-25 (docs/00-analiza/funkcje/F-25.md), kryteria K1, K3 i K4 z „Zachowania do zachowania”; issue #14.
@@ -56,7 +56,7 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
     const przed = await zamowieniaKlienta(scena, SEED.klientB2b);
 
     await zaloguj(page, KONTA.b2b_client);
-    await otworzZakladkeB2B(page, "Katalog");
+    await otworzWidokB2B(page, "Katalog");
     const koszyk = await dodajDoKoszykaIOtworz(page, "Śmietanka");
     await expect(koszyk.getByRole("button", { name: "Wybierz datę" })).toBeVisible();
     await koszyk.getByRole("button", { name: "ZŁÓŻ ZAMÓWIENIE" }).click();
@@ -75,7 +75,7 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
     sprzatajZamowieniaKlienta(scena, klient.userId);
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Katalog");
+    await otworzWidokB2B(page, "Katalog");
     const dostepnosc = kartaSmaku(page, "Śmietanka").getByText(/^\d+ szt$/);
     await expect(dostepnosc).toBeVisible();
     const przed = Number.parseInt((await dostepnosc.textContent()) ?? "", 10);
@@ -113,7 +113,7 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
     await potwierdzenie.getByRole("button", { name: "Zamknij" }).click();
     await expect(kartaSmaku(page, "Śmietanka").getByText(`${przed - 1} szt`, { exact: true })).toBeVisible();
 
-    await otworzZakladkeB2B(page, "Zamówienia");
+    await otworzWidokB2B(page, "Zamówienia");
     await expect(page.getByText(numer!.order_number, { exact: true })).toBeVisible();
   });
 
@@ -133,7 +133,7 @@ test.describe("F-25: klient hurtowy – katalog i składanie zamówienia", () =>
     const klient = await zalozKonto(scena, "b2b_client");
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Katalog");
+    await otworzWidokB2B(page, "Katalog");
 
     await expect(kartaSmaku(page, "Śmietanka")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Mango", exact: true })).toHaveCount(0);
@@ -160,7 +160,7 @@ test.describe("F-25: data dostawy w przeglądarce ze strefą polską (N8, W-44/K
     const oczekiwanyDzien = pietnastyNastepnegoMiesiaca();
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Katalog");
+    await otworzWidokB2B(page, "Katalog");
     const koszyk = await dodajDoKoszykaIOtworz(page, "Śmietanka");
     await koszyk.getByRole("button", { name: "Wybierz datę" }).click();
     await page.getByRole("button", { name: "Go to next month" }).click();
