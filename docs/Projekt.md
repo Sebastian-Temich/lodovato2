@@ -7,8 +7,8 @@ postep_etapy: "4/6"
 postep_zadania: "7/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #149"
-ostatnia_synchronizacja: 2026-12-09T18:14:40Z
+nastepny_krok: "Dokończenie #149"
+ostatnia_synchronizacja: 2026-12-09T18:15:07Z
 ---
 
 # lodovato
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-09T18:14:40Z
 - **Etap:** Realizacja, kamień M19 Zmiany na żywo
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 7/11 w bieżącym zleceniu (łącznie 54)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #149
+- **Co się dzieje:** #149 Odświeżanie na żywo we wszystkich panelach (worker, od 0 min)
+- **Następny krok:** Dokończenie #149
 - **Szacowany czas:** ok. 3 h 40 min pracy agentów (4 zadań, średnio 1 h 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,11 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | #144 ✓, #145 ✓, #146 ✓, #148 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (3)
 

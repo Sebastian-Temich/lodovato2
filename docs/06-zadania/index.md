@@ -54,7 +54,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | done | 2 | M18 Błędy i uprawnienia | #158 merged | pass |
 | #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | done | 1 | M18 Błędy i uprawnienia | #159 merged | pass |
 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | done | 1 | M19 Zmiany na żywo | #157 merged | pass |
-| #149 | Odświeżanie na żywo we wszystkich panelach | todo | 0 | M19 Zmiany na żywo | - | - |
+| #149 | Odświeżanie na żywo we wszystkich panelach | in-progress | 0 | M19 Zmiany na żywo | - | - |
 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | done | 1 | M20 Test łańcucha, porządki i wydanie | #160 merged | pass |
 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
