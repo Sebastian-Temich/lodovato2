@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Loader2, CheckCircle, Truck, Check, Clock } from 'lucide-react';
+import { Loader2, CheckCircle, Truck, Check, Clock, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import {
   useLogisticsTruckId,
   useAssignToDriver,
   useZamowieniaWTrasie,
+  useZapotrzebowaniaDoZaladunku,
   type AcceptedOrder,
 } from '@/hooks/useLogistics';
 import { AssignDriverModal } from './AssignDriverModal';
@@ -58,6 +59,8 @@ export function LogisticsPickingQueue() {
   const { data: posOrders = [], isLoading: posLoading } = usePOSOrders();
   // W-72: kolumna „W trasie” z osobnego zapytania; hooki wyżej liczą też Pulpit i zostają bez zmian.
   const { data: wTrasie = [], isLoading: wTrasieLoading } = useZamowieniaWTrasie();
+  // Ł3 (#171): zapotrzebowania skompletowane na auto bez trasy, w „Do załadunku”; osobne zapytanie jak wyżej.
+  const { data: posDoZaladunku = [], isLoading: posDoZaladunkuLoading } = useZapotrzebowaniaDoZaladunku();
   const { data: truckId } = useLogisticsTruckId();
   const { data: freezerStock = [] } = useFreezerStockByBatch();
   const { data: ripeningInfo = {} } = useRipeningFlavors();
@@ -74,12 +77,12 @@ export function LogisticsPickingQueue() {
     supabase.auth.getUser().then(({ data }) => setLogisticsUserId(data.user?.id ?? null));
   }, []);
 
-  const dotychczasowe = [...b2bOrders, ...posOrders];
+  const dotychczasowe = [...b2bOrders, ...posOrders, ...posDoZaladunku];
   const allOrders = [
     ...dotychczasowe,
     ...wTrasie.filter((w) => !dotychczasowe.some((o) => o.id === w.id && o.source === w.source)),
   ];
-  const isLoading = b2bLoading || posLoading || wTrasieLoading;
+  const isLoading = b2bLoading || posLoading || wTrasieLoading || posDoZaladunkuLoading;
 
   const handleAccept = async (order: AcceptedOrder) => {
     try {
@@ -243,8 +246,10 @@ export function LogisticsPickingQueue() {
                     onAccept={handleAccept}
                     onMarkReady={handleMarkReady}
                     onDispatch={handleDispatch}
+                    onAssignDriver={setAssignOrder}
                     isUpdating={updateStatus.isPending}
                     isDispatching={dispatch.isPending}
+                    isAssigning={assignToDriver.isPending}
                   />
                 ))
               )}
@@ -301,16 +306,20 @@ function OrderCard({
   onAccept,
   onMarkReady,
   onDispatch,
+  onAssignDriver,
   isUpdating,
   isDispatching,
+  isAssigning,
 }: {
   order: AcceptedOrder;
   ripeningInfo?: Record<string, { hasRipening: boolean }>;
   onAccept: (order: AcceptedOrder) => void;
   onMarkReady: (order: AcceptedOrder) => void;
   onDispatch: (order: AcceptedOrder) => void;
+  onAssignDriver: (order: AcceptedOrder) => void;
   isUpdating: boolean;
   isDispatching: boolean;
+  isAssigning: boolean;
 }) {
   const isSubmitted = order.status === 'submitted';
   const isAccepted = order.status === 'accepted';
@@ -438,6 +447,18 @@ function OrderCard({
             >
               {isDispatching ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Truck className="w-4 h-4 mr-2" />}
               Załaduj na auto
+            </Button>
+          )}
+          {/* Ł3 (#171): towar punktu już na aucie logistyka; to samo okno przydziału co po kompletacji. */}
+          {isReadyForDispatch && isPOS && (
+            <Button
+              size="lg"
+              className="h-11 w-full px-3 font-bold"
+              onClick={() => onAssignDriver(order)}
+              disabled={isAssigning}
+            >
+              {isAssigning ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <User className="w-4 h-4 mr-2" />}
+              Przypisz kierowcę
             </Button>
           )}
         </div>
