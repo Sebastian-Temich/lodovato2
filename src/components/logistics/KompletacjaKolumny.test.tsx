@@ -16,6 +16,8 @@ const dane = vi.hoisted(() => ({
 vi.mock("@/hooks/useLogistics", () => ({
   useAcceptedOrders: () => ({ data: dane.b2b, isLoading: false }),
   usePOSOrders: () => ({ data: dane.pos, isLoading: false }),
+  // Kolumna „W trasie” z osobnego zapytania (W-72, issue #144): pusta, zamówienia in_route z dane.b2b.
+  useZamowieniaWTrasie: () => ({ data: [], isLoading: false }),
   useLogisticsTruckId: () => ({ data: "auto-1" }),
   useFreezerStockByBatch: () => ({ data: [] }),
   useUpdateOrderStatus: dane.mutacja,

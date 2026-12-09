@@ -22,6 +22,7 @@ import {
   useFreezerStockByBatch,
   useLogisticsTruckId,
   useAssignToDriver,
+  useZamowieniaWTrasie,
   type AcceptedOrder,
 } from '@/hooks/useLogistics';
 import { AssignDriverModal } from './AssignDriverModal';
@@ -55,6 +56,8 @@ const CLASSIC_LABELS: Record<string, string> = {
 export function LogisticsPickingQueue() {
   const { data: b2bOrders = [], isLoading: b2bLoading } = useAcceptedOrders();
   const { data: posOrders = [], isLoading: posLoading } = usePOSOrders();
+  // W-72: kolumna „W trasie” z osobnego zapytania; hooki wyżej liczą też Pulpit i zostają bez zmian.
+  const { data: wTrasie = [], isLoading: wTrasieLoading } = useZamowieniaWTrasie();
   const { data: truckId } = useLogisticsTruckId();
   const { data: freezerStock = [] } = useFreezerStockByBatch();
   const { data: ripeningInfo = {} } = useRipeningFlavors();
@@ -71,8 +74,12 @@ export function LogisticsPickingQueue() {
     supabase.auth.getUser().then(({ data }) => setLogisticsUserId(data.user?.id ?? null));
   }, []);
 
-  const allOrders = [...b2bOrders, ...posOrders];
-  const isLoading = b2bLoading || posLoading;
+  const dotychczasowe = [...b2bOrders, ...posOrders];
+  const allOrders = [
+    ...dotychczasowe,
+    ...wTrasie.filter((w) => !dotychczasowe.some((o) => o.id === w.id && o.source === w.source)),
+  ];
+  const isLoading = b2bLoading || posLoading || wTrasieLoading;
 
   const handleAccept = async (order: AcceptedOrder) => {
     try {
@@ -308,7 +315,9 @@ function OrderCard({
   const isSubmitted = order.status === 'submitted';
   const isAccepted = order.status === 'accepted';
   const isReadyForDispatch = order.status === 'ready_for_dispatch';
+  const isInRoute = order.status === 'in_route';
   const isPOS = order.source === 'pos';
+  const liczbaPozycji = isPOS && order.shortageItems ? order.shortageItems.length : order.items.length;
 
   return (
     <Card className="border-2 bg-white">
@@ -329,6 +338,13 @@ function OrderCard({
           )}
           {order.delivery_date && <span className="tabular-nums">{order.delivery_date}</span>}
         </div>
+        {/* W-72 „Sukces”: kafelek w drodze z kierowcą (po przydziale trasy) i liczbą pozycji, bez akcji. */}
+        {isInRoute && (
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            {order.kierowca && <span className="min-w-0 truncate">Kierowca: {order.kierowca}</span>}
+            <span className="tabular-nums">Pozycje: {liczbaPozycji}</span>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-3 p-3.5 pt-0">
         {isPOS && order.location_id && (
