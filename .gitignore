@@ -8,6 +8,9 @@ node_modules/
 .env.local
 !.env.example
 
+# Pliki robocze Supabase CLI (W-77/K6)
+supabase/.temp/
+
 # Playwright (wyniki e2e)
 playwright-report/
 test-results/

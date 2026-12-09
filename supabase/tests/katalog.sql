@@ -97,8 +97,16 @@
 -- N13 publikacja (issue #148, T47; ADR-033 pkt 1): nowa asercja składu publikacji supabase_realtime
 -- (14 tabel public: 5 sprzed N13 i 9 dopisanych w N13). Polityki, funkcje, granty i liczba tabel bez
 -- zmian; szczegóły (tabela po tabeli, idempotencja, polityki SELECT) w n13_realtime.sql.
+--
+-- N13 porządki (issue #150, T51; W-77/K5, grupa 5): lista funkcji public traci submit_pos_inventory i
+-- pięcioargumentowe submit_pos_inventory_v2 (krok contract), więc suma „reszty” funkcji ma nową wartość z
+-- komentarzem, a funkcji SECURITY DEFINER jest 22 (20 z authenticated i service_role). Polityki SELECT
+-- profiles: lista traci „Admins can view all profiles”, „Users can view own profile” i „Operational roles
+-- can view profiles”, dostaje „Users read own profile, operational roles read all (N13)” (osobna suma md5,
+-- poza sumą „reszty”); asercja N4 liczy 27 polityk (bez dwóch usuniętych). Zachowanie odczytu każdej roli
+-- sprawdza n13_porzadki.sql, indeksy też tam.
 begin;
-select plan(53);
+select plan(54);
 
 -- Publikacja supabase_realtime (N13, ADR-033 pkt 1; do N13: b2b_orders, b2b_reservations, flavors,
 -- pos_inventories, pos_inventory_items).
@@ -253,10 +261,11 @@ select set_eq(
     ('production_batches', 'Production/Admin can create batches', 'INSERT', '{authenticated}'),
     ('production_batches', 'Production/Warehouse/Admin can update batches', 'UPDATE', '{authenticated}'),
     ('profiles', 'Admins can manage all profiles', 'ALL', '{authenticated}'),
-    ('profiles', 'Admins can view all profiles', 'SELECT', '{authenticated}'),
-    ('profiles', 'Operational roles can view profiles', 'SELECT', '{authenticated}'),
     ('profiles', 'Users can update own profile', 'UPDATE', '{authenticated}'),
-    ('profiles', 'Users can view own profile', 'SELECT', '{authenticated}'),
+    -- N13 (issue #150, W-77 grupa 5): jedna polityka SELECT zamiast „Users can view own profile”,
+    -- „Operational roles can view profiles” i zdublowanej „Admins can view all profiles” (odczyt
+    -- administratora z polityki ALL).
+    ('profiles', 'Users read own profile, operational roles read all (N13)', 'SELECT', '{authenticated}'),
     ('transfer_order_items', 'Admins can delete transfer items', 'DELETE', '{authenticated}'),
     ('transfer_order_items', 'Authenticated can read transfer items', 'SELECT', '{authenticated}'),
     ('transfer_order_items', 'Logistics create transfer items (N5)', 'INSERT', '{authenticated}'),
@@ -271,7 +280,7 @@ select set_eq(
     ('uprawnienia_widokow_historia', 'Admins read view permission history (N12)', 'SELECT', '{authenticated}'),
     ('user_roles', 'Admins can manage all roles', 'ALL', '{authenticated}'),
     ('user_roles', 'Users can view own role', 'SELECT', '{authenticated}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki; N12: 2 polityki SELECT matrycy uprawnień; N13: bez „Warehouse can update order status”'
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki; N12: 2 polityki SELECT matrycy uprawnień; N13: bez „Warehouse can update order status”, jedna polityka SELECT profiles'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -329,9 +338,8 @@ insert into polityki_n4 values
   ('pos_shortage_reports', 'Admins view all shortage reports'),
   ('pos_shortage_reports', 'POS leader manages shortage reports'),
   ('profiles', 'Admins can manage all profiles'),
-  ('profiles', 'Admins can view all profiles'),
+  -- N13 (issue #150): „Admins can view all profiles” i „Users can view own profile” usunięte.
   ('profiles', 'Users can update own profile'),
-  ('profiles', 'Users can view own profile'),
   ('user_roles', 'Admins can manage all roles'),
   ('user_roles', 'Users can view own role');
 
@@ -362,6 +370,11 @@ insert into polityki_n12 values
   ('uprawnienia_widokow', 'Admins and own role read view permissions (N12)'),
   ('uprawnienia_widokow_historia', 'Admins read view permission history (N12)');
 
+-- N13 (issue #150, W-77 grupa 5): scalona polityka SELECT profiles; nowa nazwa, poza sumą „reszty”.
+create temp table polityki_n13 (tablename text, policyname text);
+insert into polityki_n13 values
+  ('profiles', 'Users read own profile, operational roles read all (N13)');
+
 -- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2–N6.
 -- Wartość taka sama na origin/main (przed migracją N6) i po niej: pozostałe polityki bez zmian.
 -- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; do N3 suma bez N2 i N3:
@@ -370,6 +383,8 @@ insert into polityki_n12 values
 -- N6, to 6dcbbd80d21c375a8790056800ed9d12.)
 -- N13 (issue #143, ADR-034 pkt 5): zbiór traci politykę „Warehouse can update order status” (drop policy;
 -- pozostałe polityki bez zmian). Wartość przed N13: b78c8ae2b186f6f1f3b2c37dcf9abff8.
+-- N13 porządki (issue #150, W-77 grupa 5): zbiór traci „Operational roles can view profiles” (scalona do
+-- polityki N13, liczonej osobno niżej). Wartość po #143, przed #150: 23ad3b3ad27046e80a1a59a5df6c4ef3.
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
@@ -380,9 +395,22 @@ select is(
      and not exists (select 1 from polityki_n5 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)
      -- N12, ADR-031: nowe polityki poza sumą (wartość bez zmian względem stanu sprzed N12).
-     and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)),
-  '23ad3b3ad27046e80a1a59a5df6c4ef3',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 i N12 bez zmian (md5; N13 bez polityki UPDATE magazynu)'
+     and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     and not exists (select 1 from polityki_n13 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+  '7fcff42e910e1bca9794ba159d8fbb89',
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6, N12 i N13 bez zmian (md5; N13 bez polityki UPDATE magazynu i bez „Operational roles can view profiles”)'
+);
+
+-- N13 porządki (issue #150, W-77 grupa 5): scalona polityka SELECT profiles z rolą {authenticated} (md5
+-- tabeli, nazwy, operacji, ról, USING i WITH CHECK). Zachowanie odczytu ról: n13_porzadki.sql.
+select is(
+  (select array[count(*)::text,
+     md5(string_agg(format('%s|%s|%s|%s|%s|%s', p.tablename, p.policyname, p.cmd, p.roles::text,
+       coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
+   from pg_policies p join polityki_n13 n on n.tablename = p.tablename and n.policyname = p.policyname
+   where p.schemaname = 'public'),
+  array['1', 'c68df83875bd0bd58e33aff1ce5aa058'],
+  'N13 porządki: scalona polityka SELECT profiles (md5 operacji, ról, USING i WITH CHECK)'
 );
 
 -- N12, ADR-031 pkt 2: 2 polityki SELECT z rolą {authenticated} i osobna suma md5 z tabeli, nazwy,
@@ -434,8 +462,11 @@ select is(
        coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
    from pg_policies p join polityki_n4 n on n.tablename = p.tablename and n.policyname = p.policyname
    where p.schemaname = 'public'),
-  array['29', '29', 'c16b5a264f736e79d823aa21f79cd61a'],
-  'N4, ADR-013/ADR-014: 29 polityk z rolą {authenticated} i wyrażeniami bez zmian (md5 jak na origin/main)'
+  -- N13 porządki (issue #150): 27 polityk (bez „Admins can view all profiles” i „Users can view own
+  -- profile”). Wartość do #150: array['29', '29', 'c16b5a264f736e79d823aa21f79cd61a']; suma 27 polityk
+  -- policzona tą asercją na bazie przed migracją #150 jest taka sama (wyrażenia bez zmian).
+  array['27', '27', '865bdeab67e0d3188019877862fecc57'],
+  'N4, ADR-013/ADR-014: 27 polityk z rolą {authenticated} i wyrażeniami bez zmian (N13: bez dwóch usuniętych polityk SELECT profiles)'
 );
 
 -- N3, ADR-010/ADR-011: nowa treść polityk zmienionych w N3 (md5 z operacji, ról, USING i WITH CHECK).
@@ -505,8 +536,8 @@ select set_eq(
     ('safe_dispatch_move', '_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid', true, '{"search_path=\"\""}'),
     -- N10, ADR-028 pkt 2: pusty search_path (do N10: {search_path=public}).
     ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{"search_path=\"\""}'),
-    ('submit_pos_inventory', '_location_id uuid, _ice_items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
-    ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid', true, '{search_path=public}'),
+    -- N13 (issue #150, W-77/K5): submit_pos_inventory i pięcioargumentowe submit_pos_inventory_v2 usunięte
+    -- (krok contract); zostaje wersja 6-argumentowa.
     -- N9, ADR-027 pkt 2: sześcioargumentowe przeciążenie z pustym search_path.
     ('submit_pos_inventory_v2', '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer', true, '{"search_path=\"\""}'),
     ('to_date_immutable', 'ts timestamp with time zone', false, '{search_path=public}'),
@@ -612,7 +643,9 @@ select is(
               and pg_get_function_identity_arguments(p.oid) = '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer')),
   -- N13: suma bez is_pos_leader_for_location (wyłączona wyżej); pozostałe funkcje bez zmian. Wartość
   -- przed N13 (z is_pos_leader_for_location w sumie): 615699cd8ecad8b0c48bf8052f4e44d5.
-  '424ddd6b7ef37c97a8cb4889e36dcde1',
+  -- N13 porządki (issue #150, W-77/K5): suma bez usuniętych submit_pos_inventory i pięcioargumentowej
+  -- submit_pos_inventory_v2. Wartość po #143, przed #150: 424ddd6b7ef37c97a8cb4889e36dcde1.
+  '4a7083ec8c5edb9555bdcadcb9710ad7',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
 
@@ -1043,13 +1076,15 @@ select set_eq(
 -- z EXECUTE dla authenticated i service_role (do N12: [21, 20]).
 -- N13, ADR-034 pkt 1: 24. funkcja DEFINER archiwizuj_rekord ma EXECUTE tylko dla authenticated (bez
 -- service_role), więc druga liczba bez zmian (do N13: [23, 22]).
+-- N13 porządki (issue #150, W-77/K5): bez submit_pos_inventory i pięcioargumentowej
+-- submit_pos_inventory_v2 (obie DEFINER z EXECUTE dla authenticated i service_role); do #150: [24, 22].
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[24, 22],
-  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034: 24 funkcje SECURITY DEFINER, 22 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b i archiwizuj_rekord)'
+  array[22, 20],
+  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034 i W-77/K5: 22 funkcje SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b i archiwizuj_rekord)'
 );
 
 select * from finish();

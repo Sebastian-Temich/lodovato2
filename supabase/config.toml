@@ -17,7 +17,9 @@ port = 55529
 [studio]
 port = 55523
 
-[inbucket]
+# Serwer poczty testowej (Mailpit). Sekcja [local_smtp] zastępuje przestarzałą [inbucket] (ostrzeżenie
+# CLI 2.121, usunięta w v3); port bez zmian (W-77/K6).
+[local_smtp]
 port = 55524
 
 [edge_runtime]
