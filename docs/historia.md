@@ -258,10 +258,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (51)
+## Wszystkie zadania zrobione (52)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #162 | 2026-12-09 |
 | #149 Odświeżanie na żywo we wszystkich panelach | M14-porzadki-e2e | M19 Zmiany na żywo | #161 | 2026-12-09 |
 | #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M14-porzadki-e2e | M18 Błędy i uprawnienia | #158 | 2026-12-09 |
 | #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #160 | 2026-12-09 |

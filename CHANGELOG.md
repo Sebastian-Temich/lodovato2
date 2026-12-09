@@ -55,3 +55,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #150: Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) (PR #160)
 - #146: Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (PR #158)
 - #149: Odświeżanie na żywo we wszystkich panelach (PR #161)
+- #151: Test całego łańcucha z 7 panelami i naprawa wykrytych błędów (PR #162)
