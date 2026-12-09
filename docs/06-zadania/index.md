@@ -48,6 +48,17 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | done | 1 | M17 Panele ról | #136 merged | pass |
 | #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | done | 1 | M16 Administrator i uprawnienia | #137 merged | pass |
 | #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | done | 1 | M17 Panele ról | #138 merged | pass |
+| #143 | Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #144 | Kolumna „W trasie” w Kompletacji logistyki | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | todo | 0 | M19 Zmiany na żywo | - | - |
+| #149 | Odświeżanie na żywo we wszystkich panelach | todo | 0 | M19 Zmiany na żywo | - | - |
+| #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
+| #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
+| #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
+| #153 | Dokumentacja wydania N13 | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -100,4 +111,15 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T40 | #124 | Panel Klienta B2B w designie v2 (układ dotykowy) | #117, #116 |
 | T35 | #125 | Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | #122, #118, #119 |
 | T41 | #126 | Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | #115, #117, #116, #122, #118, #125, #119, #123, #120, #121, #124 |
+| T42 | #143 | Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | - |
+| T44 | #144 | Kolumna „W trasie” w Kompletacji logistyki | - |
+| T45 | #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | - |
+| T46 | #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | - |
+| T43 | #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | #143 |
+| T47 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | #143 |
+| T48 | #149 | Odświeżanie na żywo we wszystkich panelach | #148, #144, #145, #146 |
+| T51 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | #148, #143 |
+| T49 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | #147, #144, #149 |
+| T50 | #152 | Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | #151 |
+| T52 | #153 | Dokumentacja wydania N13 | #143, #147, #144, #145, #146, #148, #149, #151, #152, #150 |
 <!-- shctl:mapa:end -->
