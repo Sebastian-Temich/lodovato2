@@ -40,6 +40,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #119 Panel Magazynu w designie v2 | M | 31min | 1 | 1 | 0 | PR #130 |
 | #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M | 38min | 1 | 1 | 0 | PR #131 |
 | #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M | 1h 8min | 1 | 1 | 1 | PR #129 |
+| #120 Panel Produkcji w designie v2 | M | 48min | 1 | 1 | 1 | PR #133 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
