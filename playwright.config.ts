@@ -19,8 +19,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    // Test łańcucha (W-76 R1, decyzja właściciela 2026-12-09): osobny projekt tylko w chromium.
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/lancuch/**" },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: "**/lancuch/**" },
+    { name: "lancuch", testDir: "./e2e/lancuch", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: process.env.BASE_URL
     ? undefined
