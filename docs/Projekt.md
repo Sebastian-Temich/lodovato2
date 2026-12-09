@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M14-porzadki-e2e"
-etap_opis: "Plan"
-postep_etapy: "2/6"
+etap_opis: "Rozpisanie zadań"
+postep_etapy: "3/6"
 postep_zadania: "0/0"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Plan (PR #141, review PASS)"
-ostatnia_synchronizacja: 2026-12-09T13:57:45Z
+nastepny_krok: "Start etapu rozpisanie zadań"
+ostatnia_synchronizacja: 2026-12-09T14:12:16Z
 ---
 
 # lodovato
@@ -17,16 +17,15 @@ ostatnia_synchronizacja: 2026-12-09T13:57:45Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Plan
+- **Etap:** Rozpisanie zadań
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
-- **Postęp:** Etapy 2/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** etap plan w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Plan (PR #141, review PASS)
+- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** etap rozpisanie zadań jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu rozpisanie zadań
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Plan (PR #141, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję plan PR #141`
+Nic. Agenci pracują sami.
 
 ## Zadania
 
@@ -49,6 +48,7 @@ Zamknięte (8): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Raport analizy](00-analiza/raport.md)
 - [Specyfikacja](00-intake/specyfikacja.md)
 - [Lista startowa](00-intake/lista-startowa.md)
+- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
 - Karty funkcji: [W-71](00-intake/funkcje/W-71.md), [W-72](00-intake/funkcje/W-72.md), [W-73](00-intake/funkcje/W-73.md), [W-74](00-intake/funkcje/W-74.md), [W-75](00-intake/funkcje/W-75.md), [W-78](00-intake/funkcje/W-78.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
