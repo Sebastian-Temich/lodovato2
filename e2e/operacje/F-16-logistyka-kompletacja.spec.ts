@@ -62,8 +62,12 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const { konto: logistyk } = await dane.kontoZAutem("logistics", "Logistyk");
     await otworzLogistyke(page, logistyk, "Zamówienia");
 
+    // N12 (W-61/K9, O-3): pełny numer zamówienia na kafelku i w alercie dojrzewania zamiast skrótu UUID.
+    const { order_number: numer } = await dane.wiersz<{ order_number: string }>("b2b_orders", zamowienie, "order_number");
+    expect(numer).toMatch(/^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/);
     const zam = karta(page, klient.imie);
     await expect(zam).toBeVisible();
+    await expect(zam.getByText(numer, { exact: true })).toBeVisible();
     await zam.getByRole("button", { name: "Załaduj", exact: true }).click();
     const ostrzezenie = page.getByRole("alertdialog", { name: "Towar w fazie dojrzewania" });
     await expect(ostrzezenie).toBeVisible();
@@ -75,7 +79,7 @@ test.describe("F-16 Logistyka: kompletacja", () => {
     const [alert] = await dane.alerty(smak.nazwa);
     expect(alert.type).toBe("warning");
     expect(alert.message).toContain("DOJRZEWANIA");
-    expect(alert.message).toContain(zamowienie.slice(-4).toUpperCase());
+    expect(alert.message).toContain(`zamówienie ${numer} (`);
   });
 
   test("F-16/K4: przypisanie kierowcy po kompletacji tworzy punkt trasy kierowcy na dziś, zamówienie in_route", async ({

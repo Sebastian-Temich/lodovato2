@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { FlavorProduct, B2BOrder, B2BOrderStatus } from '@/types/admin';
 import type { CartItem } from '@/types/admin';
 import { dataKalendarza, dzisWarszawa, zakresDniaWarszawa } from '@/lib/dataLokalna';
+import { zapytanieZNumerem } from '@/lib/numerZamowienia';
 
 // Shared cache invalidation for B2B-related changes (catalog, admin, logistics)
 function invalidateB2BAll(qc: QueryClient) {
@@ -212,20 +213,24 @@ export function useB2BOrders() {
   return useQuery({
     queryKey: ['b2b-orders'],
     queryFn: async (): Promise<B2BOrder[]> => {
-      const { data, error } = await supabase
-        .from('b2b_orders')
-        .select(`
-          id, status, delivery_date, notes, created_at, updated_at,
-          b2b_order_items ( flavor_id, quantity, price, flavors ( name ) )
-        `)
-        .is('archived_at', null)
-        .order('created_at', { ascending: false });
+      // N12 (W-61/K12, ADR-030 pkt 12): stara baza bez order_number → jedno ponowienie bez tej kolumny.
+      const { data, error } = await zapytanieZNumerem((zNumerem) =>
+        supabase
+          .from('b2b_orders')
+          .select(`
+            id, status, delivery_date, notes, created_at, updated_at,${zNumerem ? ' order_number,' : ''}
+            b2b_order_items ( flavor_id, quantity, price, flavors ( name ) )
+          `)
+          .is('archived_at', null)
+          .order('created_at', { ascending: false }),
+      );
       if (error) throw error;
 
       // Klient widzi wszystkie nie-zarchiwizowane (aktywne + historię); filtr aktywne/historia odbywa się po stronie UI.
-      return (data ?? [])
+      return ((data as unknown[] | null) ?? [])
         .map((o: any) => ({
           id: o.id,
+          order_number: o.order_number ?? null,
           status: o.status as B2BOrderStatus,
           deliveryDate: new Date(o.delivery_date),
           notes: o.notes ?? undefined,
@@ -366,8 +371,9 @@ export function useSubmitB2BOrder() {
       if (error) {
         throw new Error(parseB2BError(error.message));
       }
-      const payload = data as { order_id: string; items_count?: number; idempotent?: boolean };
-      return { id: payload.order_id };
+      // N12 (ADR-030 pkt 8): numer z wyniku RPC; stara baza go nie zwraca (potwierdzenie pokaże skrót).
+      const payload = data as { order_id: string; items_count?: number; idempotent?: boolean; order_number?: string };
+      return { id: payload.order_id, order_number: payload.order_number ?? null };
     },
     onSuccess: () => {
       invalidateB2BAll(queryClient);

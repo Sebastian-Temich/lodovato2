@@ -113,8 +113,12 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
         <Button variant="outline" size="icon" onClick={onBack}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <div>
+        <div className="min-w-0">
           <h2 className="font-black text-xl text-brand-black uppercase">{point.name}</h2>
+          {/* N12 (W-61/K11, Z9): numer zamówienia dostawy B2B pod nazwą klienta; punkt sprzedaży bez numeru. */}
+          {point.orderNumber && (
+            <p className="text-sm font-mono font-bold text-brand-black break-all">{point.orderNumber}</p>
+          )}
           <p className="text-sm text-muted-foreground">{point.address}</p>
         </div>
       </div>

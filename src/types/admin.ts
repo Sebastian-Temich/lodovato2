@@ -101,6 +101,8 @@ export const B2B_COMPLETED_STATUSES: B2BOrderStatus[] = ['delivered', 'partial',
 
 export interface B2BOrder {
   id: string;
+  /** Numer zamówienia z bazy (N12, ADR-030); brak na starej bazie bez kolumny. */
+  order_number?: string | null;
   items: { flavorId: string; flavorName: string; quantity: number; price?: number }[];
   status: B2BOrderStatus;
   deliveryDate: Date;

@@ -19,6 +19,8 @@ export interface DeliveryPoint {
   locationId?: string | null;
   lat?: number | null;
   lng?: number | null;
+  /** Numer zamówienia B2B dostawy (zlecenie wydania typu b2b, N12); brak dla punktu sprzedaży i starej bazy. */
+  orderNumber?: string | null;
   items: DeliveryItem[];
 }
 

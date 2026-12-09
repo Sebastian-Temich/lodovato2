@@ -32,6 +32,7 @@ import { POSContainersSummary } from '@/components/pos/POSContainersSummary';
 import { usePOSLocationSummary } from '@/hooks/usePOSSummary';
 import { Box } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 const STATUS_LABELS: Record<string, string> = {
   submitted: 'Złożone',
@@ -129,7 +130,12 @@ export function LogisticsPickingQueue() {
     }
 
     try {
-      await dispatch.mutateAsync({ orderId: order.id, truckLocationId: truckId, items: dispatchItems });
+      await dispatch.mutateAsync({
+        orderId: order.id,
+        orderNumber: order.order_number,
+        truckLocationId: truckId,
+        items: dispatchItems,
+      });
       if (order.source === 'pos') {
         await updateStatus.mutateAsync({ orderId: order.id, status: 'ready_for_dispatch', source: 'pos' });
       }
@@ -169,7 +175,7 @@ export function LogisticsPickingQueue() {
       await supabase.from('alerts').insert({
         type: 'warning',
         location: order.client_name,
-        message: `Wydanie partii w fazie DOJRZEWANIA (<18h) — zamówienie ${order.id.slice(-4).toUpperCase()} (${ripeningConfirm.flavors.join(', ')})`,
+        message: `Wydanie partii w fazie DOJRZEWANIA (<18h) — zamówienie ${numerZamowienia(order, 'koniec4')} (${ripeningConfirm.flavors.join(', ')})`,
       });
     } catch { /* nie blokuj operacji */ }
 
@@ -317,6 +323,10 @@ function OrderCard({
             )}
           </div>
         </div>
+        {/* N12 (W-61): numer zamówienia B2B; bez numeru (stara baza) kafelek jak dziś. */}
+        {!isPOS && order.order_number && (
+          <p className="text-xs font-mono text-muted-foreground break-all">{order.order_number}</p>
+        )}
       </CardHeader>
       <CardContent className="space-y-3">
         {isPOS && order.location_id && (

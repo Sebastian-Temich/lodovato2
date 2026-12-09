@@ -22,6 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
+import { numerZamowienia } from '@/lib/numerZamowienia';
 
 function useB2BLocation() {
   const { user } = useAuth();
@@ -50,6 +51,7 @@ export default function B2BDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [confirmationData, setConfirmationData] = useState<{
     orderId: string;
+    orderNumber: string | null;
     items: CartItem[];
     deliveryDate: Date;
   } | null>(null);
@@ -93,6 +95,7 @@ export default function B2BDashboard() {
       setCart([]);
       setConfirmationData({
         orderId: result.id,
+        orderNumber: result.order_number,
         items: cartSnapshot,
         deliveryDate,
       });
@@ -234,8 +237,8 @@ export default function B2BDashboard() {
                         >
                           <CardContent className="p-3 flex items-center justify-between">
                             <div className="min-w-0">
-                              <p className="font-bold text-sm">
-                                #{order.id.slice(-4).toUpperCase()}
+                              <p className="font-bold text-sm break-all">
+                                {numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}
                                 <span className="font-normal text-muted-foreground ml-2">
                                   {format(order.createdAt, 'd MMM', { locale: pl })}
                                 </span>
@@ -310,6 +313,7 @@ export default function B2BDashboard() {
           setActiveTab('orders');
         }}
         orderId={confirmationData?.orderId}
+        orderNumber={confirmationData?.orderNumber}
         items={confirmationData?.items ?? []}
         deliveryDate={confirmationData?.deliveryDate}
       />

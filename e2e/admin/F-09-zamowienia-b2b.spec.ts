@@ -22,9 +22,16 @@ function toasty(page: Page) {
   return page.getByRole("region", { name: "Notifications (F8)" });
 }
 
-/** Wiersz zamówienia na liście zakładki „B2B” (kolumna ID: pierwsze 8 znaków identyfikatora). */
-function wierszZamowienia(page: Page, zamowienieId: string) {
-  return page.getByRole("row").filter({ hasText: zamowienieId.slice(0, 8) });
+/** Wiersz zamówienia na liście zakładki „B2B” (kolumna „Numer”: pełny numer zamówienia, N12 W-61/K9). */
+function wierszZamowienia(page: Page, numer: string) {
+  return page.getByRole("row").filter({ has: page.getByRole("cell", { name: numer, exact: true }) });
+}
+
+/** Numer zamówienia nadany przez bazę (b2b_orders.order_number, N12). */
+async function numerZamowienia(zamowienieId: string): Promise<string> {
+  const [z] = await pobierz<{ order_number: string }>("b2b_orders", `select=order_number&id=eq.${zamowienieId}`);
+  expect(z?.order_number).toMatch(/^[0-9]{8}_[a-z0-9]{1,30}(_[0-9]+)?$/);
+  return z.order_number;
 }
 
 /** Przełącznik widoku listy (LifecycleFilter: ToggleGroup, pozycje z rolą `radio`). */
@@ -47,6 +54,7 @@ interface DaneZamowienia {
   klient: KontoTestowe;
   smak: SmakMrozni;
   zamowienieId: string;
+  numer: string;
 }
 
 async function zalozDane(prefiks: string, status: string, ilosc: number): Promise<DaneZamowienia> {
@@ -57,7 +65,7 @@ async function zalozDane(prefiks: string, status: string, ilosc: number): Promis
     status,
     pozycje: [{ smakId: smak.id, ilosc }],
   });
-  return { klient, smak, zamowienieId };
+  return { klient, smak, zamowienieId, numer: await numerZamowienia(zamowienieId) };
 }
 
 async function sprzatnij(dane: DaneZamowienia): Promise<void> {
@@ -74,7 +82,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
     try {
       await otworzPanelAdmina(page, "B2B");
       await expect(widok(page, "Aktywne")).toHaveAttribute("aria-checked", "true");
-      const wiersz = wierszZamowienia(page, dane.zamowienieId);
+      const wiersz = wierszZamowienia(page, dane.numer);
       await expect(wiersz).toContainText("Złożone");
       await expect(wiersz).toContainText(dane.klient.imie);
 
@@ -100,7 +108,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
     const dane = await zalozDane("f09-k2", "in_route", 3);
     try {
       await otworzPanelAdmina(page, "B2B");
-      const wiersz = wierszZamowienia(page, dane.zamowienieId);
+      const wiersz = wierszZamowienia(page, dane.numer);
       await expect(wiersz).toContainText("W dostawie");
       // Wiersz wczytany razem z akcjami: menu archiwizacji jest, „Anuluj” nie.
       await expect(wiersz.locator('button[aria-haspopup="menu"]')).toBeVisible();
@@ -114,7 +122,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
     const dane = await zalozDane("f09-k3", "submitted", 5);
     try {
       await otworzPanelAdmina(page, "B2B");
-      const wiersz = wierszZamowienia(page, dane.zamowienieId);
+      const wiersz = wierszZamowienia(page, dane.numer);
       await wiersz.getByRole("cell").first().click();
       await expect(page.getByText(`${dane.smak.nazwa}`, { exact: true })).toBeVisible();
       await expect(page.getByText("5 szt × 40.00 PLN", { exact: true })).toBeVisible();
@@ -142,7 +150,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
     const dane = await zalozDane("f09-k3b", "submitted", 5);
     try {
       await otworzPanelAdmina(page, "B2B");
-      await wierszZamowienia(page, dane.zamowienieId).getByRole("cell").first().click();
+      await wierszZamowienia(page, dane.numer).getByRole("cell").first().click();
       await expect(page.getByText("5 szt × 40.00 PLN", { exact: true })).toBeVisible();
 
       await page.getByRole("button", { name: "Edytuj" }).click();
@@ -162,7 +170,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
     const dane = await zalozDane("f09-k4", "submitted", 2);
     try {
       await otworzPanelAdmina(page, "B2B");
-      const wiersz = wierszZamowienia(page, dane.zamowienieId);
+      const wiersz = wierszZamowienia(page, dane.numer);
       await expect(wiersz).toContainText("Złożone");
 
       // Menu archiwizacji (ArchiveActionMenu) z powodem min. 3 znaki.

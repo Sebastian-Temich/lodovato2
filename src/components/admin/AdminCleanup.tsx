@@ -8,22 +8,35 @@ import { ArchiveActionMenu } from '@/components/common/ArchiveActionMenu';
 import { AlertTriangle, Copy, Clock, Truck } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { pl } from 'date-fns/locale';
+import { numerZamowienia, zapytanieZNumerem } from '@/lib/numerZamowienia';
+
+interface StareZamowienieB2B {
+  id: string;
+  status: string;
+  created_at: string;
+  client_id: string;
+  notes: string | null;
+  order_number?: string | null;
+}
 
 function useStaleSubmittedB2B() {
   return useQuery({
     queryKey: ['admin-cleanup', 'stale-b2b'],
     queryFn: async () => {
       const cutoff = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
-      const { data, error } = await supabase
-        .from('b2b_orders')
-        .select('id, status, created_at, client_id, notes')
-        .eq('status', 'submitted')
-        .is('archived_at', null)
-        .lt('created_at', cutoff)
-        .order('created_at', { ascending: true })
-        .limit(100);
+      // N12 (W-61/K12, ADR-030 pkt 12): stara baza bez order_number → jedno ponowienie bez tej kolumny.
+      const { data, error } = await zapytanieZNumerem((zNumerem) =>
+        supabase
+          .from('b2b_orders')
+          .select(zNumerem ? 'id, status, created_at, client_id, notes, order_number' : 'id, status, created_at, client_id, notes')
+          .eq('status', 'submitted')
+          .is('archived_at', null)
+          .lt('created_at', cutoff)
+          .order('created_at', { ascending: true })
+          .limit(100),
+      );
       if (error) throw error;
-      return data || [];
+      return (data as StareZamowienieB2B[] | null) || [];
     },
   });
 }
@@ -131,7 +144,9 @@ export function AdminCleanup() {
               ) : staleB2B.map((o: any) => (
                 <div key={o.id} className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="min-w-0">
-                    <p className="font-bold text-sm font-mono">{o.id.slice(0, 8)}…</p>
+                    <p className="font-bold text-sm font-mono break-all">
+                      {numerZamowienia(o, 'poczatek8', { poSkrocie: '…' })}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {format(new Date(o.created_at), 'd MMM yyyy', { locale: pl })} ·{' '}
                       {formatDistanceToNow(new Date(o.created_at), { locale: pl, addSuffix: true })}
