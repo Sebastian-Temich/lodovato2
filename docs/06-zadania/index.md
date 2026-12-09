@@ -53,7 +53,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | in-progress | 1 | M18 Błędy i uprawnienia | #155 open | pending |
 | #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | todo | 0 | M18 Błędy i uprawnienia | - | - |
 | #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | todo | 0 | M18 Błędy i uprawnienia | - | - |
-| #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | todo | 0 | M19 Zmiany na żywo | - | - |
+| #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | in-progress | 0 | M19 Zmiany na żywo | - | - |
 | #149 | Odświeżanie na żywo we wszystkich panelach | todo | 0 | M19 Zmiany na żywo | - | - |
 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
 | #151 | Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
