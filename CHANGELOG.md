@@ -51,3 +51,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #144: Kolumna „W trasie” w Kompletacji logistyki (PR #154)
 - #145: Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) (PR #155)
 - #148: Migracja publikacji realtime dla tabel łańcucha z pgTAP (PR #157)
+- #147: Archiwizacja tras na ekranie przez RPC z kontrolą błędu (PR #159)
