@@ -15,6 +15,8 @@ export interface PozycjaMenuProps {
   /** Nazwa pozycji pomocniczej bez własnego klucza (atrybut data-pozycja). */
   pozycja?: string;
   wariant?: WariantPozycji;
+  /** Pozycja otwierająca okno (np. „Więcej”): aria-haspopup="dialog" i aria-expanded z tą wartością. */
+  rozwiniete?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ export function PozycjaMenu({
   klucz,
   pozycja,
   wariant = "menu",
+  rozwiniete,
 }: PozycjaMenuProps) {
   const pokazLicznik = typeof licznik === "number" && licznik > 0;
   const wspolne = {
@@ -40,6 +43,8 @@ export function PozycjaMenu({
     "data-etykieta": etykieta,
     "aria-current": aktywna ? ("page" as const) : undefined,
     "aria-label": pokazLicznik ? `${etykieta}, ${licznik}` : etykieta,
+    "aria-haspopup": rozwiniete === undefined ? undefined : ("dialog" as const),
+    "aria-expanded": rozwiniete,
   };
 
   if (wariant === "pasek") {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Edit2, Loader2 } from 'lucide-react';
@@ -55,6 +55,8 @@ export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edycja zamówienia B2B</DialogTitle>
+          {/* Opis tylko dla czytników ekranu (W-77 pkt 3): wygląd okna bez zmian. */}
+          <DialogDescription className="sr-only">Zmień ilości pozycji i zapisz zmiany.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           {items.map((item, idx) => {
@@ -69,6 +71,7 @@ export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
                       type="number"
                       min="1"
                       className="w-20 form-input"
+                      aria-label={`Ilość: ${item.flavorName}`}
                       value={item.quantity}
                       aria-invalid={bladIlosci || undefined}
                       aria-describedby={bladIlosci ? idBledu : undefined}

@@ -126,23 +126,25 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0"
+                aria-label={`Edytuj lokalizację: ${location.name}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setEditModal({ open: true, locationId: location.id, locationName: location.name, locationType: location.type, leaderId: null });
                 }}
               >
-                <Pencil className="w-4 h-4" />
+                <Pencil aria-hidden="true" className="w-4 h-4" />
               </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                  aria-label={`Usuń lokalizację: ${location.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setLocationToDelete(location);
                   }}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 aria-hidden="true" className="w-4 h-4" />
                 </Button>
             </div>
           </div>

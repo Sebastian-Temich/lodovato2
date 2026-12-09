@@ -260,7 +260,7 @@ export function POSConfigPanel() {
 
       {/* Location selector */}
       <Select value={selectedPosId} onValueChange={setSelectedPosId}>
-        <SelectTrigger className="max-w-xs">
+        <SelectTrigger className="max-w-xs" aria-label="Punkt POS">
           <SelectValue placeholder="Wybierz punkt POS" />
         </SelectTrigger>
         <SelectContent>
@@ -326,15 +326,19 @@ export function POSConfigPanel() {
                           return (
                             <Badge key={m.flavor_id} variant="secondary" className="gap-1">
                               {fl?.name || '—'}
-                              <button onClick={() => deleteClassic.mutate(m.flavor_id)} className="ml-1 hover:text-destructive">
-                                <Trash2 className="w-3 h-3" />
+                              <button
+                                onClick={() => deleteClassic.mutate(m.flavor_id)}
+                                className="ml-1 hover:text-destructive"
+                                aria-label={`Usuń ${fl?.name || '—'} z klasyku ${classicLabels[ct]}`}
+                              >
+                                <Trash2 aria-hidden="true" className="w-3 h-3" />
                               </button>
                             </Badge>
                           );
                         })}
                       </div>
                       <Select onValueChange={(fid) => upsertClassic.mutate({ flavorId: fid, classicType: ct })}>
-                        <SelectTrigger className="w-48">
+                        <SelectTrigger className="w-48" aria-label={`Dodaj smak do klasyku ${classicLabels[ct]}`}>
                           <SelectValue placeholder="Dodaj smak..." />
                         </SelectTrigger>
                         <SelectContent>
@@ -366,6 +370,7 @@ export function POSConfigPanel() {
                         type="number"
                         min={0}
                         className="w-24"
+                        aria-label={`Poziom optymalny: ${cat}`}
                         defaultValue={existing?.optimal_qty ?? 0}
                         onBlur={(e) => handleSaveOptimal('pos_ice_optimal_levels', 'category', cat, e.target.value, upsertCatLevel)}
                       />
@@ -390,6 +395,7 @@ export function POSConfigPanel() {
                         type="number"
                         min={0}
                         className="w-24"
+                        aria-label={`Poziom optymalny: ${classicLabels[ct]}`}
                         defaultValue={existing?.optimal_qty ?? 0}
                         onBlur={(e) => handleSaveOptimal('pos_classic_optimal_levels', 'classic_type', ct, e.target.value, upsertClassicLevel)}
                       />
@@ -414,6 +420,7 @@ export function POSConfigPanel() {
                         type="number"
                         min={0}
                         className="w-24"
+                        aria-label={`Poziom optymalny: ${dp.name}`}
                         defaultValue={existing?.optimal_qty ?? dp.optimal_qty}
                         onBlur={(e) => handleSaveOptimal('pos_dry_optimal_levels', 'dry_product_id', dp.id, e.target.value, upsertDryLevel)}
                       />

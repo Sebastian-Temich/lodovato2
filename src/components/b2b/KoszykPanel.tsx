@@ -59,6 +59,8 @@ export function KoszykPanel({
   const [showRipeningAlert, setShowRipeningAlert] = useState(false);
   const idTytulu = useId();
   const idUwag = useId();
+  const idDaty = useId();
+  const idPrzyciskuDaty = useId();
 
   const { sztuki: totalItems, suma: totalPrice } = podsumujKoszyk(items);
 
@@ -136,10 +138,13 @@ export function KoszykPanel({
 
           {/* Delivery Date */}
           <div className="space-y-2 border-t pt-4">
-            <Label>Data dostawy</Label>
+            <Label id={idDaty}>Data dostawy</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
+                  id={idPrzyciskuDaty}
+                  // Nazwa: etykieta i wybrana data (albo „Wybierz datę”), W-77 pkt 3.
+                  aria-labelledby={`${idDaty} ${idPrzyciskuDaty}`}
                   variant="outline"
                   className={cn('h-12 w-full justify-start text-left font-normal', !deliveryDate && 'text-muted-foreground')}
                 >

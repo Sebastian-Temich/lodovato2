@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Plus, Trash2, Edit2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -77,6 +77,8 @@ export function AllocationsPanel() {
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editItem, setEditItem] = useState<AdminAllocation | null>(null);
+  // Etykiety pól powiązane z polami (W-77 pkt 3): listy wyboru i liczby mają nazwę dostępną.
+  const idPol = useId();
 
   // Add form state
   const [clientId, setClientId] = useState('');
@@ -158,9 +160,9 @@ export function AllocationsPanel() {
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Klient B2B</Label>
+                <Label htmlFor={`${idPol}-klient`}>Klient B2B</Label>
                 <Select value={clientId} onValueChange={setClientId}>
-                  <SelectTrigger>
+                  <SelectTrigger id={`${idPol}-klient`}>
                     <SelectValue placeholder="Wybierz klienta" />
                   </SelectTrigger>
                   <SelectContent>
@@ -173,9 +175,9 @@ export function AllocationsPanel() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Smak</Label>
+                <Label htmlFor={`${idPol}-smak`}>Smak</Label>
                 <Select value={flavorId} onValueChange={setFlavorId}>
-                  <SelectTrigger>
+                  <SelectTrigger id={`${idPol}-smak`}>
                     <SelectValue placeholder="Wybierz smak" />
                   </SelectTrigger>
                   <SelectContent>
@@ -188,8 +190,9 @@ export function AllocationsPanel() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Limit (kuwety)</Label>
+                <Label htmlFor={`${idPol}-limit`}>Limit (kuwety)</Label>
                 <Input
+                  id={`${idPol}-limit`}
                   type="number"
                   min={1}
                   value={maxQty}
@@ -198,9 +201,9 @@ export function AllocationsPanel() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Okres</Label>
+                <Label htmlFor={`${idPol}-okres`}>Okres</Label>
                 <Select value={period} onValueChange={setPeriod}>
-                  <SelectTrigger>
+                  <SelectTrigger id={`${idPol}-okres`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -250,20 +253,22 @@ export function AllocationsPanel() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Edytuj alokację: ${a.clientName}, ${a.flavorName}`}
                           onClick={() => {
                             setEditItem(a);
                             setMaxQty(String(a.maxQuantity));
                             setPeriod(a.period);
                           }}
                         >
-                          <Edit2 className="w-4 h-4" />
+                          <Edit2 aria-hidden="true" className="w-4 h-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Usuń alokację: ${a.clientName}, ${a.flavorName}`}
                           onClick={() => handleDelete(a.id)}
                         >
-                          <Trash2 className="w-4 h-4 text-destructive" />
+                          <Trash2 aria-hidden="true" className="w-4 h-4 text-destructive" />
                         </Button>
                       </div>
                     </TableCell>
@@ -286,8 +291,9 @@ export function AllocationsPanel() {
                   {editItem.clientName} — {editItem.flavorName}
                 </p>
                 <div className="space-y-2">
-                  <Label>Limit (kuwety)</Label>
+                  <Label htmlFor={`${idPol}-limit-edycja`}>Limit (kuwety)</Label>
                   <Input
+                    id={`${idPol}-limit-edycja`}
                     type="number"
                     min={1}
                     value={maxQty}
@@ -295,9 +301,9 @@ export function AllocationsPanel() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Okres</Label>
+                  <Label htmlFor={`${idPol}-okres-edycja`}>Okres</Label>
                   <Select value={period} onValueChange={setPeriod}>
-                    <SelectTrigger>
+                    <SelectTrigger id={`${idPol}-okres-edycja`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
