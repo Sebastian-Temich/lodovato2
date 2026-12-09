@@ -1,6 +1,7 @@
 ---
 etap: 08-qa
-status: todo
+status: pominiety
+decyzja: "Pominięcie 08-qa dla N13: T42–T52 z pełnym CI na każdym PR, test łańcucha T49 zielony, kod main 37e3569 = głowica PR #163 (run 48401691989, wszystkie joby zielone); decyzje.md 2026-12-09"
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
