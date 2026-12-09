@@ -68,12 +68,13 @@ const DZISIEJSZY: Record<KluczWidoku & `admin.${string}`, ((region: Locator) => 
   "admin.magazyn_suchy": (r) => r.getByRole("tab", { name: /^Braki \(\d+\)$/ }),
   "admin.produkty": (r) => r.getByText("Słownik Produktów", { exact: true }),
   "admin.lokalizacje": (r) => r.getByText("Zarządzanie punktami, mroźniami, pojazdami i magazynami suchymi.", { exact: true }),
-  "admin.alokacje": (r) => r.getByRole("button", { name: "Dodaj alokację" }),
+  // „Dodaj alokację” to tytuł okna; panel ma nagłówek karty (ten sam tekst co F-10/K3).
+  "admin.alokacje": (r) => r.getByText("Pule Dostępności (Alokacje)", { exact: true }),
   "admin.dziennik": (r) => r.getByText("Dziennik operacji", { exact: true }),
-  "admin.korekty": (r) => r.getByRole("tab", { name: "Inwentaryzacja" }),
-  "admin.bezpieczenstwo": (r) => r.getByText(/^Aktywne partie \(\d+\)$/),
+  "admin.korekty": (r) => r.getByRole("tab", { name: "Inwentaryzacja" }).first(),
+  "admin.bezpieczenstwo": (r) => r.getByText(/^Aktywne partie \(\d+\)$/).first(),
   "admin.porzadkowanie": (r) => r.getByRole("heading", { name: "Porządkowanie danych" }),
-  "admin.uzytkownicy": (r) => r.getByText(/^Lista Użytkowników \(\d+\)/),
+  "admin.uzytkownicy": (r) => r.getByText(/^Lista Użytkowników \(\d+\)/).first(),
   "admin.konfiguracja_pos": (r) => r.getByRole("heading", { name: "Konfiguracja POS", exact: true }),
   "admin.uprawnienia": null,
 };
