@@ -72,7 +72,7 @@ test.describe("F-11: zapotrzebowania punktów i stan POS", () => {
       await expect(wierszePunktu(page, prefiks)).toHaveCount(3);
 
       // Druga lista wyboru w filtrach: „Inwentaryzacja” (pierwsza to „Status”).
-      await page.getByRole("tabpanel").getByRole("combobox").nth(1).click();
+      await page.getByRole("region", { name: "Stan POS" }).getByRole("combobox").nth(1).click();
       await page.getByRole("option", { name: "Starsze niż 7 dni", exact: true }).click();
 
       await expect(wierszePunktu(page, nazwaStara)).toHaveCount(1);

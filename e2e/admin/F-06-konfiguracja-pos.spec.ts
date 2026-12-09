@@ -173,11 +173,9 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
       await expect(zakladkaBrakow).toHaveText(`Braki (${n})`);
 
       await przejdzDoZakladki(page, "Pulpit");
-      // Kafelek KPI z KPICards.tsx (Card `border-2 cursor-pointer`), wartość w akapicie `font-black`.
-      const kafelek = page
-        .locator("div.border-2.cursor-pointer")
-        .filter({ has: page.getByText("Braki Suche", { exact: true }) });
-      await expect(kafelek.locator("p.font-black")).toHaveText(String(n));
+      // Kafelek KPI z KPICards.tsx (v2 od #122: przycisk `data-kpi`, wartość w `data-kpi-wartosc`).
+      const kafelek = page.locator('[data-kpi="Braki Suche"]');
+      await expect(kafelek.locator("[data-kpi-wartosc]")).toHaveText(String(n));
     } finally {
       await usunLokalizacjeF0609(punkt.id);
       await usunProduktSuchy(produkt.id);
