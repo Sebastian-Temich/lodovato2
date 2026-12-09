@@ -119,6 +119,12 @@ export function StanWedlugSmaku({ stock }: StanWedlugSmakuProps) {
           />
         </div>
       </div>
+      {fraza && grupy.length === 0 && (
+        // W-75 B10: pusty wynik wyszukiwania (karta W-75, „Stany ekranu”, Pusty).
+        <p role="status" className="py-6 text-center text-sm text-muted-foreground">
+          Brak smaków pasujących do wyszukiwania.
+        </p>
+      )}
       <div className="flex flex-col">
         {grupy.map((g, i) => (
           <section

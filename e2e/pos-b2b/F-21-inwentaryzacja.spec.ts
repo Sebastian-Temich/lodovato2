@@ -87,7 +87,8 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
     await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
 
     await expect(komunikat(page, "Inwentaryzacja zapisana!")).toBeVisible();
-    await expect(komunikat(page, /^Wykryto \d+ braków — zapotrzebowanie wysłane do logistyki\.$/)).toBeVisible();
+    // W-75 B7 (#146): liczba braków z odmianą („1 brak”, „2 braki”, „5 braków”).
+    await expect(komunikat(page, /^Wykryto \d+ (brak|braki|braków) — zapotrzebowanie wysłane do logistyki\.$/)).toBeVisible();
     await expect(zadanieInwentaryzacji(page)).toBeVisible();
 
     await expect

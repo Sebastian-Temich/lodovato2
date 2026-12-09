@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAdminPOSOverview, type AdminPOSOverviewRow, type POSStatus } from '@/hooks/useAdminPOSOverview';
 import { AdminPOSDetailSheet } from './AdminPOSDetailSheet';
+import { liczbaBrakow } from '@/lib/odmiana';
 import { Search, ChevronRight, Box, AlertTriangle, MapPin } from 'lucide-react';
 
 const statusMeta: Record<POSStatus, { label: string; cls: string }> = {
@@ -178,7 +179,7 @@ export function AdminPOSOverview() {
                           )}
                           {r.shortages_count > 0 && (
                             <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/40">
-                              {r.shortages_count} braków
+                              {liczbaBrakow(r.shortages_count)}
                             </Badge>
                           )}
                         </div>

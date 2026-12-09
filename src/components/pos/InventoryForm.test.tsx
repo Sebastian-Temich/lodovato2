@@ -38,6 +38,19 @@ vi.mock("@/hooks/usePOSInventory", () => ({
   useSubmitInventory: () => ({ mutateAsync, isPending: false }),
 }));
 
+// W-75 B9 (#146): sprawdzenie dzisiejszego zapotrzebowania przed zapisem; tu bez otwartego zapotrzebowania.
+vi.mock("@/integrations/supabase/client", () => {
+  const zapytanie = {
+    select: () => zapytanie,
+    eq: () => zapytanie,
+    in: () => zapytanie,
+    gte: () => zapytanie,
+    lt: () => zapytanie,
+    limit: () => Promise.resolve({ data: [], error: null }),
+  };
+  return { supabase: { from: () => zapytanie } };
+});
+
 import { InventoryForm } from "./InventoryForm";
 
 function krok() {

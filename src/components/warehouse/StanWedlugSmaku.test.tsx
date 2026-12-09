@@ -117,6 +117,19 @@ describe("W-64/K2: stan magazynu według smaku", () => {
     expect(screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"))).toEqual(["Pistacja"]);
   });
 
+  test("W-75/K1 B10: wyszukiwanie bez wyników pokazuje „Brak smaków pasujących do wyszukiwania.”", () => {
+    render(<InventoryList />);
+
+    expect(screen.queryByText("Brak smaków pasujących do wyszukiwania.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Szukaj smaku"), { target: { value: "mango" } });
+
+    expect(screen.queryAllByRole("region")).toHaveLength(0);
+    expect(screen.getByText("Brak smaków pasujących do wyszukiwania.")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Szukaj smaku"), { target: { value: "czek" } });
+    expect(screen.queryByText("Brak smaków pasujących do wyszukiwania.")).toBeNull();
+  });
+
   test("pusta mroźnia: dzisiejszy pusty stan „Magazyn jest pusty”", () => {
     stan.partie = [];
     render(<InventoryList />);

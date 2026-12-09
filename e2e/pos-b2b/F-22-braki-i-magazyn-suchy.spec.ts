@@ -67,7 +67,8 @@ test.describe("F-22: punkt sprzedaży – podgląd braków i raport magazynu suc
     await page.getByRole("button", { name: "Zapisz i wyślij raport" }).click();
 
     await expect(komunikat(page, "Raport zapisany")).toBeVisible();
-    await expect(komunikat(page, "1 braków zgłoszonych")).toBeVisible();
+    // W-75 B7 (#146): poprawna odmiana zamiast „1 braków zgłoszonych”.
+    await expect(komunikat(page, "1 brak zgłoszony")).toBeVisible();
     // Po zapisie powrót na Start (#121, W-67; w dzisiejszym wyglądzie: ekran kafelków).
     await expect(page.locator('[data-zadanie="inwentaryzacja"]')).toBeVisible();
 

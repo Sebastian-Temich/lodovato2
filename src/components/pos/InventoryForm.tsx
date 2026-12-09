@@ -19,6 +19,9 @@ import {
   ShortageItem,
 } from '@/hooks/usePOSInventory';
 import { useToast } from '@/hooks/use-toast';
+import { liczbaBrakow, odmiana } from '@/lib/odmiana';
+import { zakresDniaWarszawa } from '@/lib/dataLokalna';
+import { supabase } from '@/integrations/supabase/client';
 
 // Inwentaryzacja krok po kroku v2 (W-67/K4; POSV2.jsx InventoryView, InvField, BigStepper): jeden krok
 // na smak z listy (wstępnie wypełnionej ostatnią inwentaryzacją, smaki dodawane z listy jak dziś), a na
@@ -90,6 +93,38 @@ function PoleLiczby({
   );
 }
 
+/**
+ * W-75 B9 (E-009): czy punkt ma dzisiejsze (dzień polski) otwarte zapotrzebowanie, złożone albo przyjęte,
+ * które zapis inwentaryzacji zastąpi (ten sam warunek co anulowanie w submit_pos_inventory_v2). Błąd
+ * zapytania nie blokuje zapisu: wtedy `false` i komunikaty jak dotąd.
+ */
+async function czyDzisiejszeZapotrzebowanie(locationId: string): Promise<boolean> {
+  const { od, do: doChwili } = zakresDniaWarszawa();
+  const { data, error } = await supabase
+    .from('pos_requests')
+    .select('id')
+    .eq('location_id', locationId)
+    .in('status', ['submitted', 'accepted'])
+    .gte('created_at', od)
+    .lt('created_at', doChwili)
+    .limit(1);
+  if (error) return false;
+  return (data?.length ?? 0) > 0;
+}
+
+/** Komunikat po zapisie inwentaryzacji (W-46 przebieg 3; W-75 B9, odpowiedź E-009 wariant A). */
+function komunikatZapisu(z: { idempotent: boolean; maBraki: boolean; liczbaBrakow: number; zastepuje: boolean }): string {
+  if (z.idempotent) return 'Ta inwentaryzacja była już zapisana. Dzisiejsze zapotrzebowanie bez zmian.';
+  if (z.zastepuje) {
+    return z.maBraki
+      ? `Wykryto ${liczbaBrakow(z.liczbaBrakow)}. Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki.`
+      : 'Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane.';
+  }
+  return z.maBraki
+    ? `Wykryto ${liczbaBrakow(z.liczbaBrakow)} — zapotrzebowanie wysłane do logistyki.`
+    : 'Brak braków — zapotrzebowanie nie zostało wygenerowane.';
+}
+
 export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   const { toast } = useToast();
   const { data: flavors = [], isLoading: flavorsLoading } = useFlavors();
@@ -102,6 +137,9 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   const submitInventory = useSubmitInventory();
 
   const clientRequestIdRef = useRef<string>(crypto.randomUUID());
+  const wysylkaRef = useRef(false);
+  const [wysylanie, ustawWysylanie] = useState(false);
+  const zapisuje = wysylanie || submitInventory.isPending;
 
   // State: ordered list of flavor rows + dry values
   const [rows, setRows] = useState<Record<string, RowState>>({});
@@ -262,7 +300,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   }, [order, rows, flavorMap, classicMap, classicOptimal, catOptimal, dryOptimal, dryProducts, dryValues]);
 
   const handleSubmit = async () => {
-    if (submitInventory.isPending) return;
+    if (wysylkaRef.current || submitInventory.isPending) return;
 
     if (emptyContainers < 0) {
       toast({ title: 'Błąd', description: 'Liczba pustych kuwet nie może być ujemna.', variant: 'destructive' });
@@ -303,7 +341,13 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       quantity: dryValues[dp.id] || 0,
     }));
 
+    // Blokada od kliknięcia do końca zapisu, także w czasie sprawdzenia zapotrzebowania (review iter. 1):
+    // ref dla kolejnych kliknięć przed ponownym renderem, stan dla przycisków i spinnera.
+    wysylkaRef.current = true;
+    ustawWysylanie(true);
     try {
+      // Przed zapisem, bo zapis anuluje dzisiejsze otwarte zapotrzebowanie punktu (W-46 R4).
+      const zastepuje = await czyDzisiejszeZapotrzebowanie(locationId);
       const result = await submitInventory.mutateAsync({
         locationId,
         iceItems,
@@ -315,13 +359,19 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       clientRequestIdRef.current = crypto.randomUUID();
       toast({
         title: 'Inwentaryzacja zapisana!',
-        description: result.hasShortages
-          ? `Wykryto ${shortages.length} braków — zapotrzebowanie wysłane do logistyki.`
-          : 'Brak braków — zapotrzebowanie nie zostało wygenerowane.',
+        description: komunikatZapisu({
+          idempotent: result.idempotent,
+          maBraki: result.hasShortages,
+          liczbaBrakow: shortages.length,
+          zastepuje,
+        }),
       });
       onBack();
     } catch (e) {
       toast({ title: 'Błąd', description: e instanceof Error ? e.message : String(e), variant: 'destructive' });
+    } finally {
+      wysylkaRef.current = false;
+      ustawWysylanie(false);
     }
   };
 
@@ -347,7 +397,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
       <div className="flex items-center gap-3">
-        <Button variant="outline" size="icon" onClick={onBack} disabled={submitInventory.isPending}>
+        <Button variant="outline" size="icon" onClick={onBack} disabled={zapisuje}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h2 className="font-black text-xl text-brand-black uppercase">Inwentaryzacja</h2>
@@ -526,7 +576,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
                 <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
                   <p className="font-bold text-sm text-orange-800 mb-2 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4" />
-                    {shortages.length} braków wykrytych
+                    {`${shortages.length} ${odmiana(shortages.length, ['brak wykryty', 'braki wykryte', 'braków wykrytych'])}`}
                   </p>
                   {shortages.filter(s => s.shortage_type === 'classic').length > 0 && (
                     <div className="mb-2">
@@ -574,7 +624,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
           variant="outline"
           size="lg"
           className="h-14 flex-1"
-          disabled={biezacyKrok === 0 || submitInventory.isPending}
+          disabled={biezacyKrok === 0 || zapisuje}
           onClick={() => setKrok(biezacyKrok - 1)}
         >
           <ChevronLeft className="w-5 h-5 mr-1" />
@@ -584,10 +634,10 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
           <Button
             size="lg"
             className="h-14 flex-[2] text-lg font-black uppercase"
-            disabled={submitInventory.isPending}
+            disabled={zapisuje}
             onClick={handleSubmit}
           >
-            {submitInventory.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
+            {zapisuje ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
             Zapisz inwentaryzację
           </Button>
         ) : (

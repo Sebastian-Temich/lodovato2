@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDryProducts, useSubmitDryReport } from '@/hooks/useDryStorage';
 import { useToast } from '@/hooks/use-toast';
+import { liczbaBrakow, odmiana } from '@/lib/odmiana';
 
 interface DryStorageFormProps {
   locationId: string;
@@ -41,7 +42,10 @@ export function DryStorageForm({ locationId, onBack }: DryStorageFormProps) {
 
     try {
       await submitReport.mutateAsync({ locationId, items });
-      toast({ title: 'Raport zapisany', description: `${shortages.length} braków zgłoszonych` });
+      toast({
+        title: 'Raport zapisany',
+        description: `${shortages.length} ${odmiana(shortages.length, ['brak zgłoszony', 'braki zgłoszone', 'braków zgłoszonych'])}`,
+      });
       onBack();
     } catch (e: any) {
       toast({ title: 'Błąd', description: e.message, variant: 'destructive' });
@@ -101,7 +105,7 @@ export function DryStorageForm({ locationId, onBack }: DryStorageFormProps) {
           {shortages.length > 0 && (
             <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 mb-4">
               <p className="font-bold text-sm text-orange-800 mb-1">
-                ⚠️ {shortages.length} braków do zgłoszenia
+                ⚠️ {liczbaBrakow(shortages.length)} do zgłoszenia
               </p>
               {shortages.map((s) => (
                 <p key={s.id} className="text-xs text-orange-700">
