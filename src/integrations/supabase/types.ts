@@ -1479,6 +1479,57 @@ export type Database = {
           },
         ]
       }
+      uprawnienia_widokow: {
+        Row: {
+          dozwolony: boolean
+          rola: Database["public"]["Enums"]["app_role"]
+          widok: string
+          zmieniono: string
+        }
+        Insert: {
+          dozwolony?: boolean
+          rola: Database["public"]["Enums"]["app_role"]
+          widok: string
+          zmieniono?: string
+        }
+        Update: {
+          dozwolony?: boolean
+          rola?: Database["public"]["Enums"]["app_role"]
+          widok?: string
+          zmieniono?: string
+        }
+        Relationships: []
+      }
+      uprawnienia_widokow_historia: {
+        Row: {
+          id: number
+          kiedy: string
+          kto: string | null
+          nowa: boolean
+          rola: Database["public"]["Enums"]["app_role"]
+          stara: boolean
+          widok: string
+        }
+        Insert: {
+          id?: never
+          kiedy?: string
+          kto?: string | null
+          nowa: boolean
+          rola: Database["public"]["Enums"]["app_role"]
+          stara: boolean
+          widok: string
+        }
+        Update: {
+          id?: never
+          kiedy?: string
+          kto?: string | null
+          nowa?: boolean
+          rola?: Database["public"]["Enums"]["app_role"]
+          stara?: boolean
+          widok?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           assigned_by: string | null
@@ -1790,6 +1841,7 @@ export type Database = {
         Args: { _location_id: string; _pin: string }
         Returns: Json
       }
+      wersja_uprawnien_widokow: { Args: never; Returns: number }
       wydaj_z_mrozni: {
         Args: {
           _batch_id: string
@@ -1811,6 +1863,10 @@ export type Database = {
       zamien_pozycje_zamowienia_b2b: {
         Args: { _items: Json; _order_id: string }
         Returns: undefined
+      }
+      zapisz_uprawnienia_widokow: {
+        Args: { _wersja: number; _zmiany: Json }
+        Returns: Json
       }
       zarejestruj_partie: {
         Args: {
