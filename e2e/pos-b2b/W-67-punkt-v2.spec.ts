@@ -7,7 +7,7 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 // pracuje w układzie dotykowym v2: przy 390×844 dolny pasek z 5 pozycjami (Start, Stan, Inwentaryzacja,
 // Dostawy, Więcej), przy 1024×768 szyna nawigacji z boku; każda pozycja otwiera dzisiejszy widok, a
 // Zgłoś brak, Magazyn suchy i Historia są w „Więcej”. Plus i minus inwentaryzacji mają co najmniej 48 px.
-// Własny punkt z fikstury z jedną inwentaryzacją z przeszłości (krok smaku w formularzu); test nic nie zapisuje.
+// Własny punkt z fikstury z jedną dzisiejszą inwentaryzacją (krok smaku w formularzu); test nic nie zapisuje.
 
 const PASEK: KluczWidoku[] = ["pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy"];
 const WIECEJ: KluczWidoku[] = ["pos.braki", "pos.magazyn_suchy", "pos.historia"];
@@ -85,7 +85,9 @@ for (const ekran of EKRANY) {
 
       // Start: trzy zadania dnia (W-67 Z1).
       await expect(page.locator("[data-zadanie]")).toHaveCount(3);
-      await expect(page.locator('[data-zadanie="inwentaryzacja"]')).toHaveAttribute("data-stan", "do-zrobienia");
+      // Fikstura dodajInwentaryzacje zapisuje inwentaryzację z dzisiaj, więc zadanie jest zrobione
+      // (stan „do zrobienia” sprawdza test komponentu StartPunktu.test.tsx, W-67/K2).
+      await expect(page.locator('[data-zadanie="inwentaryzacja"]')).toHaveAttribute("data-stan", "zrobione");
 
       // Każda pozycja otwiera dzisiejszy widok (pasek i „Więcej”, wspólny pomocnik nawigacji).
       for (const klucz of [...PASEK.slice(1), ...WIECEJ, PASEK[0]]) {

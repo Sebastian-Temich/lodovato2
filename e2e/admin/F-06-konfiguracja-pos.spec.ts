@@ -11,6 +11,7 @@ import {
   zalozLokalizacjeF0609,
   zalozProduktSuchy,
 } from "../fikstury/dane-admin";
+import { otworzWidok } from "../wspolne/menu";
 import { otworzPanelAdmina, przejdzDoZakladki } from "./nawigacja";
 
 // F-06 (docs/00-analiza/funkcje/F-06.md): konfiguracja punktów sprzedaży i magazyn suchy; kryteria
@@ -103,7 +104,7 @@ test.describe("F-06: konfiguracja POS i magazyn suchy", () => {
       // Formularz „Magazyn suchy” w panelu punktu (F-22).
       const p = await ctx.newPage();
       await zaloguj(p, lider);
-      await p.getByRole("heading", { name: "MAGAZYN SUCHY", exact: true }).click();
+      await otworzWidok(p, "pos.magazyn_suchy");
       await expect(p.getByRole("heading", { name: "Magazyn suchy", exact: true })).toBeVisible();
       await expect(p.getByText(zostaje.nazwa, { exact: true })).toBeVisible();
       await expect(p.getByText(wylaczany.nazwa, { exact: true })).toHaveCount(0);
