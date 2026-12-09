@@ -92,7 +92,7 @@ test.describe("F-04: katalog smaków", () => {
 
       const p = await ctx.newPage();
       await zaloguj(p, klient);
-      await p.getByRole("tab", { name: "Katalog" }).click();
+      await otworzWidok(p, "b2b.katalog");
       // Kontrola: katalog się wczytał (Śmietanka z seeda jest aktywna i dostępna B2B).
       await expect(p.getByRole("heading", { name: "Śmietanka", exact: true })).toBeVisible();
       await expect(p.getByRole("heading", { name: smak.name, exact: true })).toHaveCount(0);

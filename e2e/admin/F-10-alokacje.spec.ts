@@ -11,6 +11,7 @@ import {
   type KontoTestowe,
 } from "../fikstury/dane-admin";
 import { otworzPanelAdmina } from "./nawigacja";
+import { otworzWidok } from "../wspolne/menu";
 
 // F-10 (docs/00-analiza/funkcje/F-10.md): alokacje smaków dla klientów hurtowych, kryteria K1–K3
 // z „Zachowania do zachowania”; issue #12.
@@ -24,9 +25,7 @@ async function otworzKatalogKlienta(browser: Browser, klient: KontoTestowe): Pro
   const kontekst = await browser.newContext({ baseURL: test.info().project.use.baseURL });
   const strona = await kontekst.newPage();
   await zaloguj(strona, klient);
-  const katalog = strona.getByRole("tab", { name: "Katalog", exact: true });
-  await katalog.click();
-  await expect(katalog).toHaveAttribute("data-state", "active");
+  await otworzWidok(strona, "b2b.katalog");
   return { strona, zamknij: () => kontekst.close() };
 }
 
