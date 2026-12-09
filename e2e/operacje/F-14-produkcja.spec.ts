@@ -28,10 +28,15 @@ async function otworzZasilenie(page: Page, dane: DaneOperacji, chwila?: Date): P
   await otworzWidok(page, "produkcja.zasilenie");
 }
 
+/** Panel rejestracji partii obok listy smaków (W-66, N12; przed N12 okno dialogowe). */
+function panelRejestracji(page: Page, smak: Smak) {
+  return page.getByRole("region", { name: smak.nazwa });
+}
+
 async function otworzSmak(page: Page, smak: Smak): Promise<void> {
   await page.getByPlaceholder("Znajdź smak...").fill(smak.nazwa);
   await page.getByText(smak.nazwa, { exact: true }).click();
-  await expect(page.getByRole("dialog", { name: smak.nazwa })).toBeVisible();
+  await expect(panelRejestracji(page, smak)).toBeVisible();
 }
 
 /** Dzień polski bez myślników RRRRMMDD (część numeru partii od N7, ADR-023), wspólną funkcją ekranu. */
@@ -52,7 +57,7 @@ test.describe("F-14 Produkcja", () => {
     await otworzZasilenie(page, dane);
     await otworzSmak(page, smak);
 
-    const okno = page.getByRole("dialog", { name: smak.nazwa });
+    const okno = panelRejestracji(page, smak);
     await okno.getByRole("button", { name: "PEŁNA", exact: true }).click();
     const plus = okno.locator("button:has(svg.lucide-plus)");
     await plus.click();
@@ -69,6 +74,9 @@ test.describe("F-14 Produkcja", () => {
     // N7, W-34/K4 (B-601): numer z licznika bazy RRRRMMDD-slug-01 (dzień w Europe/Warsaw).
     const mozliweNumery = new Set([dzienPrzed, dzienNumeruPartii()].map((d) => `${d}-${smak.slug}-01`));
     expect([...mozliweNumery]).toContain(partia.batch_number);
+    // W-66/K2: partia z tym numerem na liście „Dziś Wyprodukowano” obok panelu.
+    await expect(wierszDzis(page, partia.batch_number)).toBeVisible();
+    await expect(wierszDzis(page, partia.batch_number).getByText(smak.nazwa, { exact: true })).toBeVisible();
     const ruchy = await dane.ruchy(partia.id);
     expect(ruchy).toHaveLength(1);
     expect(ruchy[0]).toMatchObject({
@@ -89,7 +97,7 @@ test.describe("F-14 Produkcja", () => {
     await otworzZasilenie(page, dane);
     await otworzSmak(page, smak);
 
-    const okno = page.getByRole("dialog", { name: smak.nazwa });
+    const okno = panelRejestracji(page, smak);
     await okno.getByRole("button", { name: "RESZTKA", exact: true }).click();
     await expect(okno.getByPlaceholder("np. 3500")).toBeVisible();
     await okno.getByRole("button", { name: "Zapisz i zamknij" }).click();
