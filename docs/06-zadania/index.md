@@ -51,7 +51,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #143 | Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | done | 1 | M18 Błędy i uprawnienia | #156 merged | pass |
 | #144 | Kolumna „W trasie” w Kompletacji logistyki | done | 1 | M18 Błędy i uprawnienia | #154 merged | pass |
 | #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | done | 1 | M18 Błędy i uprawnienia | #155 merged | pass |
-| #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | in-progress | 1 | M18 Błędy i uprawnienia | #158 open | pass |
+| #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | in-progress | 2 | M18 Błędy i uprawnienia | #158 open | pass |
 | #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | done | 1 | M18 Błędy i uprawnienia | #159 merged | pass |
 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | done | 1 | M19 Zmiany na żywo | #157 merged | pass |
 | #149 | Odświeżanie na żywo we wszystkich panelach | todo | 0 | M19 Zmiany na żywo | - | - |
