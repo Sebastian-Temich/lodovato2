@@ -17,7 +17,7 @@ import { dzisWarszawa } from "../../src/lib/dataLokalna";
 // 2. zamówienie B2B: logistyka.kompletacja, admin.zamowienia_b2b, b2b.zamowienia, b2b.katalog;
 // 3. zapotrzebowanie punktu: logistyka.kompletacja, admin.zamowienia_pos, admin.stan_pos;
 // 4. trasa i dostawa: logistyka.trasy (kierowca), logistyka.kompletacja („W trasie”), pos.start, b2b.dostawy;
-// 5. stan punktu po dostawie: pos.stan, admin.stan_pos, admin.stan_globalny.
+// 5. stan punktu po dostawie: pos.stan, admin.stan_pos, admin.stan_globalny, admin.lokalizacje (Ł1, #167).
 
 /** Zmiana innej osoby widoczna bez przeładowania (W-71 Z3: do 5 s, test z zapasem do 15 s). */
 const NA_ZYWO = 15_000;
@@ -151,6 +151,11 @@ function kafelKpi(page: Page, etykieta: string): Locator {
 async function liczbaKpi(page: Page, etykieta: string): Promise<number> {
   await expect(kafelKpi(page, etykieta)).toHaveText(/^\d+ szt$/);
   return Number.parseInt((await kafelKpi(page, etykieta).textContent()) ?? "", 10);
+}
+
+/** Kolumna stanu lokalizacji na liście Lokalizacji administratora („N szt”, Ł1, #167). */
+function stanNaLiscieLokalizacji(page: Page, lokalizacjaId: string): Locator {
+  return page.locator(`[data-lokalizacja="${lokalizacjaId}"] [data-stan-lokalizacji]`);
 }
 
 /** Kafelek kolumny Kompletacji z nazwą klienta albo punktu. */
@@ -411,11 +416,15 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
       // Klient: karta katalogu przechodzi na Dostawy, kierownik otwiera Stan punktu (przed dostawą).
       const dostawyKlienta = katalog;
       let stanPunktu!: Page;
+      let lokalizacje!: Page;
       await krok("K5: kierowca potwierdza obie dostawy z podpisem", async () => {
         await przelaczWidok(dostawyKlienta, "b2b.dostawy");
         await expect(dostawyKlienta.getByText("Brak dostaw do potwierdzenia")).toBeVisible();
         stanPunktu = await kartaWidoku(panele[4], "pos.stan");
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(String(ILOSCI.szafaPunktu));
+        // Ł1 (#167): lista Lokalizacji prezesa otwarta przed dostawą; stan punktu z inwentaryzacji.
+        lokalizacje = await kartaWidoku(panele[6], "admin.lokalizacje");
+        await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${ILOSCI.szafaPunktu} szt`);
         await expect(punkt.locator('[data-zadanie="dostawy"]')).toBeVisible();
 
         // Punkt: partia dojrzała, bez ostrzeżenia. Klient: partia świeża (R5), kierowca potwierdza
@@ -447,6 +456,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" })).toBeVisible({ timeout: NA_ZYWO });
         const poDostawie = String(ILOSCI.szafaPunktu + BRAK_PUNKTU);
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(poDostawie, { timeout: NA_ZYWO });
+        // Ł1 (#167): kolumna stanu na liście Lokalizacji = inwentaryzacja + dostawa (ruch po inwentaryzacji).
+        await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${poDostawie} szt`, { timeout: NA_ZYWO });
 
         // Odbiór: kierownik (Dostawy) i klient.
         await przelaczWidok(punkt, "pos.dostawy");
@@ -490,6 +501,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         });
         await expect(komorka(stanGlobalny, s.smakPunkt.nazwa, kolumnaMrozni)).toHaveText(String(punktMroznia), { timeout: NA_ZYWO });
         await expect(komorka(stanGlobalny, s.smakPunkt.nazwa, kolumnaPunktu)).toHaveText(String(punktStan), { timeout: NA_ZYWO });
+        // Ł1 (#167): lista Lokalizacji i „Stan globalny” dają tę samą liczbę dla punktu (jedyny smak punktu).
+        await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${punktStan} szt`, { timeout: NA_ZYWO });
         await expect(wiersz(stanGlobalny, s.smakHurt.nazwa).getByRole("cell").last()).toHaveText(String(ILOSCI.nowaPartia), {
           timeout: NA_ZYWO,
         });
