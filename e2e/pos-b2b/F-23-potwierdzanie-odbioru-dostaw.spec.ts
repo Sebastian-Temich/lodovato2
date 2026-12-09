@@ -14,7 +14,7 @@ import {
   type Punkt,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { kafelek, kierowcaPotwierdzaDostawe, komunikat, otworzKafelek } from "./nawigacja";
+import { kierowcaPotwierdzaDostawe, komunikat, otworzKafelek } from "./nawigacja";
 
 // F-23 (docs/00-analiza/funkcje/F-23.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
 // Odbiorca: kierownik punktu (/pos › DOSTAWY). Część klienta hurtowego (/b2b › Dostawy) od #116
@@ -89,6 +89,11 @@ async function dostawaDoPotwierdzeniaWPunkcie(): Promise<
   return { ...kierownik, dostawaId, zapotrzebowanieId };
 }
 
+/** Zadanie „Dostawy” na Starcie /pos (#121, W-67; w dzisiejszym wyglądzie: kafelek DOSTAWY). */
+function zadanieDostawy(page: Page) {
+  return page.locator('[data-zadanie="dostawy"]');
+}
+
 /** Karta dostawy na liście „Dostawy do potwierdzenia” w /pos. */
 function kartaDostawy(page: Page, nazwa: string) {
   return page.locator("div.border-2").filter({ has: page.getByText(nazwa, { exact: true }) });
@@ -129,7 +134,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
 
     await zaloguj(page, kierownik.konto);
-    await expect(kafelek(page, "DOSTAWY").getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
+    await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
       timeout: 5_000,
     });
     await otworzKafelek(page, "DOSTAWY");
@@ -144,7 +149,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
 
     await zaloguj(page, kierownik.konto);
-    await expect(kafelek(page, "DOSTAWY").getByText("1 do potwierdzenia", { exact: true })).toBeVisible();
+    await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible();
     await otworzKafelek(page, "DOSTAWY");
     await expect(page.getByRole("heading", { name: "Dostawy do potwierdzenia" })).toBeVisible();
     const karta = kartaDostawy(page, kierownik.punkt.nazwa);
@@ -195,7 +200,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     });
 
     await zaloguj(page, kierownik.konto);
-    await expect(kafelek(page, "DOSTAWY").getByText("2 do potwierdzenia", { exact: true })).toBeVisible();
+    await expect(zadanieDostawy(page).getByText("2 do potwierdzenia", { exact: true })).toBeVisible();
     await otworzKafelek(page, "DOSTAWY");
     await kartaDostawy(page, bezPowiazania.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
@@ -217,6 +222,6 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
     await expect(page.getByText("Wszystkie dostawy zostały potwierdzone", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Wróć", exact: true }).click();
-    await expect(kafelek(page, "DOSTAWY")).toBeVisible();
+    await expect(zadanieDostawy(page)).toBeVisible();
   });
 });

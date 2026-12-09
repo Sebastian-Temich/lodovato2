@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { KONTA, zaloguj } from "../fikstury/konta";
-import { KAFELKI_POS } from "./nawigacja";
+import { KAFELKI_POS, KLUCZ_KAFELKA_POS } from "./nawigacja";
 
 // F-24 (docs/00-analiza/funkcje/F-24.md), kryteria K1–K2 z „Zachowania do zachowania”; issue #14.
 // F-24 nie ma punktu wejścia (martwy kod: DailyReportForm, SalesPanel, PinPadModal, ReportShortageForm,
@@ -17,7 +17,12 @@ test.describe("F-24: punkt sprzedaży – raport dzienny, sprzedaż z PIN-em i r
     await zaloguj(page, KONTA.pos_leader);
     await expect(page.getByRole("heading", { name: "Punkt Testowy Rynek", exact: true })).toBeVisible();
 
-    await expect(page.locator("div.cursor-pointer h3")).toHaveText([...KAFELKI_POS]);
+    // Od #121 (W-67, design v2) kafelki to pozycje paska i „Więcej” (+ Start): dokładnie widoki sześciu
+    // dzisiejszych kafelków, bez raportu dziennego i sprzedaży.
+    await page.getByRole("button", { name: "Więcej", exact: true }).filter({ visible: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const widoki = await page.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")));
+    expect([...widoki].sort()).toEqual(["pos.start", ...KAFELKI_POS.map((k) => KLUCZ_KAFELKA_POS[k])].sort());
     await expect(page.getByRole("heading", { name: /raport dzienny|sprzedaż|zgłoś braki|zamów lody/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /raport dzienny|sprzedaż|zgłoś braki|zamów lody/i })).toHaveCount(0);
   });

@@ -12,11 +12,14 @@ import {
   zapotrzebowaniaPunktu,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { kafelek, komunikat, otworzKafelek } from "./nawigacja";
+import { komunikat, otworzKafelek } from "./nawigacja";
 
 // F-21 (docs/00-analiza/funkcje/F-21.md), kryteria K1, K2 i K4 z „Zachowania do zachowania”; issue #14.
 // F-21/K3 (idempotencja client_request_id) sprawdza T3 w pgTAP (#10), poza zakresem.
 // Każdy test ma własny punkt i kierownika (fikstura), więc zapisy nie zmieniają punktu Rynek z seeda.
+// Od #121 (W-67/K4, design v2) inwentaryzacja idzie smak po smaku (szafa przez DuzyLicznik, plus i minus),
+// a zapis jest na kroku Podsumowanie; bez PIN-u (E-004, opcja A). Zmienione tylko kroki interakcji
+// i selektory, oczekiwania danych bez zmian.
 
 const NOTATKA_AUTOMATYCZNA = "Automatyczne zapotrzebowanie z inwentaryzacji";
 
@@ -30,33 +33,43 @@ test.afterEach(async () => {
   await sprzatnij(scena);
 });
 
-/** Wiersz smaku w formularzu inwentaryzacji (karta z przyciskiem „Usuń <smak>”). */
-function wierszSmaku(page: Page, smak: string) {
-  return page.locator("div.p-3").filter({ has: page.getByRole("button", { name: `Usuń ${smak}`, exact: true }) });
+/** Krok smaku w inwentaryzacji krok po kroku (sekcja z nagłówkiem smaku). */
+function krokSmaku(page: Page, smak: string) {
+  return page.locator("section[data-krok]").filter({ has: page.getByRole("heading", { name: smak, exact: true }) });
 }
 
 /**
- * Na formularzu inwentaryzacji ustawia Śmietankę z szafą `szafa` kuwet. Bez poprzedniej inwentaryzacji
- * formularz jest pusty i smak dodaje się z listy; z poprzednią jest wstępnie nią wypełniony.
+ * W inwentaryzacji ustawia Śmietankę z szafą `szafa` kuwet (plus i minus DuzyLicznik) i przechodzi
+ * „Dalej” do Podsumowania. Bez poprzedniej inwentaryzacji formularz jest pusty i smak dodaje się z listy;
+ * z poprzednią jest wstępnie nią wypełniony (Śmietanka to jedyny smak, więc „Dalej” prowadzi do Podsumowania).
  */
 async function ustawSmietanke(page: Page, szafa: number, poprzedniaInwentaryzacja: boolean): Promise<void> {
   await expect(page.getByRole("heading", { name: "Inwentaryzacja", exact: true })).toBeVisible();
   if (poprzedniaInwentaryzacja) {
-    await expect(wierszSmaku(page, "Śmietanka")).toBeVisible();
+    await expect(krokSmaku(page, "Śmietanka")).toBeVisible();
   } else {
     await expect(page.getByText("Wybierz smak z listy powyżej, aby dodać pozycję.")).toBeVisible();
     await page.getByRole("combobox").click();
     await page.getByRole("option", { name: "Śmietanka", exact: true }).click();
   }
-  const wiersz = wierszSmaku(page, "Śmietanka");
-  await expect(wiersz).toBeVisible();
-  await wiersz.getByRole("button", { name: /^Szafa/ }).click();
-  const klawiatura = page.getByRole("dialog", { name: "Śmietanka — szafa (kuwety)" });
-  await klawiatura.getByRole("button", { name: "C", exact: true }).click();
-  await klawiatura.getByRole("button", { name: String(szafa), exact: true }).click();
-  await klawiatura.getByRole("button", { name: "OK", exact: true }).click();
-  await expect(klawiatura).toHaveCount(0);
-  await expect(wiersz.getByRole("button", { name: /^Szafa/ })).toContainText(`${szafa} kuw`);
+  const krok = krokSmaku(page, "Śmietanka");
+  await expect(krok).toBeVisible();
+  const licznik = krok.getByRole("group", { name: "Śmietanka — szafa (kuwety)", exact: true });
+  const wartosc = licznik.locator("output");
+  let obecna = Number(await wartosc.textContent());
+  while (obecna !== szafa) {
+    const nazwa = obecna > szafa ? "Zmniejsz: Śmietanka — szafa (kuwety)" : "Zwiększ: Śmietanka — szafa (kuwety)";
+    await licznik.getByRole("button", { name: nazwa, exact: true }).click();
+    obecna += obecna > szafa ? -1 : 1;
+    await expect(wartosc).toHaveText(String(obecna));
+  }
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await expect(page.locator('section[data-krok="podsumowanie"]')).toBeVisible();
+}
+
+/** Start /pos po zapisie (zadanie Inwentaryzacja; w dzisiejszym wyglądzie był to kafelek). */
+function zadanieInwentaryzacji(page: Page) {
+  return page.locator('[data-zadanie="inwentaryzacja"]');
 }
 
 test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrzebowanie", () => {
@@ -75,7 +88,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
 
     await expect(komunikat(page, "Inwentaryzacja zapisana!")).toBeVisible();
     await expect(komunikat(page, /^Wykryto \d+ braków — zapotrzebowanie wysłane do logistyki\.$/)).toBeVisible();
-    await expect(kafelek(page, "INWENTARYZACJA")).toBeVisible();
+    await expect(zadanieInwentaryzacji(page)).toBeVisible();
 
     await expect
       .poll(() => zapotrzebowaniaPunktu(scena, kierownik.punkt.id))
@@ -125,7 +138,7 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
       await ustawSmietanke(page, 1, zapis === 2);
       await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
       await expect(komunikat(page, "Inwentaryzacja zapisana!")).toBeVisible();
-      await expect(kafelek(page, "INWENTARYZACJA")).toBeVisible();
+      await expect(zadanieInwentaryzacji(page)).toBeVisible();
       await expect.poll(() => liczbaInwentaryzacji(scena, kierownik.punkt.id)).toBe(zapis);
     }
 
@@ -169,8 +182,8 @@ test.describe("F-21: punkt sprzedaży – inwentaryzacja i automatyczne zapotrze
 
     await zaloguj(page, kierownik.konto);
     await otworzKafelek(page, "INWENTARYZACJA");
-    await expect(wierszSmaku(page, "Śmietanka")).toBeVisible();
-    await wierszSmaku(page, "Śmietanka").getByRole("button", { name: "Usuń Śmietanka" }).click();
+    await expect(krokSmaku(page, "Śmietanka")).toBeVisible();
+    await krokSmaku(page, "Śmietanka").getByRole("button", { name: "Usuń Śmietanka" }).click();
     await expect(page.getByText("Wybierz smak z listy powyżej, aby dodać pozycję.")).toBeVisible();
     await page.getByRole("button", { name: "Zapisz inwentaryzację" }).click();
 
