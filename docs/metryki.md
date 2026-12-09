@@ -52,6 +52,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M | 1h 13min | 1 | 1 | 0 | PR #155 |
 | #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M | 46min | 1 | 1 | 0 | PR #157 |
 | #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M | 23min | 1 | 1 | 0 | PR #159 |
+| #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M | 49min | 1 | 1 | 0 | PR #160 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -101,3 +102,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #155 (#145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12)) | 0 | 2 | 1 | 0 | 0 |
 | review PR #157 (#148 Migracja publikacji realtime dla tabel łańcucha z pgTAP) | 0 | 0 | 1 | 0 | 0 |
 | review PR #159 (#147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu) | 0 | 1 | 0 | 0 | 0 |
+| review PR #160 (#150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja)) | 0 | 1 | 0 | 0 | 0 |

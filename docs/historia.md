@@ -258,10 +258,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (48)
+## Wszystkie zadania zrobione (49)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #160 | 2026-12-09 |
 | #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M14-porzadki-e2e | M18 Błędy i uprawnienia | #159 | 2026-12-09 |
 | #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M14-porzadki-e2e | M19 Zmiany na żywo | #157 | 2026-12-09 |
 | #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M14-porzadki-e2e | M18 Błędy i uprawnienia | #155 | 2026-12-09 |
