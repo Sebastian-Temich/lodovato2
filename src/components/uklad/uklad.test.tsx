@@ -6,6 +6,8 @@ import { MemoryRouter } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { ShoppingCart } from "lucide-react";
 
+// Kanał na żywo z DashboardLayout (#149) sprawdza src/components/DashboardLayout.test.tsx.
+vi.mock("@/hooks/useOdswiezanieNaZywo", () => ({ useOdswiezanieNaZywo: () => {} }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     user: { id: "u", email: "u@example.com", name: "Użytkownik Testowy", role: "admin" },

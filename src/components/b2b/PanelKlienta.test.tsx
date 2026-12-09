@@ -24,7 +24,6 @@ vi.mock("@/components/DashboardLayout", () => ({
   DashboardLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));
 vi.mock("@/hooks/useB2B", () => ({
-  useB2BRealtime: () => {},
   useB2BProducts: () => ({ data: [], isLoading: false }),
   useB2BOrders: () => ({ data: dane.zamowienia, isLoading: false }),
   useB2BAllocations: () => ({ data: [] }),

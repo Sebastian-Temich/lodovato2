@@ -29,7 +29,6 @@ vi.mock("@/components/DashboardLayout", () => ({
 vi.mock("@/hooks/usePOS", () => ({
   usePOSLocation: () => ({ data: dane.lokalizacja, isLoading: dane.ladowanie }),
   usePOSStock: () => ({ data: dane.stan, isLoading: false }),
-  usePOSRealtime: () => {},
 }));
 vi.mock("@/hooks/useIncomingDeliveries", () => ({ useIncomingDeliveries: () => ({ data: dane.dostawy }) }));
 vi.mock("@/hooks/usePOSInventory", () => ({ useLatestShortages: () => ({ data: dane.braki }) }));

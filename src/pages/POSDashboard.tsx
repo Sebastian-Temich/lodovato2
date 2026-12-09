@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
-import { usePOSLocation, usePOSStock, usePOSRealtime } from '@/hooks/usePOS';
+import { usePOSLocation, usePOSStock } from '@/hooks/usePOS';
 import { useIncomingDeliveries } from '@/hooks/useIncomingDeliveries';
 import { useLatestShortages } from '@/hooks/usePOSInventory';
 
@@ -34,7 +34,7 @@ export default function POSDashboard() {
   const { data: stock = [], isLoading: stockLoading } = usePOSStock(location?.id);
   const { data: pendingDeliveries = [] } = useIncomingDeliveries(location?.id);
   const { data: shortageData } = useLatestShortages(location?.id);
-  usePOSRealtime(location?.id);
+  // Zmiany na żywo: useOdswiezanieNaZywo w DashboardLayout (W-71, ADR-033 pkt 2).
 
   const naStart = () => ustawWidok('pos.start');
 

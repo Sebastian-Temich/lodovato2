@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { FlavorProduct, B2BOrder, B2BOrderStatus } from '@/types/admin';
@@ -23,28 +22,8 @@ function invalidateB2BAll(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ['freezer_summary'] });
 }
 
-// Realtime: keep B2B catalog/orders/availability in sync across users
-export function useB2BRealtime() {
-  const qc = useQueryClient();
-  useEffect(() => {
-    const channel = supabase
-      .channel('b2b-sync')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'b2b_reservations' }, () => {
-        qc.invalidateQueries({ queryKey: ['b2b-availability'] });
-        qc.invalidateQueries({ queryKey: ['admin-freezer-data'] });
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'flavors' }, () => {
-        qc.invalidateQueries({ queryKey: ['b2b-products'] });
-        qc.invalidateQueries({ queryKey: ['b2b-availability'] });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'b2b_orders' }, () => {
-        qc.invalidateQueries({ queryKey: ['b2b-orders'] });
-        qc.invalidateQueries({ queryKey: ['admin-b2b-orders'] });
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [qc]);
-}
+// Zmiany na żywo (katalog, zamówienia, dostępność): useOdswiezanieNaZywo w DashboardLayout, mapa
+// src/lib/naZywo.ts (W-71, ADR-033 pkt 2).
 
 // ── Allocation types ──
 
