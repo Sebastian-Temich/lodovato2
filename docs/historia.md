@@ -258,10 +258,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (53)
+## Wszystkie zadania zrobione (54)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #153 Dokumentacja wydania N13 | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #164 | 2026-12-09 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #163 | 2026-12-09 |
 | #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #162 | 2026-12-09 |
 | #149 Odświeżanie na żywo we wszystkich panelach | M14-porzadki-e2e | M19 Zmiany na żywo | #161 | 2026-12-09 |

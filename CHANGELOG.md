@@ -57,3 +57,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #149: Odświeżanie na żywo we wszystkich panelach (PR #161)
 - #151: Test całego łańcucha z 7 panelami i naprawa wykrytych błędów (PR #162)
 - #152: Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) (PR #163)
+- #153: Dokumentacja wydania N13 (PR #164)

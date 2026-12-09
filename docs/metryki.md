@@ -57,6 +57,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #149 Odświeżanie na żywo we wszystkich panelach | M | 33min | 1 | 1 | 0 | PR #161 |
 | #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M | 1h 39min | 1 | 2 | 0 | PR #162 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M | 35min | 1 | 1 | 0 | PR #163 |
+| #153 Dokumentacja wydania N13 | M | 11min | 1 | 1 | 0 | PR #164 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
