@@ -240,10 +240,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (39)
+## Wszystkie zadania zrobione (40)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #123 Panel Logistyki i Kierowcy w designie v2 | M13-n12-id-design-uprawnienia | M17 Panele ról | #135 | 2026-12-09 |
 | #122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | M13-n12-id-design-uprawnienia | M16 Administrator i uprawnienia | #134 | 2026-12-09 |
 | #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M13-n12-id-design-uprawnienia | M17 Panele ról | #132 | 2026-12-09 |
 | #120 Panel Produkcji w designie v2 | M13-n12-id-design-uprawnienia | M17 Panele ról | #133 | 2026-12-09 |
