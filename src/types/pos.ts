@@ -10,7 +10,7 @@ export interface POSStockItem {
   displayBottomGrams: number;
   /** Suma gramów w witrynie */
   displayTotalGrams: number;
-  /** Back-compat: równe freezerUnits — używane przez ShortageView/ActionGrid/SalesPanel */
+  /** Back-compat: równe freezerUnits — używane przez ShortageView */
   systemQuantity: number;
   // Batch-level detail for FIFO sales
   batches: {
