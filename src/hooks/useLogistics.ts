@@ -83,6 +83,8 @@ export interface AcceptedOrder {
   location_id?: string;
   items: AcceptedOrderItem[];
   shortageItems?: ShortageOrderItem[];
+  /** Kierowca trasy w drodze (kolumna „W trasie”, W-72); brak przed przydziałem trasy. */
+  kierowca?: string | null;
 }
 
 export function useAcceptedOrders() {
@@ -220,6 +222,147 @@ export function usePOSOrders() {
   });
 }
 
+// ── Zamówienia w trasie (kolumna „W trasie” Kompletacji, W-72) ──
+/**
+ * Zamówienia B2B i zapotrzebowania punktów w stanie `in_route`, które są w drodze: bez punktu trasy
+ * (B2B załadowane, trasa jeszcze nieprzydzielona) albo z punktem trasy `pending`. Po zamknięciu dostawy
+ * (punkt `delivered`, `partial` albo `failed`, karta W-72 Z1) zamówienie znika z kolumny. Osobne zapytanie:
+ * useAcceptedOrders i usePOSOrders liczą Pulpit i zostają bez zmian (W-72/K4).
+ */
+export function useZamowieniaWTrasie() {
+  return useQuery({
+    queryKey: ['logistics-w-trasie'],
+    queryFn: async (): Promise<AcceptedOrder[]> => {
+      const [b2bWynik, posWynik] = await Promise.all([
+        zapytanieZNumerem((zNumerem) =>
+          supabase
+            .from('b2b_orders')
+            .select(zNumerem ? 'id, client_id, delivery_date, status, notes, order_number' : 'id, client_id, delivery_date, status, notes')
+            .eq('status', 'in_route')
+            .is('archived_at', null)
+            .order('delivery_date', { ascending: true }),
+        ),
+        supabase
+          .from('pos_requests')
+          .select('id, location_id, created_by, created_at, status, notes')
+          .eq('status', 'in_route')
+          .is('archived_at', null)
+          .order('created_at', { ascending: true }),
+      ]);
+      if (b2bWynik.error) throw b2bWynik.error;
+      if (posWynik.error) throw posWynik.error;
+      const zamowienia = (b2bWynik.data ?? []) as {
+        id: string;
+        client_id: string;
+        delivery_date: string | null;
+        status: string;
+        notes: string | null;
+        order_number?: string | null;
+      }[];
+      const zapotrzebowania = posWynik.data ?? [];
+      const wszystkieId = [...zamowienia.map((o) => o.id), ...zapotrzebowania.map((r) => r.id)];
+      if (wszystkieId.length === 0) return [];
+
+      // Punkty trasy przez zlecenie wydania (transfer_orders.order_id → delivery_points.transfer_order_id).
+      const { data: zlecenia, error: zlErr } = await supabase
+        .from('transfer_orders')
+        .select('id, order_id')
+        .in('order_id', wszystkieId);
+      if (zlErr) throw zlErr;
+      const zamowienieZlecenia = new Map((zlecenia ?? []).map((z) => [z.id, z.order_id as string]));
+      const punktyZamowienia = new Map<string, { status: string; driver_id: string; created_at: string }[]>();
+      if (zamowienieZlecenia.size > 0) {
+        const { data: punkty, error: pktErr } = await supabase
+          .from('delivery_points')
+          .select('transfer_order_id, status, driver_id, created_at')
+          .in('transfer_order_id', [...zamowienieZlecenia.keys()]);
+        if (pktErr) throw pktErr;
+        for (const p of punkty ?? []) {
+          const zamowienieId = p.transfer_order_id ? zamowienieZlecenia.get(p.transfer_order_id) : undefined;
+          if (!zamowienieId) continue;
+          punktyZamowienia.set(zamowienieId, [...(punktyZamowienia.get(zamowienieId) ?? []), p]);
+        }
+      }
+      /** Kierowca najnowszego punktu w drodze; `undefined`, gdy wszystkie punkty zamówienia są zamknięte. */
+      const wDrodze = (id: string): { kierowcaId: string | null } | undefined => {
+        const punkty = punktyZamowienia.get(id);
+        if (!punkty || punkty.length === 0) return { kierowcaId: null };
+        const otwarte = punkty.filter((p) => p.status === 'pending').sort((a, b) => b.created_at.localeCompare(a.created_at));
+        return otwarte.length > 0 ? { kierowcaId: otwarte[0].driver_id } : undefined;
+      };
+
+      const b2b = zamowienia.flatMap((o) => {
+        const trasa = wDrodze(o.id);
+        return trasa ? [{ o, kierowcaId: trasa.kierowcaId }] : [];
+      });
+      const pos = zapotrzebowania.flatMap((r) => {
+        const trasa = wDrodze(r.id);
+        return trasa ? [{ r, kierowcaId: trasa.kierowcaId }] : [];
+      });
+      if (b2b.length === 0 && pos.length === 0) return [];
+
+      const osoby = [
+        ...new Set([...b2b.map(({ o }) => o.client_id), ...[...b2b, ...pos].flatMap(({ kierowcaId }) => (kierowcaId ? [kierowcaId] : []))]),
+      ];
+      const [pozycjeWynik, profileWynik, brakiWynik, punktyWynik] = await Promise.all([
+        b2b.length > 0
+          ? supabase.from('b2b_order_items').select('id, order_id, flavor_id, quantity, flavors(name)').in('order_id', b2b.map(({ o }) => o.id))
+          : Promise.resolve({ data: [], error: null }),
+        supabase.from('profiles').select('user_id, name').in('user_id', osoby),
+        pos.length > 0
+          ? supabase.from('pos_request_shortage_items').select('id, request_id, shortage_type, reference_key, quantity').in('request_id', pos.map(({ r }) => r.id))
+          : Promise.resolve({ data: [], error: null }),
+        pos.length > 0
+          ? supabase.from('pos_locations').select('id, name, address').in('id', [...new Set(pos.map(({ r }) => r.location_id))])
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      for (const wynik of [pozycjeWynik, profileWynik, brakiWynik, punktyWynik]) {
+        if (wynik.error) throw wynik.error;
+      }
+      const pozycje = (pozycjeWynik.data ?? []) as { id: string; order_id: string; flavor_id: string; quantity: number; flavors?: { name?: string } | null }[];
+      const braki = (brakiWynik.data ?? []) as { id: string; request_id: string; shortage_type: string; reference_key: string; quantity: number }[];
+      const nazwy = new Map(((profileWynik.data ?? []) as { user_id: string; name: string }[]).map((p) => [p.user_id, p.name]));
+      const lokalizacje = new Map(((punktyWynik.data ?? []) as { id: string; name: string }[]).map((l) => [l.id, l.name]));
+      const kierowca = (id: string | null) => (id ? nazwy.get(id) ?? null : null);
+
+      return [
+        ...b2b.map(({ o, kierowcaId }): AcceptedOrder => ({
+          id: o.id,
+          order_number: o.order_number ?? null,
+          client_id: o.client_id,
+          client_name: nazwy.get(o.client_id) || 'Nieznany',
+          delivery_date: o.delivery_date,
+          status: o.status,
+          notes: o.notes,
+          source: 'b2b',
+          kierowca: kierowca(kierowcaId),
+          items: pozycje
+            .filter((i) => i.order_id === o.id)
+            .map((i) => ({ id: i.id, flavor_id: i.flavor_id, flavor_name: i.flavors?.name || '?', quantity: i.quantity })),
+        })),
+        ...pos.map(({ r, kierowcaId }): AcceptedOrder => ({
+          id: r.id,
+          client_id: r.created_by,
+          client_name: lokalizacje.get(r.location_id) || 'Punkt POS',
+          delivery_date: null,
+          status: r.status,
+          notes: r.notes,
+          source: 'pos',
+          location_id: r.location_id,
+          kierowca: kierowca(kierowcaId),
+          items: [],
+          shortageItems: braki
+            .filter((i) => i.request_id === r.id)
+            .map((i) => ({ id: i.id, shortage_type: i.shortage_type, reference_key: i.reference_key, quantity: i.quantity })),
+        })),
+      ];
+    },
+    // Odświeżanie jak dzisiejsza lista dostaw (useLogisticsDeliveries): dostawę potwierdza kierowca na
+    // swoim urządzeniu (W-72/K3). Zmiany na żywo: W-71 (T48).
+    refetchInterval: 30_000,
+  });
+}
+
 // ── Dispatch order items to vehicle (mroźnia → truck) ──
 export function useDispatchToVehicle() {
   const qc = useQueryClient();
@@ -288,6 +431,7 @@ export function useDispatchToVehicle() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-w-trasie'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['freezer_summary'] });
@@ -500,6 +644,7 @@ export function useConfirmLogisticsDelivery() {
     // N6, W-32: odświeżenie także po błędzie (część kroków mogła się zapisać).
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
+      qc.invalidateQueries({ queryKey: ['logistics-w-trasie'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });
       qc.invalidateQueries({ queryKey: ['b2b-orders'] });
@@ -822,6 +967,7 @@ export function useAssignToDriver() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
       qc.invalidateQueries({ queryKey: ['logistics-pos-orders'] });
+      qc.invalidateQueries({ queryKey: ['logistics-w-trasie'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });
       qc.invalidateQueries({ queryKey: ['driver-deliveries'] });

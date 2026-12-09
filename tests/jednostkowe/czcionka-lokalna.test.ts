@@ -1,14 +1,17 @@
 // Czcionka lokalna i tokeny designu v2 (issue #116, T32; W-62/K1; ADR-032 pkt 1, 2).
 // src/index.css czytany jako tekst: bez Google Fonts, @font-face z plików src/assets/fonts/,
-// font-display: swap i unicode-range jak w docs/00-intake/zrodla/design-v2/tokens/fonts.css.
+// font-display: swap i unicode-range jak w tokens/fonts.css designu v2 (po archiwizacji cyklu M13:
+// docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/).
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const KATALOG = path.resolve(__dirname, "../..");
+const DESIGN = "docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2";
+const TOKENY = `${DESIGN}/tokens`;
 const indexCss = readFileSync(path.join(KATALOG, "src/index.css"), "utf8");
-const fontsCss = readFileSync(path.join(KATALOG, "docs/00-intake/zrodla/design-v2/tokens/fonts.css"), "utf8");
-const colorsCss = readFileSync(path.join(KATALOG, "docs/00-intake/zrodla/design-v2/tokens/colors.css"), "utf8");
+const fontsCss = readFileSync(path.join(KATALOG, TOKENY, "fonts.css"), "utf8");
+const colorsCss = readFileSync(path.join(KATALOG, TOKENY, "colors.css"), "utf8");
 const tailwind = readFileSync(path.join(KATALOG, "tailwind.config.ts"), "utf8");
 
 /** Bloki @font-face z pliku CSS: [plik czcionki, unicode-range, font-display]. */
@@ -40,7 +43,7 @@ describe("czcionka Inter z plików aplikacji (W-62/K1)", () => {
   test("pliki czcionek są kopiami plików z designu", () => {
     for (const nazwa of ["Inter-latin.woff2", "Inter-latin-ext.woff2"]) {
       const wAplikacji = readFileSync(path.join(KATALOG, "src/assets/fonts", nazwa));
-      const wDesignie = readFileSync(path.join(KATALOG, "docs/00-intake/zrodla/design-v2/fonts", nazwa));
+      const wDesignie = readFileSync(path.join(KATALOG, DESIGN, "fonts", nazwa));
       expect(wAplikacji.equals(wDesignie)).toBe(true);
     }
   });
