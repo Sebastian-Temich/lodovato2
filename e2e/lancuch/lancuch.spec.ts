@@ -458,7 +458,12 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(toast(punkt, "Odbiór potwierdzony!")).toBeVisible();
         await dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" }).click();
         await expect(toast(dostawyKlienta, "Odbiór potwierdzony!")).toBeVisible();
-        await expect(naListeEtap(zamowieniaKlienta, zamowienieId, 5)).toBeVisible({ timeout: NA_ZYWO });
+        // Zamówienie dostarczone schodzi z filtra „Aktywne” (domyślny, B2BOrderList) na żywo; pasek
+        // „Etap 5 z 5” jest w „Historii” (przełączenie filtra na tej samej karcie, bez nawigacji).
+        await expect(zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`)).toHaveCount(0, { timeout: NA_ZYWO });
+        expect((await dane.wiersz<{ status: string }>("b2b_orders", zamowienieId, "status")).status).toBe("delivered");
+        await zamowieniaKlienta.getByRole("button", { name: "Historia", exact: true }).click();
+        await expect(naListeEtap(zamowieniaKlienta, zamowienieId, 5)).toBeVisible();
 
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(poDostawie, { timeout: NA_ZYWO });
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText(`${poDostawie} / 20`, { exact: true })).toBeVisible({
