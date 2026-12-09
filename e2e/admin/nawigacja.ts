@@ -5,9 +5,9 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 // Punkt wejścia testów panelu admina (issue #12, kryterium 1): logowanie kontem admin od /login
 // (fikstura kont z seeda), potem zakładka panelu wybrana kliknięciem w nawigację /admin, bez
 // wpisywania adresu zakładki. Od #116 (ADR-032 pkt 8) nawigacja przez wspólne otworzWidok
-// (e2e/wspolne/menu.ts): działa na dzisiejszym pasku zakładek i na bocznym menu v2.
+// (e2e/wspolne/menu.ts): boczne menu v2.
 
-/** Etykiety zakładek /admin w kolejności z AdminDashboard.tsx (API specyfikacji bez zmian). */
+/** Krótkie nazwy widoków /admin używane przez specyfikacje (dawne zakładki; API bez zmian). */
 export type ZakladkaAdmina =
   | "Pulpit"
   | "Mroźnia"
@@ -27,7 +27,7 @@ export type ZakladkaAdmina =
   | "Porządkowanie"
   | "Konfig. POS";
 
-/** Dzisiejsza etykieta zakładki → klucz widoku z rejestru (src/lib/widoki.ts). */
+/** Nazwa widoku → klucz widoku z rejestru (src/lib/widoki.ts). */
 export const KLUCZ_ZAKLADKI_ADMINA: Record<ZakladkaAdmina, KluczWidoku> = {
   Pulpit: "admin.pulpit",
   Mroźnia: "admin.mroznia",
@@ -48,24 +48,17 @@ export const KLUCZ_ZAKLADKI_ADMINA: Record<ZakladkaAdmina, KluczWidoku> = {
   "Konfig. POS": "admin.konfiguracja_pos",
 };
 
-/** Przycisk zakładki panelu admina na dzisiejszym wyglądzie (Radix Tabs: rola `tab`, nazwa z etykiety). */
-export function zakladka(page: Page, nazwa: ZakladkaAdmina) {
-  return page.getByRole("tab", { name: nazwa, exact: true });
-}
-
-/** Otwiera zakładkę panelu admina (dzisiejszy pasek albo menu v2) i czeka, aż będzie aktywna. */
+/** Otwiera widok panelu admina z menu v2 i czeka na adres widoku. */
 export async function przejdzDoZakladki(page: Page, nazwa: ZakladkaAdmina): Promise<void> {
   await otworzWidok(page, KLUCZ_ZAKLADKI_ADMINA[nazwa]);
 }
 
 /**
- * Loguje kontem admin od /login, czeka na panel (dziś nagłówek „Panel Zarządzania”, w v2 układ z
- * [data-uklad]) i otwiera zakładkę z nawigacji /admin.
+ * Loguje kontem admin od /login, czeka na panel (układ v2 z [data-uklad]) i otwiera zakładkę z
+ * nawigacji /admin.
  */
 export async function otworzPanelAdmina(page: Page, nazwa: ZakladkaAdmina = "Pulpit"): Promise<void> {
   await zaloguj(page, KONTA.admin);
-  await expect(
-    page.getByRole("heading", { name: "Panel Zarządzania" }).or(page.locator("[data-uklad]")).first(),
-  ).toBeVisible();
+  await expect(page.locator("[data-uklad]").first()).toBeVisible();
   await przejdzDoZakladki(page, nazwa);
 }

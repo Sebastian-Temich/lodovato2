@@ -10,7 +10,7 @@ import {
   zalozKonto,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { otworzKafelek, przyciskWstecz } from "./nawigacja";
+import { otworzWidokPos, przyciskWstecz } from "./nawigacja";
 
 // F-20 (docs/00-analiza/funkcje/F-20.md), kryteria K1–K4 z „Zachowania do zachowania”; issue #14.
 // Wejście: /login kontem pos_leader, potem /pos i kafelki. Dane spoza seeda: e2e/fikstury/dane-pos-b2b.ts.
@@ -89,7 +89,7 @@ test.describe("F-20: punkt sprzedaży – ekran główny, stan punktu i historia
     await expect(page.getByRole("heading", { name: "Punkt Testowy Rynek", exact: true })).toBeVisible();
     await expect(page.locator("[data-zadanie]")).toHaveCount(3);
 
-    await otworzKafelek(page, "HISTORIA");
+    await otworzWidokPos(page, "Historia");
 
     await expect(page.getByText("Historia operacyjna POS", { exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: /^Inwentaryzacje \(\d+\)$/ })).toBeVisible();

@@ -81,7 +81,8 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     await dane.naAuto(partia, auto, 3);
     await otworzTrasy(page, kierowca);
 
-    // Przełącznik „Trasa / Zwroty” widoku trasy leży pod paskiem zakładek panelu (tam też jest „Zwroty”).
+    // Przełącznik „Trasa / Zwroty” widoku trasy (pozycja menu v2 to „Zwroty i puste”, więc nazwa „Zwroty”
+    // z `exact` jej nie łapie; `.last()` zostaje jako zabezpieczenie przed drugim przyciskiem o tej nazwie).
     await page.getByRole("button", { name: "Zwroty", exact: true }).last().click();
     await page.getByRole("button", { name: partia.numer }).click();
     await page.locator("button:has(svg.lucide-plus)").click();

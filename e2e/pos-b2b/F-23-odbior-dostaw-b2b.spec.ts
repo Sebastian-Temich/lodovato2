@@ -14,7 +14,7 @@ import {
   type Punkt,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { komunikat, otworzZakladkeB2B } from "./nawigacja";
+import { komunikat, otworzWidokB2B } from "./nawigacja";
 
 // F-23 (docs/00-analiza/funkcje/F-23.md), część klienta hurtowego (/b2b › Dostawy), kryterium K2;
 // issue #14, N6 (issue #61, ADR-019–ADR-021, karty W-30, W-31). Wydzielone bez zmian oczekiwań z
@@ -54,7 +54,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
     });
 
     await zaloguj(page, KONTA.b2b_client);
-    await otworzZakladkeB2B(page, "Dostawy");
+    await otworzWidokB2B(page, "Dostawy");
 
     const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${nazwa}`) });
     await expect(karta).toBeVisible({ timeout: 5_000 });
@@ -89,7 +89,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
     });
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Dostawy");
+    await otworzWidokB2B(page, "Dostawy");
     const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${punkt.nazwa}`) });
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
@@ -130,7 +130,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
     });
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Dostawy");
+    await otworzWidokB2B(page, "Dostawy");
     const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${bezPowiazania.nazwa}`) });
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
@@ -145,7 +145,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
     const klient = await zalozKonto(scena, "b2b_client");
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Dostawy");
+    await otworzWidokB2B(page, "Dostawy");
     await expect(page.getByText("Brak przypisanej lokalizacji B2B", { exact: true })).toBeVisible();
   });
 });

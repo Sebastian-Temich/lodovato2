@@ -9,7 +9,7 @@ import {
   type Scena,
   type StatusB2B,
 } from "../fikstury/dane-pos-b2b";
-import { komunikat, otworzZakladkeB2B } from "./nawigacja";
+import { komunikat, otworzWidokB2B } from "./nawigacja";
 
 // F-26 (docs/00-analiza/funkcje/F-26.md), kryteria K1–K4 z „Zachowania do zachowania”; issue #14.
 // Każdy test ma własnego klienta hurtowego (fikstura) z zamówieniami w potrzebnych statusach, więc
@@ -55,7 +55,7 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
     expect(await odczytajZamowienie(scena, id)).toEqual({ status: "submitted", rezerwacje: 1, rezerwacjeAktywne: 1 });
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Zamówienia");
+    await otworzWidokB2B(page, "Zamówienia");
     const numer = await numerZamowienia(id);
     const karta = kartaZamowienia(page, numer);
     await karta.getByText(numer, { exact: true }).click();
@@ -81,7 +81,7 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
     const id = await dodajZamowienieB2B(scena, klient.userId, "accepted", "smietanka", 1, "E2E F-26/K2");
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Zamówienia");
+    await otworzWidokB2B(page, "Zamówienia");
     const numer = await numerZamowienia(id);
     const karta = kartaZamowienia(page, numer);
     await expect(karta.getByText("Przyjęte do realizacji")).toBeVisible();
@@ -114,7 +114,7 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
     const numery = (lista: StatusB2B[]) => lista.map((s) => numerStatusu.get(s)!).sort();
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Zamówienia");
+    await otworzWidokB2B(page, "Zamówienia");
     await expect(numeryNaLiscie(page)).toHaveCount(4);
     expect((await numeryNaLiscie(page).allTextContents()).sort()).toEqual(
       numery(["submitted", "accepted", "ready_for_dispatch", "in_route"]),
@@ -132,7 +132,7 @@ test.describe("F-26: klient hurtowy – pulpit, lista zamówień i anulowanie", 
     const klient = await zalozKonto(scena, "b2b_client");
 
     await zaloguj(page, klient.konto);
-    await otworzZakladkeB2B(page, "Pulpit");
+    await otworzWidokB2B(page, "Start");
 
     await expect(page.getByText("Złóż zamówienie", { exact: true })).toBeVisible();
     await expect(page.getByText("Historia zamówień", { exact: true })).toBeVisible();

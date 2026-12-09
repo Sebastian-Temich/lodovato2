@@ -610,8 +610,8 @@ export async function zamrozZegarPanelu(page: Page, konto: KontoTestowe, chwila:
 }
 
 /**
- * Wejście do panelu logistyki od `/login` kontem testu i przejście zakładką nawigacji panelu
- * (`Panel`, `Mroźnia`, `Zamówienia`, `Auto`, `Moja Trasa`, `Zwroty`). Mapy są atrapą.
+ * Wejście do panelu logistyki od `/login` kontem testu i kliknięcie przycisku o nazwie `zakladka`
+ * (dziś używane tylko z „Auto”, pozycją menu v2). Mapy są atrapą.
  */
 export async function otworzLogistyke(
   page: Page,
@@ -623,7 +623,7 @@ export async function otworzLogistyke(
   await page.goto("/login");
   await zaloguj(page, konto);
   if (opcje.chwila) await zamrozZegarPanelu(page, konto, opcje.chwila);
-  // Pasek zakładek (desktop) jest pierwszy w treści panelu, przed kafelkami podsumowania.
+  // Pierwszy przycisk o tej nazwie to pozycja menu panelu (przed treścią widoku).
   await page.getByRole("button", { name: zakladka, exact: true }).first().click();
 }
 

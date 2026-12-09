@@ -14,7 +14,7 @@ import {
   type Punkt,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { kierowcaPotwierdzaDostawe, komunikat, otworzKafelek } from "./nawigacja";
+import { kierowcaPotwierdzaDostawe, komunikat, otworzWidokPos } from "./nawigacja";
 
 // F-23 (docs/00-analiza/funkcje/F-23.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
 // Odbiorca: kierownik punktu (/pos › DOSTAWY). Część klienta hurtowego (/b2b › Dostawy) od #116
@@ -113,7 +113,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     });
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
     await kartaDostawy(page, kierownik.punkt.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
@@ -137,7 +137,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
       timeout: 5_000,
     });
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
     await expect(page.getByRole("heading", { name: "Dostawy do potwierdzenia" })).toBeVisible();
     await expect(kartaDostawy(page, kierownik.punkt.nazwa)).toBeVisible();
     expect((await odczytajDostawe(scena, kierownik.dostawaId)).recipient_confirmed).toBe(false);
@@ -150,7 +150,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
 
     await zaloguj(page, kierownik.konto);
     await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible();
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
     await expect(page.getByRole("heading", { name: "Dostawy do potwierdzenia" })).toBeVisible();
     const karta = kartaDostawy(page, kierownik.punkt.nazwa);
     await expect(karta.getByText("Śmietanka", { exact: true })).toBeVisible();
@@ -173,7 +173,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
     await kartaDostawy(page, kierownik.punkt.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, kierownik.dostawaId)).toMatchObject({ recipient_confirmed: true });
@@ -201,7 +201,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
 
     await zaloguj(page, kierownik.konto);
     await expect(zadanieDostawy(page).getByText("2 do potwierdzenia", { exact: true })).toBeVisible();
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
     await kartaDostawy(page, bezPowiazania.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
@@ -217,7 +217,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     const kierownik = await zalozKierownikaZPunktem(scena);
 
     await zaloguj(page, kierownik.konto);
-    await otworzKafelek(page, "DOSTAWY");
+    await otworzWidokPos(page, "Dostawy");
 
     await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
     await expect(page.getByText("Wszystkie dostawy zostały potwierdzone", { exact: true })).toBeVisible();
