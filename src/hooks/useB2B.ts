@@ -99,6 +99,9 @@ export interface PozycjaZamowieniaKlienta {
 
 const STANY_BEZ_LIMITU = ['cancelled', 'rejected'];
 
+/** Wielkość strony pozycji zamówień: domyślny limit wierszy PostgREST (`max_rows`). */
+const STRONA_POZYCJI = 1000;
+
 /**
  * Pozostały limit każdego smaku: wykorzystanie to suma pozycji smaku z zamówień w okresie alokacji, bez
  * anulowanych i odrzuconych; przy kilku alokacjach smaku jedna pozycja z najmniejszym pozostałym limitem
@@ -271,20 +274,28 @@ export function useB2BAllocations() {
       const od = okresy.reduce((min, o) => (o.od < min ? o.od : min), okresy[0].od);
       const doChwili = okresy.reduce((max, o) => (o.do > max ? o.do : max), okresy[0].do);
 
-      const { data: orderItems } = await supabase
-        .from('b2b_order_items')
-        .select('flavor_id, quantity, b2b_orders!inner ( client_id, created_at, status )')
-        .in('flavor_id', [...new Set(allocs.map((a) => a.flavor_id))])
-        .eq('b2b_orders.client_id', user.id)
-        .gte('b2b_orders.created_at', od)
-        .lt('b2b_orders.created_at', doChwili)
-        .not('b2b_orders.status', 'in', `(${STANY_BEZ_LIMITU.join(',')})`);
+      // W-75/K2 (B2): pozycje stronami po STRONA_POZYCJI (PostgREST zwraca najwyżej 1000 wierszy na
+      // zapytanie), stała kolejność po id; błąd zapytania to błąd hooka, a nie wykorzystanie 0.
+      const smaki = [...new Set(allocs.map((a) => a.flavor_id))];
+      const pozycje: PozycjaZamowieniaKlienta[] = [];
+      for (let poczatek = 0; ; poczatek += STRONA_POZYCJI) {
+        const { data: strona, error: bladPozycji } = await supabase
+          .from('b2b_order_items')
+          .select('flavor_id, quantity, b2b_orders!inner ( client_id, created_at, status )')
+          .in('flavor_id', smaki)
+          .eq('b2b_orders.client_id', user.id)
+          .gte('b2b_orders.created_at', od)
+          .lt('b2b_orders.created_at', doChwili)
+          .not('b2b_orders.status', 'in', `(${STANY_BEZ_LIMITU.join(',')})`)
+          .order('id')
+          .range(poczatek, poczatek + STRONA_POZYCJI - 1);
+        if (bladPozycji) throw bladPozycji;
+        const wiersze = (strona ?? []) as unknown as PozycjaZamowieniaKlienta[];
+        pozycje.push(...wiersze);
+        if (wiersze.length < STRONA_POZYCJI) break;
+      }
 
-      return policzLimity(
-        allocs as unknown as AlokacjaKlienta[],
-        (orderItems ?? []) as unknown as PozycjaZamowieniaKlienta[],
-        teraz,
-      );
+      return policzLimity(allocs as unknown as AlokacjaKlienta[], pozycje, teraz);
     },
     staleTime: 60 * 1000,
   });

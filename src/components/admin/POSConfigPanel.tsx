@@ -129,6 +129,46 @@ function useUpsertOptimalLevel(table: string) {
 
 // ---- Component ----
 
+/**
+ * Pole pojemności punktu (W-74): pokazuje zapisaną wartość, zapisuje przy wyjściu z pola tylko zmienioną
+ * wartość (K3), po nieudanym zapisie wraca do zapisanej; etykieta powiązana z polem (K4).
+ */
+function PolePojemnosci({
+  id,
+  etykieta,
+  zapisana,
+  onZapisz,
+}: {
+  id: string;
+  etykieta: string;
+  zapisana: number;
+  onZapisz: (wartosc: number, onBlad: () => void) => void;
+}) {
+  const [wartosc, ustawWartosc] = useState(String(zapisana));
+  useEffect(() => ustawWartosc(String(zapisana)), [zapisana]);
+
+  return (
+    <div>
+      <Label htmlFor={id} className="text-xs">{etykieta}</Label>
+      <Input
+        id={id}
+        type="number"
+        min={0}
+        value={wartosc}
+        onChange={(e) => ustawWartosc(e.target.value)}
+        onBlur={() => {
+          const v = Math.max(0, parseInt(wartosc) || 0);
+          if (v === zapisana) {
+            ustawWartosc(String(zapisana));
+            return;
+          }
+          onZapisz(v, () => ustawWartosc(String(zapisana)));
+        }}
+      />
+    </div>
+  );
+}
+
 export function POSConfigPanel() {
   const { toast } = useToast();
   const { data: locations = [], isLoading: locsLoading } = usePOSLocations();
@@ -173,6 +213,29 @@ export function POSConfigPanel() {
     } catch (e: any) {
       toast({ title: 'Błąd', description: e.message, variant: 'destructive' });
     }
+  };
+
+  // W-74/K2: zapis tylko dla wybranego punktu; drugie pole z wartości zapisanej w bazie.
+  const zapiszPojemnosc = (
+    zmiana: { display_capacity: number } | { freezer_capacity: number },
+    onBlad: () => void,
+  ) => {
+    if (!selectedLoc) return;
+    updateCapacity.mutate(
+      {
+        id: selectedLoc.id,
+        display_capacity: selectedLoc.display_capacity ?? 0,
+        freezer_capacity: selectedLoc.freezer_capacity ?? 0,
+        ...zmiana,
+      },
+      {
+        onSuccess: () => toast({ title: 'Zapisano pojemność' }),
+        onError: (er: Error) => {
+          onBlad();
+          toast({ title: 'Błąd', description: er.message, variant: 'destructive' });
+        },
+      },
+    );
   };
 
   const handleSaveOptimal = async (table: string, keyCol: string, key: string, value: string, upsertFn: typeof upsertCatLevel) => {
@@ -224,37 +287,20 @@ export function POSConfigPanel() {
                 <p className="text-xs text-muted-foreground">
                   Liczba miejsc na kuwety w witrynie i w szafie. Suma = pojemność całkowita punktu (używana do obliczania zajętości i wolnych miejsc).
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
-                  <div>
-                    <Label className="text-xs">Witryna (miejsca)</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      defaultValue={selectedLoc.display_capacity ?? 0}
-                      onBlur={(e) => {
-                        const v = Math.max(0, parseInt(e.target.value) || 0);
-                        updateCapacity.mutate(
-                          { id: selectedLoc.id, display_capacity: v, freezer_capacity: selectedLoc.freezer_capacity ?? 0 },
-                          { onSuccess: () => toast({ title: 'Zapisano pojemność' }), onError: (er: any) => toast({ title: 'Błąd', description: er.message, variant: 'destructive' }) }
-                        );
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Szafa (miejsca)</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      defaultValue={selectedLoc.freezer_capacity ?? 0}
-                      onBlur={(e) => {
-                        const v = Math.max(0, parseInt(e.target.value) || 0);
-                        updateCapacity.mutate(
-                          { id: selectedLoc.id, display_capacity: selectedLoc.display_capacity ?? 0, freezer_capacity: v },
-                          { onSuccess: () => toast({ title: 'Zapisano pojemność' }), onError: (er: any) => toast({ title: 'Błąd', description: er.message, variant: 'destructive' }) }
-                        );
-                      }}
-                    />
-                  </div>
+                {/* W-74: pola pokazują zapisane wartości wybranego punktu (key: nowy stan przy zmianie punktu). */}
+                <div key={selectedLoc.id} className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
+                  <PolePojemnosci
+                    id="pojemnosc-witryna"
+                    etykieta="Witryna (miejsca)"
+                    zapisana={selectedLoc.display_capacity ?? 0}
+                    onZapisz={(v, onBlad) => zapiszPojemnosc({ display_capacity: v }, onBlad)}
+                  />
+                  <PolePojemnosci
+                    id="pojemnosc-szafa"
+                    etykieta="Szafa (miejsca)"
+                    zapisana={selectedLoc.freezer_capacity ?? 0}
+                    onZapisz={(v, onBlad) => zapiszPojemnosc({ freezer_capacity: v }, onBlad)}
+                  />
                 </div>
                 <p className="text-xs font-bold">
                   Razem: {(selectedLoc.display_capacity ?? 0) + (selectedLoc.freezer_capacity ?? 0)} miejsc

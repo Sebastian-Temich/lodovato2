@@ -33,7 +33,7 @@ function useB2BLocation() {
     queryKey: ['b2b-location', user?.id],
     queryFn: async () => {
       if (!user) return null;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('pos_locations')
         .select('id, name')
         // N6, W-31: punkt klienta typu b2b albo b2b_virtual; przy kilku punktach najstarszy.
@@ -42,6 +42,8 @@ function useB2BLocation() {
         .order('created_at')
         .limit(1)
         .maybeSingle();
+      // W-75 B3: błąd odczytu to błąd zapytania, a nie „brak punktu”.
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
@@ -65,9 +67,9 @@ export default function B2BDashboard() {
 
   const { data: products = [], isLoading: productsLoading } = useB2BProducts();
   const { data: orders = [], isLoading: ordersLoading } = useB2BOrders();
-  const { data: allocations = [] } = useB2BAllocations();
+  const { data: allocations = [], isError: bladLimitow } = useB2BAllocations();
   const { data: availability = {} } = useB2BAvailability();
-  const { data: b2bLocation } = useB2BLocation();
+  const { data: b2bLocation, isError: bladPunktu } = useB2BLocation();
   const submitOrder = useSubmitB2BOrder();
   const cancelOrder = useCancelB2BOrder();
   const { toast } = useToast();
@@ -163,6 +165,11 @@ export default function B2BDashboard() {
         <Skeleton key={i} className="h-60 rounded-xl" />
       ))}
     </div>
+  ) : bladLimitow ? (
+    // W-75 B2: bez wykorzystania limitów katalog nie pokazuje liczb dostępności (byłyby za duże).
+    <div role="alert" className="text-center py-8 text-muted-foreground">
+      Nie udało się wczytać danych.
+    </div>
   ) : (
     <ProductCatalog
       products={products}
@@ -211,7 +218,11 @@ export default function B2BDashboard() {
         isCancelling={cancelOrder.isPending}
       />
     ),
-    dostawy: b2bLocation ? (
+    dostawy: bladPunktu ? (
+      <div role="alert" className="text-center py-8 text-muted-foreground">
+        Nie udało się wczytać danych klienta. Odśwież stronę.
+      </div>
+    ) : b2bLocation ? (
       <B2BIncomingDeliveries locationId={b2bLocation.id} />
     ) : (
       <div className="text-center py-8 text-muted-foreground">

@@ -111,7 +111,9 @@ describe("Wymaga uwagi (W-63/K2, K3)", () => {
   });
 
   test("W-63/K2: 2 zamówienia B2B złożone i 1 alert → pozycja zamówień z „Przejrzyj” do Zamówień B2B i pozycja alertu", () => {
-    stan.kpis = { ...KPI_ZERO, b2bSubmitted: 2, alertsCount: 1 };
+    // W-75 B11: liczba złożonych z listy Zamówień B2B („Aktywne”), nie z useAdminKPIs.
+    stan.kpis = { ...KPI_ZERO, alertsCount: 1 };
+    stan.zamowienia = [zamowienie("1", "submitted"), zamowienie("2", "submitted")];
     stan.alerty = [alert("a1", "Niski stan: Pistacja")];
     const onPrzejdz = renderujPulpit();
 
@@ -140,7 +142,8 @@ describe("Wymaga uwagi (W-63/K2, K3)", () => {
   });
 
   test("aktywne zamówienia POS prowadzą do Zamówień POS; widok niedostępny dla roli nie ma pozycji", () => {
-    stan.kpis = { ...KPI_ZERO, b2bSubmitted: 5, posActive: 1 };
+    stan.kpis = { ...KPI_ZERO, posActive: 1 };
+    stan.zamowienia = ["1", "2", "3", "4", "5"].map((id) => zamowienie(id, "submitted"));
     const onPrzejdz = renderujPulpit(vi.fn(), WSZYSTKIE_WIDOKI.filter((k) => k !== "admin.zamowienia_b2b"));
 
     const pozycje = within(kartaUwagi()).getAllByRole("listitem");
@@ -214,7 +217,8 @@ describe("Pasek etapów B2B (W-63/K5)", () => {
 
 describe("Kafle KPI pulpitu (W-63 Z4)", () => {
   test("te same wartości co dziś w kartach Mroźnia, Zamówienia i alerty, Sieć POS; kafel otwiera widok", () => {
-    stan.kpis = { ...KPI_ZERO, freezerFull: 12, b2bSubmitted: 3, dryShortages: 2, warehouseValue: 1500 };
+    stan.kpis = { ...KPI_ZERO, freezerFull: 12, dryShortages: 2, warehouseValue: 1500 };
+    stan.zamowienia = ["1", "2", "3"].map((id) => zamowienie(id, "submitted"));
     const onPrzejdz = renderujPulpit();
 
     const wartosc = (etykieta: string) =>

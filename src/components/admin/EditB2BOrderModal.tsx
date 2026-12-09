@@ -22,7 +22,11 @@ export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
     setOpen(next);
   };
 
+  // W-75 B8: najmniejsza ilość pozycji to 1; przy 0 komunikat przy polu i brak zapisu.
+  const bezIlosci = items.some((item) => item.quantity < 1);
+
   const handleSave = async () => {
+    if (bezIlosci) return;
     try {
       await updateItems.mutateAsync({
         orderId: order.id,
@@ -53,22 +57,35 @@ export function EditB2BOrderModal({ order }: { order: AdminB2BOrder }) {
           <DialogTitle>Edycja zamówienia B2B</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          {items.map((item, idx) => (
-            <div key={item.flavorId} className="flex justify-between items-center text-sm border-b pb-2">
-              <span>{item.flavorName}</span>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="number"
-                  min="0"
-                  className="w-20 form-input"
-                  value={item.quantity}
-                  onChange={(e) => handleChange(idx, e.target.value)}
-                />
-                <span>szt</span>
+          {items.map((item, idx) => {
+            const bladIlosci = item.quantity < 1;
+            const idBledu = `ilosc-blad-${idx}`;
+            return (
+              <div key={item.flavorId} className="border-b pb-2 text-sm">
+                <div className="flex justify-between items-center">
+                  <span>{item.flavorName}</span>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min="1"
+                      className="w-20 form-input"
+                      value={item.quantity}
+                      aria-invalid={bladIlosci || undefined}
+                      aria-describedby={bladIlosci ? idBledu : undefined}
+                      onChange={(e) => handleChange(idx, e.target.value)}
+                    />
+                    <span>szt</span>
+                  </div>
+                </div>
+                {bladIlosci && (
+                  <p id={idBledu} className="mt-1 text-right text-xs text-destructive">
+                    Ilość musi być większa od zera.
+                  </p>
+                )}
               </div>
-            </div>
-          ))}
-          <Button onClick={handleSave} disabled={updateItems.isPending} className="w-full">
+            );
+          })}
+          <Button onClick={handleSave} disabled={updateItems.isPending || bezIlosci} className="w-full">
             {updateItems.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Zapisz Zmiany
           </Button>
