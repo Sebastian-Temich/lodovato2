@@ -159,7 +159,7 @@ test.describe("F-07: podgląd mroźni i macierz stanów", () => {
       // Wydanie 4 kuwet z mroźni na auto, potem ponowne wczytanie panelu.
       await wydajZMrozni(smak.partiaId as string, auto.id, 4);
       await page.reload();
-      await expect(page.getByRole("heading", { name: "Panel Zarządzania" })).toBeVisible();
+      await expect(page.locator('[data-uklad="biurowy"]')).toBeVisible();
       await przejdzDoZakladki(page, "Stan");
 
       const kolSuma = await indeksKolumny(page, "SUMA");

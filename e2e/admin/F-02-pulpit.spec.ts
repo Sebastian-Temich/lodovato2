@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { otworzPanelAdmina, zakladka } from "./nawigacja";
+import { otworzPanelAdmina } from "./nawigacja";
 import {
   pobierz,
   przywrocAlerty,
@@ -13,17 +13,29 @@ import {
 
 // F-02 (docs/00-analiza/funkcje/F-02.md): pulpit panelu zarządzania, kryteria K1–K4
 // z „Zachowania do zachowania”; issue #12 (E2E panelu admina).
-// Kod: src/pages/AdminDashboard.tsx (zakładka „Pulpit”), src/components/admin/KPICards.tsx,
-// src/components/admin/AlertsList.tsx, src/hooks/useAdmin.ts (useAdminKPIs, useAdminAlerts).
+// Kod: src/pages/AdminDashboard.tsx (widok „Pulpit”), src/components/admin/pulpit/PulpitAdmina.tsx,
+// src/components/admin/KPICards.tsx, src/components/admin/AlertsList.tsx („Wymaga uwagi”),
+// src/hooks/useAdmin.ts (useAdminKPIs, useAdminAlerts). Od #122 (W-63, design v2) selektory układu
+// v2: kafel KPI `[data-kpi]`, aktywna pozycja menu `[data-widok][aria-current=page]`.
 
-/** Kafelek KPI (Card z `onNavigate`: klasy `border-2 cursor-pointer`) po etykiecie z KPICards.tsx. */
+/** Kafelek KPI po etykiecie z KPICards.tsx (przycisk z `data-kpi`). */
 function kafelek(page: Page, etykieta: string) {
-  return page.locator("div.border-2.cursor-pointer").filter({ has: page.getByText(etykieta, { exact: true }) });
+  return page.locator(`[data-kpi="${etykieta}"]`);
 }
 
-/** Wartość kafelka (akapit `font-black` pod etykietą). */
+/** Wartość kafelka (`data-kpi-wartosc` pod etykietą). */
 function wartoscKafelka(page: Page, etykieta: string) {
-  return kafelek(page, etykieta).locator("p.font-black");
+  return kafelek(page, etykieta).locator("[data-kpi-wartosc]");
+}
+
+/** Pozycja bocznego menu panelu o kluczu widoku z rejestru. */
+function pozycjaMenu(page: Page, klucz: string) {
+  return page.locator(`[data-widok="${klucz}"]`);
+}
+
+/** Lista „Wymaga uwagi” pulpitu v2. */
+function wymagaUwagi(page: Page) {
+  return page.locator('[data-karta="Wymaga uwagi"]');
 }
 
 /** Liczba wierszy PostgREST (filtr jak w useAdminKPIs). */
@@ -42,9 +54,10 @@ test.describe("F-02: pulpit ze wskaźnikami i alertami", () => {
       expect(zlozone).toBeGreaterThanOrEqual(3);
       const wartosc = wartoscKafelka(page, "B2B Złożone");
       await expect(wartosc).toHaveText(String(zlozone));
-      // Wyróżnienie: KPICards.tsx daje `text-amber-700` i tło ikony `bg-amber-100`, gdy liczba > 0.
-      await expect(wartosc).toHaveClass(/text-amber-700/);
-      await expect(kafelek(page, "B2B Złożone").locator("div.bg-amber-100")).toBeVisible();
+      // Wyróżnienie: KPICards.tsx daje kolor wartości i tło ikony tonu amber (v2: `text-status-amber-700`,
+      // `bg-status-amber-100`), gdy liczba > 0.
+      await expect(wartosc).toHaveClass(/text-status-amber-700/);
+      await expect(kafelek(page, "B2B Złożone").locator("[data-kpi-ikona]")).toHaveClass(/bg-status-amber-100/);
     } finally {
       await usunZamowieniaB2B(zamowienia);
     }
@@ -56,12 +69,12 @@ test.describe("F-02: pulpit ze wskaźnikami i alertami", () => {
     await otworzPanelAdmina(page, "Pulpit");
 
     await kafelek(page, "Alerty").click();
-    await expect(zakladka(page, "Pulpit")).toHaveAttribute("data-state", "active");
-    await expect(page.getByText("Aktywne Alerty", { exact: true })).toBeVisible();
+    await expect(pozycjaMenu(page, "admin.pulpit")).toHaveAttribute("aria-current", "page");
+    await expect(wymagaUwagi(page)).toBeVisible();
 
     await kafelek(page, "Braki Suche").click();
-    await expect(zakladka(page, "Mag. Suchy")).toHaveAttribute("data-state", "active");
-    await expect(zakladka(page, "Pulpit")).toHaveAttribute("data-state", "inactive");
+    await expect(pozycjaMenu(page, "admin.magazyn_suchy")).toHaveAttribute("aria-current", "page");
+    await expect(pozycjaMenu(page, "admin.pulpit")).not.toHaveAttribute("aria-current", "page");
   });
 
   test("F-02/K3: zamknięcie alertu usuwa go z listy, zmniejsza licznik „Alerty” i daje „Alert usunięty”", async ({
@@ -78,9 +91,9 @@ test.describe("F-02: pulpit ze wskaźnikami i alertami", () => {
 
       const tekstAlertu = page.getByText(tresc, { exact: true });
       await expect(tekstAlertu).toBeVisible();
-      // Wiersz alertu: <div wiersz><div ikona/><div treść><p>{message}</p>…</div><Button X/></div>.
+      // Wiersz alertu: <li wiersz><div ikona/><div treść><p>{message}</p>…</div><Button ptaszek/></li>.
       const wiersz = tekstAlertu.locator("xpath=../..");
-      await wiersz.getByRole("button").click();
+      await wiersz.getByRole("button", { name: "Oznacz jako załatwione" }).click();
 
       await expect(page.getByText("Alert usunięty", { exact: true })).toBeVisible();
       await expect(tekstAlertu).toHaveCount(0);
@@ -102,6 +115,50 @@ test.describe("F-02: pulpit ze wskaźnikami i alertami", () => {
       await expect(page.getByText("Brak aktywnych alertów", { exact: true })).toBeVisible();
       await expect(wartoscKafelka(page, "Alerty")).toHaveText("0");
     } finally {
+      await przywrocAlerty(zamkniete);
+    }
+  });
+});
+
+test.describe("W-63: lista „Wymaga uwagi” na pulpicie v2 (issue #122)", () => {
+  test("W-63/K2: przy 2 zamówieniach B2B złożonych i 1 alercie lista ma pozycję zamówień z przejściem do Zamówień B2B i pozycję alertu; odrzucenie alertu jak dziś", async ({
+    page,
+  }) => {
+    // Given: seed ma 2 zamówienia `submitted` (O1, O2); otwarte alerty seeda zamknięte, 1 alert testu.
+    const zamkniete = await zamknijOtwarteAlerty();
+    const tresc = unikalny("E2E W-63/K2 alert");
+    const alertId = await zalozAlertTestowy({ tresc });
+    try {
+      expect(await policz("b2b_orders", "status=eq.submitted")).toBe(2);
+      expect(await policz("alerts", "is_resolved=eq.false")).toBe(1);
+
+      await otworzPanelAdmina(page, "Pulpit");
+      const lista = wymagaUwagi(page);
+      // Seed ma też aktywne zamówienia POS (osobna pozycja); tu liczą się pozycje B2B i alertu.
+      await expect(lista.locator('[data-sprawa="zamowienia_b2b"]')).toHaveCount(1);
+      await expect(lista.locator('[data-sprawa="alert"]')).toHaveCount(1);
+
+      const zamowienia = lista.locator('[data-sprawa="zamowienia_b2b"]');
+      await expect(zamowienia).toContainText("2 zamówienia B2B czekają na akceptację");
+      const alert = lista.locator('[data-sprawa="alert"]');
+      await expect(alert).toContainText(tresc);
+
+      // Odrzucenie alertu jak dziś: komunikat, alert znika z listy, w bazie is_resolved = true.
+      await alert.getByRole("button", { name: "Oznacz jako załatwione" }).click();
+      await expect(page.getByText("Alert usunięty", { exact: true })).toBeVisible();
+      await expect(lista.locator('[data-sprawa="alert"]')).toHaveCount(0);
+      await expect
+        .poll(async () => (await pobierz<{ is_resolved: boolean }>("alerts", `select=is_resolved&id=eq.${alertId}`))[0]?.is_resolved)
+        .toBe(true);
+
+      // „Przejrzyj” przy zamówieniach prowadzi do Zamówień B2B.
+      await zamowienia.getByRole("button", { name: /^Przejrzyj/ }).click();
+      await expect(page).toHaveURL(/[?&]widok=zamowienia_b2b(&|$)/);
+      await expect(pozycjaMenu(page, "admin.zamowienia_b2b")).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("heading", { level: 1, name: "Zamówienia B2B" })).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Klient" })).toBeVisible();
+    } finally {
+      await usun("alerts", `id=eq.${alertId}`);
       await przywrocAlerty(zamkniete);
     }
   });

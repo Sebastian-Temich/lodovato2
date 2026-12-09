@@ -193,7 +193,7 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
 
       // Świeże wczytanie panelu (bez stanu menu i okna): „Aktywne” bez zamówienia, „Archiwalne” z nim.
       await page.reload();
-      await expect(page.getByRole("heading", { name: "Panel Zarządzania" })).toBeVisible();
+      await expect(page.locator('[data-uklad="biurowy"]')).toBeVisible();
       await przejdzDoZakladki(page, "B2B");
       await expect(widok(page, "Aktywne")).toHaveAttribute("aria-checked", "true");
       await expect(page.getByRole("columnheader", { name: "Klient" })).toBeVisible();

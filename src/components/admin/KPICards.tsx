@@ -1,5 +1,13 @@
-import { Package, Wallet, AlertTriangle, Snowflake, ShoppingCart, ClipboardList, Truck, Warehouse } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Package, Wallet, AlertTriangle, Snowflake, ShoppingCart, ClipboardList, Truck, Warehouse, type LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { TytulSekcji, type Ton } from '@/components/uklad';
+import { TON_TEKSTU, TON_TLA } from '@/components/uklad/ton';
+import { cn } from '@/lib/utils';
+
+// Kafle KPI pulpitu w designie v2 (W-63 Z4; issue #122, T33): te same wartości z useAdminKPIs co
+// dziś, w trzech kartach (Mroźnia, Zamówienia i alerty, Sieć POS). Kliknięcie kafla otwiera widok
+// z rejestru (klucz `admin.*`), jak dziś zakładkę.
 
 interface KPICardsProps {
   totalStock: number;
@@ -13,7 +21,61 @@ interface KPICardsProps {
   posActive?: number;
   deliveriesInRoute?: number;
   dryShortages?: number;
-  onNavigate?: (tab: string) => void;
+  /** Otwiera widok o kluczu z rejestru (np. `admin.mroznia`). */
+  onNavigate?: (klucz: string) => void;
+}
+
+interface Kafel {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  /** Wyróżnienie, gdy liczba wymaga uwagi (dziś: tło ikony i kolor wartości). */
+  ton?: Ton;
+  /** Dopisek pod wartością. */
+  podpis?: string;
+  widok: string;
+}
+
+interface Grupa {
+  tytul: string;
+  ikona: LucideIcon;
+  /** Widok „Szczegóły” karty. */
+  szczegoly?: string;
+  kafle: Kafel[];
+}
+
+function KafelKPI({ kafel, onNavigate }: { kafel: Kafel; onNavigate?: (klucz: string) => void }) {
+  const Ikona = kafel.icon;
+  return (
+    <button
+      type="button"
+      data-kpi={kafel.label}
+      onClick={() => onNavigate?.(kafel.widok)}
+      disabled={!onNavigate}
+      className="flex min-h-[84px] items-center gap-3 rounded-xl border-2 border-border bg-white p-3 text-left transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default motion-reduce:transition-none"
+    >
+      <span
+        aria-hidden="true"
+        data-kpi-ikona
+        className={cn(
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+          kafel.ton ? TON_TLA[kafel.ton] : 'bg-brand-peach',
+        )}
+      >
+        <Ikona className={cn('h-5 w-5', kafel.ton ? TON_TEKSTU[kafel.ton] : 'text-brand-black')} />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[10px] font-bold uppercase tracking-[.05em] text-muted-foreground">{kafel.label}</span>
+        <span
+          data-kpi-wartosc
+          className={cn('text-lg font-black tabular-nums', kafel.ton ? TON_TEKSTU[kafel.ton] : 'text-brand-black')}
+        >
+          {kafel.value}
+        </span>
+        {kafel.podpis && <span className="text-xs text-muted-foreground">{kafel.podpis}</span>}
+      </span>
+    </button>
+  );
 }
 
 export function KPICards({
@@ -23,106 +85,101 @@ export function KPICards({
   posActive = 0, deliveriesInRoute = 0, dryShortages = 0,
   onNavigate,
 }: KPICardsProps) {
-  const kpis = [
+  const grupy: Grupa[] = [
     {
-      label: 'Mroźnia PEŁNE',
-      value: `${freezerFull} szt`,
-      icon: Snowflake,
-      color: 'bg-brand-peach',
-      tab: 'freezer',
+      tytul: 'Mroźnia',
+      ikona: Snowflake,
+      szczegoly: 'admin.mroznia',
+      kafle: [
+        { label: 'Mroźnia PEŁNE', value: `${freezerFull} szt`, icon: Snowflake, widok: 'admin.mroznia' },
+        { label: 'Mroźnia RESZTKI', value: `${freezerLeftover} szt`, icon: Snowflake, widok: 'admin.mroznia' },
+        { label: 'Całkowity Stan', value: `${totalStock} szt`, icon: Package, widok: 'admin.stan_globalny' },
+        {
+          label: 'Wartość Magazynu',
+          value: `${warehouseValue.toLocaleString('pl-PL')} PLN`,
+          icon: Wallet,
+          widok: 'admin.stan_globalny',
+        },
+      ],
     },
     {
-      label: 'Mroźnia RESZTKI',
-      value: `${freezerLeftover} szt`,
-      icon: Snowflake,
-      color: 'bg-brand-peach',
-      tab: 'freezer',
+      tytul: 'Zamówienia i alerty',
+      ikona: ShoppingCart,
+      kafle: [
+        {
+          label: 'B2B Złożone',
+          value: b2bSubmitted.toString(),
+          icon: ShoppingCart,
+          ton: b2bSubmitted > 0 ? 'amber' : undefined,
+          widok: 'admin.zamowienia_b2b',
+        },
+        {
+          label: 'B2B Przyjęte / W trasie',
+          value: `${b2bAccepted} / ${b2bInRoute}`,
+          icon: ShoppingCart,
+          widok: 'admin.zamowienia_b2b',
+        },
+        {
+          label: 'Alerty',
+          value: alertsCount.toString(),
+          icon: AlertTriangle,
+          ton: alertsCount > 0 ? 'red' : undefined,
+          podpis: alertsCount === 0 ? 'Brak aktywnych alertów' : undefined,
+          widok: 'admin.pulpit',
+        },
+      ],
     },
     {
-      label: 'Całkowity Stan',
-      value: `${totalStock} szt`,
-      icon: Package,
-      color: 'bg-brand-peach',
-      tab: 'matrix',
-    },
-    {
-      label: 'Wartość Magazynu',
-      value: `${warehouseValue.toLocaleString('pl-PL')} PLN`,
-      icon: Wallet,
-      color: 'bg-brand-peach',
-      tab: 'matrix',
-    },
-    {
-      label: 'B2B Złożone',
-      value: b2bSubmitted.toString(),
-      icon: ShoppingCart,
-      color: b2bSubmitted > 0 ? 'bg-amber-100' : 'bg-brand-peach',
-      textColor: b2bSubmitted > 0 ? 'text-amber-700' : undefined,
-      tab: 'b2b_orders',
-    },
-    {
-      label: 'B2B Przyjęte / W trasie',
-      value: `${b2bAccepted} / ${b2bInRoute}`,
-      icon: ShoppingCart,
-      color: 'bg-brand-peach',
-      tab: 'b2b_orders',
-    },
-    {
-      label: 'POS Aktywne',
-      value: posActive.toString(),
-      icon: ClipboardList,
-      color: posActive > 0 ? 'bg-blue-100' : 'bg-brand-peach',
-      textColor: posActive > 0 ? 'text-blue-700' : undefined,
-      tab: 'pos_orders',
-    },
-    {
-      label: 'Dostawy w trasie',
-      value: deliveriesInRoute.toString(),
-      icon: Truck,
-      color: 'bg-brand-peach',
-      tab: 'routes',
-    },
-    {
-      label: 'Braki Suche',
-      value: dryShortages.toString(),
-      icon: Warehouse,
-      color: dryShortages > 0 ? 'bg-brand-red/10' : 'bg-brand-peach',
-      textColor: dryShortages > 0 ? 'text-brand-red' : undefined,
-      tab: 'dry_storage_admin',
-    },
-    {
-      label: 'Alerty',
-      value: alertsCount.toString(),
-      icon: AlertTriangle,
-      color: alertsCount > 0 ? 'bg-brand-red/10' : 'bg-brand-peach',
-      textColor: alertsCount > 0 ? 'text-brand-red' : 'text-brand-black',
-      tab: 'dashboard',
+      tytul: 'Sieć POS',
+      ikona: ClipboardList,
+      szczegoly: 'admin.stan_pos',
+      kafle: [
+        {
+          label: 'POS Aktywne',
+          value: posActive.toString(),
+          icon: ClipboardList,
+          ton: posActive > 0 ? 'blue' : undefined,
+          widok: 'admin.zamowienia_pos',
+        },
+        { label: 'Dostawy w trasie', value: deliveriesInRoute.toString(), icon: Truck, widok: 'admin.trasy' },
+        {
+          label: 'Braki Suche',
+          value: dryShortages.toString(),
+          icon: Warehouse,
+          ton: dryShortages > 0 ? 'red' : undefined,
+          widok: 'admin.magazyn_suchy',
+        },
+      ],
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-5 gap-3 md:gap-4">
-      {kpis.map((kpi) => (
-        <Card
-          key={kpi.label}
-          className={`border-2 ${onNavigate ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
-          onClick={() => onNavigate?.(kpi.tab)}
-        >
-          <CardContent className="p-3 md:p-4">
-            <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 md:w-10 md:h-10 ${kpi.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                <kpi.icon className={`w-4 h-4 md:w-5 md:h-5 ${kpi.textColor || 'text-brand-black'}`} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
-                  {kpi.label}
-                </p>
-                <p className={`text-sm md:text-lg font-black ${kpi.textColor || 'text-brand-black'}`}>
-                  {kpi.value}
-                </p>
-              </div>
-            </div>
-          </CardContent>
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+      {grupy.map((g) => (
+        <Card key={g.tytul} className="flex flex-col gap-3 border-2 p-5" data-karta={g.tytul}>
+          <TytulSekcji
+            ikona={g.ikona}
+            prawa={
+              g.szczegoly && onNavigate ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  aria-label={`Szczegóły: ${g.tytul}`}
+                  onClick={() => onNavigate(g.szczegoly as string)}
+                >
+                  Szczegóły
+                </Button>
+              ) : undefined
+            }
+          >
+            {g.tytul}
+          </TytulSekcji>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {g.kafle.map((k) => (
+              <KafelKPI key={k.label} kafel={k} onNavigate={onNavigate} />
+            ))}
+          </div>
         </Card>
       ))}
     </div>
