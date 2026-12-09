@@ -52,7 +52,9 @@ vi.mock("@/hooks/usePOSInventory", () => ({
 const dzisiejsze: {
   wynik: { data: { id: string }[] | null; error: { message: string } | null };
   wywolania: unknown[][][];
-} = { wynik: { data: [], error: null }, wywolania: [] };
+  /** Gdy ustawione, zapytanie czeka na tę obietnicę (sprawdzenie „w trakcie”). */
+  oczekiwanie: Promise<{ data: { id: string }[] | null; error: { message: string } | null }> | null;
+} = { wynik: { data: [], error: null }, wywolania: [], oczekiwanie: null };
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (tabela: string) => {
@@ -64,7 +66,9 @@ vi.mock("@/integrations/supabase/client", () => ({
         in: (...a: unknown[]) => (lancuch.push(["in", ...a]), zapytanie),
         gte: (...a: unknown[]) => (lancuch.push(["gte", ...a]), zapytanie),
         lt: (...a: unknown[]) => (lancuch.push(["lt", ...a]), zapytanie),
-        limit: (...a: unknown[]) => (lancuch.push(["limit", ...a]), Promise.resolve(dzisiejsze.wynik)),
+        limit: (...a: unknown[]) => (
+          lancuch.push(["limit", ...a]), dzisiejsze.oczekiwanie ?? Promise.resolve(dzisiejsze.wynik)
+        ),
       };
       return zapytanie;
     },
@@ -98,6 +102,7 @@ beforeEach(() => {
   suche.lista = [];
   dzisiejsze.wynik = { data: [], error: null };
   dzisiejsze.wywolania = [];
+  dzisiejsze.oczekiwanie = null;
 });
 
 // --- B5 ------------------------------------------------------------------------------------------
@@ -356,6 +361,28 @@ describe("W-75/K1 B9: ponowna wysyłka inwentaryzacji tego samego dnia (odpowied
       ["lt", "created_at", doChwili],
       ["limit", 1],
     ]);
+  });
+
+  test("review iter. 1: w trakcie sprawdzenia przed zapisem przycisk zablokowany, podwójne kliknięcie daje jeden zapis", async () => {
+    let zwolnij: (w: typeof dzisiejsze.wynik) => void = () => {};
+    dzisiejsze.oczekiwanie = new Promise((r) => {
+      zwolnij = r;
+    });
+    zapiszInwentaryzacje.mockResolvedValue({ inventoryId: "i", hasShortages: false, idempotent: false });
+    const onBack = vi.fn();
+    render(<InventoryForm locationId="punkt-1" onBack={onBack} />);
+    fireEvent.click(screen.getByRole("button", { name: /Dalej/ }));
+    const zapisz = screen.getByRole("button", { name: /Zapisz inwentaryzację/ });
+
+    fireEvent.click(zapisz);
+    await waitFor(() => expect(zapisz).toBeDisabled());
+    fireEvent.click(zapisz);
+    expect(dzisiejsze.wywolania).toHaveLength(1);
+
+    zwolnij({ data: [{ id: "z-1" }], error: null });
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
+    expect(zapiszInwentaryzacje).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledTimes(1);
   });
 
   test("błąd sprawdzenia nie blokuje zapisu: komunikaty jak dziś", async () => {

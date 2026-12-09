@@ -137,6 +137,9 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   const submitInventory = useSubmitInventory();
 
   const clientRequestIdRef = useRef<string>(crypto.randomUUID());
+  const wysylkaRef = useRef(false);
+  const [wysylanie, ustawWysylanie] = useState(false);
+  const zapisuje = wysylanie || submitInventory.isPending;
 
   // State: ordered list of flavor rows + dry values
   const [rows, setRows] = useState<Record<string, RowState>>({});
@@ -297,7 +300,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   }, [order, rows, flavorMap, classicMap, classicOptimal, catOptimal, dryOptimal, dryProducts, dryValues]);
 
   const handleSubmit = async () => {
-    if (submitInventory.isPending) return;
+    if (wysylkaRef.current || submitInventory.isPending) return;
 
     if (emptyContainers < 0) {
       toast({ title: 'Błąd', description: 'Liczba pustych kuwet nie może być ujemna.', variant: 'destructive' });
@@ -338,6 +341,10 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       quantity: dryValues[dp.id] || 0,
     }));
 
+    // Blokada od kliknięcia do końca zapisu, także w czasie sprawdzenia zapotrzebowania (review iter. 1):
+    // ref dla kolejnych kliknięć przed ponownym renderem, stan dla przycisków i spinnera.
+    wysylkaRef.current = true;
+    ustawWysylanie(true);
     try {
       // Przed zapisem, bo zapis anuluje dzisiejsze otwarte zapotrzebowanie punktu (W-46 R4).
       const zastepuje = await czyDzisiejszeZapotrzebowanie(locationId);
@@ -362,6 +369,9 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
       onBack();
     } catch (e) {
       toast({ title: 'Błąd', description: e instanceof Error ? e.message : String(e), variant: 'destructive' });
+    } finally {
+      wysylkaRef.current = false;
+      ustawWysylanie(false);
     }
   };
 
@@ -387,7 +397,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
       <div className="flex items-center gap-3">
-        <Button variant="outline" size="icon" onClick={onBack} disabled={submitInventory.isPending}>
+        <Button variant="outline" size="icon" onClick={onBack} disabled={zapisuje}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h2 className="font-black text-xl text-brand-black uppercase">Inwentaryzacja</h2>
@@ -614,7 +624,7 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
           variant="outline"
           size="lg"
           className="h-14 flex-1"
-          disabled={biezacyKrok === 0 || submitInventory.isPending}
+          disabled={biezacyKrok === 0 || zapisuje}
           onClick={() => setKrok(biezacyKrok - 1)}
         >
           <ChevronLeft className="w-5 h-5 mr-1" />
@@ -624,10 +634,10 @@ export function InventoryForm({ locationId, onBack }: InventoryFormProps) {
           <Button
             size="lg"
             className="h-14 flex-[2] text-lg font-black uppercase"
-            disabled={submitInventory.isPending}
+            disabled={zapisuje}
             onClick={handleSubmit}
           >
-            {submitInventory.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
+            {zapisuje ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
             Zapisz inwentaryzację
           </Button>
         ) : (
