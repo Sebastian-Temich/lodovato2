@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { zaloguj } from "../fikstury/konta";
+import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 import {
   MROZNIA_ID,
@@ -32,11 +33,11 @@ async function przygotujWydanie(dane: DaneOperacji, ilosc: number, wiekGodzin: n
   return { smak, partia, odbiorca, kierowca, auto };
 }
 
-async function zalogujMagazyn(page: Page, dane: DaneOperacji, zakladka: string): Promise<void> {
+async function zalogujMagazyn(page: Page, dane: DaneOperacji, widok: KluczWidoku): Promise<void> {
   const magazynier = await dane.konto("warehouse", "Magazynier");
   await page.goto("/login");
   await zaloguj(page, magazynier);
-  await page.getByRole("tab", { name: zakladka }).click();
+  await otworzWidok(page, widok);
 }
 
 /** Kroki 1–4 formularza „Wydanie Towaru”: odbiorca, smak, partia, kierowca. */
@@ -67,7 +68,7 @@ test.describe("F-15 Magazyn", () => {
   }) => {
     // B-401 naprawiony w #92 (W-49/K1): pole „Ilość (szt.)” pod wybraną partią.
     const w = await przygotujWydanie(dane, 10, 72);
-    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);
 
     await page.getByRole("spinbutton").fill("4", { timeout: 5_000 });
@@ -86,7 +87,7 @@ test.describe("F-15 Magazyn", () => {
     dane,
   }) => {
     const w = await przygotujWydanie(dane, 10, 72);
-    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);
 
     await page.getByRole("button", { name: "Wydaj Towar (10 szt.)" }).click();
@@ -100,7 +101,7 @@ test.describe("F-15 Magazyn", () => {
     dane,
   }) => {
     const w = await przygotujWydanie(dane, 3, 2);
-    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);
 
     await page.getByRole("button", { name: "Wydaj Towar (3 szt.)" }).click();
@@ -118,7 +119,7 @@ test.describe("F-15 Magazyn", () => {
     dane,
   }) => {
     const w = await przygotujWydanie(dane, 10, 2);
-    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);
 
     await page.getByRole("spinbutton", { name: "Ilość (szt.)" }).fill("3");
@@ -142,7 +143,7 @@ test.describe("F-15 Magazyn", () => {
     const smak = await dane.smak("Strata");
     const partia = await dane.partia(smak, { ilosc: 5, wiekGodzin: 72 });
     const powod = `Rozmrożona kuweta ${dane.znacznik}`;
-    await zalogujMagazyn(page, dane, "Straty");
+    await zalogujMagazyn(page, dane, "magazyn.straty");
 
     await page.getByRole("combobox").filter({ hasText: "Wybierz partię..." }).click();
     await page.getByRole("option", { name: `${smak.nazwa} — #${partia.numer} (5 szt)` }).click();
@@ -165,7 +166,7 @@ test.describe("F-15 Magazyn", () => {
     // między wyborem partii a zapisem (np. strata zgłoszona równolegle). Trigger block_negative_stock
     // ma wtedy odrzucić ruch.
     const w = await przygotujWydanie(dane, 5, 72);
-    await zalogujMagazyn(page, dane, "Wydanie Towaru");
+    await zalogujMagazyn(page, dane, "magazyn.wydanie");
     await wypelnijWydanie(page, w);
     await expect(page.getByRole("button", { name: "Wydaj Towar (5 szt.)" })).toBeEnabled();
 
