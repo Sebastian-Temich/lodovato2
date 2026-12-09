@@ -86,8 +86,15 @@
 -- wersja_uprawnien_widokow (SECURITY DEFINER, pusty search_path, EXECUTE dla authenticated i service_role,
 -- bez PUBLIC i anon): lista funkcji public, md5, granty, wyłączenie z sumy „reszty” funkcji i liczba
 -- funkcji DEFINER (23, z tego 22 z authenticated i service_role). Pozostałe asercje bez zmian.
+--
+-- N13 (issue #143, T42; ADR-034 pkt 1, 3–5): lista polityk traci „Warehouse can update order status”
+-- (suma „reszty” polityk ma nową wartość z komentarzem); nowa treść „Operational roles can insert moves”
+-- (asercja N3); lista funkcji public dostaje archiwizuj_rekord (SECURITY DEFINER, pusty search_path,
+-- EXECUTE tylko authenticated), a is_pos_leader_for_location ma pusty search_path; obie poza sumą
+-- „reszty” funkcji, z osobną asercją md5 i grantów; nowa suma straz_zamowien_b2b (bez warehouse); 24
+-- funkcje DEFINER, 22 z authenticated i service_role.
 begin;
-select plan(50);
+select plan(52);
 
 -- RLS włączone na wszystkich 35 tabelach public (N12, ADR-031: uprawnienia_widokow i
 -- uprawnienia_widokow_historia; do N12: 33).
@@ -138,7 +145,7 @@ select set_eq(
     ('b2b_orders', 'Drivers view route orders (N5)', 'SELECT', '{authenticated}'),
     ('b2b_orders', 'Logistics update order status (N5)', 'UPDATE', '{authenticated}'),
     ('b2b_orders', 'Logistics view orders (N5)', 'SELECT', '{authenticated}'),
-    ('b2b_orders', 'Warehouse can update order status', 'UPDATE', '{authenticated}'),
+    -- N13, ADR-034 pkt 5: „Warehouse can update order status” (UPDATE) usunięta; SELECT magazynu zostaje.
     ('b2b_orders', 'Warehouse can view orders', 'SELECT', '{authenticated}'),
     ('b2b_reservations', 'Admins manage reservations', 'ALL', '{authenticated}'),
     ('b2b_reservations', 'Clients update own reservations', 'UPDATE', '{authenticated}'),
@@ -248,7 +255,7 @@ select set_eq(
     ('uprawnienia_widokow_historia', 'Admins read view permission history (N12)', 'SELECT', '{authenticated}'),
     ('user_roles', 'Admins can manage all roles', 'ALL', '{authenticated}'),
     ('user_roles', 'Users can view own role', 'SELECT', '{authenticated}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki; N12: 2 polityki SELECT matrycy uprawnień'
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki; N12: 2 polityki SELECT matrycy uprawnień; N13: bez „Warehouse can update order status”'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -345,6 +352,8 @@ insert into polityki_n12 values
 -- d89f76d49fcfa3cbb9b0faf739242c7e; N4 wyłącza też swoje 29 nazw; N5 i N6 dodają tylko nowe nazwy, więc
 -- wartość bez N2–N6 jest równa wartości bez N2–N4 sprzed N5. Po N6 suma bez N2–N5, czyli z politykami
 -- N6, to 6dcbbd80d21c375a8790056800ed9d12.)
+-- N13 (issue #143, ADR-034 pkt 5): zbiór traci politykę „Warehouse can update order status” (drop policy;
+-- pozostałe polityki bez zmian). Wartość przed N13: b78c8ae2b186f6f1f3b2c37dcf9abff8.
 select is(
   (select md5(string_agg(format('%s|%s|%s|%s|%s|%s', tablename, policyname, cmd, roles::text,
             coalesce(qual, '-'), coalesce(with_check, '-')), E'\n' order by tablename, policyname))
@@ -356,8 +365,8 @@ select is(
      and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)
      -- N12, ADR-031: nowe polityki poza sumą (wartość bez zmian względem stanu sprzed N12).
      and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)),
-  'b78c8ae2b186f6f1f3b2c37dcf9abff8',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 i N12 bez zmian (md5)'
+  '23ad3b3ad27046e80a1a59a5df6c4ef3',
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 i N12 bez zmian (md5; N13 bez polityki UPDATE magazynu)'
 );
 
 -- N12, ADR-031 pkt 2: 2 polityki SELECT z rolą {authenticated} i osobna suma md5 z tabeli, nazwy,
@@ -423,8 +432,10 @@ select set_eq(
       and not exists (select 1 from polityki_n4 n4 where n4.tablename = p.tablename and n4.policyname = p.policyname)$$,
   $$values
     -- N3, ADR-010/ADR-011 pkt 1: INSERT ruchów bez b2b_client.
-    ('inventory_moves', 'Operational roles can insert moves', '1f8c6415b08076ec12aa2043642b6bf6')$$,
-  'pg_policies: treść polityki zmienionej w N3 spoza N4 (ADR-010/ADR-011, md5)'
+    -- N13, ADR-034 pkt 4 (issue #143): gałąź pos_leader tylko z udziałem punktu kierownika (from_location
+    -- albo to_location). Wartość po N3: 1f8c6415b08076ec12aa2043642b6bf6.
+    ('inventory_moves', 'Operational roles can insert moves', '0c21b2ef9259234314e715d1577dafd6')$$,
+  'pg_policies: treść polityki zmienionej w N3 spoza N4 (ADR-010/ADR-011, N13 ADR-034 pkt 4, md5)'
 );
 
 -- N2, ADR-007: nowa treść polityk N2 (md5 z operacji, ról, USING i WITH CHECK każdej polityki).
@@ -471,7 +482,10 @@ select set_eq(
     ('has_role', '_user_id uuid, _role app_role', true, '{search_path=public}'),
     ('is_admin_or_ceo', '_user_id uuid', true, '{search_path=public}'),
     ('is_b2b_client_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
-    ('is_pos_leader_for_location', '_user_id uuid, _location_id uuid', true, '{search_path=public}'),
+    -- N13, ADR-034 pkt 3: pusty search_path (do N13: {search_path=public}).
+    ('is_pos_leader_for_location', '_user_id uuid, _location_id uuid', true, '{"search_path=\"\""}'),
+    -- N13, ADR-034 pkt 1: archiwizacja przez funkcję bazy (DEFINER, pusty search_path).
+    ('archiwizuj_rekord', 'p_tabela text, p_id uuid, p_archiwizuj boolean, p_powod text', true, '{"search_path=\"\""}'),
     ('safe_dispatch_move', '_batch_id uuid, _from_location uuid, _to_location uuid, _quantity integer, _type text, _batch_type text, _notes text, _created_by uuid', true, '{"search_path=\"\""}'),
     -- N10, ADR-028 pkt 2: pusty search_path (do N10: {search_path=public}).
     ('submit_b2b_order', '_items jsonb, _notes text, _delivery_date date, _client_request_id uuid', true, '{"search_path=\"\""}'),
@@ -500,7 +514,30 @@ select set_eq(
     ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 3 (T19): zamiana pozycji zamówienia hurtowego (DEFINER).
     ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b; N12: dwie funkcje matrycy uprawnień)'
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b; N12: dwie funkcje matrycy uprawnień; N13: archiwizuj_rekord i is_pos_leader_for_location)'
+);
+
+-- N13, ADR-034 pkt 1 i 3 (issue #143): treść archiwizuj_rekord i is_pos_leader_for_location (md5
+-- pg_get_functiondef) oraz granty archiwizuj_rekord: EXECUTE tylko dla authenticated (bez PUBLIC, anon i
+-- service_role). Granty is_pos_leader_for_location z N4 bez zmian (asercje N4 niżej).
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('archiwizuj_rekord', 'is_pos_leader_for_location')$$,
+  $$values
+    ('archiwizuj_rekord', '3e7692ede5a86ca180c04a268665945c'),
+    ('is_pos_leader_for_location', 'ba458ff90f78cb4b5381a6bdd97f84ad')$$,
+  'N13, ADR-034: definicje archiwizuj_rekord i is_pos_leader_for_location (md5)'
+);
+select is(
+  (select format('%s|%s|%s|%s', exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                                         where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('anon', p.oid, 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE'),
+            has_function_privilege('service_role', p.oid, 'EXECUTE'))
+   from pg_proc p where p.oid = 'public.archiwizuj_rekord(text, uuid, boolean, text)'::regprocedure),
+  'f|f|t|f',
+  'N13, ADR-034 pkt 1: archiwizuj_rekord bez EXECUTE dla PUBLIC, anon i service_role, z EXECUTE dla authenticated'
 );
 
 -- N12, ADR-031 pkt 3: treść funkcji zapisu i wersji matrycy (md5 pg_get_functiondef) i granty: bez EXECUTE
@@ -548,13 +585,18 @@ select is(
                            -- N7, ADR-022 (T19)
                            'zamien_pozycje_zamowienia_b2b',
                            -- N12, ADR-031 (T34): nowe funkcje poza sumą (wartość bez zmian)
-                           'zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow')
+                           'zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow',
+                           -- N13, ADR-034 (issue #143): nowa funkcja i is_pos_leader_for_location
+                           -- (create or replace) poza sumą; ich treść sprawdza asercja N13 wyżej.
+                           'archiwizuj_rekord', 'is_pos_leader_for_location')
      -- N9, ADR-027: sześcioargumentowe submit_pos_inventory_v2 poza sumą (nowa treść w N9). Wartość
      -- taka sama na origin/main z tym wyłączeniem i po migracji N9; poprzednia wartość (bez wyłączenia,
      -- do N9): bcba4e685b500a1e2aba4f3a0a3cb4fa.
      and not (p.proname = 'submit_pos_inventory_v2'
               and pg_get_function_identity_arguments(p.oid) = '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer')),
-  '615699cd8ecad8b0c48bf8052f4e44d5',
+  -- N13: suma bez is_pos_leader_for_location (wyłączona wyżej); pozostałe funkcje bez zmian. Wartość
+  -- przed N13 (z is_pos_leader_for_location w sumie): 615699cd8ecad8b0c48bf8052f4e44d5.
+  '424ddd6b7ef37c97a8cb4889e36dcde1',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
 
@@ -862,7 +904,9 @@ select set_eq(
     ('straz_rezerwacji_klienta', '027a74be83e6e3c97d912db7afbe97ec'),
     -- N5, ADR-017, zmieniony w N6 (ADR-020 pkt 4): przejście klienta in_route → delivered powiązanego
     -- zamówienia. Wartość po N5 (migracja 20261205232732): 493d7407dd6784dae62d766bec88b276.
-    ('straz_zamowien_b2b', 'e310f1c74efdf3d2bb26e95e2abc485b'),
+    -- N13, ADR-034 pkt 5 (issue #143): bez wyjątku dla warehouse. Wartość po N6:
+    -- e310f1c74efdf3d2bb26e95e2abc485b.
+    ('straz_zamowien_b2b', 'ecf606ed4ea0e21193490935782d47ed'),
     -- N6, ADR-019 pkt 2: potwierdzenie odbioru (kierowca pomijany, bez cofania).
     ('straz_potwierdzenia_odbioru', '6f0bbd20efcb3395743b0d9a8043e567'),
     -- N6, ADR-020 pkt 3: zapotrzebowania punktu (tylko stan, in_route → delivered powiązanego).
@@ -981,13 +1025,15 @@ select set_eq(
 -- DEFINER zamien_pozycje_zamowienia_b2b ma EXECUTE tylko dla authenticated (bez service_role).
 -- N12, ADR-031 pkt 3: 22. i 23. funkcja DEFINER (zapisz_uprawnienia_widokow, wersja_uprawnien_widokow)
 -- z EXECUTE dla authenticated i service_role (do N12: [21, 20]).
+-- N13, ADR-034 pkt 1: 24. funkcja DEFINER archiwizuj_rekord ma EXECUTE tylko dla authenticated (bez
+-- service_role), więc druga liczba bez zmian (do N13: [23, 22]).
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[23, 22],
-  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031: 23 funkcje SECURITY DEFINER, 22 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, ADR-022 pkt 4)'
+  array[24, 22],
+  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034: 24 funkcje SECURITY DEFINER, 22 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b i archiwizuj_rekord)'
 );
 
 select * from finish();

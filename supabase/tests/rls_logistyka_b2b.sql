@@ -7,6 +7,10 @@
 -- podtransakcji próby). Nazwy asercji mają numer błędu (B-341, B-402, B-403, B-404, B-406) albo
 -- kryterium W-NN.
 --
+-- N13 (issue #143, ADR-034 pkt 5, W-78/K3, K4): magazyn nie zmienia zamówień. Przypadki W-23/K5 „jak
+-- dziś” bez warehouse, nowe przypadki W-78/K3 (0 wierszy, wiersz bez zmian) i trzy asercje strażnika bez
+-- wyjątku dla warehouse (konto magazynu z dodatkową rolą logistics podlega regułom logistyki).
+--
 -- Metody (wzór T-43, rls_luki.sql):
 --   - pg_temp.proba: wynik 'ok:N' (N wierszy) albo 'blad:SQLSTATE:komunikat'; odmowy sprawdzają
 --     ^blad:42501:, a zmiany zawsze są wycofane;
@@ -370,7 +374,9 @@ from (values
 ) as p(lp, opis, zapytanie, id)
 order by p.lp;
 
--- K5: pozostałe role. Bez polityki UPDATE: 0 wierszy; zarząd, magazyn i service_role: zapis jak dziś.
+-- K5: pozostałe role. Bez polityki UPDATE: 0 wierszy; zarząd i service_role: zapis jak dziś.
+-- N13, ADR-034 pkt 5 (issue #143, W-78/K3): warehouse przechodzi z „jak dziś” do „0 wierszy” (polityka
+-- „Warehouse can update order status” usunięta); do N13 warehouse był w trzech listach zapisu niżej.
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane)
 select 'W-23/K5: ' || k || ' nie zmienia stanu zamówienia (0 wierszy, jak dziś)', 'proba', k,
        pg_temp.z($q$update public.b2b_orders set status = 'accepted', updated_at = now() where id = 'E1'$q$), null, '^ok:0$'
@@ -379,17 +385,30 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane)
 select 'W-23/K5: ' || k || ' zmienia uwagi zamówienia jak dziś', 'po', k,
        pg_temp.z($q$update public.b2b_orders set notes = 'rls-n5' where id = 'E1'$q$),
        pg_temp.z($q$select notes from public.b2b_orders where id = 'E1'$q$), 'rls-n5'
-from unnest(array['admin', 'ceo', 'warehouse', 'service_role']) k;
+from unnest(array['admin', 'ceo', 'service_role']) k;
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane)
 select 'W-23/K5: ' || k || ' anuluje zamówienie jak dziś (rezerwacje zwolnione)', 'po', k,
        pg_temp.z($q$update public.b2b_orders set status = 'cancelled' where id = 'E1'$q$),
        pg_temp.z($q$select pg_temp.stan_rez('E1')$q$), 'cancelled|0'
-from unnest(array['admin', 'ceo', 'warehouse', 'service_role']) k;
+from unnest(array['admin', 'ceo', 'service_role']) k;
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane)
 select 'W-23/K5: ' || k || ' cofa stan zamówienia jak dziś (delivered → in_route)', 'po', k,
        pg_temp.z($q$update public.b2b_orders set status = 'in_route' where id = 'E5'$q$),
        pg_temp.z($q$select status from public.b2b_orders where id = 'E5'$q$), 'in_route'
-from unnest(array['admin', 'warehouse', 'service_role']) k;
+from unnest(array['admin', 'service_role']) k;
+-- N13, W-78/K3: magazyn nie zmienia zamówień (0 wierszy, wiersz bez zmian).
+insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane) values
+  ('W-78/K3: warehouse nie zmienia uwag zamówienia (0 wierszy)', 'proba', 'warehouse',
+   pg_temp.z($q$update public.b2b_orders set notes = 'rls-n5' where id = 'E1'$q$), null, '^ok:0$'),
+  ('W-78/K3: warehouse, zmiana uwag, wiersz bez zmian', 'po', 'warehouse',
+   pg_temp.z($q$update public.b2b_orders set notes = 'rls-n5' where id = 'E1'$q$),
+   pg_temp.z($q$select pg_temp.wiersz('E1')$q$), pg_temp.wiersz('e0000000-0000-4000-8000-000000000001')),
+  ('W-78/K3: warehouse nie anuluje zamówienia, rezerwacje bez zmian', 'po', 'warehouse',
+   pg_temp.z($q$update public.b2b_orders set status = 'cancelled' where id = 'E1'$q$),
+   pg_temp.z($q$select pg_temp.stan_rez('E1')$q$), pg_temp.stan_rez('e0000000-0000-4000-8000-000000000001')),
+  ('W-78/K3: warehouse nie cofa stanu zamówienia (delivered → in_route), stan bez zmian', 'po', 'warehouse',
+   pg_temp.z($q$update public.b2b_orders set status = 'in_route' where id = 'E5'$q$),
+   pg_temp.z($q$select status from public.b2b_orders where id = 'E5'$q$), 'delivered');
 
 -- ---- W-24: przypisanie trasy ----
 -- K1: zlecenie z created_by = auth.uid() i typem b2b albo pos.
@@ -592,7 +611,49 @@ begin
 end
 $$;
 
-select plan(5 + (select count(*)::int from przypadki));
+-- N13, ADR-034 pkt 5: strażnik bez wyjątku dla warehouse. Konto magazynu z dodatkową rolą logistics
+-- (dopisaną przez właściciela bazy w podtransakcji) przechodzi politykę logistyki, a strażnik stosuje do
+-- niego reguły logistyki; przed N13 przepuszczał je jak zarząd. Wynik jak pg_temp.proba, wycofany.
+create function pg_temp.magazyn_z_logistyka(_sql text) returns text language plpgsql as $$
+declare
+  _n bigint;
+  _stan text;
+  _komunikat text;
+  _szczegoly text;
+begin
+  begin
+    insert into public.user_roles (user_id, role) values ('a0000000-0000-4000-8000-000000000004', 'logistics');
+    perform pg_temp.jako('warehouse');
+    execute pg_temp.z(_sql);
+    get diagnostics _n = row_count;
+    raise exception using errcode = 'PT001', message = 'proba-koniec', detail = _n::text;
+  exception when others then
+    get stacked diagnostics _stan = returned_sqlstate, _komunikat = message_text, _szczegoly = pg_exception_detail;
+    if _stan = 'PT001' then
+      return 'ok:' || _szczegoly;
+    end if;
+    return 'blad:' || _stan || ':' || _komunikat;
+  end;
+end
+$$;
+
+select plan(8 + (select count(*)::int from przypadki));
+
+select is(
+  pg_temp.magazyn_z_logistyka($q$update public.b2b_orders set notes = 'rls-n5' where id = 'E1'$q$),
+  'blad:42501:Brak uprawnień do zmiany zamówienia (dozwolona tylko zmiana stanu)',
+  'ADR-034 pkt 5: warehouse z rolą logistics nie zmienia uwag zamówienia (strażnik bez wyjątku warehouse, 42501)'
+);
+select is(
+  pg_temp.magazyn_z_logistyka($q$update public.b2b_orders set status = 'in_route' where id = 'E5'$q$),
+  'blad:42501:Brak uprawnień do tej zmiany stanu zamówienia',
+  'ADR-034 pkt 5: warehouse z rolą logistics nie cofa stanu zamówienia delivered → in_route (strażnik, 42501)'
+);
+select is(
+  pg_temp.magazyn_z_logistyka($q$update public.b2b_orders set status = 'accepted', updated_at = now() where id = 'E1'$q$),
+  'ok:1',
+  'ADR-034 pkt 5: warehouse z rolą logistics przyjmuje zamówienie jak logistyka (submitted → accepted)'
+);
 
 select is(
   (select count(*)::int from przypadki where rodzaj not in ('proba', 'odczyt', 'po')),
