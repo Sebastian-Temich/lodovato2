@@ -130,9 +130,10 @@ const KomorkaMatrycy = memo(function KomorkaMatrycy({
 });
 
 export function AdminUprawnienia() {
-  const dane = useUprawnieniaWidokow();
-  const zapis = useZapiszUprawnienia();
   const [zmiany, ustawZmiany] = useState<Map<string, ZmianaUprawnienia>>(new Map());
+  // W-75 B4: przy niezapisanych zmianach powrót do karty nie podmienia matrycy.
+  const dane = useUprawnieniaWidokow({ wstrzymajOdswiezanie: zmiany.size > 0 });
+  const zapis = useZapiszUprawnienia();
   const [komunikat, ustawKomunikat] = useState<Komunikat>(null);
   const [ostrzezenie, ustawOstrzezenie] = useState<string[] | null>(null);
 

@@ -120,11 +120,13 @@ export function B2BOrderList({ orders, onCancelOrder, isCancelling }: B2BOrderLi
                       {format(order.createdAt, 'd MMM yyyy', { locale: pl })}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge className={B2B_STATUS_COLORS[order.status]}>
-                      <Icon className="w-3 h-3 mr-1" />
-                      <span className="hidden sm:inline">{B2B_STATUS_LABELS[order.status]}</span>
-                      <span className="sm:hidden text-xs">{B2B_STATUS_LABELS[order.status].split(' ')[0]}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    {/* W-75 B12: pełna nazwa etapu, skracana wielokropkiem tylko, gdy się nie mieści. */}
+                    <Badge className={`min-w-0 max-w-full ${B2B_STATUS_COLORS[order.status]}`}>
+                      <Icon className="w-3 h-3 mr-1 flex-shrink-0" />
+                      <span className="truncate" title={B2B_STATUS_LABELS[order.status]}>
+                        {B2B_STATUS_LABELS[order.status]}
+                      </span>
                     </Badge>
                     {isExpanded ? (
                       <ChevronUp className="w-4 h-4 text-muted-foreground" />

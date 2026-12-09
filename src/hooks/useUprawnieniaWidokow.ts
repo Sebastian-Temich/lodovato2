@@ -133,13 +133,19 @@ async function pobierzDaneUprawnien(): Promise<DaneUprawnien> {
   };
 }
 
-/** Matryca, wersja i historia dla ekranu „Uprawnienia”. */
-export function useUprawnieniaWidokow() {
+/**
+ * Matryca, wersja i historia dla ekranu „Uprawnienia”. `wstrzymajOdswiezanie` (niezapisane zmiany na
+ * ekranie): powrót do karty i ponowne połączenie nie odświeżają danych po cichu, więc wersja i wiersze
+ * pod niezapisanymi zmianami zostają (W-75 B4); bez zmian odświeżenie przy powrocie jak dziś.
+ */
+export function useUprawnieniaWidokow({ wstrzymajOdswiezanie = false }: { wstrzymajOdswiezanie?: boolean } = {}) {
   return useQuery({
     queryKey: [KLUCZ_UPRAWNIEN, 'admin'],
     queryFn: pobierzDaneUprawnien,
     staleTime: 0,
     retry: false,
+    refetchOnWindowFocus: !wstrzymajOdswiezanie,
+    refetchOnReconnect: !wstrzymajOdswiezanie,
   });
 }
 

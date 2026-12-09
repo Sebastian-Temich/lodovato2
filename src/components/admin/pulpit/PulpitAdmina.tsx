@@ -10,7 +10,7 @@ import { AlertsList } from '@/components/admin/AlertsList';
 import { useAdminAlerts, useAdminKPIs } from '@/hooks/useAdmin';
 import { useAdminB2BOrders } from '@/hooks/useAdminB2BOrders';
 import { PasekEtapowB2B } from './PasekEtapowB2B';
-import { opisSpraw, policzEtapyB2B, sprawyDoDecyzji } from './sprawy';
+import { opisSpraw, policzEtapyB2B, policzZlozoneB2B, sprawyDoDecyzji } from './sprawy';
 
 // Pulpit Administratora i Prezesa v2 (W-63; AdminV2.jsx: PageHero, AttentionCard, Pipeline,
 // FreezerCard, PosNetwork; issue #122, T33). Dane z zapytań, które panel już ma: useAdminKPIs,
@@ -42,14 +42,18 @@ export function PulpitAdmina({ dostepneWidoki, onPrzejdz, teraz = new Date() }: 
   const alerty = useAdminAlerts();
   const listaB2B = useAdminB2BOrders(FILTR_LISTY_B2B);
   const kpis = kpi.data;
+  // W-75 B11 (Z2): jedna liczba złożonych zamówień B2B na pulpicie: lista „Wymaga uwagi”, kafel
+  // „B2B Złożone” i pasek etapów liczą złożone z listy Zamówień B2B („Aktywne”). Przy błędzie listy
+  // (pasek pokazuje błąd) liczba z useAdminKPIs jak dawniej.
+  const zlozoneB2B = listaB2B.data ? policzZlozoneB2B(listaB2B.data) : (kpis?.b2bSubmitted ?? 0);
 
   const sprawy = sprawyDoDecyzji({
-    b2bZlozone: kpis?.b2bSubmitted ?? 0,
+    b2bZlozone: zlozoneB2B,
     posAktywne: kpis?.posActive ?? 0,
     alerty: alerty.data ?? [],
     dostepneWidoki,
   });
-  const ladowanieSpraw = kpi.isLoading || alerty.isLoading;
+  const ladowanieSpraw = kpi.isLoading || alerty.isLoading || listaB2B.isLoading;
   const ma = (klucz: string) => dostepneWidoki.includes(klucz);
   const dzien = format(teraz, 'EEEE, d MMMM', { locale: pl });
 
@@ -89,7 +93,7 @@ export function PulpitAdmina({ dostepneWidoki, onPrzejdz, teraz = new Date() }: 
         <PasekEtapowB2B etapy={policzEtapyB2B(listaB2B.data ?? [])} onPrzejdz={onPrzejdz} />
       )}
 
-      {kpi.isLoading ? (
+      {kpi.isLoading || listaB2B.isLoading ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2" data-testid="szkielet-kpi">
           <Skeleton className="h-56 rounded-xl" />
           <Skeleton className="h-56 rounded-xl" />
@@ -103,13 +107,14 @@ export function PulpitAdmina({ dostepneWidoki, onPrzejdz, teraz = new Date() }: 
           alertsCount={kpis.alertsCount}
           freezerFull={kpis.freezerFull}
           freezerLeftover={kpis.freezerLeftover}
-          b2bSubmitted={kpis.b2bSubmitted}
+          b2bSubmitted={zlozoneB2B}
           b2bAccepted={kpis.b2bAccepted}
           b2bInRoute={kpis.b2bInRoute}
           posActive={kpis.posActive}
           deliveriesInRoute={kpis.deliveriesInRoute}
           dryShortages={kpis.dryShortages}
           onNavigate={(klucz) => (ma(klucz) ? onPrzejdz(klucz) : undefined)}
+          czyDostepny={ma}
         />
       )}
     </>

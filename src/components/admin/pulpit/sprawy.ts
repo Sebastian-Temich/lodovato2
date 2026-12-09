@@ -34,7 +34,7 @@ export interface Sprawa {
 }
 
 export interface DaneSpraw {
-  /** Zamówienia B2B złożone (`useAdminKPIs().b2bSubmitted`). */
+  /** Zamówienia B2B złożone (`policzZlozoneB2B` z listy Zamówień B2B „Aktywne”, W-75 B11). */
   b2bZlozone: number;
   /** Aktywne zamówienia POS (`useAdminKPIs().posActive`). */
   posAktywne: number;
@@ -120,6 +120,15 @@ export interface EtapB2B {
 }
 
 /**
+ * Liczba złożonych zamówień B2B na pulpicie (W-75 B11, Z2): zamówienia w etapie „złożone” z listy
+ * Zamówień B2B „Aktywne” (bez zarchiwizowanych; anulowane i przyjęte mają inny status), bez względu na
+ * dzień złożenia. Ta sama liczba co etap „Złożone” w `policzEtapyB2B`.
+ */
+export function policzZlozoneB2B(zamowienia: readonly { status: B2BOrderStatus }[]): number {
+  return zamowienia.filter((z) => z.status === 'submitted').length;
+}
+
+/**
  * Liczby etapów z tych samych danych co lista Zamówień B2B (useAdminB2BOrders({ view: 'active' }),
  * ten sam klucz zapytania co domyślny widok listy): po jednym wierszu listy na zamówienie.
  */
@@ -127,6 +136,6 @@ export function policzEtapyB2B(zamowienia: readonly { status: B2BOrderStatus }[]
   return ETAPY_B2B.map((status) => ({
     status,
     etykieta: B2B_STATUS_LABELS[status],
-    liczba: zamowienia.filter((z) => z.status === status).length,
+    liczba: status === 'submitted' ? policzZlozoneB2B(zamowienia) : zamowienia.filter((z) => z.status === status).length,
   }));
 }

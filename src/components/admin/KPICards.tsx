@@ -23,6 +23,11 @@ interface KPICardsProps {
   dryShortages?: number;
   /** Otwiera widok o kluczu z rejestru (np. `admin.mroznia`). */
   onNavigate?: (klucz: string) => void;
+  /**
+   * Czy widok jest dostępny dla roli (matryca, W-69). Kafel i „Szczegóły” do niedostępnego widoku są
+   * nieaktywne i wyszarzone (W-75 B1). Bez funkcji wszystkie widoki dostępne.
+   */
+  czyDostepny?: (klucz: string) => boolean;
 }
 
 interface Kafel {
@@ -44,15 +49,29 @@ interface Grupa {
   kafle: Kafel[];
 }
 
-function KafelKPI({ kafel, onNavigate }: { kafel: Kafel; onNavigate?: (klucz: string) => void }) {
+function KafelKPI({
+  kafel,
+  onNavigate,
+  aktywny,
+}: {
+  kafel: Kafel;
+  onNavigate?: (klucz: string) => void;
+  /** Widok kafla dostępny dla roli (W-75 B1). */
+  aktywny: boolean;
+}) {
   const Ikona = kafel.icon;
+  // Bez onNavigate kafel jest tylko wartością (jak dziś); wyszarzony tylko przy widoku niedostępnym.
+  const wylaczony = !!onNavigate && !aktywny;
   return (
     <button
       type="button"
       data-kpi={kafel.label}
       onClick={() => onNavigate?.(kafel.widok)}
-      disabled={!onNavigate}
-      className="flex min-h-[84px] items-center gap-3 rounded-xl border-2 border-border bg-white p-3 text-left transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default motion-reduce:transition-none"
+      disabled={!onNavigate || !aktywny}
+      className={cn(
+        'flex min-h-[84px] items-center gap-3 rounded-xl border-2 border-border bg-white p-3 text-left transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default motion-reduce:transition-none',
+        wylaczony && 'disabled:opacity-50 disabled:hover:shadow-none',
+      )}
     >
       <span
         aria-hidden="true"
@@ -84,6 +103,7 @@ export function KPICards({
   b2bSubmitted = 0, b2bAccepted = 0, b2bInRoute = 0,
   posActive = 0, deliveriesInRoute = 0, dryShortages = 0,
   onNavigate,
+  czyDostepny = () => true,
 }: KPICardsProps) {
   const grupy: Grupa[] = [
     {
@@ -166,6 +186,7 @@ export function KPICards({
                   variant="link"
                   size="sm"
                   aria-label={`Szczegóły: ${g.tytul}`}
+                  disabled={!czyDostepny(g.szczegoly)}
                   onClick={() => onNavigate(g.szczegoly as string)}
                 >
                   Szczegóły
@@ -177,7 +198,7 @@ export function KPICards({
           </TytulSekcji>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {g.kafle.map((k) => (
-              <KafelKPI key={k.label} kafel={k} onNavigate={onNavigate} />
+              <KafelKPI key={k.label} kafel={k} onNavigate={onNavigate} aktywny={czyDostepny(k.widok)} />
             ))}
           </div>
         </Card>
