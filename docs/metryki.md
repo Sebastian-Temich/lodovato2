@@ -49,6 +49,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M | 12min | 1 | 1 | 0 | PR #138 |
 | #143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | M | 48min | 1 | 1 | 0 | PR #156 |
 | #144 Kolumna „W trasie” w Kompletacji logistyki | M | 1h 11min | 1 | 1 | 0 | PR #154 |
+| #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M | 1h 13min | 1 | 1 | 0 | PR #155 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -95,3 +96,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #136 (#124 Panel Klienta B2B w designie v2 (układ dotykowy)) | 0 | 2 | 0 | 0 | 0 |
 | review PR #156 (#143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP) | 1 | 1 | 1 | 0 | 0 |
 | review PR #154 (#144 Kolumna „W trasie” w Kompletacji logistyki) | 0 | 2 | 0 | 0 | 0 |
+| review PR #155 (#145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12)) | 0 | 2 | 1 | 0 | 0 |

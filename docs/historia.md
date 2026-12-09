@@ -258,10 +258,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (45)
+## Wszystkie zadania zrobione (46)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M14-porzadki-e2e | M18 Błędy i uprawnienia | #155 | 2026-12-09 |
 | #144 Kolumna „W trasie” w Kompletacji logistyki | M14-porzadki-e2e | M18 Błędy i uprawnienia | #154 | 2026-12-09 |
 | #143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | M14-porzadki-e2e | M18 Błędy i uprawnienia | #156 | 2026-12-09 |
 | #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M13-n12-id-design-uprawnienia | M17 Panele ról | #138 | 2026-12-09 |
