@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Loader2, CheckCircle, Truck, Check, Clock } from 'lucide-react';
+import { Loader2, CheckCircle, Truck, Check, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,22 +34,17 @@ import { Box } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { numerZamowienia } from '@/lib/numerZamowienia';
 
-const STATUS_LABELS: Record<string, string> = {
-  submitted: 'Złożone',
-  accepted: 'Przyjęte',
-  ready_for_dispatch: 'Spakowane',
-  in_route: 'W dostawie',
-  delivered: 'Dostarczone',
-  partial: 'Częściowo',
-  cancelled: 'Anulowane',
-  rejected: 'Odrzucone',
-};
-
-const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  submitted: 'outline',
-  accepted: 'secondary',
-  ready_for_dispatch: 'default',
-};
+/**
+ * Kolumny kompletacji według statusu (W-65/K2; LogisticsV2.jsx Board): zamówienie z dzisiejszych hooków
+ * trafia do kolumny swojego statusu, a przycisk kafelka przesuwa je tymi samymi krokami co dziś.
+ * Etykieta kolumny zastępuje dzisiejszy znacznik statusu na kafelku.
+ */
+const KOLUMNY_KOMPLETACJI = [
+  { status: 'submitted', etykieta: 'Do przyjęcia', kropka: 'bg-status-amber' },
+  { status: 'accepted', etykieta: 'Do spakowania', kropka: 'bg-status-blue' },
+  { status: 'ready_for_dispatch', etykieta: 'Do załadunku', kropka: 'bg-status-indigo' },
+  { status: 'in_route', etykieta: 'W trasie', kropka: 'bg-status-violet' },
+] as const;
 
 const CLASSIC_LABELS: Record<string, string> = {
   cream: 'Śmietanka',
@@ -211,28 +206,44 @@ export function LogisticsPickingQueue() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Package className="w-5 h-5" />
-        <h2 className="text-lg font-black uppercase tracking-wider">Zamówienia</h2>
-      </div>
-
-      <div className="space-y-3">
-        {allOrders.length === 0 ? (
-          <p className="text-center py-8 text-muted-foreground">Brak zamówień do kompletacji</p>
-        ) : (
-          allOrders.map(order => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              ripeningInfo={ripeningInfo}
-              onAccept={handleAccept}
-              onMarkReady={handleMarkReady}
-              onDispatch={handleDispatch}
-              isUpdating={updateStatus.isPending}
-              isDispatching={dispatch.isPending}
-            />
-          ))
-        )}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {KOLUMNY_KOMPLETACJI.map((kolumna) => {
+          const zamowienia = allOrders.filter((o) => o.status === kolumna.status);
+          const idNaglowka = `kolumna-${kolumna.status}`;
+          return (
+            <section
+              key={kolumna.status}
+              aria-labelledby={idNaglowka}
+              className="flex min-h-[200px] min-w-0 flex-col gap-2.5 rounded-xl bg-muted p-2.5"
+            >
+              <div className="flex items-center gap-2 px-1 py-0.5">
+                <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${kolumna.kropka}`} />
+                <h2 id={idNaglowka} className="text-[11px] font-bold uppercase tracking-[.05em] text-brand-black">
+                  {kolumna.etykieta}
+                </h2>
+                <span data-testid="liczba-kolumny" className="ml-auto text-sm font-black tabular-nums">
+                  {zamowienia.length}
+                </span>
+              </div>
+              {zamowienia.length === 0 ? (
+                <p className="py-4 text-center text-xs text-muted-foreground">Brak zamówień</p>
+              ) : (
+                zamowienia.map((order) => (
+                  <OrderCard
+                    key={order.id}
+                    order={order}
+                    ripeningInfo={ripeningInfo}
+                    onAccept={handleAccept}
+                    onMarkReady={handleMarkReady}
+                    onDispatch={handleDispatch}
+                    isUpdating={updateStatus.isPending}
+                    isDispatching={dispatch.isPending}
+                  />
+                ))
+              )}
+            </section>
+          );
+        })}
       </div>
 
       <AssignDriverModal
@@ -300,35 +311,26 @@ function OrderCard({
   const isPOS = order.source === 'pos';
 
   return (
-    <Card className="border-2">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-sm font-bold">{order.client_name}</CardTitle>
-            <Badge
-              variant={order.source === 'b2b' ? 'default' : 'secondary'}
-              className="text-[10px] px-1.5 py-0"
-            >
-              {order.source === 'b2b' ? 'B2B' : 'POS'}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant={STATUS_VARIANT[order.status] || 'secondary'} className="text-xs">
-              {STATUS_LABELS[order.status] || order.status}
-            </Badge>
-            {order.delivery_date && (
-              <Badge variant="secondary" className="text-xs">
-                {order.delivery_date}
-              </Badge>
-            )}
-          </div>
+    <Card className="border-2 bg-white">
+      <CardHeader className="space-y-1 p-3.5 pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="min-w-0 truncate text-sm font-bold">{order.client_name}</CardTitle>
+          <Badge
+            variant={order.source === 'b2b' ? 'default' : 'secondary'}
+            className="shrink-0 text-[10px] px-1.5 py-0"
+          >
+            {order.source === 'b2b' ? 'B2B' : 'POS'}
+          </Badge>
         </div>
-        {/* N12 (W-61): numer zamówienia B2B; bez numeru (stara baza) kafelek jak dziś. */}
-        {!isPOS && order.order_number && (
-          <p className="text-xs font-mono text-muted-foreground break-all">{order.order_number}</p>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          {/* W-61, W-65/K2: numer zamówienia B2B; bez numeru (stara baza) skrót identyfikatora. */}
+          {!isPOS && (
+            <span className="font-mono break-all">{numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}</span>
+          )}
+          {order.delivery_date && <span className="tabular-nums">{order.delivery_date}</span>}
+        </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 p-3.5 pt-0">
         {isPOS && order.location_id && (
           <>
             <POSContainersSummary locationId={order.location_id} compact />
@@ -374,11 +376,11 @@ function OrderCard({
           )}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2">
           {isSubmitted && (
             <Button
               size="lg"
-              className="flex-1 h-12 font-bold"
+              className="h-11 w-full px-3 font-bold"
               onClick={() => onAccept(order)}
               disabled={isUpdating}
             >
@@ -392,7 +394,7 @@ function OrderCard({
                 <Button
                   size="lg"
                   variant="outline"
-                  className="flex-1 h-12 font-bold"
+                  className="h-11 w-full px-3 font-bold"
                   onClick={() => onMarkReady(order)}
                   disabled={isUpdating}
                 >
@@ -402,7 +404,7 @@ function OrderCard({
               )}
               <Button
                 size="lg"
-                className="flex-1 h-12 font-bold"
+                className="h-11 w-full px-3 font-bold"
                 onClick={() => onDispatch(order)}
                 disabled={isDispatching}
               >
@@ -414,7 +416,7 @@ function OrderCard({
           {isReadyForDispatch && !isPOS && (
             <Button
               size="lg"
-              className="flex-1 h-12 font-bold"
+              className="h-11 w-full px-3 font-bold"
               onClick={() => onDispatch(order)}
               disabled={isDispatching}
             >

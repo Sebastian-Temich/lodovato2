@@ -1,13 +1,27 @@
+import type { Page } from "@playwright/test";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 import {
   MROZNIA_ID,
+  atrapaMap,
   dzienWarszawaZa,
   expect,
   karta,
   ostatniaChwilaPoPolnocyWPolsce,
-  otworzLogistyke,
   test,
+  zamrozZegarPanelu,
+  type KontoTestowe,
 } from "../fikstury/dane-operacje";
+import { zaloguj } from "../fikstury/konta";
+import { otworzWidok } from "../wspolne/menu";
+
+/** /logistics od logowania i widok Trasy wspólnym pomocnikiem (W-65 v2: zakładki „Moja Trasa” nie ma; E-005). */
+async function otworzTrasy(page: Page, konto: KontoTestowe, opcje: { chwila?: Date } = {}): Promise<void> {
+  await atrapaMap(page);
+  await page.goto("/login");
+  await zaloguj(page, konto);
+  if (opcje.chwila) await zamrozZegarPanelu(page, konto, opcje.chwila);
+  await otworzWidok(page, "logistyka.trasy");
+}
 
 // F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, potwierdzenie dostawy i zwrot z auta
 // (docs/00-analiza/funkcje/F-18.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Moja Trasa,
@@ -23,7 +37,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     const punktB = await dane.lokalizacja("pos", "Punkt B");
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktA, pozycje: [{ partia, ilosc: 2 }] });
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktB, pozycje: [{ partia, ilosc: 2 }] });
-    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await otworzTrasy(page, kierowca);
 
     await expect(page.getByText("Punkty Dostawy (2 pozostało)")).toBeVisible();
     for (const punkt of [punktA, punktB]) {
@@ -42,7 +56,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     await dane.naAuto(partia, auto, 4);
     const odbiorca = await dane.lokalizacja("pos", "Punkt K2");
     const punkt = await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca, pozycje: [{ partia, ilosc: 4 }] });
-    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await otworzTrasy(page, kierowca);
 
     await karta(page, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
     await expect(page.getByText("Towar do wydania (4 szt)")).toBeVisible();
@@ -65,7 +79,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     const smak = await dane.smak("Trasa K3");
     const partia = await dane.partia(smak, { ilosc: 5, wiekGodzin: 72 });
     await dane.naAuto(partia, auto, 3);
-    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await otworzTrasy(page, kierowca);
 
     // Przełącznik „Trasa / Zwroty” widoku trasy leży pod paskiem zakładek panelu (tam też jest „Zwroty”).
     await page.getByRole("button", { name: "Zwroty", exact: true }).last().click();
@@ -89,7 +103,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     // N8 (W-45/K4): „jutro” to dzień polski + 1 (dzisWarszawa + 1 dzień kalendarza).
     const jutro = dzienWarszawaZa(1);
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca, pozycje: [], data: jutro });
-    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await otworzTrasy(page, kierowca);
 
     await expect(page.getByText("Brak dostaw na dziś")).toBeVisible();
     await expect(page.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible();
@@ -118,7 +132,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     expect(new Set(numery).size).toBe(2);
     const zleceniePos = await dane.zlecenie("pos", punktSprzedazy, null);
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: punktSprzedazy, zlecenieId: zleceniePos, pozycje: [{ partia, ilosc: 1 }] });
-    await otworzLogistyke(page, kierowca, "Moja Trasa");
+    await otworzTrasy(page, kierowca);
     await expect(page.getByText("Punkty Dostawy (3 pozostało)")).toBeVisible();
 
     const kartyB2b = page.locator("div.border-2").filter({ has: page.getByRole("heading", { name: odbiorcaB2b.nazwa, exact: true }) });
@@ -158,7 +172,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: dzisiejszy, pozycje: [], data: dzisWarszawa(chwila) });
     // Dzień UTC chwili `chwila` to wczoraj w Polsce.
     await dane.punktDostawy({ kierowcaId: kierowca.id, odbiorca: kontrola, pozycje: [], data: dzienWarszawaZa(-1, chwila) });
-    await otworzLogistyke(page, kierowca, "Moja Trasa", { chwila });
+    await otworzTrasy(page, kierowca, { chwila });
 
     await expect(page.getByText("Punkty Dostawy (1 pozostało)")).toBeVisible();
     await expect(karta(page, dzisiejszy.nazwa).getByRole("button", { name: "ROZPOCZNIJ" })).toBeVisible();

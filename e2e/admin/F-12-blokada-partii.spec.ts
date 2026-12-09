@@ -12,6 +12,7 @@ import {
   type PartiaDoBlokady,
 } from "../fikstury/dane-admin";
 import { otworzPanelAdmina } from "./nawigacja";
+import { otworzWidok } from "../wspolne/menu";
 
 // F-12 (docs/00-analiza/funkcje/F-12.md): bezpieczeństwo partii – blokada i odblokowanie, kryteria
 // K1–K3 z „Zachowania do zachowania”; issue #12.
@@ -110,7 +111,7 @@ test.describe("F-12: blokada i odblokowanie partii", () => {
       try {
         const logistyka = await kontekst.newPage();
         await zaloguj(logistyka, KONTA.logistics);
-        await logistyka.getByRole("button", { name: "Zamówienia", exact: true }).click();
+        await otworzWidok(logistyka, "logistyka.kompletacja");
 
         const karta = logistyka.locator("div.rounded-lg.border-2").filter({ hasText: klient.imie });
         await expect(karta).toHaveCount(1);

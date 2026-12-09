@@ -179,8 +179,8 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
         </div>
       </div>
 
-      {/* Sticky Footer */}
-      <div className="sticky bottom-0 left-0 right-0 bg-background pt-4 pb-6 -mx-4 px-4 border-t mt-6">
+      {/* Sticky Footer; na telefonie nad dolnym paskiem panelu (UkladBiurowy pasekNaTelefonie, W-65/K4). */}
+      <div className="sticky bottom-[86px] md:bottom-0 left-0 right-0 bg-background pt-4 pb-6 -mx-4 px-4 border-t mt-6">
         <Button
           variant="brand"
           size="lg"
