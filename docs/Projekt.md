@@ -8,7 +8,7 @@ postep_zadania: "2/12"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #117, #118, #119, potem #120, #121"
-ostatnia_synchronizacja: 2026-12-09T07:33:10Z
+ostatnia_synchronizacja: 2026-12-09T07:56:02Z
 ---
 
 # lodovato
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-09T07:33:10Z
 - **Etap:** Realizacja, kamień M15 Dane i fundament
 - **Cykl:** M13-n12-id-design-uprawnienia (od 2026-12-08); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 2/12 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy (worker, od 17 min); #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) (worker, od 0 min); #119 Panel Magazynu w designie v2 (worker, od 0 min)
+- **Co się dzieje:** #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy (worker, od 40 min); #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) (worker, od 23 min); #119 Panel Magazynu w designie v2 (review, od 23 min)
 - **Następny krok:** Dokończenie #117, #118, #119, potem #120, #121
 - **Szacowany czas:** ok. 9 h 12 min pracy agentów (10 zadań, średnio 2 h 18 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,9 +34,9 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M15 Dane i fundament | worker | 1 | #129 | pending | 17 min |
-| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M16 Administrator i uprawnienia | worker | 1 | - | - | 0 min |
-| #119 Panel Magazynu w designie v2 | M17 Panele ról | worker | 0 | - | - | 0 min |
+| #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M15 Dane i fundament | worker | 1 | #129 | fail | 40 min |
+| #118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji) | M16 Administrator i uprawnienia | worker | 1 | #131 | pending | 23 min |
+| #119 Panel Magazynu w designie v2 | M17 Panele ról | review | 1 | #130 | pending | 23 min |
 
 ### Gotowe do startu (2)
 
@@ -68,7 +68,7 @@ Wcześniejsze zlecenia (31 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (2): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md).
+Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md).
 
 ## Dokumenty
 
