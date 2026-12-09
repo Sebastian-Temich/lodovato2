@@ -32,7 +32,7 @@ async function otworzKatalogKlienta(browser: Browser, klient: KontoTestowe): Pro
 /** Karta smaku w katalogu klienta (Card z nagłówkiem h3 o nazwie smaku). */
 function kartaSmaku(strona: Page, nazwa: string) {
   return strona
-    .getByRole("tabpanel")
+    .locator("[data-uklad]")
     .locator("div.rounded-lg.border-2")
     .filter({ has: strona.getByRole("heading", { name: nazwa, exact: true }) });
 }
@@ -152,7 +152,7 @@ test.describe("F-10: alokacje smaków dla klientów hurtowych", () => {
 
       const { strona, zamknij } = await otworzKatalogKlienta(browser, klient);
       try {
-        const nazwySmakow = strona.getByRole("tabpanel").getByRole("heading", { level: 3 });
+        const nazwySmakow = strona.locator("[data-uklad]").getByRole("heading", { level: 3 });
         await expect(nazwySmakow).toHaveCount(2);
         await expect(kartaSmaku(strona, "Czekolada")).toHaveCount(1);
         await expect(kartaSmaku(strona, "Truskawka")).toHaveCount(1);
@@ -193,7 +193,7 @@ test.describe("F-10: alokacje smaków dla klientów hurtowych", () => {
 
       const { strona, zamknij } = await otworzKatalogKlienta(browser, klient);
       try {
-        await expect(strona.getByRole("tabpanel").getByRole("heading", { level: 3 })).toHaveCount(smakiB2B.length);
+        await expect(strona.locator("[data-uklad]").getByRole("heading", { level: 3 })).toHaveCount(smakiB2B.length);
         for (const smak of smakiB2B) {
           await expect(kartaSmaku(strona, smak.name)).toHaveCount(1);
         }
