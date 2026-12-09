@@ -7,6 +7,9 @@
 -- B-121 (docs/07-realizacja/T-10.md) naprawione w N9 (ADR-027, W-46): test zostaje jako regresja.
 -- N9 (W-46/K1, K2, K3, K5): ilość pozycji z shortage_qty, braki 0 pomijane, dzień polski przy
 -- anulowaniu dzisiejszego zapotrzebowania (para wierszy wokół północy Europe/Warsaw, ADR-027 pkt 6).
+-- N13 (issue #150, T51; W-77/K5): krok contract usuwa submit_pos_inventory i pięcioargumentowe
+-- submit_pos_inventory_v2; zostaje tylko wersja 6-argumentowa. Wywołanie z 5 argumentami (bez
+-- _empty_containers) trafia w nią przez DEFAULT 0, a przed migracją było niejednoznaczne (42725).
 begin;
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
@@ -102,7 +105,23 @@ create function pg_temp.otwarte_dzis() returns boolean[] language sql as $$
     and r.created_at >= pg_temp.polnoc() and r.created_at < pg_temp.polnoc() + interval '1 day'
 $$;
 
-select plan(23);
+select plan(25);
+
+-- W-77/K5: w public istnieje tylko submit_pos_inventory_v2 z 6 argumentami.
+select set_eq(
+  $$select p.proname::text, pg_get_function_identity_arguments(p.oid)
+    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'submit\_pos\_inventory%'$$,
+  $$values ('submit_pos_inventory_v2',
+            '_location_id uuid, _items jsonb, _dry_items jsonb, _shortages jsonb, _client_request_id uuid, _empty_containers integer')$$,
+  'W-77/K5: tylko submit_pos_inventory_v2 z 6 argumentami (bez submit_pos_inventory i wersji 5-argumentowej)'
+);
+select is(
+  pg_temp.wartosc('pos_leader', format(
+    $q$select (public.submit_pos_inventory_v2(%L::uuid, '[]'::jsonb, '[]'::jsonb, '[]'::jsonb, gen_random_uuid())) ->> 'idempotent'$q$,
+    'b0000000-0000-4000-8000-000000000002')),
+  'ok:false',
+  'W-77/K5: wywołanie z 5 argumentami trafia w wersję 6-argumentową (_empty_containers DEFAULT 0)'
+);
 
 select ok(
   pg_temp.wartosc('anon', pg_temp.inwentaryzacja('b0000000-0000-4000-8000-000000000002', gen_random_uuid()))

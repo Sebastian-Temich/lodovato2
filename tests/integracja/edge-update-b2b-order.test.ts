@@ -161,3 +161,30 @@ describe("update-b2b-order: edycja przez funkcję bazy (N7, B-615)", () => {
     expect(await rezerwacje()).toEqual(rezerwacjePrzed);
   });
 });
+
+// N13 (issue #150, T51; W-77 grupa 5, backlog: review PR #74 i T-70): odpowiedź 500 ma ogólny komunikat,
+// bez treści błędu bazy (nazwy ograniczenia, klucza, kodu SQLSTATE ani wartości z żądania). Ekran nie
+// pokazuje treści odpowiedzi 500 (useAdminB2BOrders: błąd z supabase.functions.invoke), więc zachowanie
+// dla użytkownika się nie zmienia.
+describe("update-b2b-order: odpowiedź 500 bez treści błędu bazy (N13, W-77)", () => {
+  const SMAK_SPOZA_BAZY = "f0000000-0000-4000-8000-0000000000ff";
+  const OGOLNY_KOMUNIKAT = "Nie udało się zapisać zmian zamówienia";
+
+  it("nieistniejący smak (błąd klucza obcego): 500 z ogólnym komunikatem, bez nazwy ograniczenia i identyfikatora", async () => {
+    const odp = await wywolajFunkcje("update-b2b-order", sesja(admin), {
+      orderId: ZAMOWIENIE,
+      items: [{ flavorId: SMAK_SPOZA_BAZY, quantity: 1, price: 1 }],
+    });
+    expect(odp.status).toBe(500);
+    expect(odp.dane).toEqual({ error: OGOLNY_KOMUNIKAT });
+    const tresc = JSON.stringify(odp.dane);
+    expect(tresc).not.toMatch(/foreign key|violates|constraint|fkey|23503/i);
+    expect(tresc).not.toContain(SMAK_SPOZA_BAZY);
+  });
+
+  it("ilość 0 (odmowa funkcji bazy): 500 z tym samym ogólnym komunikatem", async () => {
+    const odp = await wywolajFunkcje("update-b2b-order", sesja(admin), edycja(0));
+    expect(odp.status).toBe(500);
+    expect(odp.dane).toEqual({ error: OGOLNY_KOMUNIKAT });
+  });
+});

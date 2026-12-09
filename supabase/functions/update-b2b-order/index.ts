@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { zamienPozycjeZamowienia, type PozycjaZamowienia } from "./zamiana-pozycji.ts";
+import { BladZamianyPozycji, zamienPozycjeZamowienia, type PozycjaZamowienia } from "./zamiana-pozycji.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,7 +65,11 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
+    // N13 (issue #150, W-77 grupa 5): klient dostaje ogólny komunikat bez treści błędu bazy (nazwy
+    // ograniczeń, kluczy, wartości); kod i komunikat bazy tylko w logu funkcji, bez danych żądania.
+    const kod = err instanceof BladZamianyPozycji ? err.kod : undefined;
+    console.error("update-b2b-order: błąd zapisu", kod ?? "-", (err as Error).message);
+    return new Response(JSON.stringify({ error: "Nie udało się zapisać zmian zamówienia" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
