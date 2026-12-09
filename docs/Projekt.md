@@ -4,11 +4,11 @@ tryb: M
 cykl: "M14-porzadki-e2e"
 etap_opis: "Realizacja, kamień M18 Błędy i uprawnienia"
 postep_etapy: "4/6"
-postep_zadania: "1/11"
+postep_zadania: "2/11"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #144, #145, #148, potem #146, #147"
-ostatnia_synchronizacja: 2026-12-09T15:11:58Z
+nastepny_krok: "Dokończenie #145, #148, potem #146, #147"
+ostatnia_synchronizacja: 2026-12-09T15:33:56Z
 ---
 
 # lodovato
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-09T15:11:58Z
 
 - **Etap:** Realizacja, kamień M18 Błędy i uprawnienia
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 1/11 w bieżącym zleceniu (łącznie 54)
-- **Co się dzieje:** #144 Kolumna „W trasie” w Kompletacji logistyki (review, od 49 min); #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) (worker, od 49 min); #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP (worker, od 0 min)
-- **Następny krok:** Dokończenie #144, #145, #148, potem #146, #147
-- **Szacowany czas:** ok. 7 h 40 min pracy agentów (10 zadań, średnio 1 h 55 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 2/11 w bieżącym zleceniu (łącznie 54)
+- **Co się dzieje:** #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) (worker, od 1 h 11 min); #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP (worker, od 22 min)
+- **Następny krok:** Dokończenie #145, #148, potem #146, #147
+- **Szacowany czas:** ok. 5 h 42 min pracy agentów (9 zadań, średnio 1 h 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,13 +30,12 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (3)
+### W realizacji (2)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #144 Kolumna „W trasie” w Kompletacji logistyki | M18 Błędy i uprawnienia | review | 1 | #154 | pending | 49 min |
-| #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M18 Błędy i uprawnienia | worker | 1 | #155 | pending | 49 min |
-| #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M19 Zmiany na żywo | worker | 0 | - | - | 0 min |
+| #145 Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | M18 Błędy i uprawnienia | worker | 1 | #155 | pass | 1 h 11 min |
+| #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M19 Zmiany na żywo | worker | 1 | #157 | pending | 22 min |
 
 ### Gotowe do startu (2)
 
@@ -49,16 +48,17 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | #144, #145, #146, #148 |
+| #149 Odświeżanie na żywo we wszystkich panelach | M19 Zmiany na żywo | #145, #146, #148 |
 | #150 Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | M20 Test łańcucha, porządki i wydanie | #148 |
-| #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M20 Test łańcucha, porządki i wydanie | #144, #147, #149 |
+| #151 Test całego łańcucha z 7 panelami i naprawa wykrytych błędów | M20 Test łańcucha, porządki i wydanie | #147, #149 |
 | #152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e) | M20 Test łańcucha, porządki i wydanie | #151 |
-| #153 Dokumentacja wydania N13 | M20 Test łańcucha, porządki i wydanie | #144, #145, #146, #147, #148, #149, #150, #151, #152 |
+| #153 Dokumentacja wydania N13 | M20 Test łańcucha, porządki i wydanie | #145, #146, #147, #148, #149, #150, #151, #152 |
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (2)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #144 Kolumna „W trasie” w Kompletacji logistyki | M18 Błędy i uprawnienia | #154 |
 | #143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | M18 Błędy i uprawnienia | #156 |
 
 Wcześniejsze zlecenia (43 zadań): [Historia](historia.md).
