@@ -1,7 +1,6 @@
 ---
 etap: 08-qa
-status: pominiety
-decyzja: "Pominięcie 08-qa dla N12: T30–T41 z pełnym CI na każdym PR, pełny przebieg 48281288080 na main d4c02a4 zielony; wygląd ocenia właściciel ręcznie; decyzje.md 2026-12-09"
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---

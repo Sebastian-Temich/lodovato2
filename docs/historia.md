@@ -240,6 +240,10 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-09 `wydanie`: review
 - 2026-12-09 `wydanie`: done
 
+### Cykl M14-porzadki-e2e
+
+- 2026-12-09 cykl `M14-porzadki-e2e`: start (zlecenie_od 2026-12-09T11:24:31Z), cykl M13-n12-id-design-uprawnienia w docs/cykle/M13-n12-id-design-uprawnienia/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
