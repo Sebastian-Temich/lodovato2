@@ -240,10 +240,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (32)
+## Wszystkie zadania zrobione (33)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #116 Fundament v2: czcionka, tokeny, rejestr widoków, hook roli, układy i nawigacja e2e | M13-n12-id-design-uprawnienia | M15 Dane i fundament | #128 | 2026-12-09 |
 | #115 Migracja numeru zamówienia B2B (kolumna, trigger, numery wsteczne) | M13-n12-id-design-uprawnienia | M15 Dane i fundament | #127 | 2026-12-09 |
 | #106 Dokumentacja wydania N11 | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #110 | 2026-12-08 |
 | #105 Stałe i typowane zapytania do bazy, próg lint (B-607, B-608) | M12-n11-zaleznosci-i-lint | M14 Zależności i lint | #109 | 2026-12-08 |
