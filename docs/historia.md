@@ -258,10 +258,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (43)
+## Wszystkie zadania zrobione (44)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #143 Migracja uprawnień N13 (archiwizacja przez RPC, kierownik punktu, magazyn) z pgTAP | M14-porzadki-e2e | M18 Błędy i uprawnienia | #156 | 2026-12-09 |
 | #126 Dokumentacja wydania N12 i sprawdzenie granic całego zlecenia | M13-n12-id-design-uprawnienia | M17 Panele ról | #138 | 2026-12-09 |
 | #124 Panel Klienta B2B w designie v2 (układ dotykowy) | M13-n12-id-design-uprawnienia | M17 Panele ról | #136 | 2026-12-09 |
 | #125 Ekran Uprawnienia i egzekwowanie matrycy w menu, trasach i po logowaniu | M13-n12-id-design-uprawnienia | M16 Administrator i uprawnienia | #137 | 2026-12-09 |

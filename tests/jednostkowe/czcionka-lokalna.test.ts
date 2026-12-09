@@ -1,16 +1,16 @@
 // Czcionka lokalna i tokeny designu v2 (issue #116, T32; W-62/K1; ADR-032 pkt 1, 2).
 // src/index.css czytany jako tekst: bez Google Fonts, @font-face z plików src/assets/fonts/,
-// font-display: swap i unicode-range jak w tokens/fonts.css designu v2 (DESIGN niżej).
+// font-display: swap i unicode-range jak w źródłach designu v2 (tokens/fonts.css). Źródła cyklu M13
+// przeniesione przez orkiestratora (b04c93e) z docs/00-intake/zrodla/ do archiwum cyklu.
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const KATALOG = path.resolve(__dirname, "../..");
-// Design v2 cyklu M13: od b04c93e w docs/cykle/ (wcześniej docs/00-intake/zrodla/design-v2).
-const DESIGN = "docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2";
+const DESIGN = path.join(KATALOG, "docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2");
 const indexCss = readFileSync(path.join(KATALOG, "src/index.css"), "utf8");
-const fontsCss = readFileSync(path.join(KATALOG, DESIGN, "tokens/fonts.css"), "utf8");
-const colorsCss = readFileSync(path.join(KATALOG, DESIGN, "tokens/colors.css"), "utf8");
+const fontsCss = readFileSync(path.join(DESIGN, "tokens/fonts.css"), "utf8");
+const colorsCss = readFileSync(path.join(DESIGN, "tokens/colors.css"), "utf8");
 const tailwind = readFileSync(path.join(KATALOG, "tailwind.config.ts"), "utf8");
 
 /** Bloki @font-face z pliku CSS: [plik czcionki, unicode-range, font-display]. */
@@ -42,7 +42,7 @@ describe("czcionka Inter z plików aplikacji (W-62/K1)", () => {
   test("pliki czcionek są kopiami plików z designu", () => {
     for (const nazwa of ["Inter-latin.woff2", "Inter-latin-ext.woff2"]) {
       const wAplikacji = readFileSync(path.join(KATALOG, "src/assets/fonts", nazwa));
-      const wDesignie = readFileSync(path.join(KATALOG, DESIGN, "fonts", nazwa));
+      const wDesignie = readFileSync(path.join(DESIGN, "fonts", nazwa));
       expect(wAplikacji.equals(wDesignie)).toBe(true);
     }
   });
