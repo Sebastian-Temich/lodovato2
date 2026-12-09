@@ -8,7 +8,7 @@ postep_zadania: "3/11"
 czeka_na_ciebie: 1
 eskalacje: 1
 nastepny_krok: "Twoja odpowiedź: E-009 (#146, pytanie): W-75 B9: brak treści komunikatu o zastąpieniu zapotrzebowania"
-ostatnia_synchronizacja: 2026-12-09T15:36:39Z
+ostatnia_synchronizacja: 2026-12-09T15:37:16Z
 ---
 
 # lodovato
@@ -20,30 +20,25 @@ ostatnia_synchronizacja: 2026-12-09T15:36:39Z
 - **Etap:** Realizacja, kamień M18 Błędy i uprawnienia
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
 - **Postęp:** Etapy 4/6 · Zadania 3/11 w bieżącym zleceniu (łącznie 54)
-- **Co się dzieje:** #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (worker, od 2 min); #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP (worker, od 24 min)
+- **Co się dzieje:** #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) (worker, od 2 min); #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu (worker, od 0 min); #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP (worker, od 25 min)
 - **Następny krok:** Twoja odpowiedź: E-009 (#146, pytanie): W-75 B9: brak treści komunikatu o zastąpieniu zapotrzebowania
 - **Szacowany czas:** ok. 5 h 39 min pracy agentów (8 zadań, średnio 1 h 53 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. E-009 (#146, pytanie): W-75 B9: brak treści komunikatu o zastąpieniu zapotrzebowania (czeka 0 min)  
+1. E-009 (#146, pytanie): W-75 B9: brak treści komunikatu o zastąpieniu zapotrzebowania (czeka 1 min)  
    Wpisz orkiestratorowi: `E-009: A (proponowana): (1) idempotent: 'Ta inwentaryzacja była już zapisana — dzisiejsze zapotrzebowanie bez zmian.'`  
    A (proponowana): (1) idempotent: 'Ta inwentaryzacja była już zapisana — dzisiejsze zapotrzebowanie bez zmian.';  (2) druga inwentaryzacja z brakami: 'Wykryto N braków — poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki.', bez braków: 'Brak braków — poprzednie dzisiejsze zapotrzebowanie anulowane.' (sprawdzenie dzisiejszych zapotrzebowań w aplikacji przed zapisem); B: tylko przypadek (2) z tekstem 'Poprzednie dzisiejsze zapotrzebowanie zostało zastąpione nowym.' dopisanym do obecnego komunikatu
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (3)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
 | #146 Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | M18 Błędy i uprawnienia | worker | 1 | - | - | 2 min |
-| #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M19 Zmiany na żywo | worker | 1 | #157 | pending | 24 min |
-
-### Gotowe do startu (1)
-
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M18 Błędy i uprawnienia | #143 ✓ |
+| #147 Archiwizacja tras na ekranie przez RPC z kontrolą błędu | M18 Błędy i uprawnienia | worker | 0 | - | - | 0 min |
+| #148 Migracja publikacji realtime dla tabel łańcucha z pgTAP | M19 Zmiany na żywo | worker | 1 | #157 | pending | 25 min |
 
 ### Zaplanowane (5)
 

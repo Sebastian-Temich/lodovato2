@@ -52,7 +52,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #144 | Kolumna „W trasie” w Kompletacji logistyki | done | 1 | M18 Błędy i uprawnienia | #154 merged | pass |
 | #145 | Pojemność punktu i drobne błędy panelu administratora i klienta B2B (B1–B4, B8, B11, B12) | done | 1 | M18 Błędy i uprawnienia | #155 merged | pass |
 | #146 | Drobne błędy produkcji, punktu, menu i wyszukiwania smaku (B5, B6, B7, B9, B10) | in-progress | 1 | M18 Błędy i uprawnienia | - | - |
-| #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | todo | 0 | M18 Błędy i uprawnienia | - | - |
+| #147 | Archiwizacja tras na ekranie przez RPC z kontrolą błędu | in-progress | 0 | M18 Błędy i uprawnienia | - | - |
 | #148 | Migracja publikacji realtime dla tabel łańcucha z pgTAP | in-progress | 1 | M19 Zmiany na żywo | #157 open | pending |
 | #149 | Odświeżanie na żywo we wszystkich panelach | todo | 0 | M19 Zmiany na żywo | - | - |
 | #150 | Porządki bazy i repo (contract funkcji inwentaryzacji, polityki profiles, indeksy, konfiguracja) | todo | 0 | M20 Test łańcucha, porządki i wydanie | - | - |
