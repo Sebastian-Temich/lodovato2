@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { otworzPanelAdmina } from "./nawigacja";
 import { KONTA, zaloguj } from "../fikstury/konta";
+import { otworzWidok } from "../wspolne/menu";
 import {
   pobierz,
   unikalny,
@@ -116,7 +117,7 @@ test.describe("F-04: katalog smaków", () => {
 
       const p = await ctx.newPage();
       await zaloguj(p, KONTA.production_manager);
-      await p.getByRole("tab", { name: "Smaki" }).click();
+      await otworzWidok(p, "produkcja.smaki");
       await p.getByPlaceholder("np. Pistacja z malinami").fill(nazwa);
       await p.getByRole("button", { name: "Dodaj Smak", exact: true }).click();
 
