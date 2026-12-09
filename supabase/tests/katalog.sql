@@ -79,14 +79,22 @@
 -- nadaj_numer_zamowienia_b2b (SECURITY DEFINER) i chron_numer_zamowienia_b2b (SECURITY INVOKER), wszystkie
 -- z pustym search_path, bez EXECUTE dla PUBLIC, anon i authenticated; dwa triggery b2b_orders (md5
 -- pg_get_triggerdef). Polityki, liczba tabel, funkcje public i suma „reszty” bez zmian.
+--
+-- N12, ADR-031 (issue #118, T34; ADR-031 pkt 9): dwie nowe tabele uprawnienia_widokow i
+-- uprawnienia_widokow_historia (35 tabel z RLS) z dwiema politykami SELECT „(N12)” (lista polityk, osobna
+-- suma md5, wyłączone z sumy „reszty”); dwie nowe funkcje public zapisz_uprawnienia_widokow i
+-- wersja_uprawnien_widokow (SECURITY DEFINER, pusty search_path, EXECUTE dla authenticated i service_role,
+-- bez PUBLIC i anon): lista funkcji public, md5, granty, wyłączenie z sumy „reszty” funkcji i liczba
+-- funkcji DEFINER (23, z tego 22 z authenticated i service_role). Pozostałe asercje bez zmian.
 begin;
-select plan(47);
+select plan(50);
 
--- RLS włączone na wszystkich 33 tabelach public.
+-- RLS włączone na wszystkich 35 tabelach public (N12, ADR-031: uprawnienia_widokow i
+-- uprawnienia_widokow_historia; do N12: 33).
 select is(
   (select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  33,
-  'schemat public ma 33 tabele'
+  35,
+  'schemat public ma 35 tabel (N12, ADR-031: dwie tabele matrycy uprawnień)'
 );
 select is(
   (select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity),
@@ -235,9 +243,12 @@ select set_eq(
     ('transfer_orders', 'Logistics create transfers (N5)', 'INSERT', '{authenticated}'),
     ('transfer_orders', 'Warehouse/Admin can create transfers', 'INSERT', '{authenticated}'),
     ('transfer_orders', 'Warehouse/Admin can update transfers', 'UPDATE', '{authenticated}'),
+    -- N12, ADR-031 pkt 2: odczyt matrycy (admin i własna rola) i historii (admin).
+    ('uprawnienia_widokow', 'Admins and own role read view permissions (N12)', 'SELECT', '{authenticated}'),
+    ('uprawnienia_widokow_historia', 'Admins read view permission history (N12)', 'SELECT', '{authenticated}'),
     ('user_roles', 'Admins can manage all roles', 'ALL', '{authenticated}'),
     ('user_roles', 'Users can view own role', 'SELECT', '{authenticated}')$$,
-  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki'
+  'pg_policies: lista polityk public (tabela, nazwa, operacja, role); N3 usuwa tylko „Clients create order items” i „Clients create reservations”; N4: role {authenticated} zamiast {public}; N5: 11 nowych polityk; N6: 2 nowe polityki; N12: 2 polityki SELECT matrycy uprawnień'
 );
 
 -- Polityki zmienione w N2 (issue #37, ADR-007 pkt 2–4): `alter policy` z tą samą nazwą i rolą.
@@ -322,6 +333,12 @@ insert into polityki_n6 values
   ('b2b_orders', 'B2B clients close delivered orders (N6)'),
   ('pos_requests', 'POS leaders close delivered requests (N6)');
 
+-- N12, ADR-031 pkt 2: 2 nowe polityki SELECT na nowych tabelach; żadna nie jest wspólna z N2–N6.
+create temp table polityki_n12 (tablename text, policyname text);
+insert into polityki_n12 values
+  ('uprawnienia_widokow', 'Admins and own role read view permissions (N12)'),
+  ('uprawnienia_widokow_historia', 'Admins read view permission history (N12)');
+
 -- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2–N6.
 -- Wartość taka sama na origin/main (przed migracją N6) i po niej: pozostałe polityki bez zmian.
 -- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; do N3 suma bez N2 i N3:
@@ -336,9 +353,24 @@ select is(
      and not exists (select 1 from polityki_n3 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n4 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n5 n where n.tablename = p.tablename and n.policyname = p.policyname)
-     and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+     and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     -- N12, ADR-031: nowe polityki poza sumą (wartość bez zmian względem stanu sprzed N12).
+     and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)),
   'b78c8ae2b186f6f1f3b2c37dcf9abff8',
-  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 bez zmian (md5)'
+  'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6 i N12 bez zmian (md5)'
+);
+
+-- N12, ADR-031 pkt 2: 2 polityki SELECT z rolą {authenticated} i osobna suma md5 z tabeli, nazwy,
+-- operacji, ról, USING i WITH CHECK (kolejność: tabela, nazwa).
+select is(
+  (select array[count(*)::text,
+     count(*) filter (where p.roles = '{authenticated}' and p.cmd = 'SELECT')::text,
+     md5(string_agg(format('%s|%s|%s|%s|%s|%s', p.tablename, p.policyname, p.cmd, p.roles::text,
+       coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
+   from pg_policies p join polityki_n12 n on n.tablename = p.tablename and n.policyname = p.policyname
+   where p.schemaname = 'public'),
+  array['2', '2', '8223c3971a5392b063e64bdd3ac969db'],
+  'N12, ADR-031: 2 polityki SELECT matrycy uprawnień z rolą {authenticated} (md5 operacji, ról, USING i WITH CHECK)'
 );
 
 -- N6, ADR-020 pkt 2: 2 polityki z rolą {authenticated} i osobna suma md5 z tabeli, nazwy, operacji, ról,
@@ -451,6 +483,9 @@ select set_eq(
     ('update_updated_at_column', '', false, '{search_path=public}'),
     ('validate_production_move_to_warehouse', '', true, '{search_path=public}'),
     ('verify_employee_pin', '_location_id uuid, _pin text', true, '{"search_path=\"\""}'),
+    -- N12, ADR-031 pkt 3: zapis i wersja matrycy uprawnień (DEFINER, pusty search_path).
+    ('wersja_uprawnien_widokow', '', true, '{"search_path=\"\""}'),
+    ('zapisz_uprawnienia_widokow', '_zmiany jsonb, _wersja bigint', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 1–2 (T16): operacje partii, SECURITY INVOKER z pustym search_path.
     ('zarejestruj_partie', '_flavor_id uuid, _quantity integer, _batch_type text, _weight_net_total numeric, _notes text', false, '{"search_path=\"\""}'),
     ('zmien_ilosc_partii', '_batch_id uuid, _new_quantity integer', false, '{"search_path=\"\""}'),
@@ -465,7 +500,31 @@ select set_eq(
     ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 3 (T19): zamiana pozycji zamówienia hurtowego (DEFINER).
     ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}')$$,
-  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b)'
+  'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b; N12: dwie funkcje matrycy uprawnień)'
+);
+
+-- N12, ADR-031 pkt 3: treść funkcji zapisu i wersji matrycy (md5 pg_get_functiondef) i granty: bez EXECUTE
+-- dla PUBLIC i anon, z EXECUTE dla authenticated i service_role.
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid))
+    from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow')$$,
+  $$values
+    ('wersja_uprawnien_widokow', '14ce8f57ba54432d1e1ad8f6f3f757b4'),
+    ('zapisz_uprawnienia_widokow', '400bb1d5df5e26cc5cab6b9f45a11d23')$$,
+  'N12, ADR-031: definicje zapisz_uprawnienia_widokow i wersja_uprawnien_widokow (md5)'
+);
+select is(
+  (select array_agg(format('%s|%s|%s|%s|%s', p.proname,
+            exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                    where a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+            has_function_privilege('anon', p.oid, 'EXECUTE'),
+            has_function_privilege('authenticated', p.oid, 'EXECUTE'),
+            has_function_privilege('service_role', p.oid, 'EXECUTE')) order by p.proname)
+   from pg_proc p where p.pronamespace = 'public'::regnamespace
+     and p.proname in ('zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow')),
+  array['wersja_uprawnien_widokow|f|f|t|t', 'zapisz_uprawnienia_widokow|f|f|t|t'],
+  'N12, ADR-031 pkt 3: funkcje matrycy uprawnień bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated i service_role'
 );
 
 -- Treść funkcji: suma md5 z pg_get_functiondef w kolejności (nazwa, argumenty), bez dwóch funkcji
@@ -487,7 +546,9 @@ select is(
                            -- N7, ADR-022 (T18)
                            'potwierdz_dostawe', 'potwierdz_odbior',
                            -- N7, ADR-022 (T19)
-                           'zamien_pozycje_zamowienia_b2b')
+                           'zamien_pozycje_zamowienia_b2b',
+                           -- N12, ADR-031 (T34): nowe funkcje poza sumą (wartość bez zmian)
+                           'zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow')
      -- N9, ADR-027: sześcioargumentowe submit_pos_inventory_v2 poza sumą (nowa treść w N9). Wartość
      -- taka sama na origin/main z tym wyłączeniem i po migracji N9; poprzednia wartość (bez wyłączenia,
      -- do N9): bcba4e685b500a1e2aba4f3a0a3cb4fa.
@@ -918,13 +979,15 @@ select set_eq(
 -- N4, ADR-013/ADR-014: wszystkie funkcje SECURITY DEFINER w public mają EXECUTE dla authenticated i
 -- service_role (19 do N7 T16; N7, ADR-022: 20 z lista_kierowcow). N7 T19, ADR-022 pkt 4: 21. funkcja
 -- DEFINER zamien_pozycje_zamowienia_b2b ma EXECUTE tylko dla authenticated (bez service_role).
+-- N12, ADR-031 pkt 3: 22. i 23. funkcja DEFINER (zapisz_uprawnienia_widokow, wersja_uprawnien_widokow)
+-- z EXECUTE dla authenticated i service_role (do N12: [21, 20]).
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[21, 20],
-  'N4, ADR-013/ADR-014, N7 ADR-022: 21 funkcji SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, ADR-022 pkt 4)'
+  array[23, 22],
+  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031: 23 funkcje SECURITY DEFINER, 22 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, ADR-022 pkt 4)'
 );
 
 select * from finish();

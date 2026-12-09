@@ -1,6 +1,6 @@
 -- Macierz RLS (issue #10, T3; Z-05, scenariusz O-4, ADR-003 pkt 2).
 --
--- Dla każdej z 33 tabel public i każdej z 10 tożsamości (8 ról app_role z seeda T2, zalogowany bez
+-- Dla każdej z 35 tabel public i każdej z 10 tożsamości (8 ról app_role z seeda T2, zalogowany bez
 -- roli, anon) cztery operacje: SELECT, INSERT, UPDATE i DELETE. Wynik „tak” znaczy, że operacja
 -- objęła co najmniej jeden wiersz (SELECT widzi wiersze, INSERT wstawił, UPDATE i DELETE zmieniły
 -- wiersz), „nie” znaczy brak wierszy albo odmowę RLS (42501). Każda próba działa w podtransakcji
@@ -45,6 +45,11 @@
 -- orders (N6)”; przed N6 „tak” dawały złożone zamówienia, z nową sondą na bazie bez N6 jest „nie”). Na
 -- bazie bez migracji N6 nowe sondy dają pozostałym tożsamościom te same komórki co stare (raport T-61);
 -- anon „nie” wszędzie.
+--
+-- N12, ADR-031 (issue #118, T34): dwie nowe tabele uprawnienia_widokow i uprawnienia_widokow_historia
+-- (35 tabel). SELECT matrycy: admin i 7 ról (wiersze własnej roli); SELECT historii tylko admin (wpis z
+-- fikstury); INSERT, UPDATE i DELETE obu tabel „nie” dla każdej tożsamości (brak grantów, 42501).
+-- Komórki pozostałych tabel bez zmian.
 --
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
@@ -143,6 +148,10 @@ insert into public.transfer_orders (id, recipient_type, recipient_id, recipient_
 insert into public.delivery_points (id, driver_id, location_id, transfer_order_id, name, address, status, delivered_at) values
   ('7e570000-0000-4000-8000-000000000041', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000039', 'Fiksura RLS', 'ul. Testowa 2, 00-001 Testowo', 'delivered', now()),
   ('7e570000-0000-4000-8000-000000000042', 'a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', '7e570000-0000-4000-8000-000000000040', 'Fiksura RLS', 'ul. Testowa 4, 00-001 Testowo', 'delivered', now());
+
+-- N12, ADR-031: wpis historii uprawnień do sondy SELECT (historia po migracji jest pusta).
+insert into public.uprawnienia_widokow_historia (kto, widok, rola, stara, nowa) values
+  ('a0000000-0000-4000-8000-000000000001', 'magazyn.straty', 'warehouse', true, false);
 
 -- ---------------------------------------------------------------------------------------------
 -- Pomocnicze: próba operacji jako tożsamość (rola Postgres + request.jwt.claims, jak PostgREST).
@@ -403,7 +412,17 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('user_roles', 'INSERT', $q$insert into public.user_roles (user_id, role) values ('7e570000-0000-4000-8000-000000000031', 'driver')$q$, '{admin,ceo}'),
   ('user_roles', 'UPDATE', $q$update public.user_roles set role = role$q$, '{admin,ceo}'),
-  ('user_roles', 'DELETE', $q$delete from public.user_roles where id = '7e570000-0000-4000-8000-000000000034'$q$, '{admin,ceo}');
+  ('user_roles', 'DELETE', $q$delete from public.user_roles where id = '7e570000-0000-4000-8000-000000000034'$q$, '{admin,ceo}'),
+  -- N12, ADR-031 pkt 2, 4: matryca uprawnień do widoków (odczyt własnej roli, zapis tylko funkcją).
+  ('uprawnienia_widokow', 'SELECT', $q$select 1 from public.uprawnienia_widokow$q$,
+    '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
+  ('uprawnienia_widokow', 'INSERT', $q$insert into public.uprawnienia_widokow (widok, rola) values ('magazyn.stan', 'production_manager')$q$, '{}'),
+  ('uprawnienia_widokow', 'UPDATE', $q$update public.uprawnienia_widokow set dozwolony = dozwolony$q$, '{}'),
+  ('uprawnienia_widokow', 'DELETE', $q$delete from public.uprawnienia_widokow where widok = 'magazyn.straty'$q$, '{}'),
+  ('uprawnienia_widokow_historia', 'SELECT', $q$select 1 from public.uprawnienia_widokow_historia$q$, '{admin}'),
+  ('uprawnienia_widokow_historia', 'INSERT', $q$insert into public.uprawnienia_widokow_historia (widok, rola, stara, nowa) values ('magazyn.stan', 'warehouse', true, false)$q$, '{}'),
+  ('uprawnienia_widokow_historia', 'UPDATE', $q$update public.uprawnienia_widokow_historia set nowa = nowa$q$, '{}'),
+  ('uprawnienia_widokow_historia', 'DELETE', $q$delete from public.uprawnienia_widokow_historia$q$, '{}');
 
 -- ---------------------------------------------------------------------------------------------
 -- Luki z analizy: komórki, w których stan obecny różni się od zachowania oczekiwanego.
@@ -445,12 +464,12 @@ select plan(7 + (select count(*)::int from macierz) * (select count(*)::int from
 select set_eq(
   $$select distinct tabela from macierz$$,
   $$select c.relname::text from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'$$,
-  'macierz obejmuje dokładnie wszystkie tabele public (33)'
+  'macierz obejmuje dokładnie wszystkie tabele public (35, N12: uprawnienia_widokow i uprawnienia_widokow_historia)'
 );
 select is(
   (select count(*)::int from (select tabela from macierz group by tabela having count(distinct operacja) = 4) t),
-  33,
-  'każda z 33 tabel ma w macierzy SELECT, INSERT, UPDATE i DELETE'
+  35,
+  'każda z 35 tabel ma w macierzy SELECT, INSERT, UPDATE i DELETE'
 );
 select is(
   (select count(*)::int from luki l where not exists (
