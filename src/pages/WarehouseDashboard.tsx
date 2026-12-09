@@ -1,79 +1,57 @@
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { useAuth } from '@/contexts/AuthContext';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { ReactNode } from 'react';
+import { NaglowekStrony, UkladBiurowy } from '@/components/uklad';
+import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
 import { InventoryList } from '@/components/warehouse/InventoryList';
 import { TransferForm } from '@/components/warehouse/TransferForm';
 import { ReportLossForm } from '@/components/warehouse/ReportLossForm';
 import { ReturnForm } from '@/components/warehouse/ReturnForm';
-import { Package, Truck, AlertTriangle, RotateCcw } from 'lucide-react';
+
+// Panel Magazynu w designie v2 (W-64, ADR-032 pkt 6, 7): układ biurowy z menu z rejestru widoków
+// (useWidokiRoli('magazyn') przez useAktywnyWidok), aktywny widok w ?widok=, pierwszy widok to Stan
+// magazynu. Formularze wydania, zwrotu i straty bez zmian (W-64/K3).
+
+interface Tresc {
+  tytul: string;
+  opis: string;
+  widok: ReactNode;
+}
+
+const TRESC: Record<string, Tresc> = {
+  stan: {
+    tytul: 'Stan magazynu',
+    opis: 'Wszystkie partie w mroźni, pogrupowane wg smaku. Wydawaj od najstarszej gotowej partii.',
+    widok: <InventoryList />,
+  },
+  wydanie: {
+    tytul: 'Wydanie do POS',
+    opis: 'Wewnętrzny transfer z mroźni centralnej do punktu przez kierowcę. Zamówienia B2B obsługuje Logistyka.',
+    widok: <TransferForm />,
+  },
+  zwroty: {
+    tytul: 'Zwroty',
+    opis: 'Przyjęcie towaru wracającego z aut i punktów sprzedaży do mroźni centralnej.',
+    widok: <ReturnForm />,
+  },
+  straty: {
+    tytul: 'Straty',
+    opis: 'Zgłoś utratę towaru. Wybierz partię, ilość i powód.',
+    widok: <ReportLossForm />,
+  },
+};
 
 export default function WarehouseDashboard() {
-  const { user } = useAuth();
+  const { widoki, aktywny, ustawWidok } = useAktywnyWidok('magazyn');
+  const tresc = aktywny ? TRESC[aktywny.zakladka] : undefined;
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8">
-        <div className="bg-brand-peach rounded-2xl p-8 relative overflow-hidden">
-          <div className="absolute inset-0 polka-dots opacity-30" />
-          <div className="relative z-10">
-            <h1 className="text-3xl font-black text-brand-black tracking-tight uppercase">
-              Mroźnia Centralna
-            </h1>
-            <p className="text-brand-black/70 mt-2 font-medium">
-              Przeglądaj stan mroźni centralnej, realizuj wewnętrzne transfery do POS, przyjmuj zwroty oraz zgłaszaj straty. Zamówienia B2B obsługuje Logistyka.
-            </p>
-          </div>
-        </div>
-
-        <Tabs defaultValue="inventory" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 h-14 p-1 bg-muted rounded-xl">
-            <TabsTrigger
-              value="inventory"
-              className="h-12 text-base font-bold uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg gap-2"
-            >
-              <Package className="w-5 h-5" />
-              Stan Magazynu
-            </TabsTrigger>
-            <TabsTrigger
-              value="transfer"
-              className="h-12 text-base font-bold uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg gap-2"
-            >
-              <Truck className="w-5 h-5" />
-              Wydanie Towaru
-            </TabsTrigger>
-            <TabsTrigger
-              value="returns"
-              className="h-12 text-base font-bold uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg gap-2"
-            >
-              <RotateCcw className="w-5 h-5" />
-              Zwroty
-            </TabsTrigger>
-            <TabsTrigger
-              value="losses"
-              className="h-12 text-base font-bold uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg gap-2"
-            >
-              <AlertTriangle className="w-5 h-5" />
-              Straty
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="inventory" className="mt-6">
-            <InventoryList />
-          </TabsContent>
-
-          <TabsContent value="transfer" className="mt-6">
-            <TransferForm />
-          </TabsContent>
-
-          <TabsContent value="returns" className="mt-6">
-            <ReturnForm />
-          </TabsContent>
-
-          <TabsContent value="losses" className="mt-6">
-            <ReportLossForm />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </DashboardLayout>
+    <UkladBiurowy widoki={widoki} aktywny={aktywny?.klucz} onWybierz={ustawWidok}>
+      {tresc && (
+        <>
+          <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
+          {/* key: zmiana widoku montuje formularz od nowa, jak przełączenie dzisiejszej zakładki. */}
+          <div key={aktywny?.klucz}>{tresc.widok}</div>
+        </>
+      )}
+    </UkladBiurowy>
   );
 }
