@@ -42,6 +42,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy | M | 1h 8min | 1 | 1 | 1 | PR #129 |
 | #120 Panel Produkcji w designie v2 | M | 48min | 1 | 1 | 1 | PR #133 |
 | #121 Punkt sprzedaży w designie v2 (układ dotykowy) | M | 58min | 1 | 1 | 0 | PR #132, pytania: 1 |
+| #122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”) | M | 48min | 1 | 1 | 0 | PR #134 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -82,3 +83,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #131 (#118 Migracja matrycy uprawnień do widoków (tabele, historia, funkcje zapisu i wersji)) | 0 | 0 | 1 | 0 | 0 |
 | review PR #129 (#117 Numer zamówienia B2B na ekranach klienta, administratora, logistyki i kierowcy) | 0 | 1 | 1 | 0 | 0 |
 | review PR #132 (#121 Punkt sprzedaży w designie v2 (układ dotykowy)) | 0 | 3 | 2 | 0 | 0 |
+| review PR #134 (#122 Panel Administratora i Prezesa w designie v2 (menu w grupach, Pulpit „Wymaga uwagi”)) | 0 | 2 | 0 | 1 | 0 |
