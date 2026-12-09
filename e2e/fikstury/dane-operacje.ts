@@ -601,7 +601,12 @@ export async function zamrozZegarPanelu(page: Page, konto: KontoTestowe, chwila:
   await page.clock.setFixedTime(chwila);
   await page.reload();
   await page.waitForURL((url) => url.pathname === konto.panel);
-  await page.locator("header").getByText(konto.etykieta, { exact: true }).waitFor();
+  // Konto bez roli (`etykieta: null`) nie ma napisu roli w pasku: czekamy na jego ekran, jak `zaloguj`.
+  if (konto.etykieta) {
+    await page.locator("header").getByText(konto.etykieta, { exact: true }).waitFor();
+  } else {
+    await page.getByText("Oczekiwanie na nadanie roli").waitFor();
+  }
 }
 
 /**

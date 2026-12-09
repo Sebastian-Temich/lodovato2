@@ -20,6 +20,7 @@ import type { AdminB2BOrder } from "@/hooks/useAdminB2BOrders";
 function zamowienie(): AdminB2BOrder {
   return {
     id: "e0000000-0000-4000-8000-000000000322",
+    order_number: null,
     clientId: "a0000000-0000-4000-8000-000000000322",
     clientName: "Klient testowy",
     clientEmail: "klient@example.com",
