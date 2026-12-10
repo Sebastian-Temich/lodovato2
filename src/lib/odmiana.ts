@@ -19,3 +19,6 @@ export const BRAK: FormyLiczby = ["brak", "braki", "braków"];
 export function liczbaBrakow(n: number): string {
   return `${n} ${odmiana(n, BRAK)}`;
 }
+
+/** „1 aktywne zamówienie”, „2 aktywne zamówienia”, „5 aktywnych zamówień” (issue #180, Start klienta B2B). */
+export const AKTYWNE_ZAMOWIENIE: FormyLiczby = ["aktywne zamówienie", "aktywne zamówienia", "aktywnych zamówień"];

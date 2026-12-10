@@ -34,7 +34,7 @@ test.describe("F-24: punkt sprzedaży – raport dzienny, sprzedaż z PIN-em i r
     for (const adres of ADRESY_PANELU_KIEROWCY) {
       await page.goto(adres);
       await expect(page.getByRole("heading", { name: "404", exact: true }), adres).toBeVisible();
-      await expect(page.getByText("Oops! Page not found"), adres).toBeVisible();
+      await expect(page.getByText("Nie znaleziono strony"), adres).toBeVisible();
     }
   });
 });
