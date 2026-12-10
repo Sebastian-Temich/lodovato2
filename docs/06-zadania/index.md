@@ -65,6 +65,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | done | 1 | - | #176 merged | pass |
 | #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | done | 1 | - | #177 merged | pass |
 | #175 | Szkic instrukcji użytkownika dla każdej roli | done | 1 | - | #178 merged | pass |
+| #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | in-progress | 1 | - | - | - |
+| #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | in-progress | 1 | - | - | - |
+| #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | in-progress | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -134,4 +137,7 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | S-20261210-zrzuty-lancucha | #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | - |
 | S-20261210-porzadki-po-n13 | #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | - |
 | S-20261210-instrukcja-uzytkownika | #175 | Szkic instrukcji użytkownika dla każdej roli | - |
+| S-20261210-dane-na-ekranach | #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | - |
+| S-20261210-teksty-po-polsku | #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | - |
+| S-20261210-potwierdzenia-i-awarie | #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | - |
 <!-- shctl:mapa:end -->
