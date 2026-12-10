@@ -1,4 +1,6 @@
-import { useBlockedBatches, useUnblockBatch } from '@/hooks/useBatchSafety';
+import { useState } from 'react';
+import { useBlockedBatches, useUnblockBatch, type BlockedBatch } from '@/hooks/useBatchSafety';
+import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +13,7 @@ export function BlockedBatchesList() {
   const { data: batches = [], isLoading } = useBlockedBatches();
   const unblockBatch = useUnblockBatch();
   const { toast } = useToast();
+  const [doOdblokowania, setDoOdblokowania] = useState<BlockedBatch | null>(null);
 
   const handleUnblock = async (batchId: string, batchNumber: string) => {
     try {
@@ -53,7 +56,7 @@ export function BlockedBatchesList() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleUnblock(b.id, b.batch_number)}
+                  onClick={() => setDoOdblokowania(b)}
                   disabled={unblockBatch.isPending}
                 >
                   Odblokuj
@@ -63,6 +66,19 @@ export function BlockedBatchesList() {
           </div>
         )}
       </CardContent>
+
+      <OknoPotwierdzenia
+        otwarte={!!doOdblokowania}
+        onZmianaOtwarcia={(o) => !o && setDoOdblokowania(null)}
+        tytul="Odblokować partię?"
+        opis={
+          doOdblokowania
+            ? `Partia ${doOdblokowania.flavor_name} #${doOdblokowania.batch_number} wróci do obrotu.`
+            : ''
+        }
+        etykietaPotwierdzenia="Odblokuj"
+        onPotwierdz={() => (doOdblokowania ? handleUnblock(doOdblokowania.id, doOdblokowania.batch_number) : undefined)}
+      />
     </Card>
   );
 }

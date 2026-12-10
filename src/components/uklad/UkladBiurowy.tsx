@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
+import { GranicaBledow } from "@/components/wspolne/GranicaBledow";
 import type { Widok } from "@/lib/widoki";
 import { cn } from "@/lib/utils";
 import { ArkuszDolny } from "./ArkuszDolny";
@@ -100,7 +101,8 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
         {/* Stała kolejność: [nawigacja, treść]; zmienia się tylko element nawigacji. */}
         <Fragment key="nawigacja">{nawigacja}</Fragment>
         <div key="tresc" className="flex min-w-0 flex-col gap-6">
-          {children}
+          {/* #181: awaria widoku daje ekran „Coś poszło nie tak”, menu zostaje; inny widok zdejmuje ekran. */}
+          <GranicaBledow kluczResetu={aktywny}>{children}</GranicaBledow>
         </div>
       </div>
       {tryb === "przycisk-menu" && (

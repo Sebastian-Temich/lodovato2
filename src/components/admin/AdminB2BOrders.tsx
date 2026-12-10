@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ShoppingCart, ChevronDown, Ban, Archive } from 'lucide-react';
-import { useAdminB2BOrders, useUpdateB2BOrderStatus } from '@/hooks/useAdminB2BOrders';
+import { useAdminB2BOrders, useUpdateB2BOrderStatus, type AdminB2BOrder } from '@/hooks/useAdminB2BOrders';
+import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 import { B2B_STATUS_LABELS, B2B_STATUS_COLORS, type B2BOrderStatus } from '@/types/admin';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
@@ -34,11 +35,15 @@ export function AdminB2BOrders() {
   const updateStatus = useUpdateB2BOrderStatus();
   const { toast } = useToast();
 
-  const handleAction = (orderId: string, status: B2BOrderStatus) => {
-    updateStatus.mutate({ orderId, status }, {
-      onSuccess: () => toast({ title: 'Zaktualizowano', description: `Status zmieniony na: ${B2B_STATUS_LABELS[status]}` }),
-      onError: () => toast({ title: 'Błąd', variant: 'destructive' }),
-    });
+  const [doAnulowania, setDoAnulowania] = useState<AdminB2BOrder | null>(null);
+
+  const handleAction = async (orderId: string, status: B2BOrderStatus) => {
+    try {
+      await updateStatus.mutateAsync({ orderId, status });
+      toast({ title: 'Zaktualizowano', description: `Status zmieniony na: ${B2B_STATUS_LABELS[status]}` });
+    } catch {
+      toast({ title: 'Błąd', variant: 'destructive' });
+    }
   };
 
   if (isLoading) return <Skeleton className="h-96 rounded-xl" />;
@@ -117,7 +122,7 @@ export function AdminB2BOrders() {
                       <TableCell>
                         <div className="flex gap-1 items-center">
                           {!order.archivedAt && ['submitted', 'accepted', 'ready_for_dispatch'].includes(order.status) && (
-                            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => handleAction(order.id, 'cancelled')}>
+                            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setDoAnulowania(order)}>
                               <Ban className="w-3 h-3 mr-1" /> Anuluj
                             </Button>
                           )}
@@ -163,6 +168,19 @@ export function AdminB2BOrders() {
           </TableBody>
         </Table>
       </CardContent>
+
+      <OknoPotwierdzenia
+        otwarte={!!doAnulowania}
+        onZmianaOtwarcia={(o) => !o && setDoAnulowania(null)}
+        tytul="Anulować zamówienie?"
+        opis={
+          doAnulowania
+            ? `Zamówienie ${numerZamowienia(doAnulowania, 'poczatek8')} klienta ${doAnulowania.clientName} zostanie anulowane, a zarezerwowany towar wróci do puli.`
+            : ''
+        }
+        etykietaPotwierdzenia="Anuluj zamówienie"
+        onPotwierdz={() => (doAnulowania ? handleAction(doAnulowania.id, 'cancelled') : undefined)}
+      />
     </Card>
   );
 }

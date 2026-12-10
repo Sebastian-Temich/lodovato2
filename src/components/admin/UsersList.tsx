@@ -27,6 +27,7 @@ import { UserRole, ROLE_LABELS } from '@/types/auth';
 import { AddUserModal } from './AddUserModal';
 import { ResetPasswordModal } from './ResetPasswordModal';
 import { supabase } from '@/integrations/supabase/client';
+import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 
 interface AdminUser {
   email: string;
@@ -80,6 +81,7 @@ export function UsersList() {
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [userToDelete, setUserToDelete] = useState<AdminUser | null>(null);
+  const [zmianaRoli, setZmianaRoli] = useState<{ user: AdminUser; newRole: UserRole } | null>(null);
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -163,8 +165,13 @@ export function UsersList() {
     setIsResetModalOpen(true);
   };
 
-  const handleChangeRole = async (user: AdminUser, newRole: UserRole) => {
+  /** Wybór roli z listy otwiera okno potwierdzenia (#181); zapis dopiero po potwierdzeniu. */
+  const zaproponujRole = (user: AdminUser, newRole: UserRole) => {
     if (newRole === user.role) return;
+    setZmianaRoli({ user, newRole });
+  };
+
+  const handleChangeRole = async (user: AdminUser, newRole: UserRole) => {
     try {
       await callAdminApi('update_role', { userId: user.userId, newRole });
       toast({
@@ -256,7 +263,7 @@ export function UsersList() {
                             )}
                             <Select
                               value={user.role ?? undefined}
-                              onValueChange={(v) => handleChangeRole(user, v as UserRole)}
+                              onValueChange={(v) => zaproponujRole(user, v as UserRole)}
                             >
                               <SelectTrigger className="w-[160px] h-8 text-xs" aria-label={`Rola: ${user.name}`}>
                                 <SelectValue placeholder="Przypisz rolę" />
@@ -317,7 +324,7 @@ export function UsersList() {
                     <div className="flex items-center justify-between gap-2">
                       <Select
                         value={user.role ?? undefined}
-                        onValueChange={(v) => handleChangeRole(user, v as UserRole)}
+                        onValueChange={(v) => zaproponujRole(user, v as UserRole)}
                       >
                         <SelectTrigger className="w-[140px] h-8 text-xs" aria-label={`Rola: ${user.name}`}>
                           <SelectValue placeholder="Przypisz rolę" />
@@ -390,6 +397,21 @@ export function UsersList() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <OknoPotwierdzenia
+        otwarte={!!zmianaRoli}
+        onZmianaOtwarcia={(o) => !o && setZmianaRoli(null)}
+        tytul={zmianaRoli?.user.role ? 'Zmienić rolę użytkownika?' : 'Przypisać rolę użytkownikowi?'}
+        opis={
+          !zmianaRoli
+            ? ''
+            : zmianaRoli.user.role
+              ? `${zmianaRoli.user.name} otrzyma rolę ${ROLE_LABELS[zmianaRoli.newRole]} zamiast ${ROLE_LABELS[zmianaRoli.user.role]} i dostęp do panelu tej roli.`
+              : `${zmianaRoli.user.name} otrzyma rolę ${ROLE_LABELS[zmianaRoli.newRole]} i dostęp do panelu tej roli.`
+        }
+        etykietaPotwierdzenia={zmianaRoli?.user.role ? 'Zmień rolę' : 'Przypisz rolę'}
+        onPotwierdz={() => (zmianaRoli ? handleChangeRole(zmianaRoli.user, zmianaRoli.newRole) : undefined)}
+      />
     </>
   );
 }

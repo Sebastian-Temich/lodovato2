@@ -87,6 +87,10 @@ test.describe("F-09: zamówienia B2B w panelu admina", () => {
       await expect(wiersz).toContainText(dane.klient.imie);
 
       await wiersz.getByRole("button", { name: "Anuluj" }).click();
+      // #181: okno „Czy na pewno?” przed anulowaniem.
+      const okno = page.getByRole("alertdialog", { name: "Anulować zamówienie?" });
+      await expect(okno).toBeVisible();
+      await okno.getByRole("button", { name: "Anuluj zamówienie" }).click();
 
       await expect(toasty(page).getByText("Zaktualizowano", { exact: true })).toBeVisible();
       await expect(toasty(page).getByText("Status zmieniony na: Anulowane", { exact: true })).toBeVisible();

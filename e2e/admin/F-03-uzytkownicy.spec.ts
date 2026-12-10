@@ -76,6 +76,8 @@ test.describe("F-03: użytkownicy i role", () => {
       await expect(wiersz.getByText("Brak roli", { exact: true })).toBeVisible();
       await wiersz.getByRole("combobox").click();
       await page.getByRole("option", { name: "PUNKT SPRZEDAŻY", exact: true }).click();
+      // #181: okno „Czy na pewno?” przed zapisem roli.
+      await page.getByRole("alertdialog", { name: "Przypisać rolę użytkownikowi?" }).getByRole("button", { name: "Przypisz rolę" }).click();
 
       await expect(page.getByText("Rola przypisana", { exact: true })).toBeVisible();
       await expect.poll(() => rolaWBazie(konto.id)).toBe("pos_leader");
@@ -122,6 +124,8 @@ test.describe("F-03: użytkownicy i role", () => {
       await wiersz.getByRole("combobox").click();
       const odpowiedz = odpowiedzAdminUsers(page, "update_role");
       await page.getByRole("option", { name: "MAGAZYN", exact: true }).click();
+      // #181: okno „Czy na pewno?” przed zapisem roli.
+      await page.getByRole("alertdialog", { name: "Zmienić rolę użytkownika?" }).getByRole("button", { name: "Zmień rolę" }).click();
       // Serwer odmawia (400) i rola zostaje; to sprawdzamy przed komunikatem w UI.
       expect((await odpowiedz).status()).toBe(400);
       expect(await rolaWBazie(UZYTKOWNICY_SEEDA.admin)).toBe("admin");

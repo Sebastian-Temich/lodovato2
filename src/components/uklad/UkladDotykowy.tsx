@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Menu, type LucideIcon } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { GranicaBledow } from "@/components/wspolne/GranicaBledow";
 import type { Widok } from "@/lib/widoki";
 import { ArkuszDolny } from "./ArkuszDolny";
 import { PozycjaMenu } from "./PozycjaMenu";
@@ -122,7 +123,10 @@ export function UkladDotykowy({
             />
           )}
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-6">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          {/* #181: awaria widoku daje ekran „Coś poszło nie tak”, nawigacja zostaje. */}
+          <GranicaBledow kluczResetu={aktywny}>{children}</GranicaBledow>
+        </div>
       </div>
       {wWiecej.length > 0 && (
         <ArkuszDolny otwarty={wiecejOtwarte} onZmianaOtwarcia={ustawWiecejOtwarte} tytul="Więcej">
