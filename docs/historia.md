@@ -270,10 +270,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (62)
+## Wszystkie zadania zrobione (63)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | M14-porzadki-e2e · S | - | #183 | 2026-12-10 |
 | #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | M14-porzadki-e2e · S | - | #184 | 2026-12-10 |
 | #180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | M14-porzadki-e2e · S | - | #182 | 2026-12-10 |
 | #175 Szkic instrukcji użytkownika dla każdej roli | M14-porzadki-e2e · S | - | #178 | 2026-12-10 |

@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M14-porzadki-e2e"
-etap_opis: "Realizacja"
+etap_opis: "Zakończony"
 postep_etapy: "5/5"
-postep_zadania: "8/9"
-czeka_na_ciebie: 1
+postep_zadania: "9/9"
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Odbiór zlecenia S #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (PR #183, review PASS)"
-ostatnia_synchronizacja: 2026-12-10T13:47:49Z
+nastepny_krok: "Brak, zlecenie zakończone"
+ostatnia_synchronizacja: 2026-12-10T14:04:41Z
 ---
 
 # lodovato
@@ -17,31 +17,25 @@ ostatnia_synchronizacja: 2026-12-10T13:47:49Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja
+- **Etap:** Zakończony
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
-- **Postęp:** Etapy 5/5 · Zadania 8/9 w bieżącym zleceniu (łącznie 63)
-- **Co się dzieje:** #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (review, od 1 h 39 min)
-- **Następny krok:** Twoja odpowiedź: Odbiór zlecenia S #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (PR #183, review PASS)
-- **Szacowany czas:** ok. 1 h 49 min pracy agentów (1 zadań, średnio 1 h 49 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 5/5 · Zadania 9/9 w bieżącym zleceniu (łącznie 63)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Brak, zlecenie zakończone
 
 ## Czeka na Ciebie
 
-1. Odbiór zlecenia S #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (PR #183, review PASS) (czeka 1 h 6 min)  
-   Wpisz orkiestratorowi: `odbieram #181`  
-   albo: poprawki #181: CO ZMIENIĆ
+Nic. Projekt zakończony.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | - | review | 1 | #183 | pass | 1 h 39 min |
-
-### Zrobione w bieżącym zleceniu (8)
+### Zrobione w bieżącym zleceniu (9)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | - | #183 |
 | #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | - | #184 |
 | #180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | - | #182 |
 | #175 Szkic instrukcji użytkownika dla każdej roli | - | #178 |
