@@ -61,7 +61,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #153 | Dokumentacja wydania N13 | done | 1 | M20 Test łańcucha, porządki i wydanie | #164 merged | pass |
 | #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | done | 1 | - | #169 merged | pass |
 | #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | done | 1 | - | #170 merged | pass |
-| #171 | Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | in-progress | 1 | - | #172 open | pending |
+| #171 | Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | done | 1 | - | #172 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

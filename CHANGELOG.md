@@ -60,3 +60,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #153: Dokumentacja wydania N13 (PR #164)
 - #167: Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji (PR #169)
 - #168: Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji (PR #170)
+- #171: Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy (PR #172)

@@ -270,10 +270,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (56)
+## Wszystkie zadania zrobione (57)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #171 Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | M14-porzadki-e2e · S | - | #172 | 2026-12-10 |
 | #168 Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | M14-porzadki-e2e · S | - | #170 | 2026-12-09 |
 | #167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | M14-porzadki-e2e · S | - | #169 | 2026-12-09 |
 | #153 Dokumentacja wydania N13 | M14-porzadki-e2e | M20 Test łańcucha, porządki i wydanie | #164 | 2026-12-09 |

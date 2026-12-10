@@ -60,6 +60,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #153 Dokumentacja wydania N13 | M | 11min | 1 | 1 | 0 | PR #164 |
 | #167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | S | 33min | 1 | 1 | 0 | PR #169 |
 | #168 Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | S | 48min | 1 | 1 | 0 | PR #170 |
+| #171 Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | S | 10h 0min | 1 | 1 | 0 | PR #172 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -116,3 +117,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #163 (#152 Porządki techniczne kodu i testów (typy testów, próg lint, dostępność, martwy kod, e2e)) | 0 | 0 | 1 | 1 | 0 |
 | review PR #169 (#167 Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji) | 0 | 0 | 1 | 0 | 0 |
 | review PR #170 (#168 Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji) | 0 | 1 | 1 | 0 | 0 |
+| review PR #172 (#171 Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy) | 1 | 1 | 0 | 0 | 0 |
