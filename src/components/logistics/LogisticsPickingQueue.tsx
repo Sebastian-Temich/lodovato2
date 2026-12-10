@@ -141,9 +141,6 @@ export function LogisticsPickingQueue() {
         truckLocationId: truckId,
         items: dispatchItems,
       });
-      if (order.source === 'pos') {
-        await updateStatus.mutateAsync({ orderId: order.id, status: 'ready_for_dispatch', source: 'pos' });
-      }
       toast.success('Towar załadowany na auto');
       setAssignOrder(order);
     } catch {

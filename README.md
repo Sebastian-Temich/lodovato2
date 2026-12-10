@@ -56,8 +56,8 @@ Testy i sprawdzenia:
 
 | Komenda | Co sprawdza | Gdzie |
 |---|---|---|
-| `pnpm lint:prog` | ESLint z progiem 204 błędów (`pnpm lint`: sam ESLint) | lokalnie, CI |
-| `pnpm typecheck` | TypeScript (`tsconfig.app.json`) | lokalnie, CI |
+| `pnpm lint:prog` | ESLint z progiem 143 błędów (`scripts/lint-prog.mjs`; `pnpm lint`: sam ESLint) | lokalnie, CI |
+| `pnpm typecheck` | TypeScript: `tsconfig.app.json` (aplikacja) i `tsconfig.test.json` (`tests/`, `e2e/`) | lokalnie, CI |
 | `pnpm test` | Vitest: `src/**` i `tests/jednostkowe/**` | lokalnie, CI |
 | `pnpm build` | build Vite | lokalnie, CI |
 | `shctl db test --projekt lodovato` | pgTAP z `supabase/tests/` | lokalnie, CI (`baza`) |

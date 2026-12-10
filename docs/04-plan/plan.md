@@ -23,7 +23,7 @@ tras ani pozycji menu.
 | Pojemność punktu | `/admin?widok=konfiguracja_pos`, `src/components/admin/POSConfigPanel.tsx` | Bez zmian wyglądu | W-74 |
 | Drobne błędy B1–B12 | Widoki z karty W-75 (`admin.pulpit`, `b2b.katalog`, `/b2b`, `admin.uprawnienia`, `produkcja.zasilenie`, menu biurowe, `pos.inwentaryzacja`, `pos.stan`, `admin.stan_pos`, `b2b.zamowienia`) | Bez zmian wyglądu | W-75 |
 | Uprawnienia kierownika punktu i magazynu | Polityki RLS i funkcja `is_pos_leader_for_location` (ADR-034); ekrany bez zmian | — | W-78 |
-| Test łańcucha | `pnpm test:e2e e2e/lancuch/` (projekt chromium), job CI `e2e` | — | W-76 |
+| Test łańcucha | `pnpm test:e2e --project=lancuch` (projekt Playwright `lancuch`, `e2e/lancuch/`, tylko chromium), job CI `e2e` | — | W-76 |
 | Porządki techniczne | `pnpm typecheck`, `pnpm lint:prog`, migracja contract, repo | — | W-77 |
 
 ### Model danych
