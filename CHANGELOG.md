@@ -61,3 +61,6 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #167: Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji (PR #169)
 - #168: Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji (PR #170)
 - #171: Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy (PR #172)
+- #174: Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) (PR #177)
+- #173: Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI (PR #176)
+- #175: Szkic instrukcji użytkownika dla każdej roli (PR #178)

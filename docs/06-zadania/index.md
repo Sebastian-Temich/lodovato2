@@ -62,9 +62,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | done | 1 | - | #169 merged | pass |
 | #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | done | 1 | - | #170 merged | pass |
 | #171 | Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | done | 1 | - | #172 merged | pass |
-| #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | in-progress | 1 | - | - | - |
-| #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | in-progress | 1 | - | - | - |
-| #175 | Szkic instrukcji użytkownika dla każdej roli | in-progress | 0 | - | - | - |
+| #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | done | 1 | - | #176 merged | pass |
+| #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | done | 1 | - | #177 merged | pass |
+| #175 | Szkic instrukcji użytkownika dla każdej roli | done | 1 | - | #178 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
