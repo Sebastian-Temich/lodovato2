@@ -62,6 +62,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | done | 1 | - | #169 merged | pass |
 | #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | done | 1 | - | #170 merged | pass |
 | #171 | Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | done | 1 | - | #172 merged | pass |
+| #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | in-progress | 1 | - | - | - |
+| #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | in-progress | 1 | - | - | - |
+| #175 | Szkic instrukcji użytkownika dla każdej roli | in-progress | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -128,4 +131,7 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | S-20261209-stan-lokalizacji | #167 | Ł1: stan punktu na liście lokalizacji administratora uwzględnia ruchy po inwentaryzacji | - |
 | S-20261209-wydanie-zapotrzebowan | #168 | Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji | - |
 | S-20261209-zapotrzebowanie-do-zaladunku | #171 | Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy | - |
+| S-20261210-zrzuty-lancucha | #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | - |
+| S-20261210-porzadki-po-n13 | #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | - |
+| S-20261210-instrukcja-uzytkownika | #175 | Szkic instrukcji użytkownika dla każdej roli | - |
 <!-- shctl:mapa:end -->
