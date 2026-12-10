@@ -520,7 +520,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(punkt.locator('[data-zadanie="dostawy"]').getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
           timeout: NA_ZYWO,
         });
-        const dostawaKlienta = dostawyKlienta.locator("div.border-2").filter({ hasText: `Dostawa od: ${s.klient.imie}` });
+        // #179 pkt 4: „Dostawa od:” to nadawca, czyli auto kierowcy (było: nazwa klienta).
+        const dostawaKlienta = dostawyKlienta.locator("div.border-2").filter({ hasText: `Dostawa od: ${s.autoKierowcy.nazwa}` });
         await expect(dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" })).toBeVisible({ timeout: NA_ZYWO });
         const poDostawie = String(ILOSCI.szafaPunktu + BRAK_PUNKTU);
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(poDostawie, { timeout: NA_ZYWO });

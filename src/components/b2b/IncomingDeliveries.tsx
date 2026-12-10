@@ -39,10 +39,11 @@ export function B2BIncomingDeliveries({ locationId }: B2BIncomingDeliveriesProps
   return (
     <div className="space-y-4">
       {deliveries.map((delivery) => (
-        <Card key={delivery.id} className="border-2">
+        <Card key={delivery.id} data-dostawa={delivery.id} className="border-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold flex items-center justify-between">
-              <span>Dostawa od: {delivery.name}</span>
+              {/* #179 pkt 4: nadawca (auto kierowcy), nie lokalizacja klienta; bez danych „—”. */}
+              <span>Dostawa od: {delivery.senderName ?? '—'}</span>
               {delivery.deliveredAt && (
                 <span className="text-xs text-muted-foreground font-normal">
                   {format(new Date(delivery.deliveredAt), 'd MMM HH:mm', { locale: pl })}
