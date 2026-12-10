@@ -316,7 +316,7 @@ describe("W-77/K3: formularz koszyka B2B (backlog 194)", () => {
 });
 
 describe("W-77/K3: kolejność nagłówków w Stanie magazynu (backlog 157)", () => {
-  test("nazwy smaków są nagłówkami h4 pod tytułem karty (h3), a pole wyszukiwania ma nazwę", () => {
+  test("nazwy smaków są nagłówkami h4, komponent nie dodaje własnego h3 (tytuł karty daje InventoryList), a elementy interaktywne mają nazwy", () => {
     render(
       <StanWedlugSmaku
         stock={[

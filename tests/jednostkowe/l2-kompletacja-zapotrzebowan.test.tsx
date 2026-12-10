@@ -142,9 +142,10 @@ function ustawBaze() {
   baza.zapisy = [];
 }
 
+const nowyKlient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
 function owijka({ children }: { children: ReactNode }) {
-  const klient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={klient}>{children}</QueryClientProvider>;
+  return <QueryClientProvider client={nowyKlient()}>{children}</QueryClientProvider>;
 }
 
 /** Kafelek kolumny Kompletacji z nazwą klienta albo punktu (jak `kafelKompletacji` w e2e łańcucha). */
@@ -218,17 +219,20 @@ describe("Ł2: zapotrzebowanie punktu w Kompletacji idzie operacjami zapotrzebow
   });
 
   test("Ł2 (kontrast): zamówienie hurtowe „Załaduj” idzie przez zaladuj_zamowienie_b2b, bez okna kompletacji punktu", async () => {
-    render(<LogisticsPickingQueue />, { wrapper: owijka });
+    const klient = nowyKlient();
+    render(
+      <QueryClientProvider client={klient}>
+        <LogisticsPickingQueue />
+      </QueryClientProvider>,
+    );
 
     const kafel = await kafelek("Do spakowania", "Kawiarnia");
-    // Ekran sprawdza stan mroźni i auto logistyka z osobnych zapytań: do ich wczytania „Załaduj” kończy
-    // się komunikatem bez wywołania bazy, więc klik jest ponawiany, aż padnie pierwsze wywołanie.
-    await waitFor(() => {
-      if (!nazwyRpc().includes("zaladuj_zamowienie_b2b")) {
-        fireEvent.click(within(kafel).getByRole("button", { name: "Załaduj" }));
-      }
-      expect(nazwyRpc()).toContain("zaladuj_zamowienie_b2b");
-    });
+    // Ekran sprawdza stan mroźni i auto logistyka z osobnych zapytań: przed ich wczytaniem „Załaduj”
+    // kończy się komunikatem bez wywołania bazy, więc test klika raz, gdy żadne zapytanie już nie trwa.
+    await waitFor(() => expect(klient.isFetching()).toBe(0));
+    fireEvent.click(within(kafel).getByRole("button", { name: "Załaduj" }));
+
+    await waitFor(() => expect(nazwyRpc()).toContain("zaladuj_zamowienie_b2b"));
     expect(baza.rpc).toEqual([
       [
         "zaladuj_zamowienie_b2b",
