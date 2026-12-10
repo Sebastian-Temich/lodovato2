@@ -65,9 +65,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #173 | Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | done | 1 | - | #176 merged | pass |
 | #174 | Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | done | 1 | - | #177 merged | pass |
 | #175 | Szkic instrukcji użytkownika dla każdej roli | done | 1 | - | #178 merged | pass |
-| #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | in-progress | 1 | - | - | - |
-| #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | in-progress | 1 | - | - | - |
-| #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | in-progress | 0 | - | - | - |
+| #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | review | 1 | - | #184 open | pass |
+| #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | done | 1 | - | #182 merged | pass |
+| #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | review | 1 | - | #183 open | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

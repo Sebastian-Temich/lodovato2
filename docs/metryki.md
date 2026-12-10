@@ -64,6 +64,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #174 Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | S | 1h 13min | 1 | 1 | 0 | PR #177 |
 | #173 Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | S | 1h 14min | 1 | 1 | 0 | PR #176 |
 | #175 Szkic instrukcji użytkownika dla każdej roli | S | 1h 14min | 1 | 1 | 0 | PR #178 |
+| #180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | S | 1h 19min | 1 | 1 | 0 | PR #182 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -122,3 +123,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #170 (#168 Ł2: sprawdzenie wydawania zapotrzebowań punktów w Kompletacji) | 0 | 1 | 1 | 0 | 0 |
 | review PR #172 (#171 Ł3: skompletowane zapotrzebowanie punktu widoczne w kolumnie „Do załadunku” z przydziałem kierowcy) | 1 | 1 | 0 | 0 | 0 |
 | review PR #176 (#173 Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI) | 1 | 0 | 0 | 0 | 0 |
+| review PR #182 (#180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień) | 0 | 0 | 1 | 0 | 0 |
