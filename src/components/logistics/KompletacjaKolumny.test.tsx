@@ -18,6 +18,8 @@ vi.mock("@/hooks/useLogistics", () => ({
   usePOSOrders: () => ({ data: dane.pos, isLoading: false }),
   // Kolumna „W trasie” z osobnego zapytania (W-72, issue #144): pusta, zamówienia in_route z dane.b2b.
   useZamowieniaWTrasie: () => ({ data: [], isLoading: false }),
+  // Zapotrzebowania skompletowane na auto (Ł3, issue #171): puste, testy tego pliku ich nie dotyczą.
+  useZapotrzebowaniaDoZaladunku: () => ({ data: [], isLoading: false }),
   useLogisticsTruckId: () => ({ data: "auto-1" }),
   useFreezerStockByBatch: () => ({ data: [] }),
   useUpdateOrderStatus: dane.mutacja,

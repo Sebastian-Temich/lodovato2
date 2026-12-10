@@ -222,6 +222,64 @@ export function usePOSOrders() {
   });
 }
 
+// ── Zapotrzebowania punktów do załadunku (kolumna „Do załadunku” Kompletacji, Ł3, issue #171) ──
+/**
+ * Zapotrzebowania punktów skompletowane na auto logistyka (`ready_for_dispatch`), jeszcze bez trasy: kafelek
+ * w „Do załadunku” z przydziałem kierowcy. Pozycje (`items`) to pozycje kompletacji z `pos_request_items`,
+ * które przypisz_trase przenosi na trasę; braki (`shortageItems`) jak na kafelku w „Do spakowania”.
+ * Osobne zapytanie: usePOSOrders liczy Pulpit i zostaje bez zmian (W-72/K4). Klucz z przedrostkiem
+ * `logistics-pos-orders`, więc odświeżają go te same unieważnienia co usePOSOrders (kompletacja,
+ * przydział trasy, zmiany na żywo pos_requests i pos_request_items), bez wspólnej pamięci z usePOSOrders.
+ */
+export function useZapotrzebowaniaDoZaladunku() {
+  return useQuery({
+    queryKey: ['logistics-pos-orders', 'do-zaladunku'],
+    queryFn: async (): Promise<AcceptedOrder[]> => {
+      const { data: requests, error } = await supabase
+        .from('pos_requests')
+        .select('id, location_id, created_by, created_at, status, notes')
+        .eq('status', 'ready_for_dispatch')
+        .is('archived_at', null)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      if (!requests || requests.length === 0) return [];
+
+      const requestIds = requests.map((r) => r.id);
+      const locationIds = [...new Set(requests.map((r) => r.location_id))];
+
+      const [brakiWynik, pozycjeWynik, punktyWynik] = await Promise.all([
+        supabase.from('pos_request_shortage_items').select('id, request_id, shortage_type, reference_key, quantity').in('request_id', requestIds),
+        supabase.from('pos_request_items').select('id, request_id, flavor_id, quantity, flavors(name)').in('request_id', requestIds),
+        supabase.from('pos_locations').select('id, name, address').in('id', locationIds),
+      ]);
+      for (const wynik of [brakiWynik, pozycjeWynik, punktyWynik]) {
+        if (wynik.error) throw wynik.error;
+      }
+      const braki = (brakiWynik.data ?? []) as { id: string; request_id: string; shortage_type: string; reference_key: string; quantity: number }[];
+      const pozycje = (pozycjeWynik.data ?? []) as { id: string; request_id: string; flavor_id: string; quantity: number; flavors?: { name?: string } | null }[];
+      const lokalizacje = new Map(((punktyWynik.data ?? []) as { id: string; name: string }[]).map((l) => [l.id, l.name]));
+
+      return requests.map((r): AcceptedOrder => ({
+        id: r.id,
+        client_id: r.created_by,
+        client_name: lokalizacje.get(r.location_id) || 'Punkt POS',
+        delivery_date: null,
+        status: r.status,
+        notes: r.notes,
+        source: 'pos',
+        location_id: r.location_id,
+        items: pozycje
+          .filter((i) => i.request_id === r.id)
+          .map((i) => ({ id: i.id, flavor_id: i.flavor_id, flavor_name: i.flavors?.name || '?', quantity: i.quantity })),
+        shortageItems: braki
+          .filter((i) => i.request_id === r.id)
+          .map((i) => ({ id: i.id, shortage_type: i.shortage_type, reference_key: i.reference_key, quantity: i.quantity })),
+      }));
+    },
+    staleTime: 30_000,
+  });
+}
+
 // ── Zamówienia w trasie (kolumna „W trasie” Kompletacji, W-72) ──
 /**
  * Zamówienia B2B i zapotrzebowania punktów w stanie `in_route`, które są w drodze: bez punktu trasy
