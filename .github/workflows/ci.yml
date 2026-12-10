@@ -246,6 +246,14 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      # Zrzuty ekranu po każdym kroku testu łańcucha (#173), zawsze, także przy zielonym teście.
+      # Ścieżka: outputDir projektu lancuch (playwright.config.ts) + katalog z e2e/lancuch/lancuch.spec.ts.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lancuch-zrzuty
+          path: test-results/lancuch-zrzuty/
+          retention-days: 14
       - name: Zatrzymanie Supabase
         if: always()
         run: supabase stop --no-backup

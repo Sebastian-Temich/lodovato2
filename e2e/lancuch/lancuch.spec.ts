@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs";
+import path from "node:path";
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import { atrapaMap, karta, podpisz, type KontoTestowe } from "../fikstury/dane-operacje";
 import { BRAK_PUNKTU, ILOSCI, MROZNIA_ID, expect, test, type ScenaLancucha } from "../fikstury/dane-lancuch";
@@ -53,6 +55,8 @@ function oknoPolnocy(teraz = new Date()): boolean {
 
 interface Panel {
   konto: KontoTestowe;
+  /** Rola w nazwie zrzutu ekranu (#173), np. „logistyka”. */
+  rola: string;
   kontekst: BrowserContext;
   strony: Page[];
 }
@@ -76,9 +80,9 @@ async function nowaKarta(panel: Panel): Promise<Page> {
 }
 
 /** Kontekst przeglądarki osoby, zalogowany raz (R2). */
-async function otworzPanel(browser: Browser, konto: KontoTestowe, panele: Panel[]): Promise<Panel> {
+async function otworzPanel(browser: Browser, konto: KontoTestowe, rola: string, panele: Panel[]): Promise<Panel> {
   const kontekst = await browser.newContext({ timezoneId: "Europe/Warsaw" });
-  const panel: Panel = { konto, kontekst, strony: [] };
+  const panel: Panel = { konto, rola, kontekst, strony: [] };
   panele.push(panel);
   return panel;
 }
@@ -97,6 +101,7 @@ async function kartaWidoku(panel: Panel, klucz: KluczWidoku): Promise<Page> {
     await expect(page.locator("header").getByText(panel.konto.etykieta ?? "", { exact: true })).toBeVisible();
   }
   await otworzWidok(page, klucz);
+  opisyKart.set(page, { rola: panel.rola, klucz });
   await page.evaluate((z) => {
     (window as unknown as Record<string, boolean>)[z] = true;
   }, ZNACZNIK);
@@ -122,6 +127,56 @@ async function czekajNaKanal(page: Page): Promise<void> {
 /** Widok tej samej karty po zmianie widoku (przed zmianą, którą ma sprawdzić). */
 async function przelaczWidok(page: Page, klucz: KluczWidoku): Promise<void> {
   await otworzWidok(page, klucz);
+  const opis = opisyKart.get(page);
+  if (opis) opisyKart.set(page, { ...opis, klucz });
+}
+
+// ------------------------------------------------------------------------------------- zrzuty (#173)
+
+/** Rola i bieżący widok karty do nazwy zrzutu. */
+const opisyKart = new WeakMap<Page, { rola: string; klucz: KluczWidoku }>();
+
+/** Opis karty w nazwie zrzutu: rola i widok, np. „prezes-stan-globalny”. */
+function opisKarty(page: Page): string {
+  const opis = opisyKart.get(page);
+  if (!opis) return "karta";
+  return `${opis.rola}-${opis.klucz.slice(opis.klucz.indexOf(".") + 1).replaceAll("_", "-")}`;
+}
+
+/** Katalog artefaktu CI „lancuch-zrzuty” (job e2e, .github/workflows/ci.yml). */
+const KATALOG_ZRZUTOW = "lancuch-zrzuty";
+
+function katalogZrzutow(): string {
+  return path.join(test.info().project.outputDir, KATALOG_ZRZUTOW);
+}
+
+/** Pusty katalog na starcie próby: po retry w artefakcie zostają tylko zrzuty ostatniej próby. */
+function wyczyscZrzuty(): void {
+  rmSync(katalogZrzutow(), { recursive: true, force: true });
+}
+
+/**
+ * Pola haseł i PIN-ów zakryte na zrzucie (repo publiczne). Zrzuty powstają po zalogowaniu, więc ekranu
+ * logowania na nich nie ma; maska to drugie zabezpieczenie.
+ */
+function polaTajne(page: Page): Locator {
+  return page.locator('input[type="password"], input[id*="password" i], input[id*="pin" i], input[name*="pin" i]');
+}
+
+/**
+ * Zrzut pełnej strony każdej karty po kroku: `NN-rola-widok.png`, NN = numer kroku w przebiegu.
+ * Błąd zrzutu (np. zamknięta karta po porażce kroku) nie przesłania błędu testu.
+ */
+async function zrzuty(numer: number, strony: Page[]): Promise<void> {
+  const nr = String(numer).padStart(2, "0");
+  for (const strona of strony) {
+    const plik = path.join(katalogZrzutow(), `${nr}-${opisKarty(strona)}.png`);
+    try {
+      await strona.screenshot({ path: plik, fullPage: true, mask: [polaTajne(strona)] });
+    } catch (blad) {
+      console.warn(`[łańcuch] brak zrzutu ${plik}: ${String(blad)}`);
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------------- lokatory
@@ -178,13 +233,20 @@ function toast(page: Page, tekst: string): Locator {
 // ------------------------------------------------------------------------------------- pomiar kroków
 
 const czasyKrokow: { krok: string; ms: number }[] = [];
+let numerKroku = 0;
 
-async function krok(nazwa: string, cialo: () => Promise<void>): Promise<void> {
+/**
+ * Krok testu (test.step) z pomiarem czasu i zrzutami (#173): po kroku, także nieudanym, zrzut karty, która
+ * wykonała krok, i kart, w których krok sprawdza zmianę na żywo (`karty` czytane po kroku, bo krok je otwiera).
+ */
+async function krok(nazwa: string, cialo: () => Promise<void>, karty: () => Page[] = () => []): Promise<void> {
+  numerKroku += 1;
   const start = Date.now();
   try {
     await test.step(nazwa, cialo);
   } finally {
     czasyKrokow.push({ krok: nazwa, ms: Date.now() - start });
+    await zrzuty(numerKroku, karty().filter(Boolean));
   }
 }
 
@@ -200,6 +262,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
     test.skip(oknoPolnocy(), "W-76 R5: ±15 min wokół północy czasu polskiego");
     test.setTimeout(LIMIT_TESTU);
     const startTestu = Date.now();
+    numerKroku = 0;
+    wyczyscZrzuty();
     const panele: Panel[] = [];
     let s!: ScenaLancucha;
 
@@ -229,13 +293,13 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
       let kolumnaHurtowni = 0;
 
       await krok("Siedem paneli otwartych", async () => {
-        const pProdukcja = await otworzPanel(browser, s.produkcja, panele);
-        const pMagazyn = await otworzPanel(browser, s.magazyn, panele);
-        const pLogistyka = await otworzPanel(browser, s.logistyk, panele);
-        const pKierowca = await otworzPanel(browser, s.kierowca, panele);
-        const pPunkt = await otworzPanel(browser, s.kierownik, panele);
-        const pKlient = await otworzPanel(browser, s.klient, panele);
-        const pPrezes = await otworzPanel(browser, s.prezes, panele);
+        const pProdukcja = await otworzPanel(browser, s.produkcja, "produkcja", panele);
+        const pMagazyn = await otworzPanel(browser, s.magazyn, "magazyn", panele);
+        const pLogistyka = await otworzPanel(browser, s.logistyk, "logistyka", panele);
+        const pKierowca = await otworzPanel(browser, s.kierowca, "kierowca", panele);
+        const pPunkt = await otworzPanel(browser, s.kierownik, "kierownik", panele);
+        const pKlient = await otworzPanel(browser, s.klient, "klient", panele);
+        const pPrezes = await otworzPanel(browser, s.prezes, "prezes", panele);
 
         produkcja = await kartaWidoku(pProdukcja, "produkcja.zasilenie");
         magazyn = await kartaWidoku(pMagazyn, "magazyn.stan");
@@ -260,7 +324,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         kolumnaPunktu = await indeksKolumny(stanGlobalny, s.punkt.nazwa);
         kolumnaHurtowni = await indeksKolumny(stanGlobalny, s.hurtownia.nazwa);
         await expect(komorka(stanGlobalny, s.smakPunkt.nazwa, kolumnaMrozni)).toHaveText(String(ILOSCI.dojrzala));
-      });
+      }, () => panele.flatMap((p) => p.strony));
 
       await krok("K1: produkcja rejestruje partię", async () => {
         await produkcja.getByPlaceholder("Znajdź smak...").fill(s.smakHurt.nazwa);
@@ -284,7 +348,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(kartaKatalogu(katalog, s.smakHurt.nazwa).getByText(`${n} szt`, { exact: true })).toBeVisible({
           timeout: NA_ZYWO,
         });
-      });
+      }, () => [produkcja, magazyn, mrozniaLogistyki, mrozniaPrezesa, stanGlobalny, pulpit, katalog]);
 
       let numer = "";
       let zamowienieId = "";
@@ -331,7 +395,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         });
         const naLiscie = zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`);
         await expect(naLiscie.getByRole("list", { name: "Etap 1 z 5" })).toBeVisible({ timeout: NA_ZYWO });
-      });
+      }, () => [katalog, kompletacja, zamowieniaB2bPrezesa, zamowieniaKlienta]);
 
       // Prezes: karta Zamówień B2B przechodzi na Stan POS przed inwentaryzacją (zmiana widoku przed zmianą).
       const stanPos = zamowieniaB2bPrezesa;
@@ -365,7 +429,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(wiersz(zamowieniaPosPrezesa, s.punkt.nazwa)).toBeVisible({ timeout: NA_ZYWO });
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText("OK", { exact: true })).toBeVisible({ timeout: NA_ZYWO });
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText(/^\d+ brak(i|ów)?$/)).toBeVisible({ timeout: NA_ZYWO });
-      });
+      }, () => [punkt, kompletacja, zamowieniaPosPrezesa, stanPos]);
 
       await krok("K4: logistyk przyjmuje, kompletuje, ładuje i przydziela trasę", async () => {
         const naLiscie = zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`);
@@ -413,7 +477,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           `${ILOSCI.nowaPartia - ILOSCI.zamowienie} szt`,
           { timeout: NA_ZYWO },
         );
-      });
+      }, () => [kompletacja, zamowieniaKlienta, trasaKierowcy, magazyn]);
 
       // Klient: karta katalogu przechodzi na Dostawy, kierownik otwiera Stan punktu (przed dostawą).
       const dostawyKlienta = katalog;
@@ -486,7 +550,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText(`${poDostawie} / 20`, { exact: true })).toBeVisible({
           timeout: NA_ZYWO,
         });
-      });
+      }, () => [trasaKierowcy, punkt, dostawyKlienta, stanPunktu, lokalizacje, zamowieniaKlienta, stanPos]);
 
       await krok("K6: liczby prezesa zgodne z sumą ruchów testu", async () => {
         // Suma ruchów testu z ledgera: mroźnia +partia −wydania, punkt +inwentaryzacja +dostawa, klient +dostawa.
@@ -525,7 +589,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(kafelKpi(pulpit, "Całkowity Stan")).toHaveText(`${bazaCalkowity + ILOSCI.nowaPartia + ILOSCI.szafaPunktu} szt`, {
           timeout: NA_ZYWO,
         });
-      });
+      }, () => [mrozniaPrezesa, stanGlobalny, lokalizacje, pulpit]);
 
       await krok("K7: żadna karta nie była przeładowana", async () => {
         for (const panel of panele) {
@@ -535,7 +599,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           }
         }
         expect(Date.now() - startTestu).toBeLessThan(LIMIT_TESTU);
-      });
+      }, () => panele.flatMap((p) => p.strony));
     } finally {
       console.log(
         `[łańcuch] czasy kroków: ${czasyKrokow.map((c) => `${c.krok}: ${(c.ms / 1000).toFixed(1)} s`).join("; ")}; razem ${((Date.now() - startTestu) / 1000).toFixed(1)} s`,
