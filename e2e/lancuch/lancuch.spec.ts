@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs";
 import path from "node:path";
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import { atrapaMap, karta, podpisz, type KontoTestowe } from "../fikstury/dane-operacje";
@@ -145,6 +146,15 @@ function opisKarty(page: Page): string {
 /** Katalog artefaktu CI „lancuch-zrzuty” (job e2e, .github/workflows/ci.yml). */
 const KATALOG_ZRZUTOW = "lancuch-zrzuty";
 
+function katalogZrzutow(): string {
+  return path.join(test.info().project.outputDir, KATALOG_ZRZUTOW);
+}
+
+/** Pusty katalog na starcie próby: po retry w artefakcie zostają tylko zrzuty ostatniej próby. */
+function wyczyscZrzuty(): void {
+  rmSync(katalogZrzutow(), { recursive: true, force: true });
+}
+
 /**
  * Pola haseł i PIN-ów zakryte na zrzucie (repo publiczne). Zrzuty powstają po zalogowaniu, więc ekranu
  * logowania na nich nie ma; maska to drugie zabezpieczenie.
@@ -160,7 +170,7 @@ function polaTajne(page: Page): Locator {
 async function zrzuty(numer: number, strony: Page[]): Promise<void> {
   const nr = String(numer).padStart(2, "0");
   for (const strona of strony) {
-    const plik = path.join(test.info().project.outputDir, KATALOG_ZRZUTOW, `${nr}-${opisKarty(strona)}.png`);
+    const plik = path.join(katalogZrzutow(), `${nr}-${opisKarty(strona)}.png`);
     try {
       await strona.screenshot({ path: plik, fullPage: true, mask: [polaTajne(strona)] });
     } catch (blad) {
@@ -253,6 +263,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
     test.setTimeout(LIMIT_TESTU);
     const startTestu = Date.now();
     numerKroku = 0;
+    wyczyscZrzuty();
     const panele: Panel[] = [];
     let s!: ScenaLancucha;
 
