@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { SignatureCanvas } from '@/components/driver/SignatureCanvas';
+import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 import { toast } from 'sonner';
 import {
   useLogisticsTruckId,
@@ -14,6 +15,13 @@ import {
   useConfirmLogisticsDelivery,
   type LogisticsDelivery,
 } from '@/hooks/useLogistics';
+
+/** Polskie nazwy statusów zakończonej dostawy (issue #181, pkt 3). */
+const STATUS_DOSTAWY: Record<string, string> = {
+  delivered: 'Dostarczono',
+  partial: 'Dostarczono częściowo',
+  failed: 'Nie dostarczono',
+};
 
 export function LogisticsVehicle() {
   const { data: truckId } = useLogisticsTruckId();
@@ -109,7 +117,7 @@ export function LogisticsVehicle() {
                 <div key={d.id} className="flex items-center gap-3 px-3 py-2 opacity-50">
                   <Check className="w-4 h-4 text-emerald-500" />
                   <span className="text-sm">{d.name}</span>
-                  <Badge variant="outline" className="ml-auto text-xs">{d.status}</Badge>
+                  <Badge variant="outline" className="ml-auto text-xs">{STATUS_DOSTAWY[d.status] ?? d.status}</Badge>
                 </div>
               ))}
             </>
@@ -133,6 +141,7 @@ function DeliveryExecution({
   const [sig, setSig] = useState<string | null>(null);
   const [partialQty, setPartialQty] = useState<Record<string, number>>({});
   const [mode, setMode] = useState<'full' | 'partial' | 'failed' | null>(null);
+  const [potwierdzNiedostarczenie, setPotwierdzNiedostarczenie] = useState(false);
 
   const handleConfirm = async (status: 'delivered' | 'partial' | 'failed') => {
     const items = delivery.items.map(i => ({
@@ -200,7 +209,7 @@ function DeliveryExecution({
               <Button size="lg" variant="outline" className="h-14 font-bold text-base border-2" onClick={() => setMode('partial')}>
                 Częściowa dostawa
               </Button>
-              <Button size="lg" variant="destructive" className="h-14 font-bold text-base" onClick={() => handleConfirm('failed')}>
+              <Button size="lg" variant="destructive" className="h-14 font-bold text-base" onClick={() => setPotwierdzNiedostarczenie(true)}>
                 <AlertTriangle className="w-5 h-5 mr-2" />
                 Nie dostarczono
               </Button>
@@ -215,6 +224,15 @@ function DeliveryExecution({
           )}
         </CardContent>
       </Card>
+
+      <OknoPotwierdzenia
+        otwarte={potwierdzNiedostarczenie}
+        onZmianaOtwarcia={setPotwierdzNiedostarczenie}
+        tytul="Oznaczyć dostawę jako niedostarczoną?"
+        opis={`Dostawa do: ${delivery.name} zostanie zapisana jako niedostarczona. Towar zostanie na aucie.`}
+        etykietaPotwierdzenia="Nie dostarczono"
+        onPotwierdz={() => handleConfirm('failed')}
+      />
     </div>
   );
 }

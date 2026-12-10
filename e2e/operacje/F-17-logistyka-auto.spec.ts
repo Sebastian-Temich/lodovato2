@@ -152,6 +152,10 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     await otworzDostawe(page, d);
 
     await page.getByRole("button", { name: "Nie dostarczono" }).click();
+    // #181: okno „Czy na pewno?” przed zapisem.
+    const okno = page.getByRole("alertdialog", { name: "Oznaczyć dostawę jako niedostarczoną?" });
+    await expect(okno).toBeVisible();
+    await okno.getByRole("button", { name: "Nie dostarczono" }).click();
 
     await expect(page.getByText("Dostawa odrzucona")).toBeVisible();
     await expect.poll(async () => (await punktTrasy(dane, d.punkt)).status).toBe("failed");

@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 import {
   useAdminAllocations,
   useAddAllocation,
@@ -77,6 +78,7 @@ export function AllocationsPanel() {
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editItem, setEditItem] = useState<AdminAllocation | null>(null);
+  const [doUsuniecia, setDoUsuniecia] = useState<AdminAllocation | null>(null);
   // Etykiety pól powiązane z polami (W-77 pkt 3): listy wyboru i liczby mają nazwę dostępną.
   const idPol = useId();
 
@@ -266,7 +268,7 @@ export function AllocationsPanel() {
                           variant="ghost"
                           size="icon"
                           aria-label={`Usuń alokację: ${a.clientName}, ${a.flavorName}`}
-                          onClick={() => handleDelete(a.id)}
+                          onClick={() => setDoUsuniecia(a)}
                         >
                           <Trash2 aria-hidden="true" className="w-4 h-4 text-destructive" />
                         </Button>
@@ -319,6 +321,19 @@ export function AllocationsPanel() {
             )}
           </DialogContent>
         </Dialog>
+
+        <OknoPotwierdzenia
+          otwarte={!!doUsuniecia}
+          onZmianaOtwarcia={(o) => !o && setDoUsuniecia(null)}
+          tytul="Usunąć alokację?"
+          opis={
+            doUsuniecia
+              ? `Alokacja smaku ${doUsuniecia.flavorName} dla klienta ${doUsuniecia.clientName} (limit ${doUsuniecia.maxQuantity} kuwet) zostanie usunięta.`
+              : ''
+          }
+          etykietaPotwierdzenia="Usuń"
+          onPotwierdz={() => (doUsuniecia ? handleDelete(doUsuniecia.id) : undefined)}
+        />
       </CardContent>
     </Card>
   );

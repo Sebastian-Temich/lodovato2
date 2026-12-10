@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MatrycaWidokowProvider } from "@/hooks/useUprawnieniaWidokow";
+import { GranicaBledow } from "@/components/wspolne/GranicaBledow";
 
 // Pages
 import Login from "./pages/Login";
@@ -44,7 +45,7 @@ function MatrycaZalogowanego({ children }: { children: ReactNode }) {
 }
 
 // Lodowato CraftOS v3 rebuild
-const App = () => (
+const Aplikacja = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -123,6 +124,13 @@ const App = () => (
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
+);
+
+// #181: granica błędów aplikacji (strony poza panelami, dostawcy kontekstu); panele mają własną w układzie.
+const App = () => (
+  <GranicaBledow>
+    <Aplikacja />
+  </GranicaBledow>
 );
 
 export default App;
