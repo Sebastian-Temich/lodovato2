@@ -98,7 +98,7 @@ function panelRejestracji(nazwa: string) {
 
 beforeEach(() => {
   zapis.mutateAsync.mockReset();
-  zapis.mutateAsync.mockResolvedValue({ mrozniaName: "Mroźnia Centralna" });
+  zapis.mutateAsync.mockResolvedValue({ mrozniaName: "Mroźnia Centralna", batch: { batch_number: "20261210-pistacja-01" } });
   toast.success.mockReset();
   toast.error.mockReset();
 });
@@ -183,7 +183,8 @@ describe("W-66/K2, K4: panel rejestracji partii obok listy (komputer)", () => {
     expect(screen.getByText("Wybierz smak, aby zarejestrować partię.")).toBeInTheDocument();
   });
 
-  test("PEŁNA 3 kuwety: zapis jak w dzisiejszym oknie (12000 g), komunikat sukcesu i zamknięcie panelu", async () => {
+  // #179 pkt 6: komunikat sukcesu z numerem partii nadanym przez bazę (karta W-66, „Sukces”).
+  test("PEŁNA 3 kuwety: zapis jak w dzisiejszym oknie (12000 g), komunikat sukcesu z numerem partii i zamknięcie panelu", async () => {
     renderuj();
     fireEvent.click(screen.getByRole("button", { name: "Pistacja" }));
     const panel = panelRejestracji("Pistacja");
@@ -204,9 +205,23 @@ describe("W-66/K2, K4: panel rejestracji partii obok listy (komputer)", () => {
       notes: undefined,
     });
     expect(toast.success).toHaveBeenCalledWith("Zarejestrowano 3 szt. PEŁNA — Pistacja", {
-      description: "Waga netto: 12000 g · ✅ Zapisano w Mroźnia Centralna",
+      description: "Partia 20261210-pistacja-01 · Waga netto: 12000 g · ✅ Zapisano w Mroźnia Centralna",
     });
     expect(screen.queryByRole("region", { name: "Pistacja" })).toBeNull();
+  });
+
+  test("#179 pkt 6: zapis bez numeru w odpowiedzi (nie powinno się zdarzyć): komunikat bez pustego „Partia”", async () => {
+    zapis.mutateAsync.mockResolvedValue({ mrozniaName: "Mroźnia Centralna", batch: { batch_number: null } });
+    renderuj();
+    fireEvent.click(screen.getByRole("button", { name: "Pistacja" }));
+
+    await act(async () => {
+      fireEvent.click(within(panelRejestracji("Pistacja")).getByRole("button", { name: "Zapisz i zamknij" }));
+    });
+
+    expect(toast.success).toHaveBeenCalledWith("Zarejestrowano 1 szt. PEŁNA — Pistacja", {
+      description: "Waga netto: 4000 g · ✅ Zapisano w Mroźnia Centralna",
+    });
   });
 
   test("RESZTKA bez wagi: dzisiejszy komunikat walidacji, bez zapisu, panel zostaje", async () => {

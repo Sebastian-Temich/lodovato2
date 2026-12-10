@@ -56,6 +56,35 @@ function getEligibleRolesForType(type?: string): string[] {
   }
 }
 
+const BRAK = '__none__';
+
+async function pobierzUzytkownikow(): Promise<LeaderOption[]> {
+  try {
+    const response = await supabase.functions.invoke('admin-users', {
+      body: { action: 'list_users' },
+    });
+    return response.data?.users || [];
+  } catch {
+    return [];
+  }
+}
+
+/** `leader_id` lokalizacji; `undefined`, gdy odczyt się nie udał (wtedy zostaje wartość z propsów). */
+async function pobierzLidera(locationId: string): Promise<string | null | undefined> {
+  if (!locationId) return undefined;
+  try {
+    const { data, error } = await supabase
+      .from('pos_locations')
+      .select('leader_id')
+      .eq('id', locationId)
+      .maybeSingle();
+    if (error) return undefined;
+    return data?.leader_id ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
 export function EditLocationModal({
   open,
   onOpenChange,
@@ -65,7 +94,8 @@ export function EditLocationModal({
   currentLeaderId,
   onSave,
 }: EditLocationModalProps) {
-  const [leaderId, setLeaderId] = useState<string>(currentLeaderId || '__none__');
+  const [leaderId, setLeaderId] = useState<string>(currentLeaderId || BRAK);
+  const [obecnyLider, setObecnyLider] = useState<string | null>(currentLeaderId);
   const [allUsers, setAllUsers] = useState<LeaderOption[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -76,33 +106,38 @@ export function EditLocationModal({
 
   const eligibleRoles = useMemo(() => getEligibleRolesForType(locationType), [locationType]);
 
+  // Obecny lider jest na liście także wtedy, gdy jego rola nie pasuje do typu lokalizacji (np. klient
+  // B2B jako lider punktu hurtowego); inaczej pole wyglądałoby na puste (#179 pkt 3).
   const leaders = useMemo(
-    () => allUsers.filter((u) => eligibleRoles.includes(u.role)),
-    [allUsers, eligibleRoles],
+    () => allUsers.filter((u) => eligibleRoles.includes(u.role) || u.userId === obecnyLider),
+    [allUsers, eligibleRoles, obecnyLider],
   );
 
   useEffect(() => {
     if (!open) return;
-    setLeaderId(currentLeaderId || '__none__');
+    let anulowane = false;
+    setLeaderId(currentLeaderId || BRAK);
+    setObecnyLider(currentLeaderId);
 
     (async () => {
       setLoading(true);
-      try {
-        const response = await supabase.functions.invoke('admin-users', {
-          body: { action: 'list_users' },
-        });
-        const users: LeaderOption[] = response.data?.users || [];
-        setAllUsers(users);
-      } catch {
-        setAllUsers([]);
-      } finally {
-        setLoading(false);
-      }
+      // #179 pkt 3: lider z bazy (pos_locations.leader_id), bo lista Lokalizacji go nie przekazuje.
+      const [users, liderZBazy] = await Promise.all([pobierzUzytkownikow(), pobierzLidera(locationId)]);
+      if (anulowane) return;
+      const lider = liderZBazy === undefined ? currentLeaderId : liderZBazy;
+      setAllUsers(users);
+      setObecnyLider(lider);
+      setLeaderId(lider || BRAK);
+      setLoading(false);
     })();
-  }, [open, currentLeaderId]);
+
+    return () => {
+      anulowane = true;
+    };
+  }, [open, currentLeaderId, locationId]);
 
   const handleSave = () => {
-    onSave(locationId, leaderId === '__none__' ? null : leaderId);
+    onSave(locationId, leaderId === BRAK ? null : leaderId);
     onOpenChange(false);
   };
 
@@ -133,7 +168,7 @@ export function EditLocationModal({
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">— Brak —</SelectItem>
+                  <SelectItem value={BRAK}>— Brak —</SelectItem>
                   {leaders.map((l) => (
                     <SelectItem key={l.userId} value={l.userId}>
                       {l.name} · {ROLE_LABELS[l.role] ?? l.role} ({l.email})

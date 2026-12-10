@@ -3,8 +3,14 @@ import { supabase } from '@/integrations/supabase/client';
 
 export interface IncomingDelivery {
   id: string;
+  /** Nazwa odbiorcy (delivery_points.name, punkt albo lokalizacja klienta). */
   name: string;
   address: string;
+  /**
+   * Nadawca (#179 pkt 4): auto kierowcy dostawy (pos_locations typu truck z leader_id = driver_id);
+   * null, gdy dostawa nie ma kierowcy albo kierowca nie ma auta.
+   */
+  senderName: string | null;
   deliveredAt: string | null;
   items: { flavorName: string; quantity: number; batchNumber?: string }[];
 }
@@ -29,7 +35,7 @@ export function useIncomingDeliveries(locationId: string | undefined) {
 
       const { data: points, error } = await supabase
         .from('delivery_points')
-        .select('id, name, address, delivered_at')
+        .select('id, name, address, delivered_at, driver_id')
         .eq('location_id', locationId)
         // N6, W-29 R2: także dostawy częściowe czekają na potwierdzenie odbiorcy.
         .in('status', ['delivered', 'partial'])
@@ -48,10 +54,30 @@ export function useIncomingDeliveries(locationId: string | undefined) {
 
       if (itemsErr) throw itemsErr;
 
+      // #179 pkt 4: nadawca to auto kierowcy dostawy (stan schodzi z auta, useConfirmDelivery). Błąd
+      // odczytu aut nie ukrywa dostaw do potwierdzenia: nadawca zostaje pusty („—” na ekranie).
+      const driverIds = [
+        ...new Set(points.map((p) => p.driver_id).filter((id): id is string => Boolean(id))),
+      ];
+      const autoKierowcy = new Map<string, string>();
+      if (driverIds.length > 0) {
+        const { data: trucks, error: trucksErr } = await supabase
+          .from('pos_locations')
+          .select('id, name, leader_id')
+          .eq('type', 'truck')
+          .in('leader_id', driverIds);
+        if (!trucksErr) {
+          for (const t of trucks || []) {
+            if (t.leader_id && !autoKierowcy.has(t.leader_id)) autoKierowcy.set(t.leader_id, t.name);
+          }
+        }
+      }
+
       return points.map((p: any): IncomingDelivery => ({
         id: p.id,
         name: p.name,
         address: p.address,
+        senderName: (p.driver_id && autoKierowcy.get(p.driver_id)) || null,
         deliveredAt: p.delivered_at,
         items: (items || [])
           .filter((i: any) => i.delivery_point_id === p.id)

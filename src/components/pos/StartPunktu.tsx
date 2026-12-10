@@ -8,7 +8,8 @@ import { inwentaryzacjaZDzisiaj } from './zadaniaDnia';
 // (Z1): inwentaryzacja dnia, dostawy do potwierdzenia, niski stan. Liczby przychodzą od strony z danych
 // już pobieranych (bez nowych zapytań).
 
-export type CelZadania = 'pos.inwentaryzacja' | 'pos.dostawy' | 'pos.stan';
+// „Braki” prowadzi do „Zgłoś brak” (pos.braki), #179 pkt 5.
+export type CelZadania = 'pos.inwentaryzacja' | 'pos.dostawy' | 'pos.braki';
 
 export interface StartPunktuProps {
   /** `created_at` ostatniej inwentaryzacji punktu (useLatestShortages().inventoryDate) albo null. */
@@ -133,7 +134,7 @@ export function StartPunktu({
           opis={`${niskiStan} ${smaki(niskiStan)} z niskim stanem`}
           zrobione={false}
           wyroznione={false}
-          onClick={() => onPrzejdz('pos.stan')}
+          onClick={() => onPrzejdz('pos.braki')}
         />
       </section>
       {children && <div className="flex flex-col gap-2.5">{children}</div>}

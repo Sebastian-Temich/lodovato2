@@ -65,8 +65,10 @@ export function FormularzPartii({ flavor, onZamknij }: FormularzPartiiProps) {
         notes: notes.trim() || undefined,
       });
       const label = batchType === 'full' ? 'PEŁNA' : 'RESZTKA';
+      // #179 pkt 6 (W-66, „Sukces”): komunikat z numerem partii nadanym przez bazę.
+      const numerPartii = result?.batch?.batch_number;
       toast.success(`Zarejestrowano ${quantity} szt. ${label} — ${flavor.name}`, {
-        description: `Waga netto: ${weightGrams} g · ✅ Zapisano w ${result?.mrozniaName || 'Mroźni Centralnej'}`,
+        description: `${numerPartii ? `Partia ${numerPartii} · ` : ''}Waga netto: ${weightGrams} g · ✅ Zapisano w ${result?.mrozniaName || 'Mroźni Centralnej'}`,
       });
       if (closeAfter) {
         resetForm();

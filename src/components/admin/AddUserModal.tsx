@@ -30,6 +30,7 @@ const ALL_ROLES: UserRole[] = [
   'production_manager',
   'warehouse',
   'driver',
+  'logistics',
   'pos_leader',
   'b2b_client',
 ];
