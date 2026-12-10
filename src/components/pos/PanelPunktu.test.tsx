@@ -41,7 +41,13 @@ vi.mock("@/components/pos/POSStockView", () => ({
   ),
 }));
 vi.mock("@/components/pos/InventoryForm", () => ({ InventoryForm: () => <p>atrapa: InventoryForm</p> }));
-vi.mock("@/components/pos/ShortageView", () => ({ ShortageView: () => <p>atrapa: ShortageView</p> }));
+vi.mock("@/components/pos/ShortageView", () => ({
+  ShortageView: ({ onBack }: { onBack: () => void }) => (
+    <button type="button" onClick={onBack}>
+      atrapa: ShortageView
+    </button>
+  ),
+}));
 vi.mock("@/components/pos/IncomingDeliveries", () => ({ IncomingDeliveries: () => <p>atrapa: IncomingDeliveries</p> }));
 vi.mock("@/components/pos/DryStorageForm", () => ({ DryStorageForm: () => <p>atrapa: DryStorageForm</p> }));
 vi.mock("@/components/pos/POSHistoryView", () => ({ POSHistoryView: () => <p>atrapa: POSHistoryView</p> }));
@@ -150,12 +156,13 @@ describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Punkt Testowy" })).toBeInTheDocument();
   });
 
-  test("zadanie na Starcie otwiera widok, a powrót z widoku wraca na Start", () => {
+  // #179 pkt 5: zadanie „Braki” otwiera „Zgłoś brak” (było: „Stan”).
+  test("zadanie „Braki” na Starcie otwiera widok „Zgłoś brak”, a powrót z widoku wraca na Start", () => {
     renderuj();
 
     fireEvent.click(screen.getByRole("button", { name: /^Braki:/ }));
-    expect(screen.getByTestId("adres").textContent).toBe("/pos?widok=stan");
-    fireEvent.click(screen.getByRole("button", { name: "atrapa: POSStockView" }));
+    expect(screen.getByTestId("adres").textContent).toBe("/pos?widok=braki");
+    fireEvent.click(screen.getByRole("button", { name: "atrapa: ShortageView" }));
 
     expect(screen.getByTestId("adres").textContent).toBe("/pos?widok=start");
     expect(screen.getByRole("button", { name: /^Inwentaryzacja:/ })).toBeInTheDocument();

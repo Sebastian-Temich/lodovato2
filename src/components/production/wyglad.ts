@@ -7,6 +7,20 @@ export function czyJasnyKolor(kolor: string): boolean {
   return JASNE.includes(kolor.toUpperCase());
 }
 
+const KILOGRAMY = new Intl.NumberFormat('pl-PL', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: false,
+});
+
+/**
+ * Waga partii zapisana w gramach (`weight_net_total`) w kilogramach: 12000 → „12,00 kg” (#179 pkt 1;
+ * do 2 miejsc po przecinku, przecinek dziesiętny).
+ */
+export function wagaWKg(gramy: number): string {
+  return `${KILOGRAMY.format(gramy / 1000)} kg`;
+}
+
 /** Dzisiejsza data w nagłówku panelu rejestracji (jak w dzisiejszym oknie ProductionModal). */
 export function dzisiejszaData(): string {
   return new Date().toLocaleDateString('pl-PL', {

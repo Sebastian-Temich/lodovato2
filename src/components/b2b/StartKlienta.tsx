@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { B2B_ACTIVE_STATUSES, B2B_STATUS_COLORS, B2B_STATUS_LABELS, type B2BOrder } from '@/types/admin';
 import { numerZamowienia } from '@/lib/numerZamowienia';
+import { AKTYWNE_ZAMOWIENIE, odmiana } from '@/lib/odmiana';
 
 const SZYBKA_AKCJA =
   'flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-4 text-center shadow-sm transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -45,7 +46,8 @@ export function StartKlienta({ orders, isLoading, onZamow, onZamowienia }: Start
           <CardContent className="p-4 flex items-center gap-3">
             <Clock className="w-5 h-5 text-amber-600" />
             <p className="text-sm font-medium">
-              Masz <span className="font-bold">{activeOrders.length}</span> aktywn{activeOrders.length === 1 ? 'e' : 'ych'} zamówień
+              Masz <span className="font-bold">{activeOrders.length}</span>{' '}
+              {odmiana(activeOrders.length, AKTYWNE_ZAMOWIENIE)}
             </p>
           </CardContent>
         </Card>

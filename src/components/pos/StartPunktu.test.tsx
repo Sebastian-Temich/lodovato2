@@ -96,7 +96,8 @@ describe("W-67/K2: Start punktu z zadaniami dnia", () => {
     expect(zadanie(/^Braki:/)).toHaveAccessibleName(nazwa);
   });
 
-  test("zadania prowadzą do widoków: Inwentaryzacja, Dostawy, Stan (Braki)", () => {
+  // #179 pkt 5: „Braki” otwiera „Zgłoś brak” (pos.braki), nie „Stan” (pos.stan).
+  test("zadania prowadzą do widoków: Inwentaryzacja, Dostawy, Zgłoś brak (Braki)", () => {
     const onPrzejdz = vi.fn();
     render(
       <StartPunktu ostatniaInwentaryzacja={null} dostawyDoPotwierdzenia={1} niskiStan={2} onPrzejdz={onPrzejdz} teraz={TERAZ} />,
@@ -106,7 +107,7 @@ describe("W-67/K2: Start punktu z zadaniami dnia", () => {
     fireEvent.click(zadanie(/^Dostawy:/));
     fireEvent.click(zadanie(/^Braki:/));
 
-    expect(onPrzejdz.mock.calls.map(([klucz]) => klucz)).toEqual(["pos.inwentaryzacja", "pos.dostawy", "pos.stan"]);
+    expect(onPrzejdz.mock.calls.map(([klucz]) => klucz)).toEqual(["pos.inwentaryzacja", "pos.dostawy", "pos.braki"]);
   });
 
   test("tylko trzy zadania z karty i treść „Stan punktu” z rodzica", () => {

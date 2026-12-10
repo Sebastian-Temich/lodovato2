@@ -64,3 +64,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #174: Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) (PR #177)
 - #173: Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI (PR #176)
 - #175: Szkic instrukcji użytkownika dla każdej roli (PR #178)
+- #180: Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień (PR #182)

@@ -277,3 +277,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-10 | T-175 | Zadanie „Braki” na Starcie punktu otwiera widok „Stan”, a nie „Zgłoś brak”. | otwarta |
 | 2026-12-10 | T-175 | Widok „Zgłoś brak” to lista (nagłówek „Braki”), nie formularz; nazwa w menu sugeruje zgłoszenie. | otwarta |
 | 2026-12-10 | T-175 | Brak ErrorBoundary: przy awarii komponentu ekran zostaje pusty. | otwarta |
+| 2026-12-10 | T-180 | Przyciski nawigacji kalendarza mają angielskie `aria-label` („Go to previous month”, „Go to next month”) z react-day-picker; issue wyłącza tłumaczenie komponentów biblioteki poza wymienionymi, więc zostały bez zmian. | otwarta |
+| 2026-12-10 | T-180 | `src/components/admin/pulpit/sprawy.ts` ma własną kopię funkcji `odmiana` obok `src/lib/odmiana.ts`; do scalenia osobnym zadaniem. | otwarta |
+| 2026-12-10 | review PR #182 | Test wywołuje `vi.spyOn(console, "error")`, ale nigdzie go nie przywraca. `afterEach` przywraca tylko timery, więc dla pozostałych testów w pliku `console.error` może zostać wyciszony. Dodaj `vi.restoreAllMocks()` w `afterEach`. (`tests/jednostkowe/teksty-po-polsku-180.test.tsx:21`) | otwarta |

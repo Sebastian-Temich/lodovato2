@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProductionHistory } from '@/hooks/useProductionModule';
+import { wagaWKg } from './wyglad';
 
 export function ProductionHistory() {
   const [dateFrom, setDateFrom] = useState('');
@@ -90,7 +91,7 @@ export function ProductionHistory() {
                   </TableCell>
                   <TableCell className="text-center font-bold text-lg">{row.quantity}</TableCell>
                   <TableCell className="text-center">
-                    {row.weight_net_total ? `${row.weight_net_total} kg` : '—'}
+                    {row.weight_net_total ? wagaWKg(Number(row.weight_net_total)) : '—'}
                   </TableCell>
                   <TableCell className="text-sm">{row.user_name}</TableCell>
                 </TableRow>

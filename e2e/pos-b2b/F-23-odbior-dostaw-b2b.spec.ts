@@ -21,6 +21,9 @@ import { komunikat, otworzWidokB2B } from "./nawigacja";
 // F-23-potwierdzanie-odbioru-dostaw.spec.ts w #116 (T32, ADR-032 pkt 8): część punktu zostaje tam
 // (zadanie panelu Punktu, T39), a ta część należy do zadania panelu Klienta B2B (T40).
 
+/** Auto kierowcy z seeda (SEED.kierowca jest liderem „Auto Testowe 1”, supabase/seed.sql). */
+const AUTO_KIEROWCY_SEED = "Auto Testowe 1";
+
 let scena: Scena;
 
 test.beforeEach(() => {
@@ -56,8 +59,11 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
     await zaloguj(page, KONTA.b2b_client);
     await otworzWidokB2B(page, "Dostawy");
 
-    const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${nazwa}`) });
+    // #179 pkt 4: „Dostawa od:” to nadawca (auto kierowcy z seeda), karta po id dostawy.
+    const karta = page.locator(`[data-dostawa="${dostawaId}"]`);
     await expect(karta).toBeVisible({ timeout: 5_000 });
+    await expect(karta.getByText(`Dostawa od: ${AUTO_KIEROWCY_SEED}`, { exact: true })).toBeVisible();
+    await expect(karta.getByText(`Dostawa od: ${nazwa}`)).toHaveCount(0);
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
@@ -90,7 +96,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
 
     await zaloguj(page, klient.konto);
     await otworzWidokB2B(page, "Dostawy");
-    const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${punkt.nazwa}`) });
+    const karta = page.locator(`[data-dostawa="${dostawaId}"]`);
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
 
@@ -131,7 +137,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw u klienta hurtowego", () => {
 
     await zaloguj(page, klient.konto);
     await otworzWidokB2B(page, "Dostawy");
-    const karta = page.locator("div.border-2").filter({ has: page.getByText(`Dostawa od: ${bezPowiazania.nazwa}`) });
+    const karta = page.locator(`[data-dostawa="${dostawaId}"]`);
     await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
     await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });

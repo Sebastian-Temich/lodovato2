@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M14-porzadki-e2e"
-etap_opis: "Zakończony"
+etap_opis: "Realizacja"
 postep_etapy: "5/5"
-postep_zadania: "6/6"
-czeka_na_ciebie: 0
+postep_zadania: "7/9"
+czeka_na_ciebie: 2
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-10T10:01:04Z
+nastepny_krok: "Twoja odpowiedź: Odbiór zlecenia S #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii (PR #184, review PASS)"
+ostatnia_synchronizacja: 2026-12-10T13:27:03Z
 ---
 
 # lodovato
@@ -17,24 +17,36 @@ ostatnia_synchronizacja: 2026-12-10T10:01:04Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
+- **Etap:** Realizacja
 - **Cykl:** M14-porzadki-e2e (od 2026-12-09); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md)
-- **Postęp:** Etapy 5/5 · Zadania 6/6 w bieżącym zleceniu (łącznie 60)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Postęp:** Etapy 5/5 · Zadania 7/9 w bieżącym zleceniu (łącznie 63)
+- **Co się dzieje:** #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii (review, od 1 h 19 min); #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (review, od 1 h 18 min)
+- **Następny krok:** Twoja odpowiedź: Odbiór zlecenia S #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii (PR #184, review PASS)
+- **Szacowany czas:** ok. 1 h 49 min pracy agentów (2 zadań, średnio 1 h 49 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+1. Odbiór zlecenia S #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii (PR #184, review PASS) (czeka 47 min)  
+   Wpisz orkiestratorowi: `odbieram #179`  
+   albo: poprawki #179: CO ZMIENIĆ
+2. Odbiór zlecenia S #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (PR #183, review PASS) (czeka 45 min)  
+   Wpisz orkiestratorowi: `odbieram #181`  
+   albo: poprawki #181: CO ZMIENIĆ
 
 ## Zadania
 
-Nic w toku.
+### W realizacji (2)
 
-### Zrobione w bieżącym zleceniu (6)
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | - | review | 1 | #184 | pass | 1 h 19 min |
+| #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | - | review | 1 | #183 | pass | 1 h 18 min |
+
+### Zrobione w bieżącym zleceniu (7)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | - | #182 |
 | #175 Szkic instrukcji użytkownika dla każdej roli | - | #178 |
 | #173 Zrzuty ekranu z każdego kroku testu łańcucha jako artefakt CI | - | #176 |
 | #174 Porządki po N13 bez zmian dla użytkownika (README, martwy kod Kompletacji, niestabilny test, plan) | - | #177 |
