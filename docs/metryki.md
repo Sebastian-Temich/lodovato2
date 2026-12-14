@@ -67,6 +67,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | S | 1h 19min | 1 | 1 | 0 | PR #182 |
 | #179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | S | 1h 40min | 1 | 1 | 0 | PR #184 |
 | #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | S | 1h 56min | 1 | 1 | 0 | PR #183 |
+| #185 Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | S | 1h 17min | 1 | 1 | 0 | PR #186 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -128,3 +129,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #182 (#180 Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień) | 0 | 0 | 1 | 0 | 0 |
 | review PR #184 (#179 Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii) | 0 | 1 | 0 | 0 | 0 |
 | review PR #183 (#181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku) | 1 | 1 | 0 | 0 | 0 |
+| review PR #186 (#185 Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo)) | 0 | 1 | 0 | 1 | 0 |
