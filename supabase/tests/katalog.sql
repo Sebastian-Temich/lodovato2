@@ -105,8 +105,34 @@
 -- can view profiles”, dostaje „Users read own profile, operational roles read all (N13)” (osobna suma md5,
 -- poza sumą „reszty”); asercja N4 liczy 27 polityk (bez dwóch usuniętych). Zachowanie odczytu każdej roli
 -- sprawdza n13_porzadki.sql, indeksy też tam.
+--
+-- N14 (issue #190, T53; ADR-035 pkt 1): pos_locations dostaje kolumny lat i lng (double precision NULL,
+-- bez wartości domyślnej) i trzy ograniczenia CHECK (zakres lat, zakres lng, para; obok istniejącego
+-- pos_locations_capacity_nonneg). Dwie nowe asercje:
+-- kolumny lat/lng i CHECK pos_locations. Polityki, funkcje, granty, liczba tabel i publikacja bez zmian;
+-- zachowanie (zakres, para, uprawnienia ról) sprawdza n14_wspolrzedne.sql.
 begin;
-select plan(54);
+select plan(56);
+
+-- N14, ADR-035 pkt 1: kolumny współrzędnych pos_locations (nazwa, typ, NULL, wartość domyślna).
+select is(
+  (select array_agg(format('%s|%s|%s|%s', a.attname, format_type(a.atttypid, a.atttypmod), not a.attnotnull,
+            a.atthasdef) order by a.attname)
+   from pg_attribute a
+   where a.attrelid = 'public.pos_locations'::regclass and a.attname in ('lat', 'lng') and not a.attisdropped),
+  array['lat|double precision|t|f', 'lng|double precision|t|f'],
+  'N14, ADR-035: pos_locations.lat i lng (double precision, NULL, bez wartości domyślnej)'
+);
+-- N14, ADR-035 pkt 1: ograniczenia CHECK pos_locations (do N14 tylko pos_locations_capacity_nonneg).
+select is(
+  (select array_agg(c.conname::text || '|' || pg_get_constraintdef(c.oid) order by c.conname)
+   from pg_constraint c where c.conrelid = 'public.pos_locations'::regclass and c.contype = 'c'),
+  array['pos_locations_capacity_nonneg|CHECK (((display_capacity >= 0) AND (freezer_capacity >= 0)))',
+        'pos_locations_lat_zakres|CHECK (((lat >= (''-90''::integer)::double precision) AND (lat <= (90)::double precision)))',
+        'pos_locations_lng_zakres|CHECK (((lng >= (''-180''::integer)::double precision) AND (lng <= (180)::double precision)))',
+        'pos_locations_wspolrzedne_para|CHECK (((lat IS NULL) = (lng IS NULL)))'],
+  'N14, ADR-035: CHECK pos_locations (zakres lat, zakres lng, para współrzędnych)'
+);
 
 -- Publikacja supabase_realtime (N13, ADR-033 pkt 1; do N13: b2b_orders, b2b_reservations, flavors,
 -- pos_inventories, pos_inventory_items).

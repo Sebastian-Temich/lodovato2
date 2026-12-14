@@ -1039,7 +1039,9 @@ export type Database = {
           has_display_case: boolean
           has_pos_freezer: boolean
           id: string
+          lat: number | null
           leader_id: string | null
+          lng: number | null
           name: string
           type: string
           updated_at: string
@@ -1052,7 +1054,9 @@ export type Database = {
           has_display_case?: boolean
           has_pos_freezer?: boolean
           id?: string
+          lat?: number | null
           leader_id?: string | null
+          lng?: number | null
           name: string
           type?: string
           updated_at?: string
@@ -1065,7 +1069,9 @@ export type Database = {
           has_display_case?: boolean
           has_pos_freezer?: boolean
           id?: string
+          lat?: number | null
           leader_id?: string | null
+          lng?: number | null
           name?: string
           type?: string
           updated_at?: string
