@@ -275,6 +275,7 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-14 `00-intake`: done
 - 2026-12-14 `04-plan`: in-progress
 - 2026-12-14 `04-plan`: review
+- 2026-12-14 `04-plan`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
