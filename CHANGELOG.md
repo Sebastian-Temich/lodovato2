@@ -68,3 +68,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #179: Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii (PR #184)
 - #181: Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku (PR #183)
 - #185: Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) (PR #186)
+- #190: Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP (PR #195)
