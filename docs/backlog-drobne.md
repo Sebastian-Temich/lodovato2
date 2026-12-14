@@ -289,3 +289,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-10 | T-181 | Strona 404 nadal po angielsku (uwaga z T-175). | otwarta |
 | 2026-12-10 | review PR #183 | (przyczyna: kod) Spinner `Loader2` z `animate-spin` w oknie potwierdzenia nie wyłącza animacji przy prefers-reduced-motion; dodać `motion-reduce:animate-none` (ten sam wzorzec w 26 innych miejscach). (`src/components/wspolne/OknoPotwierdzenia.tsx`) | otwarta |
 | 2026-12-10 | review PR #183 | (przyczyna: wymaganie) Granica błędów nie loguje treści błędu, ale React 18 sam loguje przechwycony błąd z komunikatem; do rozstrzygnięcia przy przejściu na React 19 (`onCaughtError`) albo decyzją, że to wystarcza. (`src/components/wspolne/GranicaBledow.tsx`) | otwarta |
+| 2026-12-14 | test lokalny właściciela | Nowy punkt POS pojawia się w „Konfig. POS” dopiero po czasie (bez zmiany na żywo); do sprawdzenia mapa tabela → klucze w `src/lib/naZywo.ts` dla `locations`/konfiguracji POS. | otwarta |
+| 2026-12-14 | test lokalny właściciela | Komunikat „Capacity nieustawione — … (Konfiguracja POS → Pojemność)” ma angielskie słowo i nazwę niezgodną z menu („Konfig. POS”); brak przejścia do ustawienia. | otwarta |
+| 2026-12-14 | test lokalny właściciela | Lista liderów przy punkcie pozwala wybrać konto bez roli („Seed Bez Roli”); lista powinna pokazywać tylko konta z rolą. | otwarta |
