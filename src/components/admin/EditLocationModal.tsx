@@ -16,7 +16,8 @@ interface LeaderOption {
   userId: string;
   name: string;
   email: string;
-  role: string;
+  /** `null` dla konta bez roli (`admin-users`, `list_users`). */
+  role: string | null;
 }
 
 interface EditLocationModalProps {
@@ -107,9 +108,13 @@ export function EditLocationModal({
   const eligibleRoles = useMemo(() => getEligibleRolesForType(locationType), [locationType]);
 
   // Obecny lider jest na liście także wtedy, gdy jego rola nie pasuje do typu lokalizacji (np. klient
-  // B2B jako lider punktu hurtowego); inaczej pole wyglądałoby na puste (#179 pkt 3).
+  // B2B jako lider punktu hurtowego); inaczej pole wyglądałoby na puste (#179 pkt 3). Konto bez roli
+  // nigdy nie jest na liście, także jako obecny lider (#185 c).
   const leaders = useMemo(
-    () => allUsers.filter((u) => eligibleRoles.includes(u.role) || u.userId === obecnyLider),
+    () =>
+      allUsers.filter(
+        (u) => Boolean(u.role) && (eligibleRoles.includes(u.role as string) || u.userId === obecnyLider),
+      ),
     [allUsers, eligibleRoles, obecnyLider],
   );
 
@@ -171,7 +176,7 @@ export function EditLocationModal({
                   <SelectItem value={BRAK}>— Brak —</SelectItem>
                   {leaders.map((l) => (
                     <SelectItem key={l.userId} value={l.userId}>
-                      {l.name} · {ROLE_LABELS[l.role] ?? l.role} ({l.email})
+                      {l.name} · {ROLE_LABELS[l.role ?? ''] ?? l.role} ({l.email})
                     </SelectItem>
                   ))}
                 </SelectContent>
