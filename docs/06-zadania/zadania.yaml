@@ -1,0 +1,287 @@
+# Plan: rewizja 535557d (docs/04-plan/plan.md, ADR-035, ADR-036; PR #188), rozpisano 2026-12-14T22:26Z (UTC)
+#
+# Cykl N14 (mapa lokalizacji), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md (rewizja 7fd21d1),
+# karty docs/00-intake/funkcje/W-79.md, W-80.md (pełne), W-81.md (skrócona). Scenariusze odbioru
+# O-1..O-8 w planie. Akceptacja planu: docs/decyzje.md, 2026-12-14 (zakres autoryzacji: pliki z kolumny
+# „Pliki (własne)” zarysu zadań).
+#
+# Konwencje:
+# - ID dalej od T52 (cykl M14-porzadki-e2e); kamienie M21..M22 (N13 skończyło na M20).
+# - Szkielet T1 (#7) zamknięty w cyklu M1: zadania bez zależności od T1 (jak w N7..N13).
+# - Pole pliki to pliki zadania z „Zakresu autoryzacji” planu; raport docs/07-realizacja/T-NR.md
+#   (NR = numer issue) jest poza listą. Inny plik albo zmiana oczekiwań istniejącego testu poza
+#   miejscami wymienionymi w kryteriach: eskalacja.
+# - Pary plików wspólnych rozwiązane zależnością:
+#   supabase/migrations/: T53 -> T56 (dwie osobne migracje, db_migracja: true);
+#   src/integrations/supabase/types.ts, supabase/tests/katalog.sql: tylko T53;
+#   src/components/mapa/, src/lib/geocode.ts, src/hooks/useAdmin.ts, LocationsList.tsx: właściciel T54,
+#   T55 i T56 tylko z nich korzystają (zależą od T54);
+#   src/hooks/useLogistics.ts, src/hooks/useDeliveries.ts, src/lib/naZywo.ts, DeliveryMap.tsx: tylko T55;
+#   src/lib/widoki.ts, src/pages/AdminDashboard.tsx, tests/jednostkowe/widoki*.test.ts,
+#   supabase/tests/n12_uprawnienia_widokow.sql: tylko T56 (po T55);
+#   docs/wydanie/, docs/uzytkownik/, README.md: tylko T57 (po wszystkich).
+# - Typ: feature (T53..T56), docs (T57); stack [react, supabase]; db_migracja: true tylko T53 i T56
+#   (każde dokładnie jeden nowy plik w supabase/migrations/).
+# - Design: okna lokalizacji, panel logistyki i układ biurowy w designie v2
+#   (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/: ui_kits, components, tokens);
+#   mapa nie ma designu: założenia Z1..Z6 kart (wymiary, środek mapy, przyciski).
+# - OSM w testach tylko przez atrapy: Vitest (geocodeAddress, kontener mapy), Playwright page.route dla
+#   nominatim.openstreetmap.org i tile.openstreetmap.org (ADR-036 pkt 4). CI nie łączy się z OSM.
+# - Kryteria do potwierdzenia: brak (wszystkie kryteria sprawdzalne testem w CI; decyzja 2026-12-05:
+#   bez stagingu i ręcznych scenariuszy w odbiorze). Repo publiczne: w testach, raportach i
+#   dokumentacji bez haseł, PIN-ów, e-maili kont i danych z seeda; adresy w fiksturach syntetyczne.
+# - Doświadczenie N2..N13: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić joba e2e, opisać w
+#   raporcie); e2e, integracja i Realtime tylko w CI.
+zadania:
+  - id: T53
+    tytul: "Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP"
+    cel: >-
+      Punkt sprzedaży i klient B2B mogą mieć zapisane miejsce na mapie: dwie opcjonalne kolumny
+      współrzędnych lokalizacji z ograniczeniem zakresu i pary (W-79; ADR-035 pkt 1). Karta:
+      docs/00-intake/funkcje/W-79.md, kryterium W-79/K6. Punkt wejścia: tabela pos_locations przez
+      PostgREST (polityki bez zmian), migracja przez shctl db reset i job CI baza. Design: nie dotyczy
+      (baza). Poza zakresem: ekrany (T54..T56), wiersz matrycy widoków (T56), zmiana przypisz_trase.
+    kryteria:
+      - >-
+        Migracja `<ts>_n14_wspolrzedne_lokalizacji.sql` (jeden nowy plik) dodaje pos_locations.lat i
+        lng (double precision NULL), CHECK lat między -90 a 90, lng między -180 a 180 i pary
+        ((lat IS NULL) = (lng IS NULL)); przechodzi shctl db reset od zera i job CI baza (db lint, db
+        advisors bez nowych ostrzeżeń); zgodna wstecz: istniejące migracje, polityki, funkcje i dane
+        bez zmian
+      - >-
+        W-79/K6: Given baza po migracji, when zapis współrzędnych poza zakresem albo tylko jednej z
+        nich, then baza odrzuca zapis (23514); istniejące lokalizacje mają lat i lng NULL i działają
+        (pgTAP supabase/tests/n14_wspolrzedne.sql)
+      - >-
+        Uprawnienia (ADR-035): Given administrator i Prezes, when UPDATE lat/lng lokalizacji, then
+        zapis przechodzi; Given role bez UPDATE pos_locations (warehouse, logistics, driver,
+        pos_leader, b2b_client, production_manager), when UPDATE lat/lng, then 0 wierszy; odczyt
+        współrzędnych dla zalogowanych (pgTAP n14_wspolrzedne.sql, przypadek na rolę)
+      - >-
+        Dotychczasowe pgTAP zielone; supabase/tests/katalog.sql zna dwie nowe kolumny (zmiana z
+        linią i powodem w raporcie); src/integrations/supabase/types.ts ma lat i lng w Row, Insert,
+        Update pos_locations (tylko dopisanie); pnpm typecheck i pnpm test przechodzą
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n14_wspolrzedne.sql
+      - supabase/tests/katalog.sql
+      - src/integrations/supabase/types.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
+    zaleznosci: []
+    milestone: M21 Miejsce punktu i nawigacja
+    typ: feature
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T54
+    tytul: "Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy"
+    cel: >-
+      Administrator przy dodawaniu i edycji punktu sprzedaży albo klienta B2B znajduje adres na mapie,
+      poprawia pinezkę i zapisuje miejsce punktu (W-79; ADR-036 pkt 1–4). Karta:
+      docs/00-intake/funkcje/W-79.md, kryteria W-79/K1..K5, reguły R1..R5, założenia Z1..Z3. Punkt
+      wejścia: /admin?widok=lokalizacje (admin.lokalizacje), „Dodaj lokalizację” (AddLocationModal) i
+      edycja (EditLocationModal) z listy LocationsList. Design: okna i karty designu v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/Admin v2.html
+      i AdminV2.jsx, components/overlays/Dialog.jsx, components/forms/Input.jsx, components/core/Button.jsx);
+      mapa bez designu: Z1 (pełna szerokość, 240 px, na telefonie 200 px, pod adresem), Z2 (Polska bez
+      pinezki), Z3 („Usuń pinezkę”). Zadanie zakłada wspólny moduł src/components/mapa/ (kontener z
+      atrybucją OSM, ikony z leaflet/dist/images, pinezka numerowana) dla T55 i T56. Czeka na T53.
+      Poza zakresem: mapa trasy i „Nawiguj” (T55), widok „Mapa punktów” (T56).
+    kryteria:
+      - >-
+        Mapa jest osiągalna z /admin?widok=lokalizacje: e2e e2e/admin/W-79-mapa-lokalizacji.spec.ts
+        wchodzi przez otworzWidok, otwiera „Dodaj lokalizację”, przechwytuje Nominatim i kafelki
+        (page.route) i sprawdza w bazie zapisane współrzędne (W-79/K1, część e2e)
+      - >-
+        W-79/K1, K2: Given okno „Dodaj lokalizację” z typem „Punkt sprzedaży” i adresem, when
+        „Znajdź na mapie” (atrapa zwraca miejsce) i „Dodaj”, then zapis ma te współrzędne; Given
+        pinezka, when przestawienie kliknięciem i zapis, then nowe współrzędne, adres tekstowy bez
+        zmian (testy komponentów AddLocationModal i EditLocationModal)
+      - >-
+        W-79/K3, K4: Given punkt bez pinezki, when zapis, then lat i lng NULL bez błędu; Given atrapa
+        wyszukiwania zwraca pusty wynik, błąd albo przekroczenie 8 s, when „Znajdź na mapie”, then
+        komunikat z karty i zapis dalej działa; przycisk zablokowany na czas wyszukiwania (testy
+        komponentów, src/lib/geocode.ts z AbortController i rozróżnieniem pustego wyniku od błędu,
+        console.warn bez adresu)
+      - >-
+        W-79/K5: Given typ „Mroźnia” albo „Auto” (każdy typ poza punktem sprzedaży i klientem B2B,
+        W-79 R1), when administrator otwiera okno, then mapy nie ma (test komponentu); edycja punktu z pinezką pokazuje zapisane
+        miejsce, „Usuń pinezkę” czyści oba pola (Z3)
+      - >-
+        Moduł src/components/mapa/ bez CDN (grep -rn cdnjs src/components/mapa/ pusty, atrybucja
+        „© autorzy OpenStreetMap”); lista lokalizacji w useAdmin.ts czyta lat i lng, a brak kolumny
+        (stara baza, błąd PostgREST 42703) traktuje jak brak współrzędnych (test z atrapą błędu);
+        pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą
+    pliki:
+      - src/components/mapa/
+      - src/lib/geocode.ts
+      - src/components/admin/AddLocationModal.tsx
+      - src/components/admin/EditLocationModal.tsx
+      - src/components/admin/LocationsList.tsx
+      - src/hooks/useAdmin.ts
+      - tests/jednostkowe/w79-mapa-lokalizacji.test.tsx
+      - tests/jednostkowe/geocode.test.ts
+      - e2e/admin/W-79-mapa-lokalizacji.spec.ts
+    testy: pnpm test tests/jednostkowe/w79-mapa-lokalizacji.test.tsx tests/jednostkowe/geocode.test.ts && pnpm typecheck && pnpm build
+    zaleznosci: [T53]
+    milestone: M21 Miejsce punktu i nawigacja
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T55
+    tytul: "Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce"
+    cel: >-
+      Kierowca i logistyk widzą trasę dnia na mapie z ponumerowanymi pinezkami bez wyszukiwania adresów,
+      nawigują do pinezki punktu, a przypisanie kierowcy bierze miejsce z lokalizacji (W-80; ADR-035
+      pkt 2–3, ADR-036 pkt 2, 3, 5). Karta: docs/00-intake/funkcje/W-80.md, kryteria W-80/K1..K6,
+      reguły R1..R5, założenia Z4, Z5. Punkty wejścia: /logistics?widok=trasy (logistyka.trasy,
+      LogisticsDriverRoute, DeliveryMap), /logistics?widok=auto (logistyka.auto, LogisticsVehicle),
+      /logistics?widok=kompletacja (logistyka.kompletacja, LogisticsPickingQueue, „Pokaż na mapie”).
+      Design: panel logistyki designu v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/Logistyka v2.html,
+      LogisticsV2.jsx, Driver.jsx, Mobile v2.html; components/core/Button.jsx);
+      mapa bez designu: Z4, Z5 karty. Używa modułu src/components/mapa/ z T54 (DeliveryMap przechodzi
+      na niego, bez ikon z cdnjs). Czeka na T54. Poza zakresem: śledzenie kierowcy, optymalizacja
+      kolejności, zmiana sygnatury przypisz_trase.
+    kryteria:
+      - >-
+        Mapy są osiągalne z /logistics: e2e e2e/operacje/W-80-mapa-trasy.spec.ts wchodzi przez
+        otworzWidok do „Trasy” i „Auto” (fikstura z lokalizacją ze współrzędnymi, page.route dla OSM)
+        i sprawdza zero zapytań do Nominatim przy wyświetleniu trasy (W-80/K1, K5, część e2e)
+      - >-
+        W-80/K1, K3: Given trasa z punktami ze współrzędnymi lokalizacji, when kierowca otwiera
+        „Trasy”, then ponumerowane pinezki w kolejności dostaw, atrapa wyszukiwania ma zero wywołań;
+        Given punkt bez współrzędnych, then „Brak lokalizacji na mapie” przy punkcie i licznik pod
+        mapą; źródło miejsca: lokalizacja, a bez niej delivery_points.lat/lng (testy komponentów)
+      - >-
+        W-80/K2, K6: Given punkt ze współrzędnymi, when „Nawiguj”, then link
+        https://www.google.com/maps/dir/?api=1&destination=LAT,LNG z target _blank i rel noopener
+        noreferrer, bez współrzędnych zakodowany adres; Given zlecenie w „Kompletacji” z odbiorcą z
+        miejscem, when „Pokaż na mapie”, then mapka punktu z „Nawiguj” (testy komponentów)
+      - >-
+        W-80/K4: Given lokalizacja odbiorcy ze współrzędnymi, when logistyk przypisuje kierowcę, then
+        przypisz_trase dostaje współrzędne lokalizacji bez wywołania geocodeAddress; bez współrzędnych
+        zachowane dzisiejsze wyszukiwanie; pinezka dodana po przypisaniu widoczna na trasie (test
+        jednostkowy hooka useLogistics i useDeliveries z atrapą klienta Supabase)
+      - >-
+        W-80/K5: Given auto z trasą dnia, when „Auto”, then mapa trasy tego auta (test komponentu);
+        src/lib/naZywo.ts: zmiana pos_locations unieważnia klucze tras i kompletacji (test mapy);
+        grep -rn cdnjs src/ pusty; pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą
+    pliki:
+      - src/components/driver/DeliveryMap.tsx
+      - src/components/logistics/LogisticsDriverRoute.tsx
+      - src/components/logistics/LogisticsVehicle.tsx
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/hooks/useDeliveries.ts
+      - src/hooks/useLogistics.ts
+      - src/lib/naZywo.ts
+      - tests/jednostkowe/w80-mapa-trasy.test.tsx
+      - tests/jednostkowe/w80-przypisanie.test.ts
+      - e2e/operacje/W-80-mapa-trasy.spec.ts
+    testy: pnpm test tests/jednostkowe/w80-mapa-trasy.test.tsx tests/jednostkowe/w80-przypisanie.test.ts && pnpm typecheck && pnpm build
+    zaleznosci: [T54]
+    milestone: M21 Miejsce punktu i nawigacja
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T56
+    tytul: "Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków"
+    cel: >-
+      Administrator i Prezes widzą wszystkie punkty sprzedaży i klientów B2B na jednej mapie z filtrem
+      i przechodzą do szczegółów punktu (W-81; ADR-036 pkt 6, ADR-031). Karta:
+      docs/00-intake/funkcje/W-81.md, kryteria W-81/K1..K4, założenie Z6. Punkt wejścia: nowy widok
+      admin.mapa_punktow w src/lib/widoki.ts (grupa „Katalog”, obok „Lokalizacje”),
+      /admin?widok=mapa_punktow w AdminDashboard; „Szczegóły” otwiera AdminLocationDetailSheet. Wiersz
+      matrycy ('admin.mapa_punktow', 'ceo') w osobnej migracji, żeby administrator mógł wyłączyć widok
+      Prezesowi na ekranie „Uprawnienia”. Design: układ biurowy designu v2 (src/components/uklad/,
+      docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/Admin v2.html,
+      AdminV2.jsx, ShellV2.jsx; components/navigation/Tabs.jsx dla filtra, components/overlays/Sheet.jsx);
+      mapa: Z6 karty.
+      Używa modułu src/components/mapa/ i listy lokalizacji z lat/lng z T54. Czeka na T54 i T55.
+      Poza zakresem: edycja pinezki z tej mapy (robi się w oknie lokalizacji, T54), inne role.
+    kryteria:
+      - >-
+        W-81/K1: Given widok „Mapa punktów” w src/lib/widoki.ts w grupie administracji, domyślnie dla
+        admin i ceo, when administrator otwiera go z menu, then widzi mapę (test komponentu panelu
+        administracji i e2e e2e/admin/W-81-mapa-punktow.spec.ts wchodzi z menu przez otworzWidok,
+        page.route dla kafelków)
+      - >-
+        W-81/K2, K3, K4: Given punkty POS i B2B ze współrzędnymi, when filtr „B2B”, then tylko pinezki
+        B2B; Given pinezka, when „Szczegóły”, then otwierają się szczegóły tej lokalizacji; Given
+        punkty bez współrzędnych, then licznik „Bez miejsca na mapie: N”, a gdy żaden punkt nie ma
+        miejsca, stan pusty z karty (testy komponentów tests/jednostkowe/w81-mapa-punktow.test.tsx)
+      - >-
+        Migracja `<ts>_n14_widok_mapa_punktow.sql` (jeden nowy plik) wstawia
+        ('admin.mapa_punktow', 'ceo') z dozwolony = true (on conflict do nothing), bez zmian tabeli,
+        polityk i funkcji matrycy; przechodzi shctl db reset i job CI baza; pgTAP
+        supabase/tests/n14_widok_mapa_punktow.sql: para jest w matrycy, Prezes ją widzi, administrator
+        wyłącza ją przez zapisz_uprawnienia_widokow bez błędu NIEDOZWOLONE
+      - >-
+        Rejestr zgodny z matrycą (ADR-036 pkt 6): tests/jednostkowe/widoki-rejestr.test.ts czyta pary
+        z migracji n12 i n14 (74 pary); liczby w tests/jednostkowe/widoki.test.ts (43 widoki matrycy,
+        44 widoki, 74 pary, administrator 19, Prezes 18) i w supabase/tests/n12_uprawnienia_widokow.sql
+        (74 pary, 43 widoki) zmienione tylko o nowy widok, każda zmiana z linią i powodem w raporcie;
+        pnpm lint:prog, pnpm typecheck, pnpm test, pnpm build i shctl db test przechodzą
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n14_widok_mapa_punktow.sql
+      - supabase/tests/n12_uprawnienia_widokow.sql
+      - src/lib/widoki.ts
+      - src/pages/AdminDashboard.tsx
+      - src/components/admin/MapaPunktow.tsx
+      - tests/jednostkowe/w81-mapa-punktow.test.tsx
+      - tests/jednostkowe/widoki-rejestr.test.ts
+      - tests/jednostkowe/widoki.test.ts
+      - e2e/admin/W-81-mapa-punktow.spec.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm test tests/jednostkowe/w81-mapa-punktow.test.tsx tests/jednostkowe/widoki-rejestr.test.ts tests/jednostkowe/widoki.test.ts && pnpm typecheck && pnpm build
+    zaleznosci: [T54, T55]
+    milestone: M22 Mapa punktów i wydanie
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T57
+    tytul: "Dokumentacja wydania N14"
+    cel: >-
+      Właściciel dostaje opis wydania N14 prostym językiem, instrukcje dla administratora, kierowcy i
+      logistyki oraz dokumentację techniczną z migracjami, planem cofnięcia i zasadami OSM (W-79..W-81;
+      ADR-035, ADR-036). Scenariusz odbioru O-8 planu. Punkt wejścia: docs/wydanie/ i docs/uzytkownik/.
+      Design: nie dotyczy. Poza zakresem: publikacja w Lovable, migracja bazy w chmurze i staging
+      (decyzje właściciela 2026-12-14).
+    kryteria:
+      - >-
+        Granice N14: git diff --name-only zakresu N13..N14 tylko w plikach z „Zakresu autoryzacji”
+        planu; istniejące migracje bez zmian; grep -rn cdnjs src/ pusty; brak nowych zależności w
+        package.json i pnpm-lock.yaml (wyniki komend w raporcie)
+      - >-
+        Dokumentacja techniczna docs/wydanie/techniczna/wydanie-N14.md: dwie migracje i ich obiekty,
+        źródło miejsca punktu trasy i zapas na delivery_points, zgodność nowego kodu ze starą bazą bez
+        kolumn N14, plan cofnięcia, zasady użycia kafelków i Nominatim (ruch po produkcji), wyniki CI
+        zadań
+      - >-
+        Dokumentacja produktowa docs/wydanie/produktowa/N14.md i docs/uzytkownik/administrator.md,
+        kierowca.md, logistyka.md (sekcje o mapie) prostym językiem: jak ustawić pinezkę, jak
+        nawigować, uzupełnienie pinezek istniejących punktów po wdrożeniu, czego nie publikować w
+        Lovable bez decyzji; bez danych osobowych, haseł, PIN-ów i e-maili; README.md „Środowiska”
+        uzupełnione o OpenStreetMap
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą
+    pliki:
+      - docs/wydanie/techniczna/wydanie-N14.md
+      - docs/wydanie/produktowa/N14.md
+      - docs/uzytkownik/administrator.md
+      - docs/uzytkownik/kierowca.md
+      - docs/uzytkownik/logistyka.md
+      - README.md
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T53, T54, T55, T56]
+    milestone: M22 Mapa punktów i wydanie
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
