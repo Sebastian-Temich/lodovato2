@@ -68,7 +68,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | done | 1 | - | #184 merged | pass |
 | #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | done | 1 | - | #182 merged | pass |
 | #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | done | 1 | - | #183 merged | pass |
-| #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | in-progress | 1 | - | #186 open | pass |
+| #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | review | 1 | - | #186 open | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
