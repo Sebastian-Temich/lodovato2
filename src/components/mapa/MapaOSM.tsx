@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { cn } from '@/lib/utils';
 import { ADRES_KAFELKOW_OSM, ATRYBUCJA_OSM } from './stale';
+import { useOgraniczonyRuch } from './ruch';
 
 interface MapaOSMProps {
   /** Środek przy pierwszym wyświetleniu (później widok zmienia użytkownik albo dziecko przez useMap). */
@@ -41,9 +42,20 @@ function DopasujRozmiar() {
  * OpenStreetMap”, bez klucza i bez CDN. Używany przez W-79 (miejsce punktu), W-80 (trasa) i W-81.
  */
 export function MapaOSM({ srodek, przyblizenie, etykieta, className, children }: MapaOSMProps) {
+  // Opcje animacji Leaflet czytane przy tworzeniu mapy; przy „reduce” wszystkie wyłączone.
+  const animacje = !useOgraniczonyRuch();
   return (
     <div role="region" aria-label={etykieta} className={cn('relative w-full overflow-hidden rounded-md border', className)}>
-      <MapContainer center={srodek} zoom={przyblizenie} className="h-full w-full" scrollWheelZoom={false}>
+      <MapContainer
+        center={srodek}
+        zoom={przyblizenie}
+        className="h-full w-full"
+        scrollWheelZoom={false}
+        zoomAnimation={animacje}
+        fadeAnimation={animacje}
+        markerZoomAnimation={animacje}
+        inertia={animacje}
+      >
         <TileLayer attribution={ATRYBUCJA_OSM} url={ADRES_KAFELKOW_OSM} />
         <DopasujRozmiar />
         {children}

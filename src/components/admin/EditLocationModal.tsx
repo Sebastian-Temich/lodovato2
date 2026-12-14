@@ -177,7 +177,8 @@ export function EditLocationModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      {/* Na telefonie okno z mapą jest wyższe niż ekran: wysokość do 90% widoku, przewijanie w oknie. */}
+      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-black uppercase tracking-tight">
             {dialogTitle}

@@ -102,7 +102,8 @@ export function AddLocationModal({ open, onOpenChange, onAdd }: AddLocationModal
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      {/* Na telefonie okno z mapą jest wyższe niż ekran: wysokość do 90% widoku, przewijanie w oknie. */}
+      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="uppercase tracking-wider">Dodaj lokalizację</DialogTitle>
         </DialogHeader>

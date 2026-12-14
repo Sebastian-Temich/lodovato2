@@ -103,6 +103,7 @@ import { EditLocationModal } from "@/components/admin/EditLocationModal";
 import { LocationsList } from "@/components/admin/LocationsList";
 import { useAddLocation, useAdminLocations } from "@/hooks/useAdmin";
 import { MapaOSM } from "@/components/mapa/MapaOSM";
+import { useMap } from "react-leaflet";
 import { ikonaDomyslna, ikonaNumerowana } from "@/components/mapa/ikony";
 import { ADRES_KAFELKOW_OSM, czyTypZMapa, PRZYBLIZENIE_POLSKI, SRODEK_POLSKI } from "@/components/mapa/stale";
 
@@ -275,6 +276,32 @@ describe("W-79/K3, K4: zapis bez pinezki i błędy wyszukiwania", () => {
     expect(przycisk("Znajdź na mapie")).toBeDisabled();
     await waitFor(() => expect(przycisk("Znajdź na mapie")).toBeEnabled(), { timeout: 2000 });
     expect(stan.wyszukaj).toHaveBeenCalledTimes(1);
+  });
+
+  // Review iteracji 1 (🟡, sh-kat-frontend pkt 6): okno z mapą na telefonie (375 px) nie wychodzi poza
+  // ekran: wysokość ograniczona do 90% widoku i przewijanie w oknie.
+  test("okno „Dodaj lokalizację” ma ograniczoną wysokość i przewijanie (telefon)", () => {
+    otworzDodawanie();
+
+    expect(screen.getByRole("dialog")).toHaveClass("max-h-[90dvh]", "overflow-y-auto");
+  });
+
+  test("okno edycji lokalizacji ma ograniczoną wysokość i przewijanie (telefon)", () => {
+    stan.tabele.pos_locations = { leader_id: null };
+    render(
+      <EditLocationModal
+        open
+        onOpenChange={() => {}}
+        locationId="lok-1"
+        locationName="Punkt Floriańska"
+        locationType="pos"
+        locationAddress={ADRES}
+        currentLeaderId={null}
+        onSave={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("dialog")).toHaveClass("max-h-[90dvh]", "overflow-y-auto");
   });
 
   test("komunikaty pod mapą są w regionie aria-live=polite", () => {
@@ -467,6 +494,47 @@ describe("W-79: wspólny moduł mapy (src/components/mapa/, ADR-036 pkt 1–2)",
     expect(link.parentElement?.textContent).toContain("© autorzy OpenStreetMap");
     expect(region.contains(link)).toBe(true);
     expect(ADRES_KAFELKOW_OSM).toBe("https://tile.openstreetmap.org/{z}/{x}/{y}.png");
+  });
+
+  // Review iteracji 1 (🟡, sh-kat-frontend pkt 8): animacje Leaflet wyłączone przy prefers-reduced-motion.
+  function opcjeMapy(zredukowanyRuch: boolean) {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (zapytanie: string) =>
+        ({
+          matches: zredukowanyRuch && zapytanie === "(prefers-reduced-motion: reduce)",
+          media: zapytanie,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    );
+    let opcje: Record<string, unknown> = {};
+    function OdczytOpcji() {
+      opcje = useMap().options as Record<string, unknown>;
+      return null;
+    }
+    render(
+      <MapaOSM srodek={SRODEK_POLSKI} przyblizenie={PRZYBLIZENIE_POLSKI} etykieta="Mapa miejsca punktu">
+        <OdczytOpcji />
+      </MapaOSM>,
+    );
+    return opcje;
+  }
+
+  test("prefers-reduced-motion: reduce wyłącza animacje mapy (przybliżanie, zanikanie, pinezki, bezwładność)", () => {
+    expect(opcjeMapy(true)).toMatchObject({
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
+      inertia: false,
+    });
+  });
+
+  test("bez prefers-reduced-motion animacje mapy zostają domyślne", () => {
+    expect(opcjeMapy(false)).toMatchObject({ zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true });
   });
 
   test("ikony pinezek z bundla, nie z CDN", () => {

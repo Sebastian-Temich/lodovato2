@@ -3,6 +3,7 @@ import { Marker, useMap, useMapEvents } from 'react-leaflet';
 import type L from 'leaflet';
 import { MapaOSM } from './MapaOSM';
 import { ikonaDomyslna } from './ikony';
+import { useOgraniczonyRuch } from './ruch';
 import { PRZYBLIZENIE_MIEJSCA, PRZYBLIZENIE_POLSKI, SRODEK_POLSKI, type Miejsce } from './stale';
 
 /** Widok, na który mapa ma przejść (np. po znalezieniu adresu); nowy obiekt = nowe przejście. */
@@ -38,9 +39,11 @@ function KlikniecieNaMapie({ onWskaz }: { onWskaz: (m: Miejsce) => void }) {
 
 function PrzejdzDoCelu({ cel }: { cel: CelWidoku | null }) {
   const mapa = useMap();
+  const ograniczonyRuch = useOgraniczonyRuch();
   useEffect(() => {
-    if (cel) mapa.setView(cel.srodek, cel.przyblizenie);
-  }, [cel, mapa]);
+    // prefers-reduced-motion: przejście bez animacji przesuwania i przybliżania.
+    if (cel) mapa.setView(cel.srodek, cel.przyblizenie, { animate: !ograniczonyRuch });
+  }, [cel, mapa, ograniczonyRuch]);
   return null;
 }
 
