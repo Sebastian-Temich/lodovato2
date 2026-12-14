@@ -68,6 +68,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | done | 1 | - | #184 merged | pass |
 | #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | done | 1 | - | #182 merged | pass |
 | #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | done | 1 | - | #183 merged | pass |
+| #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | in-progress | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -140,4 +141,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | S-20261210-dane-na-ekranach | #179 | Błędne dane na ekranach: waga partii, rola LOGISTYKA, lider lokalizacji, nadawca dostawy, zadanie Braki, numer partii | - |
 | S-20261210-teksty-po-polsku | #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | - |
 | S-20261210-potwierdzenia-i-awarie | #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | - |
+| S-20261214-poprawki-po-tescie | #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | - |
 <!-- shctl:mapa:end -->

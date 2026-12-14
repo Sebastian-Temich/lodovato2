@@ -267,6 +267,10 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-09 `wydanie`: review
 - 2026-12-09 `wydanie`: done
 
+### Cykl M15-n14-mapa
+
+- 2026-12-14 cykl `M15-n14-mapa`: start (zlecenie_od 2026-12-14T21:17:22Z), cykl M14-porzadki-e2e w docs/cykle/M14-porzadki-e2e/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
