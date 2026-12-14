@@ -69,7 +69,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #180 | Teksty po polsku: strona 404, kalendarz daty dostawy, odmiana liczby zamówień | done | 1 | - | #182 merged | pass |
 | #181 | Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | done | 1 | - | #183 merged | pass |
 | #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | review | 1 | - | #186 open | pass |
-| #190 | Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP | todo | 0 | M21 Miejsce punktu i nawigacja | - | - |
+| #190 | Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP | in-progress | 0 | M21 Miejsce punktu i nawigacja | - | - |
 | #191 | Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | todo | 0 | M21 Miejsce punktu i nawigacja | - | - |
 | #192 | Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | todo | 0 | M21 Miejsce punktu i nawigacja | - | - |
 | #193 | Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | todo | 0 | M22 Mapa punktów i wydanie | - | - |
