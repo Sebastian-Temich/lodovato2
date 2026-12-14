@@ -51,7 +51,7 @@ Obszar ryzyka „Migracje bazy produkcyjnej” ma w specyfikacji ocenę `tak`.
 - Zgodność wstecz: stara aplikacja (Lovable) nie czyta nowych kolumn; istniejące lokalizacje i punkty
   tras działają bez zmian.
 - Dowody (kryteria zadań): `supabase db reset` od zera; pgTAP `n14_wspolrzedne.sql`: kolumny,
-  ograniczenia zakresu i pary, zapis przez administratora, odmowa zapisu dla ról bez UPDATE
+  ograniczenia zakresu i pary, zapis przez administratora i Prezesa (`is_admin_or_ceo`), odmowa zapisu dla ról bez UPDATE
   `pos_locations`, odczyt kierowcy i logistyka; `katalog.sql` z nowymi kolumnami.
 - Cofnięcie: kolumny są opcjonalne; ekran bez nich wraca do wyszukiwania adresu. Usunięcie kolumn
   dopiero w kolejnym wydaniu (contract) po decyzji.

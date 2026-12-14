@@ -25,15 +25,19 @@ mapie” i przeciąganie pinezki, adres bez zmian (W-79 R3, R4); 4 jedna mapa tr
 | Mapa trasy i „Nawiguj” | `/logistics?widok=trasy` (`logistyka.trasy`, `LogisticsDriverRoute.tsx`, `DeliveryMap.tsx`) | Jak wyżej; mapa istnieje w kodzie | W-80 |
 | Mapa trasy auta | `/logistics?widok=auto` (`logistyka.auto`, `LogisticsVehicle.tsx`) | Jak wyżej; brak w designie | W-80 |
 | Mapka zlecenia | `/logistics?widok=kompletacja` (`logistyka.kompletacja`, `LogisticsPickingQueue.tsx`), „Pokaż na mapie” | Jak wyżej; Z5 | W-80 |
-| Mapa punktów | Nowy widok `admin.mapa_punktow` w `src/lib/widoki.ts` (grupa „Katalog”, obok „Lokalizacje”), `/admin?widok=mapa_punktow`, montowany w `src/pages/AdminDashboard.tsx`; „Szczegóły” otwiera `AdminLocationDetailSheet.tsx` | Układ biurowy designu v2 (`src/components/uklad/`); Z6 | W-81 |
+| Mapa punktów | Nowy widok `admin.mapa_punktow` w `src/lib/widoki.ts` (grupa „Katalog”, obok „Lokalizacje”) z wierszem matrycy dla Prezesa (ADR-036 pkt 6), `/admin?widok=mapa_punktow`, montowany w `src/pages/AdminDashboard.tsx`; „Szczegóły” otwiera `AdminLocationDetailSheet.tsx` | Układ biurowy designu v2 (`src/components/uklad/`); Z6 | W-81 |
 
 ### Model danych
 
 Migracje są zgodne wstecz (expand/contract): poprzednia wersja aplikacji działa na nowym schemacie.
-Jedna nowa migracja (zadanie z `db_migracja: true`), ADR-035:
+Dwie nowe migracje, każda w zadaniu z `db_migracja: true`:
 
-1. `<ts>_n14_wspolrzedne_lokalizacji.sql` (T53): kolumny `pos_locations.lat` i `pos_locations.lng`
-   (`double precision NULL`), ograniczenia zakresu i pary. Bez zmian danych, polityk i funkcji.
+1. `<ts>_n14_wspolrzedne_lokalizacji.sql` (T53, ADR-035): kolumny `pos_locations.lat` i
+   `pos_locations.lng` (`double precision NULL`), ograniczenia zakresu i pary. Bez zmian danych,
+   polityk i funkcji.
+2. `<ts>_n14_widok_mapa_punktow.sql` (T56, ADR-036 pkt 6): wiersz matrycy widoków
+   `('admin.mapa_punktow', 'ceo')`, włączony. Tylko dodanie wiersza; tabela, polityki i funkcje matrycy
+   bez zmian.
 
 Źródło miejsca punktu trasy przy wyświetlaniu: lokalizacja odbiorcy, a bez niej
 `delivery_points.lat/lng` (ADR-035 pkt 2). `przypisz_trase` bez zmiany sygnatury; ekran przekazuje
@@ -49,8 +53,10 @@ Google Maps tylko jako link „Nawiguj”. Bez nowych zależności (Leaflet i re
 ### Bezpieczeństwo
 
 - Auth i RLS (ocena `nie`): współrzędne dziedziczą polityki `pos_locations` (odczyt dla zalogowanych,
-  zapis administrator i prezes). pgTAP sprawdza zapis administratora i odmowę dla innych ról.
-- Widok W-81 w matrycy widoków (ADR-031), domyślnie dla panelu administracji (administrator, prezes).
+  zapis administrator i prezes, `is_admin_or_ceo`). pgTAP sprawdza zapis administratora i Prezesa
+  oraz odmowę dla ról bez UPDATE (ADR-035).
+- Widok W-81 w matrycy widoków (ADR-031): administrator zawsze, Prezes przez wiersz matrycy z migracji
+  T56, który administrator może wyłączyć na ekranie „Uprawnienia” (ADR-036 pkt 6).
 - Dane osobowe: brak (punkty firmowe); do Nominatim trafia tylko adres punktu, logi bez adresu
   (ADR-036 pkt 3). Sekrety: brak.
 
@@ -84,14 +90,16 @@ zadanie M22 to dokumentacja wydania.
 | ID | Zadanie | Kamień | Wymagania | Zależności | db | Pliki (własne) |
 |---|---|---|---|---|---|---|
 | T53 | Migracja współrzędnych lokalizacji z pgTAP | M21 | W-79/K6 | — | tak | `supabase/migrations/<ts>_n14_wspolrzedne_lokalizacji.sql`, `supabase/tests/n14_wspolrzedne.sql`, `supabase/tests/katalog.sql` (wpis kolumn), `src/integrations/supabase/types.ts` (dwie kolumny) |
-| T54 | Wybór miejsca punktu na mapie i moduł mapy | M21 | W-79/K1–K5 | T53 | nie | `src/components/mapa/` (nowy), `src/lib/geocode.ts`, `src/components/admin/AddLocationModal.tsx`, `src/components/admin/EditLocationModal.tsx`, hook zapisu lokalizacji (`src/hooks/useAdmin*.ts` dla lokalizacji), testy komponentów, `e2e/admin/W-79-*.spec.ts` |
+| T54 | Wybór miejsca punktu na mapie i moduł mapy | M21 | W-79/K1–K5 | T53 | nie | `src/components/mapa/` (nowy), `src/lib/geocode.ts`, `src/components/admin/AddLocationModal.tsx`, `src/components/admin/EditLocationModal.tsx`, `src/components/admin/LocationsList.tsx`, `src/hooks/useAdmin.ts` (dodanie i edycja lokalizacji oraz lista lokalizacji z `lat/lng`), testy komponentów, `e2e/admin/W-79-*.spec.ts` |
 | T55 | Mapa trasy, „Nawiguj”, mapa auta i mapka zlecenia | M21 | W-80/K1–K6 | T54 | nie | `src/components/driver/DeliveryMap.tsx`, `src/components/logistics/LogisticsDriverRoute.tsx`, `LogisticsVehicle.tsx`, `LogisticsPickingQueue.tsx`, `src/hooks/useDeliveries.ts`, `src/hooks/useLogistics.ts` (przypisanie: współrzędne lokalizacji), `src/lib/naZywo.ts` (klucze), testy, `e2e/operacje/W-80-*.spec.ts` |
-| T56 | Widok „Mapa punktów” | M22 | W-81/K1–K4 | T54, T55 | nie | `src/lib/widoki.ts` (wpis widoku), `src/pages/AdminDashboard.tsx`, `src/components/admin/MapaPunktow.tsx` (nowy), testy panelu administracji, `e2e/admin/W-81-*.spec.ts` |
+| T56 | Widok „Mapa punktów” z wierszem matrycy | M22 | W-81/K1–K4 | T54, T55 | tak | `supabase/migrations/<ts>_n14_widok_mapa_punktow.sql`, `supabase/tests/n14_widok_mapa_punktow.sql` (nowy), `supabase/tests/n12_uprawnienia_widokow.sql` (liczby par i widoków), `src/lib/widoki.ts` (wpis widoku), `src/pages/AdminDashboard.tsx`, `src/components/admin/MapaPunktow.tsx` (nowy), `tests/jednostkowe/widoki-rejestr.test.ts` (pary z migracji n12 i n14), `tests/jednostkowe/widoki.test.ts` (liczby), testy panelu administracji, `e2e/admin/W-81-*.spec.ts` |
 | T57 | Dokumentacja wydania N14 | M22 | wszystkie (sprawdzenie granic) | T53–T56 | nie | `docs/wydanie/techniczna/wydanie-N14.md`, `docs/wydanie/produktowa/N14.md`, `docs/uzytkownik/` (administrator, kierowca, logistyka: mapa), `README.md` („Środowiska”: OSM) |
 
 Pary wspólnych plików rozwiązane zależnością: `types.ts` i `katalog.sql` tylko T53; `src/components/mapa/`
 i `geocode.ts` właścicielem T54, T55 i T56 tylko z nich korzystają; `useLogistics.ts`, `naZywo.ts` tylko
-T55; `widoki.ts` i `AdminDashboard.tsx` tylko T56; testy panelu administracji po T55 (T56 zależy od T55).
+T55; `useAdmin.ts` i `LocationsList.tsx` tylko T54 (T56 czyta listę lokalizacji z `lat/lng` z T54);
+`widoki.ts`, `AdminDashboard.tsx`, testy rejestru widoków i `n12_uprawnienia_widokow.sql` tylko T56;
+testy panelu administracji po T55 (T56 zależy od T55). Migracje T53 i T56 idą osobno (`db_migracja`).
 
 ## Zadania właściciela
 
@@ -121,13 +129,13 @@ dokumentacji wydania, a opcjonalnie lokalnie (`README.md`, „Uruchomienie”).
 
 | Nr | Scenariusz | Kroki | Oczekiwany wynik | Wymagania | Kamień |
 |---|---|---|---|---|---|
-| O-1 | Kolumny współrzędnych | Job `baza` (`n14_wspolrzedne.sql`, `katalog.sql`) na PR T53 | Kolumny opcjonalne; zakres i para wymuszone; zapis administratora, odmowa innych ról; stare lokalizacje bez zmian | W-79/K6 | M21 |
+| O-1 | Kolumny współrzędnych | Job `baza` (`n14_wspolrzedne.sql`, `katalog.sql`) na PR T53 | Kolumny opcjonalne; zakres i para wymuszone; zapis administratora i Prezesa, odmowa ról bez UPDATE; stare lokalizacje bez zmian | W-79/K6 | M21 |
 | O-2 | Pinezka nowego punktu | Job `e2e` (`W-79-*.spec.ts`, atrapa Nominatim) i `test` na PR T54 | „Znajdź na mapie” stawia pinezkę, „Dodaj” zapisuje współrzędne; adres bez zmian | W-79/K1, K2 | M21 |
 | O-3 | Punkt bez pinezki i błędy wyszukiwania | Job `test` na PR T54 | Zapis bez pinezki działa; pusty wynik i błąd mają komunikaty z karty; mroźnia i auto bez mapy | W-79/K3–K5 | M21 |
 | O-4 | Trasa kierowcy na mapie | Job `e2e` (`W-80-*.spec.ts`) i `test` na PR T55 | Ponumerowane pinezki w kolejności; zero zapytań do Nominatim przy wyświetleniu; „Brak lokalizacji na mapie” dla punktu bez pinezki | W-80/K1, K3 | M21 |
 | O-5 | Nawigacja i przypisanie | Job `test` na PR T55 | „Nawiguj” z współrzędnymi albo adresem; przypisanie bierze współrzędne lokalizacji bez wyszukiwania; pinezka dodana po przypisaniu widoczna na trasie | W-80/K2, K4 | M21 |
 | O-6 | Logistyka: auto i zlecenie | Job `test` i `e2e` na PR T55 | Mapa trasy w „Auto”; „Pokaż na mapie” w „Kompletacji” | W-80/K5, K6 | M21 |
-| O-7 | Mapa punktów | Job `test` i `e2e` (`W-81-*.spec.ts`, wejście z menu) na PR T56 | Widok w menu administracji; filtr B2B; „Szczegóły” otwiera lokalizację; licznik punktów bez pinezki | W-81/K1–K4 | M22 |
+| O-7 | Mapa punktów | Job `test`, `baza` (`n14_widok_mapa_punktow.sql`) i `e2e` (`W-81-*.spec.ts`, wejście z menu) na PR T56 | Widok w menu administracji; filtr B2B; „Szczegóły” otwiera lokalizację; licznik punktów bez pinezki; para (Mapa punktów, Prezes) w matrycy i do wyłączenia na ekranie „Uprawnienia” | W-81/K1–K4 | M22 |
 | O-8 | Granice N14 i dokumentacja | `git diff` po T57, `grep -rn cdnjs src/`, dokumentacja wydania | Zmienione tylko pliki z „Zakresu autoryzacji”; istniejące migracje bez zmian; ikony bez CDN; dokumentacja z migracją, cofnięciem i zasadami OSM | W-79–W-81 | M22 |
 
 ## Zakres autoryzacji
@@ -136,10 +144,13 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
 
 - Na co: kamienie M21 i M22 zlecenia N14 (zadania T53–T57 i ewentualne QA kamieni).
 - Zakres: W-79–W-81 w granicach ADR-035 i ADR-036. Zmiany wyłącznie w plikach z kolumny „Pliki
-  (własne)” zarysu zadań: jedna nowa migracja `supabase/migrations/<ts>_n14_*.sql`, nowy pgTAP
+  (własne)” zarysu zadań: dwie nowe migracje `supabase/migrations/<ts>_n14_wspolrzedne_lokalizacji.sql`
+  (T53) i `<ts>_n14_widok_mapa_punktow.sql` (T56, tylko wiersz matrycy widoków), nowe pgTAP
   `supabase/tests/n14_*.sql`, wpis w `katalog.sql`, dwie kolumny w `types.ts`; pliki `src/` z zarysu,
   nowy katalog `src/components/mapa/`, nowe testy komponentów i `e2e/**/W-79|W-80|W-81-*.spec.ts`;
-  istniejące testy tylko tam, gdzie zmienia się zachowanie mapy lub przypisania (opisane w raporcie);
+  istniejące testy tylko tam, gdzie zmienia się zachowanie mapy lub przypisania, oraz liczby widoków i
+  par w `tests/jednostkowe/widoki-rejestr.test.ts`, `tests/jednostkowe/widoki.test.ts` i
+  `supabase/tests/n12_uprawnienia_widokow.sql` (T56, ADR-036 pkt 6); każda zmiana opisana w raporcie;
   `docs/wydanie/*/N14*`, `docs/uzytkownik/`, `README.md` („Środowiska”), raporty `docs/07-realizacja/T-NR.md`.
   Bez zmian: istniejące migracje, `seed.sql`, porty, wersje zależności (`package.json`,
   `pnpm-lock.yaml`, `pnpm-workspace.yaml`), `.github/workflows/`, konfiguracje Vite, Vitest, ESLint,

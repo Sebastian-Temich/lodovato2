@@ -31,6 +31,16 @@ zewnętrzne” ma w specyfikacji ocenę `tak`.
    Nominatim przy wyświetleniu trasy.
 5. Nawigacja: link `https://www.google.com/maps/dir/?api=1&destination=LAT,LNG` (bez współrzędnych:
    zakodowany adres), otwierany w nowej karcie z `rel="noopener noreferrer"`; bez klucza Google.
+6. Widok „Mapa punktów” (W-81) w matrycy widoków (ADR-031 pkt 5): klucz `admin.mapa_punktow` w
+   `src/lib/widoki.ts` (grupa „Katalog”, role domyślne `ceo`; administrator ma widoki panelu zawsze) i
+   wiersz matrycy `('admin.mapa_punktow', 'ceo')`, `dozwolony = true`, w osobnej migracji
+   `<ts>_n14_widok_mapa_punktow.sql` zadania T56 (`db_migracja: true`). Rejestr i matryca zmieniają się
+   w jednym PR, więc test zgodności rejestru z migracjami jest zielony po każdym zadaniu; migracja T53
+   zostaje bez matrycy. Migracja tylko dodaje wiersz (`on conflict do nothing`), zgodna wstecz: stara
+   wersja aplikacji nie zna widoku i go nie pokazuje. Test rejestru
+   (`tests/jednostkowe/widoki-rejestr.test.ts`) czyta pary z migracji n12 i n14; liczby w testach
+   rejestru, nawigacji i pgTAP n12 rosną o jeden widok i jedną parę (42→43 widoki matrycy, 73→74 pary,
+   administrator 18→19 widoków, Prezes 17→18).
 
 ## Rozważane opcje
 
