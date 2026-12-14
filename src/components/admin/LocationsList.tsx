@@ -5,9 +5,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { POSLocation, LocationType, LOCATION_TYPE_LABELS } from '@/types/admin';
-import { AddLocationModal } from './AddLocationModal';
+import { AddLocationModal, type NowaLokalizacja } from './AddLocationModal';
 import { EditLocationModal } from './EditLocationModal';
-import { useAddLocation, useDeleteLocation } from '@/hooks/useAdmin';
+import { useAddLocation, useDeleteLocation, type LokalizacjaAdmina } from '@/hooks/useAdmin';
+import { BLAD_ZAPISU_MIEJSCA, type Miejsce } from '@/components/mapa/stale';
 import { useAdminLocationDetails } from '@/hooks/useAdminLocationDetails';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,14 +36,39 @@ const TYPE_ICONS: Record<LocationType, LucideIcon> = {
   truck: Truck,
 };
 
+/** Lokalizacja z useAdminLocations; `lat`/`lng` opcjonalne (W-79, ADR-035). */
+type LokalizacjaNaLiscie = POSLocation & Partial<Pick<LokalizacjaAdmina, 'lat' | 'lng'>>;
+
 interface LocationsListProps {
-  locations: POSLocation[];
+  locations: LokalizacjaNaLiscie[];
   onSelectLocation: (locationId: string) => void;
 }
 
+interface StanOknaEdycji {
+  open: boolean;
+  locationId: string;
+  locationName: string;
+  locationType?: LocationType;
+  leaderId: string | null;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+const OKNO_EDYCJI_ZAMKNIETE: StanOknaEdycji = {
+  open: false,
+  locationId: '',
+  locationName: '',
+  locationType: undefined,
+  leaderId: null,
+  address: '',
+  lat: null,
+  lng: null,
+};
+
 export function LocationsList({ locations, onSelectLocation }: LocationsListProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editModal, setEditModal] = useState<{ open: boolean; locationId: string; locationName: string; locationType?: LocationType; leaderId: string | null }>({ open: false, locationId: '', locationName: '', locationType: undefined, leaderId: null });
+  const [editModal, setEditModal] = useState<StanOknaEdycji>(OKNO_EDYCJI_ZAMKNIETE);
   const [selectedLocation, setSelectedLocation] = useState<POSLocation | null>(null);
   const [locationToDelete, setLocationToDelete] = useState<POSLocation | null>(null);
   const addLocation = useAddLocation();
@@ -51,22 +77,33 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
   const { toast } = useToast();
   const qc = useQueryClient();
 
-  const handleSaveLeader = async (locationId: string, leaderId: string | null) => {
+  // `miejsce` jest tylko, gdy okno zmieniło pinezkę (W-79): wtedy zapis obejmuje też lat i lng.
+  const handleSaveLeader = async (locationId: string, leaderId: string | null, miejsce?: Miejsce | null) => {
+    const zMiejscem = miejsce !== undefined;
+    const zmiany = zMiejscem
+      ? { leader_id: leaderId, lat: miejsce?.lat ?? null, lng: miejsce?.lng ?? null }
+      : { leader_id: leaderId };
     try {
       const { error } = await supabase
         .from('pos_locations')
-        .update({ leader_id: leaderId })
+        .update(zmiany)
         .eq('id', locationId);
       if (error) throw error;
-      toast({ title: 'Zapisano lidera lokalizacji' });
+      toast({ title: zMiejscem ? 'Zapisano lokalizację' : 'Zapisano lidera lokalizacji' });
       qc.invalidateQueries({ queryKey: ['admin-locations'] });
       qc.invalidateQueries({ queryKey: ['admin-location-details'] });
     } catch (e: any) {
+      if (zMiejscem) {
+        // Karta W-79, „Odpowiedzi i błędy”: toast z karty, w konsoli tylko kod błędu PostgREST.
+        console.warn(`[lokalizacje] Zapis miejsca na mapie odrzucony: ${e?.code ?? 'nieznany'}`);
+        toast({ title: BLAD_ZAPISU_MIEJSCA, variant: 'destructive' });
+        return;
+      }
       toast({ title: 'Błąd', description: e.message, variant: 'destructive' });
     }
   };
 
-  const handleAdd = (data: { name: string; address: string; type: LocationType; leaderId?: string }) => {
+  const handleAdd = (data: NowaLokalizacja) => {
     addLocation.mutate(data, {
       onSuccess: () => toast({ title: 'Dodano lokalizację' }),
       onError: (e) => toast({ title: 'Błąd', description: e.message, variant: 'destructive' }),
@@ -94,7 +131,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
   const dryLocations = locations.filter((l) => l.type === 'dry_storage');
   const truckLocations = locations.filter((l) => l.type === 'truck');
 
-  const renderLocationCard = (location: POSLocation) => {
+  const renderLocationCard = (location: LokalizacjaNaLiscie) => {
     const TypeIcon = TYPE_ICONS[location.type] || MapPin;
     const d = details?.[location.id];
 
@@ -130,7 +167,16 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
                 aria-label={`Edytuj lokalizację: ${location.name}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setEditModal({ open: true, locationId: location.id, locationName: location.name, locationType: location.type, leaderId: null });
+                  setEditModal({
+                    open: true,
+                    locationId: location.id,
+                    locationName: location.name,
+                    locationType: location.type,
+                    leaderId: null,
+                    address: location.address,
+                    lat: location.lat ?? null,
+                    lng: location.lng ?? null,
+                  });
                 }}
               >
                 <Pencil aria-hidden="true" className="w-4 h-4" />
@@ -221,7 +267,7 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
     );
   };
 
-  const renderSection = (title: string, icon: React.ReactNode, locs: POSLocation[]) => {
+  const renderSection = (title: string, icon: React.ReactNode, locs: LokalizacjaNaLiscie[]) => {
     if (locs.length === 0) return null;
     return (
       <div className="space-y-2">
@@ -269,6 +315,9 @@ export function LocationsList({ locations, onSelectLocation }: LocationsListProp
         locationName={editModal.locationName}
         locationType={editModal.locationType}
         currentLeaderId={editModal.leaderId}
+        locationAddress={editModal.address}
+        currentLat={editModal.lat}
+        currentLng={editModal.lng}
         onSave={handleSaveLeader}
       />
       <AdminLocationDetailSheet location={selectedLocation} onClose={() => setSelectedLocation(null)} />

@@ -272,16 +272,48 @@ export function useResolveAlert() {
 
 // ── Locations ──
 
+/** Lokalizacja na liście administratora z miejscem na mapie (W-79, ADR-035); bez kolumn: oba `null`. */
+export type LokalizacjaAdmina = POSLocation & { lat: number | null; lng: number | null };
+
+type WierszLokalizacji = {
+  id: string;
+  name: string;
+  address: string;
+  leader_id: string | null;
+  type: string;
+  lat?: number | null;
+  lng?: number | null;
+};
+
+/** Brak kolumny w bazie (PostgREST/Postgres 42703): stara baza przed migracją N14. */
+function czyBrakKolumny(blad: unknown): boolean {
+  return (blad as { code?: string } | null)?.code === '42703';
+}
+
+/**
+ * Lokalizacje z `lat`/`lng` (W-79). Baza bez tych kolumn (42703, migracja N14 jeszcze niewdrożona)
+ * daje ponowny odczyt bez nich: lista działa, lokalizacje bez współrzędnych (ADR-035, zgodność wstecz).
+ */
+async function pobierzLokalizacje(): Promise<WierszLokalizacji[]> {
+  const pelny = await supabase
+    .from('pos_locations')
+    .select('id, name, address, leader_id, type, lat, lng')
+    .order('name');
+  if (!pelny.error) return (pelny.data ?? []) as WierszLokalizacji[];
+  if (!czyBrakKolumny(pelny.error)) throw pelny.error;
+  const bezWspolrzednych = await supabase
+    .from('pos_locations')
+    .select('id, name, address, leader_id, type')
+    .order('name');
+  if (bezWspolrzednych.error) throw bezWspolrzednych.error;
+  return (bezWspolrzednych.data ?? []) as WierszLokalizacji[];
+}
+
 export function useAdminLocations() {
   return useQuery({
     queryKey: ['admin-locations'],
-    queryFn: async (): Promise<POSLocation[]> => {
-      // Fetch locations
-      const { data: locs, error: locErr } = await supabase
-        .from('pos_locations')
-        .select('id, name, address, leader_id, type')
-        .order('name');
-      if (locErr) throw locErr;
+    queryFn: async (): Promise<LokalizacjaAdmina[]> => {
+      const locs = await pobierzLokalizacje();
 
       // Fetch profiles for leader names
       const leaderIds = (locs ?? []).map((l) => l.leader_id).filter(Boolean) as string[];
@@ -313,6 +345,8 @@ export function useAdminLocations() {
         leader: l.leader_id ? profilesMap[l.leader_id] ?? '—' : '—',
         currentStock: stockByLocation[l.id] || 0,
         type: (l.type || 'pos') as LocationType,
+        lat: typeof l.lat === 'number' ? l.lat : null,
+        lng: typeof l.lng === 'number' ? l.lng : null,
       }));
     },
   });
@@ -321,14 +355,34 @@ export function useAdminLocations() {
 export function useAddLocation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (loc: { name: string; address: string; type: LocationType; leaderId?: string }) => {
-      const insertData: { name: string; address: string; type: string; leader_id?: string } = {
+    mutationFn: async (loc: {
+      name: string;
+      address: string;
+      type: LocationType;
+      leaderId?: string;
+      lat?: number | null;
+      lng?: number | null;
+    }) => {
+      const insertData: {
+        name: string;
+        address: string;
+        type: string;
+        leader_id?: string;
+        lat?: number;
+        lng?: number;
+      } = {
         name: loc.name,
         address: loc.address,
         type: loc.type,
       };
       if (loc.leaderId) {
         insertData.leader_id = loc.leaderId;
+      }
+      // W-79: współrzędne tylko z pinezką (obie naraz, ADR-035); bez niej kolumn nie wysyłamy, więc
+      // dodanie działa też na bazie sprzed migracji N14.
+      if (typeof loc.lat === 'number' && typeof loc.lng === 'number') {
+        insertData.lat = loc.lat;
+        insertData.lng = loc.lng;
       }
       const { error } = await supabase.from('pos_locations').insert(insertData);
       if (error) throw error;

@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { WyborMiejscaPunktu } from '@/components/mapa/WyborMiejscaPunktu';
+import { czyTypZMapa, miejsceZKolumn, toSamoMiejsce, type Miejsce } from '@/components/mapa/stale';
 
 interface LeaderOption {
   userId: string;
@@ -27,7 +29,16 @@ interface EditLocationModalProps {
   locationName: string;
   locationType?: string;
   currentLeaderId: string | null;
-  onSave: (locationId: string, leaderId: string | null) => void;
+  /** Adres punktu do „Znajdź na mapie” (W-79; okno nie zmienia adresu, R3). */
+  locationAddress?: string;
+  /** Zapisane miejsce punktu (`pos_locations.lat/lng`, ADR-035); puste albo brak = bez pinezki. */
+  currentLat?: number | null;
+  currentLng?: number | null;
+  /**
+   * Zapis. Trzeci argument jest tylko wtedy, gdy miejsce na mapie się zmieniło (W-79): nowe współrzędne
+   * albo `null` po „Usuń pinezkę”. Bez zmiany zapis dotyczy samego lidera, jak dotąd.
+   */
+  onSave: (locationId: string, leaderId: string | null, miejsce?: Miejsce | null) => void;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -93,9 +104,16 @@ export function EditLocationModal({
   locationName,
   locationType,
   currentLeaderId,
+  locationAddress = '',
+  currentLat,
+  currentLng,
   onSave,
 }: EditLocationModalProps) {
   const [leaderId, setLeaderId] = useState<string>(currentLeaderId || BRAK);
+  const zapisaneMiejsce = useMemo(() => miejsceZKolumn(currentLat, currentLng), [currentLat, currentLng]);
+  const [miejsce, setMiejsce] = useState<Miejsce | null>(zapisaneMiejsce);
+  // W-79 R1: mapa tylko dla punktu sprzedaży i klienta B2B.
+  const zMapa = czyTypZMapa(locationType);
   const [obecnyLider, setObecnyLider] = useState<string | null>(currentLeaderId);
   const [allUsers, setAllUsers] = useState<LeaderOption[]>([]);
   const [loading, setLoading] = useState(false);
@@ -141,8 +159,19 @@ export function EditLocationModal({
     };
   }, [open, currentLeaderId, locationId]);
 
+  // Po otwarciu okna mapa pokazuje miejsce zapisane w lokalizacji (W-79, przebieg krok 6). Stan
+  // ustawiany w trakcie renderu (nie w efekcie), żeby mapa od pierwszego renderu dostała właściwy środek.
+  const kluczOkna = open ? locationId : '';
+  const [poprzedniKluczOkna, setPoprzedniKluczOkna] = useState(kluczOkna);
+  if (kluczOkna !== poprzedniKluczOkna) {
+    setPoprzedniKluczOkna(kluczOkna);
+    setMiejsce(zapisaneMiejsce);
+  }
+
   const handleSave = () => {
-    onSave(locationId, leaderId === BRAK ? null : leaderId);
+    const lider = leaderId === BRAK ? null : leaderId;
+    if (zMapa && !toSamoMiejsce(miejsce, zapisaneMiejsce)) onSave(locationId, lider, miejsce);
+    else onSave(locationId, lider);
     onOpenChange(false);
   };
 
@@ -189,6 +218,14 @@ export function EditLocationModal({
             </>
           )}
         </div>
+
+        {zMapa && (
+          <div className="space-y-2">
+            <Label>Miejsce na mapie</Label>
+            {locationAddress && <p className="text-xs text-muted-foreground">Adres: {locationAddress}</p>}
+            <WyborMiejscaPunktu adres={locationAddress} miejsce={miejsce} onZmiana={setMiejsce} />
+          </div>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
