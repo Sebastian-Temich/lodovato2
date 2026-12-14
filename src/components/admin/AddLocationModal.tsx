@@ -48,8 +48,12 @@ export function AddLocationModal({ open, onOpenChange, onAdd }: AddLocationModal
             .from('profiles')
             .select('user_id, name, email')
             .in('user_id', userIds);
+          // #185 c: na liście tylko konta z rolą (profil bez wpisu w user_roles odpada).
+          const zRola = new Set(userIds);
           setB2bClients(
-            (profiles ?? []).map((p) => ({ userId: p.user_id, name: p.name, email: p.email }))
+            (profiles ?? [])
+              .filter((p) => zRola.has(p.user_id))
+              .map((p) => ({ userId: p.user_id, name: p.name, email: p.email }))
           );
           setLoadingClients(false);
         });

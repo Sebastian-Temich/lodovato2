@@ -47,7 +47,7 @@ export function POSContainersSummary({ locationId, compact = false }: Props) {
   if (compact) {
     const breakdownTitle = s.total_capacity > 0
       ? `Witryna ${s.display_occupied}/${s.display_capacity} · Szafa ${s.freezer_occupied}/${s.freezer_capacity}`
-      : 'Capacity nieustawione';
+      : 'Pojemność nieustawiona';
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
         <Badge variant="secondary" className="gap-1 font-bold">
@@ -153,7 +153,7 @@ export function POSContainersSummary({ locationId, compact = false }: Props) {
           <div className="flex items-start gap-2 rounded-lg border-2 border-destructive/40 bg-destructive/5 p-2.5 text-xs">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-destructive" />
             <span className="font-bold text-destructive">
-              Capacity nieustawione — skontaktuj się z administratorem (Konfiguracja POS → Pojemność).
+              Pojemność nieustawiona — skontaktuj się z administratorem (menu „Konfig. POS”).
             </span>
           </div>
         )}

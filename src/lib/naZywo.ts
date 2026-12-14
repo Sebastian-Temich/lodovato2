@@ -2,7 +2,8 @@
 // prefiksy kluczy TanStack Query widoków łańcucha, które jej zmiana ma unieważnić. Jeden hook
 // (src/hooks/useOdswiezanieNaZywo.ts) subskrybuje każdą tabelę z mapy. Nowa tabela łańcucha = wpis w
 // publikacji (migracja) i tutaj. Klucze ekranów spoza łańcucha (matryca uprawnień, dziennik korekt,
-// użytkownicy, konfiguracja) celowo poza mapą (W-71 „Poza zakresem”).
+// użytkownicy, konfiguracja) celowo poza mapą (W-71 „Poza zakresem”). Wyjątek: lista punktów „Konfig. POS”
+// (`admin-pos-locations`) przy pos_locations, żeby nowy punkt pojawiał się bez przeładowania (#185 a).
 
 export type KluczZapytania = readonly string[];
 
@@ -141,6 +142,7 @@ export const KLUCZE_NA_ZYWO = {
     ["incoming-deliveries"],
     ["pos-delivery-history"],
     ["b2b-location"],
+    ["admin-pos-locations"],
   ],
 } as const satisfies Record<string, readonly KluczZapytania[]>;
 
