@@ -7,11 +7,23 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LOCATION_TYPE_LABELS, LocationType } from '@/types/admin';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { WyborMiejscaPunktu } from '@/components/mapa/WyborMiejscaPunktu';
+import { czyTypZMapa, type Miejsce } from '@/components/mapa/stale';
+
+/** Dane nowej lokalizacji; `lat`/`lng` puste, gdy brak pinezki albo typ bez mapy (W-79 R2, R6). */
+export interface NowaLokalizacja {
+  name: string;
+  address: string;
+  type: LocationType;
+  leaderId?: string;
+  lat: number | null;
+  lng: number | null;
+}
 
 interface AddLocationModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (data: { name: string; address: string; type: LocationType; leaderId?: string }) => void;
+  onAdd: (data: NowaLokalizacja) => void;
 }
 
 const SELECTABLE_TYPES: LocationType[] = ['warehouse', 'dry_storage', 'pos', 'b2b_virtual', 'truck'];
@@ -30,6 +42,8 @@ export function AddLocationModal({ open, onOpenChange, onAdd }: AddLocationModal
   const [leaderId, setLeaderId] = useState<string>('');
   const [b2bClients, setB2bClients] = useState<B2BClient[]>([]);
   const [loadingClients, setLoadingClients] = useState(false);
+  const [miejsce, setMiejsce] = useState<Miejsce | null>(null);
+  const zMapa = czyTypZMapa(type);
 
   useEffect(() => {
     if (type === 'b2b_virtual' && open && b2bClients.length === 0) {
@@ -74,17 +88,22 @@ export function AddLocationModal({ open, onOpenChange, onAdd }: AddLocationModal
       address: address.trim(),
       type,
       ...(type === 'b2b_virtual' && leaderId ? { leaderId } : {}),
+      // Typ bez mapy przy zapisie czyści miejsce (W-79 R6); brak pinezki = obie kolumny puste (R2).
+      lat: zMapa && miejsce ? miejsce.lat : null,
+      lng: zMapa && miejsce ? miejsce.lng : null,
     });
     setName('');
     setAddress('');
     setType('pos');
     setLeaderId('');
+    setMiejsce(null);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      {/* Na telefonie okno z mapą jest wyższe niż ekran: wysokość do 90% widoku, przewijanie w oknie. */}
+      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="uppercase tracking-wider">Dodaj lokalizację</DialogTitle>
         </DialogHeader>
@@ -97,6 +116,8 @@ export function AddLocationModal({ open, onOpenChange, onAdd }: AddLocationModal
             <Label>Adres</Label>
             <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="np. ul. Rynek 5" />
           </div>
+          {/* W-79: mapa pod adresem tylko dla punktu sprzedaży i klienta B2B (R1, Z1). */}
+          {zMapa && <WyborMiejscaPunktu adres={address} miejsce={miejsce} onZmiana={setMiejsce} />}
           <div className="space-y-2">
             <Label>Typ</Label>
             <Select value={type} onValueChange={(v) => { setType(v as LocationType); setLeaderId(''); }}>
