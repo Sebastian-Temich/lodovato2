@@ -19,6 +19,7 @@ import { POSConfigPanel } from '@/components/admin/POSConfigPanel';
 import { AdminPOSOverview } from '@/components/admin/AdminPOSOverview';
 import { AdminCleanup } from '@/components/admin/AdminCleanup';
 import { AdminUprawnienia } from '@/components/admin/AdminUprawnienia';
+import { MapaPunktow } from '@/components/admin/MapaPunktow';
 import {
   useAdminFlavors,
   useAdminLocations,
@@ -78,6 +79,9 @@ export default function AdminDashboard() {
         ) : (
           <LocationsList locations={locations} onSelectLocation={handleSelectLocation} />
         );
+      case 'mapa_punktow':
+        // W-81 (T56): mapa punktów POS i B2B; „Szczegóły” otwiera AdminLocationDetailSheet.
+        return <MapaPunktow />;
       case 'alokacje':
         return <AllocationsPanel />;
       case 'dziennik':

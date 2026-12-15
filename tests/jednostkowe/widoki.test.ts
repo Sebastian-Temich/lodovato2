@@ -35,11 +35,12 @@ function dzisiejszeUprawnieniaTras(): Record<string, string[]> {
 const MATRYCA = WIDOKI.filter((w) => !w.tylkoAdministrator);
 
 describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
-  test("42 klucze matrycy + admin.uprawnienia, unikalne, w formacie panel.zakladka", () => {
-    expect(MATRYCA).toHaveLength(42);
-    expect(WIDOKI).toHaveLength(43);
+  // T56 (#193, ADR-036 pkt 6): admin.mapa_punktow dodaje 1 widok matrycy (42→43, 43→44 z uprawnieniami).
+  test("43 klucze matrycy + admin.uprawnienia, unikalne, w formacie panel.zakladka", () => {
+    expect(MATRYCA).toHaveLength(43);
+    expect(WIDOKI).toHaveLength(44);
     const klucze = WIDOKI.map((w) => w.klucz);
-    expect(new Set(klucze).size).toBe(43);
+    expect(new Set(klucze).size).toBe(44);
     for (const w of WIDOKI) {
       expect(w.klucz).toMatch(/^[a-z0-9_]+\.[a-z0-9_]+$/);
       expect(w.klucz).toBe(`${w.panel}.${w.zakladka}`);
@@ -50,7 +51,7 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
     expect(WIDOKI.map((w) => w.klucz)).toEqual([
       "admin.pulpit", "admin.zamowienia_b2b", "admin.zamowienia_pos", "admin.trasy", "admin.mroznia",
       "admin.stan_pos", "admin.stan_globalny", "admin.magazyn_suchy", "admin.produkty", "admin.lokalizacje",
-      "admin.alokacje", "admin.dziennik", "admin.korekty", "admin.bezpieczenstwo", "admin.porzadkowanie",
+      "admin.mapa_punktow", "admin.alokacje", "admin.dziennik", "admin.korekty", "admin.bezpieczenstwo", "admin.porzadkowanie",
       "admin.uzytkownicy", "admin.konfiguracja_pos", "admin.uprawnienia",
       "produkcja.zasilenie", "produkcja.mroznia", "produkcja.smaki", "produkcja.historia",
       "magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", "magazyn.straty",
@@ -61,10 +62,11 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
     ]);
   });
 
-  test("73 dozwolone pary (widok, rola), bez roli admin; admin.uprawnienia tylko administrator", () => {
+  test("74 dozwolone pary (widok, rola), bez roli admin; admin.uprawnienia tylko administrator", () => {
     const pary = MATRYCA.flatMap((w) => w.role.map((r) => `${w.klucz}|${r}`));
-    expect(pary).toHaveLength(73);
-    expect(new Set(pary).size).toBe(73);
+    // T56: +1 para (admin.mapa_punktow, ceo), 73→74.
+    expect(pary).toHaveLength(74);
+    expect(new Set(pary).size).toBe(74);
     expect(pary.some((p) => p.endsWith("|admin"))).toBe(false);
     const uprawnienia = WIDOKI.find((w) => w.klucz === "admin.uprawnienia");
     expect(uprawnienia?.tylkoAdministrator).toBe(true);
@@ -97,7 +99,7 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
     expect(grupy("admin")).toEqual([
       ["Operacje", ["Pulpit", "Zamówienia B2B", "Zamówienia POS", "Trasy", "Mroźnia"]],
       ["Stany", ["Stan POS", "Stan globalny", "Magazyn suchy"]],
-      ["Katalog", ["Produkty", "Lokalizacje", "Alokacje"]],
+      ["Katalog", ["Produkty", "Lokalizacje", "Mapa punktów", "Alokacje"]],
       ["Kontrola", ["Dziennik", "Korekty", "Bezpieczeństwo", "Porządkowanie"]],
       ["System", ["Użytkownicy", "Konfig. POS", "Uprawnienia"]],
     ]);
@@ -158,10 +160,12 @@ describe("useWidokiRoli: dzisiejsze uprawnienia (ADR-032 pkt 4)", () => {
 
   test("administrator dostaje wszystkie widoki, z admin.uprawnienia; Prezes bez niego", () => {
     auth.rola = "admin";
-    expect(renderHook(() => useWidokiRoli("admin")).result.current).toHaveLength(18);
+    // T56: + admin.mapa_punktow (administrator 18→19, Prezes 17→18).
+    expect(renderHook(() => useWidokiRoli("admin")).result.current).toHaveLength(19);
     auth.rola = "ceo";
     const prezes = renderHook(() => useWidokiRoli("admin")).result.current.map((w) => w.klucz);
-    expect(prezes).toHaveLength(17);
+    expect(prezes).toHaveLength(18);
+    expect(prezes).toContain("admin.mapa_punktow");
     expect(prezes).not.toContain("admin.uprawnienia");
   });
 

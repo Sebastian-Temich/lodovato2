@@ -1,6 +1,7 @@
 -- Matryca uprawnień do widoków (issue #118, T34, N12; ADR-031 pkt 1–4, 9; karta W-69, scenariusz O-6).
 --
--- K1: 73 dozwolone pary z ADR-031 pkt 1, wszystkie włączone, brak innych par i roli admin.
+-- K1: 73 dozwolone pary z ADR-031 pkt 1, wszystkie włączone, brak innych par i roli admin; od T56
+-- (#193, ADR-036 pkt 6) plus para ('admin.mapa_punktow', 'ceo') z migracji n14: 74 pary, 43 widoki.
 -- Odczyt: admin wszystko; ceo, production_manager, warehouse, logistics, driver, pos_leader, b2b_client
 -- tylko wiersze własnej roli; konto bez roli i anon nic; historia tylko admin.
 -- K5: zapis i wersja tylko admin (każda inna rola, w tym ceo, NOT_AUTHORIZED); INSERT, UPDATE i DELETE
@@ -67,18 +68,18 @@ insert into tozsamosci values
 -- ---------------------------------------------------------------------------------------------
 -- K1: wartości startowe (ADR-031 pkt 1, R4, R5).
 -- ---------------------------------------------------------------------------------------------
-select is((select count(*)::int from public.uprawnienia_widokow), 73, 'W-69/K1: matryca ma 73 pary (widok, rola)');
+select is((select count(*)::int from public.uprawnienia_widokow), 74, 'W-69/K1: matryca ma 74 pary (widok, rola)');
 select is((select count(*)::int from public.uprawnienia_widokow where not dozwolony), 0,
-  'W-69/K1 R5: wszystkie 73 pary włączone (dzisiejsze uprawnienia)');
-select is((select count(distinct widok)::int from public.uprawnienia_widokow), 42,
-  'W-69/K1: 42 widoki w matrycy (bez admin.uprawnienia)');
+  'W-69/K1 R5: wszystkie 74 pary włączone (dzisiejsze uprawnienia)');
+select is((select count(distinct widok)::int from public.uprawnienia_widokow), 43,
+  'W-69/K1: 43 widoki w matrycy (bez admin.uprawnienia)');
 select set_eq(
   $$select widok, rola::text from public.uprawnienia_widokow$$,
   $$select z.panel || '.' || z.zakladka, r.rola
     from (values
       ('admin', 'pulpit'), ('admin', 'zamowienia_b2b'), ('admin', 'zamowienia_pos'), ('admin', 'trasy'),
       ('admin', 'mroznia'), ('admin', 'stan_pos'), ('admin', 'stan_globalny'), ('admin', 'magazyn_suchy'),
-      ('admin', 'produkty'), ('admin', 'lokalizacje'), ('admin', 'alokacje'), ('admin', 'dziennik'),
+      ('admin', 'produkty'), ('admin', 'lokalizacje'), ('admin', 'mapa_punktow'), ('admin', 'alokacje'), ('admin', 'dziennik'),
       ('admin', 'korekty'), ('admin', 'bezpieczenstwo'), ('admin', 'porzadkowanie'), ('admin', 'uzytkownicy'),
       ('admin', 'konfiguracja_pos'),
       ('produkcja', 'zasilenie'), ('produkcja', 'mroznia'), ('produkcja', 'smaki'), ('produkcja', 'historia'),
@@ -117,9 +118,9 @@ create function pg_temp.odczyt(_kto text) returns text language sql as $$
   select pg_temp.jako(_kto, $q$select count(*)::text || '|' || coalesce(string_agg(distinct rola::text, ',' order by rola::text), '')
                                from public.uprawnienia_widokow$q$)
 $$;
-select is(pg_temp.odczyt('admin'), '73|b2b_client,ceo,driver,logistics,pos_leader,production_manager,warehouse',
+select is(pg_temp.odczyt('admin'), '74|b2b_client,ceo,driver,logistics,pos_leader,production_manager,warehouse',
   'odczyt: admin widzi całą matrycę');
-select is(pg_temp.odczyt('ceo'), '42|ceo', 'odczyt: ceo widzi tylko 42 wiersze roli ceo');
+select is(pg_temp.odczyt('ceo'), '43|ceo', 'odczyt: ceo widzi tylko 43 wiersze roli ceo');
 select is(pg_temp.odczyt('production_manager'), '4|production_manager', 'odczyt: production_manager widzi tylko własne 4 wiersze');
 select is(pg_temp.odczyt('warehouse'), '4|warehouse', 'odczyt: warehouse widzi tylko własne 4 wiersze');
 select is(pg_temp.odczyt('logistics'), '6|logistics', 'odczyt: logistics widzi tylko własne 6 wierszy');

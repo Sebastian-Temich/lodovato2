@@ -15,6 +15,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MapPin,
+  MapPinned,
   Package,
   PackageCheck,
   Plus,
@@ -76,7 +77,8 @@ export const PANELE: Record<PanelWidokow, Panel> = {
 type Wpis = [zakladka: string, etykieta: string, grupa: string, ikona: LucideIcon];
 
 const WPISY: Record<PanelWidokow, Wpis[]> = {
-  // W-63: Operacje, Stany, Katalog, Kontrola, System (AdminV2.jsx NAV) + Uprawnienia (W-69 Z9).
+  // W-63: Operacje, Stany, Katalog, Kontrola, System (AdminV2.jsx NAV) + Uprawnienia (W-69 Z9)
+  // + Mapa punktów (W-81, ADR-036 pkt 6; para z Prezesem w migracji *_n14_widok_mapa_punktow.sql).
   admin: [
     ["pulpit", "Pulpit", "Operacje", LayoutDashboard],
     ["zamowienia_b2b", "Zamówienia B2B", "Operacje", ShoppingCart],
@@ -88,6 +90,7 @@ const WPISY: Record<PanelWidokow, Wpis[]> = {
     ["magazyn_suchy", "Magazyn suchy", "Stany", Warehouse],
     ["produkty", "Produkty", "Katalog", Package],
     ["lokalizacje", "Lokalizacje", "Katalog", MapPin],
+    ["mapa_punktow", "Mapa punktów", "Katalog", MapPinned],
     ["alokacje", "Alokacje", "Katalog", BarChart3],
     ["dziennik", "Dziennik", "Kontrola", BookOpen],
     ["korekty", "Korekty", "Kontrola", Wrench],

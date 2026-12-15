@@ -18,6 +18,7 @@ export type KluczWidoku =
   | "admin.magazyn_suchy"
   | "admin.produkty"
   | "admin.lokalizacje"
+  | "admin.mapa_punktow"
   | "admin.alokacje"
   | "admin.dziennik"
   | "admin.korekty"
