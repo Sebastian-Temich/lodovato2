@@ -1,6 +1,6 @@
 # Kierowca: instrukcja krok po kroku
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+> Szkic, stan na 2026-12-15 (z mapą z N14), przed testem właściciela.
 
 [← Spis treści](README.md)
 
@@ -19,8 +19,8 @@ Po zalogowaniu otwiera się widok „Pulpit”. Menu jest takie samo jak u Logis
 |---|---|---|
 | Dzień | Pulpit | Twoje dostawy na dziś i liczba sztuk na aucie |
 | Dzień | Kompletacja | Podgląd: twoje zamówienia hurtowe w kolumnie „W trasie” |
-| Dzień | Auto | Stan na pace, dostawy, także częściowe i nieudane |
-| Dzień | Trasy | Twoja trasa: punkty dostaw, mapa, potwierdzenie dostawy, zwroty |
+| Dzień | Auto | Stan na pace, dostawy z mapą, także częściowe i nieudane |
+| Dzień | Trasy | Twoja trasa: punkty dostaw, mapa z numerami, „Nawiguj”, potwierdzenie dostawy, zwroty |
 | Ruchy | Zwroty i puste | Zwrot towaru z auta do mroźni albo strata na aucie |
 | Ruchy | Stan mroźni | Stan mroźni centralnej (tylko podgląd) |
 
@@ -42,8 +42,27 @@ Na górze widać „Na pace” z liczbą sztuk i przełącznik „Trasa” i „
 pokazuje w nawiasie, ile punktów zostało. Obsłużone punkty są przekreślone z godziną „Dostarczono o”.
 Gdy nie masz trasy: „Brak dostaw na dziś”.
 
-Mapa pokazuje punkty trasy. Po kliknięciu punktu na mapie widać „Do dostawy” albo „Dostarczone” i
-przyciski „Szczegóły” (otwiera dostawę) oraz „Nawiguj” (otwiera nawigację do punktu).
+### Mapa trasy i nawigacja
+
+Mapa pokazuje wszystkie punkty dnia z numerami 1, 2, 3… w kolejności listy „Punkty Dostawy”. Na telefonie
+mapa jest nad listą. Punkty już obsłużone są na mapie wyszarzone, ale zostają.
+
+1. Kliknij pinezkę z numerem. Zobaczysz nazwę i adres punktu, „Do dostawy” albo „Dostarczone”, towar do
+   wydania i przyciski „Szczegóły” (otwiera dostawę, tylko dla punktu do dostawy) oraz „Nawiguj”.
+2. Kliknij „Nawiguj”. Na telefonie otworzy się aplikacja Google Maps z trasą do punktu, na komputerze
+   strona Google Maps w nowej karcie.
+3. Po dojechaniu wróć do aplikacji i potwierdź dostawę (opis niżej).
+
+„Nawiguj” jest też przy każdym punkcie na liście „Punkty Dostawy”, więc możesz nawigować bez mapy.
+
+- Pinezka stoi tam, gdzie administrator wskazał punkt, np. przy wejściu. „Nawiguj” prowadzi do tej pinezki.
+- Punkt bez pinezki ma na liście napis „Brak lokalizacji na mapie” i nie ma go na mapie. „Nawiguj”
+  prowadzi wtedy po adresie. Pod mapą widać, ilu punktów brakuje: „Bez lokalizacji na mapie: 2 punkty”.
+- Gdy żaden punkt nie ma pinezki, zamiast mapy jest napis „Żaden punkt trasy nie ma lokalizacji na mapie.
+  Nawigacja działa po adresie.”
+- Gdy pinezka stoi w złym miejscu, powiedz o tym administratorowi: poprawioną pinezkę
+  zobaczysz od razu, bez nowej trasy.
+- Jeśli mapa jest szara bez ulic (słaby internet), pinezki, lista i „Nawiguj” działają dalej.
 
 ### Dostarcz towar i potwierdź dostawę (główny przebieg)
 
@@ -84,8 +103,8 @@ Gdy na aucie nic nie ma: „Brak towaru na aucie do zwrotu”.
 ## Auto
 
 „Stan na pace” pokazuje produkty i ilości na twoim aucie („Puste auto”, gdy nic nie wieziesz).
-„Dostawy na dziś” to te same punkty co w „Trasach”; tu zapiszesz też dostawę częściową albo nieudaną
-(opis wyżej).
+„Dostawy na dziś” to te same punkty co w „Trasach”, z tą samą mapą z numerami i „Nawiguj”; tu zapiszesz
+też dostawę częściową albo nieudaną (opis wyżej).
 
 ## Zwroty i puste
 
@@ -103,7 +122,8 @@ Podgląd stanu mroźni centralnej według smaku. Niczego tu nie zmieniasz.
 ## Co widać na żywo z innych paneli
 
 Gdy Logistyka przypisze ci zamówienie, nowy punkt pojawia się na liście „Punkty Dostawy” po kilku
-sekundach, bez odświeżania strony. Tak samo rośnie „Na pace” po załadunku.
+sekundach, bez odświeżania strony. Tak samo rośnie „Na pace” po załadunku, a pinezka ustawiona albo
+przesunięta przez administratora zmienia się na mapie.
 
 ## Typowe błędy i komunikaty
 
@@ -114,4 +134,6 @@ sekundach, bez odświeżania strony. Tak samo rośnie „Na pace” po załadunk
 | „Tryb offline — dane mogą być nieaktualne” | Telefon stracił internet | Poczekaj na „Połączenie przywrócone” i dopiero potwierdzaj |
 | „Błąd przy potwierdzeniu” | Zapis dostawy w widoku „Auto” się nie udał | Spróbuj jeszcze raz |
 | „Brak towaru na aucie do zwrotu” | Na aucie nic nie ma | Nic nie rób |
+| „Brak lokalizacji na mapie” | Punkt nie ma pinezki | Użyj „Nawiguj” (poprowadzi po adresie) i zgłoś punkt administratorowi |
+| „Żaden punkt trasy nie ma lokalizacji na mapie. Nawigacja działa po adresie.” | Żaden punkt dnia nie ma pinezki | Nawiguj z listy „Punkty Dostawy” |
 | „Nieprawidłowa ilość” albo „Podaj powód straty” | Formularz zwrotu lub straty jest niepełny | Popraw ilość albo dopisz powód |

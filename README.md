@@ -93,7 +93,24 @@ korzystają z Supabase Realtime (Postgres Changes):
 Jeden kanał na zalogowaną sesję otwiera `src/hooks/useOdswiezanieNaZywo.ts` (montowany w
 `DashboardLayout.tsx`); mapa tabela → klucze zapytań jest w `src/lib/naZywo.ts`. Nowa tabela łańcucha
 wymaga wpisu w publikacji (nowa migracja) i w mapie. Szczegóły, zgodność ze starą bazą i cofnięcie:
-`docs/wydanie/techniczna/wydanie-N13.md`.
+`docs/cykle/M14-porzadki-e2e/wydanie/techniczna/wydanie-N13.md`.
+
+### Mapy OpenStreetMap (od N14)
+
+Mapy lokalizacji, trasy i punktów (W-79–W-81, `docs/04-plan/adr/ADR-036-mapy-openstreetmap-n14.md`)
+korzystają z usług OpenStreetMap bez konta, klucza i sekretów, zawsze z przeglądarki użytkownika. Wspólny
+moduł: `src/components/mapa/` (adres kafelków i atrybucja w `stale.ts`), wyszukiwanie: `src/lib/geocode.ts`.
+
+| Środowisko | Kafelki (`tile.openstreetmap.org`) i wyszukiwanie (`nominatim.openstreetmap.org`) |
+|---|---|
+| LOCAL | Prawdziwe usługi OSM z przeglądarki przy `pnpm dev` (potrzebny internet; bez niego mapa jest szara, reszta działa). Seed nie ma pinezek: ustawia się je w „Lokalizacje” › edycja punktu |
+| CI | Bez połączeń z OSM: Vitest z atrapą wyszukiwania, Playwright przechwytuje oba adresy (`page.route`) i sprawdza brak zapytań do Nominatim przy wyświetleniu trasy |
+| PROD | Stara baza w chmurze nie ma kolumn `pos_locations.lat/lng`: ekrany działają bez pinezek, zapis pinezki kończy się błędem (zapas w kodzie). Pełne działanie wymaga migracji N14 w bazie docelowej, a przed produkcją oceny ruchu do kafelków OSM (zasady użycia OSM; przy wzroście płatny dostawca kafelków zgodny z Leaflet, nowa decyzja właściciela). Decyzja właściciela przy zleceniu produkcyjnym |
+
+Zasady: atrybucja „© autorzy OpenStreetMap” na każdej mapie; Nominatim tylko na kliknięcie „Znajdź na
+mapie” i przy przypisaniu kierowcy do lokalizacji bez pinezki (limit 8 s, przycisk zablokowany 1 s po
+wyszukiwaniu), nigdy przy wyświetleniu mapy ani przy pisaniu; ikony pinezek z bundla, bez CDN. „Nawiguj”
+to link do Google Maps bez klucza. Szczegóły, migracje i cofnięcie: `docs/wydanie/techniczna/wydanie-N14.md`.
 
 ## Project info
 

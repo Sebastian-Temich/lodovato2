@@ -1,6 +1,6 @@
 # Administrator: instrukcja krok po kroku
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+> Szkic, stan na 2026-12-15 (z mapą z N14), przed testem właściciela.
 
 [← Spis treści](README.md)
 
@@ -28,7 +28,8 @@ w toku.
 | Stany | Stan globalny | Stan każdego smaku w każdej lokalizacji |
 | Stany | Magazyn suchy | Produkty suche i braki w punktach |
 | Katalog | Produkty | Słownik smaków |
-| Katalog | Lokalizacje | Punkty, mroźnie, magazyny suche, auta |
+| Katalog | Lokalizacje | Punkty, mroźnie, magazyny suche, auta; pinezka punktu na mapie |
+| Katalog | Mapa punktów | Punkty sprzedaży i klientów hurtowych na jednej mapie |
 | Katalog | Alokacje | Limity smaków dla klientów hurtowych |
 | Kontrola | Dziennik | Wszystkie operacje magazynowe |
 | Kontrola | Korekty | Ręczna korekta stanów mroźni |
@@ -175,7 +176,37 @@ Kolumna stanu punktu uwzględnia dostawy po ostatniej inwentaryzacji. Po rozwini
 2. W oknie „Dodaj lokalizację” wpisz „Nazwa” i „Adres” i wybierz „Typ” („Mroźnia”, „Magazyn Suchy”,
    „Punkt Sprzedaży”, „Punkt B2B”, „Auto”).
 3. Dla punktu B2B wybierz „Klient B2B”.
-4. Kliknij „Dodaj”. Pojawi się komunikat „Dodano lokalizację”.
+4. Dla punktu sprzedaży i punktu B2B pod adresem jest mapa: możesz od razu ustawić pinezkę (opis niżej,
+   „Miejsce punktu na mapie”). Pinezka nie jest wymagana.
+5. Kliknij „Dodaj”. Pojawi się komunikat „Dodano lokalizację”.
+
+### Miejsce punktu na mapie
+
+Pinezka mówi kierowcy, gdzie dokładnie jest punkt (np. wejście od podwórza). Z pinezki korzystają mapa
+trasy, przycisk „Nawiguj” i widok „Mapa punktów”. Mapa jest tylko przy punktach sprzedaży i punktach B2B;
+mroźnia, magazyn suchy i auta jej nie mają.
+
+1. Kliknij ikonę ołówka przy punkcie (albo „Dodaj” przy nowym punkcie i wpisz „Adres”).
+2. Pod adresem widzisz mapę Polski i napis „Nie wskazano miejsca na mapie…”. Przy edycji punktu z
+   pinezką mapa od razu pokazuje zapisane miejsce.
+3. Kliknij „Znajdź na mapie”. Przycisk na chwilę zmieni się w „Szukam…”, a mapa przybliży się do adresu i
+   postawi pinezkę. Pod mapą zobaczysz „Miejsce wskazane. Możesz przeciągnąć pinezkę.”
+4. Sprawdź, czy pinezka stoi przy wejściu. Jeśli nie, przeciągnij ją albo kliknij właściwe miejsce na
+   mapie. Mapę przybliżasz przyciskami „+” i „−”.
+5. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lokalizację” (przy nowym punkcie kliknij „Dodaj”:
+   komunikat „Dodano lokalizację”).
+
+- Adresu nie trzeba poprawiać: mapa nigdy go nie zmienia. W oknie edycji adres widać nad mapą („Adres:”).
+- „Usuń pinezkę” czyści miejsce; po „Zapisz” punkt jest znowu bez pinezki, a nawigacja działa po adresie.
+- Gdy wyszukiwanie nie znajdzie adresu albo nie działa, kliknij właściwe miejsce na mapie ręcznie.
+- Pinezka zmieniona w trakcie dnia od razu działa na trasie kierowcy.
+
+### Po wdrożeniu: uzupełnij pinezki istniejących punktów
+
+Punkty założone przed N14 nie mają pinezek, a aplikacja nie ustawia ich sama. Otwórz „Mapa punktów”:
+lista „Bez miejsca na mapie” pod mapą pokazuje, które punkty trzeba uzupełnić. Ustaw pinezkę każdego z
+nich w „Lokalizacjach”, zaczynając od punktów, do których kierowcy jeżdżą najczęściej. Do tego czasu
+nawigacja do tych punktów działa po adresie.
 
 ### Przypisz kierownika punktu albo kierowcę do auta
 
@@ -192,6 +223,21 @@ towaru.
 
 Ikona kosza, potem „Usuń” w oknie „Usunąć lokalizację?”. Lokalizacji z historią nie da się usunąć
 („Nie można usunąć lokalizacji”).
+
+## Mapa punktów
+
+Mapa wszystkich punktów sprzedaży i punktów klientów hurtowych, które mają pinezkę. Widzi ją administrator
+i Prezes (Prezesowi można ją wyłączyć w „Uprawnieniach”). Na mapie niczego się nie zmienia: pinezkę
+ustawiasz w „Lokalizacjach”.
+
+1. W menu w grupie „Katalog” kliknij „Mapa punktów”.
+2. Nad mapą wybierz „Wszystkie”, „POS” albo „B2B”. Mapa pokazuje tylko punkty wybranego rodzaju.
+3. Pinezki różnią się kolorem i literą: „P” to punkt sprzedaży, „B” to klient B2B (legenda pod mapą).
+4. Kliknij pinezkę: zobaczysz nazwę, adres i przycisk „Szczegóły”, który otwiera szczegóły lokalizacji.
+
+Pod mapą „Bez miejsca na mapie:” z liczbą i listą nazw pokazuje punkty bez pinezki. Gdy żaden punkt nie
+ma pinezki, zamiast mapy jest napis „Żaden punkt nie ma jeszcze miejsca na mapie. Wskaż je w edycji
+lokalizacji.”
 
 ## Alokacje
 
@@ -329,7 +375,7 @@ limity klientów hurtowych. W trakcie dnia widzi łańcuch tak samo jak Prezes (
 ## Co widać na żywo z innych paneli
 
 Na żywo odświeżają się widoki łańcucha: „Pulpit”, „Zamówienia B2B”, „Zamówienia POS”, „Trasy”,
-„Mroźnia”, „Stan POS”, „Stan globalny”, „Lokalizacje”, „Alokacje”. Bez odświeżania na żywo są
+„Mroźnia”, „Stan POS”, „Stan globalny”, „Lokalizacje”, „Mapa punktów”, „Alokacje”. Bez odświeżania na żywo są
 „Uprawnienia”, „Dziennik”, „Korekty”, „Użytkownicy” i konfiguracja: tam zmiany innych osób zobaczysz
 po odświeżeniu strony.
 
@@ -348,3 +394,9 @@ po odświeżeniu strony.
 | „Uprawnienia zmienił w międzyczasie inny administrator. Odśwież i wprowadź zmiany ponownie.” | Ktoś zapisał uprawnienia przed tobą | Odśwież stronę i powtórz zmiany |
 | „Nie udało się zapisać uprawnień. Spróbuj ponownie.” | Zapis się nie udał | Spróbuj jeszcze raz |
 | „Nie udało się wczytać danych.” | Pulpit się nie wczytał | Odśwież stronę |
+| „Wpisz adres, żeby wyszukać miejsce.” | Kliknięto „Znajdź na mapie” przy pustym adresie | Wpisz adres albo kliknij na mapie |
+| „Nie znaleziono adresu. Kliknij na mapie, żeby wskazać miejsce ręcznie.” | Wyszukiwarka map nie zna tego adresu | Przybliż mapę i kliknij miejsce punktu |
+| „Wyszukiwanie adresu jest chwilowo niedostępne. Kliknij na mapie albo spróbuj za chwilę.” | Usługa wyszukiwania nie odpowiada | Kliknij na mapie albo spróbuj później; punkt zapiszesz też bez pinezki |
+| „Nie udało się zapisać miejsca na mapie. Spróbuj ponownie.” | Pinezka się nie zapisała | Spróbuj jeszcze raz; jeśli powtarza się, zgłoś to |
+| „Nie udało się wczytać punktów. Odśwież stronę.” | „Mapa punktów” się nie wczytała | Odśwież stronę |
+| Szara mapa bez ulic | Podkład mapy się nie wczytał (brak internetu albo usługa map nie działa) | Pinezki i zapis działają dalej; odśwież później |
