@@ -5,7 +5,18 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-09, N13 (cykl `M14-porzadki-e2e`, kamienie M18–M20) zrealizowane: T42–T52 (#143–#153) zmergowane
+2026-12-15, N14 „Mapa lokalizacji” (cykl `M15-n14-mapa`, kamienie M21–M22) odebrane: T53–T57 (#190–#194,
+PR #195–#199), QA M21+M22 PASS (PR #200, E2E 317/317), wydanie PR #201 (review PASS, „odbieram”).
+Wcześniej odebrane S #185 (PR #186).
+
+- Stan: brak otwartych zadań i eskalacji; cykl etapów zamknięty; produkcja dalej w Lovable, stara baza
+  w chmurze bez zmian (bez publikacji w Lovable bez decyzji właściciela).
+- Następny krok wg właściciela: dokumentacja (techniczna i użytkownika), potem produkcja razem z
+  właścicielem, w tym staging.
+- Odłożone do akceptacji klienta: kilku pracowników POS poza liderem; dodawanie widoków do ról.
+- Po wdrożeniu: ręczne uzupełnienie pinezek istniejących punktów (`docs/wydanie/produktowa/N14.md`).
+
+Poprzedni punkt: 2026-12-09, N13 (cykl `M14-porzadki-e2e`, kamienie M18–M20) zrealizowane: T42–T52 (#143–#153) zmergowane
 (PR #154–#164), 08-qa pominięte decyzją (kod `main` = głowica PR #163, run 48401691989 zielony),
 wydanie w PR #166 z review PASS czeka na odbiór właściciela.
 
