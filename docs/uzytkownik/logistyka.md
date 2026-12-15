@@ -1,6 +1,6 @@
 # Logistyka: instrukcja krok po kroku
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+> Szkic, stan na 2026-12-15 (z mapą z N14), przed testem właściciela.
 
 [← Spis treści](README.md)
 
@@ -18,8 +18,8 @@ Po zalogowaniu otwiera się widok „Pulpit”. Menu ma dwie grupy:
 | Grupa | Widok | Do czego |
 |---|---|---|
 | Dzień | Pulpit | Liczby dnia: zamówienia, dostawy, towar na aucie |
-| Dzień | Kompletacja | Tablica zamówień: przyjęcie, pakowanie, załadunek, trasa |
-| Dzień | Auto | Twoje auto: stan na pace i dostawy na dziś |
+| Dzień | Kompletacja | Tablica zamówień: przyjęcie, pakowanie, załadunek, trasa; mapka odbiorcy |
+| Dzień | Auto | Twoje auto: stan na pace i dostawy na dziś z mapą |
 | Dzień | Trasy | Twoja trasa na dziś: punkty dostaw, mapa, zwroty z auta |
 | Ruchy | Zwroty i puste | Zwrot towaru z auta do mroźni albo strata na aucie |
 | Ruchy | Stan mroźni | Stan mroźni centralnej (tylko podgląd) |
@@ -42,6 +42,9 @@ Cztery kafelki, każdy prowadzi do widoku:
 Tablica ma cztery kolumny: „Do przyjęcia”, „Do spakowania”, „Do załadunku” i „W trasie”. Każde
 zamówienie to kafelek z oznaczeniem „B2B” (klient hurtowy) albo „POS” (zapotrzebowanie punktu). Kafelek
 przechodzi do kolejnej kolumny po kliknięciu przycisku. Pusta kolumna pokazuje „Brak zamówień”.
+
+Gdy odbiorca zamówienia ma pinezkę, na kafelku jest przycisk „Pokaż na mapie” (opis niżej, „Mapy w
+logistyce”).
 
 Na kafelku zamówienia hurtowego jest numer zamówienia i data dostawy. Na kafelku punktu są braki: przy smaku albo
 kategorii słowo „brak” z liczbą sztuk, a gdy punkt zgłosił puste kuwety: „Odbierz puste:” z liczbą.
@@ -89,8 +92,8 @@ Kafelek znika z kolumny „W trasie”, gdy kierowca potwierdzi dostawę (także
 ## Auto
 
 Widok „Auto” pokazuje twoje auto: „Stan na pace” (produkty i ilości, pusta paka: „Puste auto”) oraz
-„Dostawy na dziś” z liczbą oczekujących. Widać tu tylko punkty przypisane tobie (np. po „Sam
-dostarczę”).
+„Dostawy na dziś” z liczbą oczekujących i mapą tych dostaw (opis niżej, „Mapy w logistyce”). Widać tu
+tylko punkty przypisane tobie (np. po „Sam dostarczę”).
 
 ### Potwierdź dostawę w widoku Auto
 
@@ -112,6 +115,37 @@ Widok pokazuje twoją trasę na dziś: „Punkty Dostawy” z liczbą pozostały
 pace. Przełącznik „Trasa” i „Zwroty” zmienia zawartość. Jeśli nie masz dziś punktów, widzisz „Brak
 dostaw na dziś”. Obsługa dostawy w tym widoku wygląda tak samo jak u kierowcy: opis w instrukcji
 [Kierowca](kierowca.md).
+
+## Mapy w logistyce
+
+Mapy pokazują miejsca wskazane przez administratora pinezką punktu (w „Lokalizacjach”). Logistyka pinezek
+nie zmienia: błędną pinezkę zgłoś administratorowi.
+
+### Mapa dostaw w „Auto” i „Trasy”
+
+1. Otwórz „Auto” (mapa w karcie „Dostawy na dziś”) albo „Trasy” (mapa obok listy, na telefonie nad
+   nią). Punkty dnia mają numery 1, 2, 3… w kolejności dostaw. Obsłużone punkty są wyszarzone.
+2. Kliknij pinezkę: zobaczysz nazwę, adres, towar i „Nawiguj”.
+3. „Nawiguj” otwiera Google Maps z trasą do punktu (na telefonie aplikację, na komputerze nową kartę).
+
+Punktu bez pinezki nie ma na mapie, a pod mapą widać „Bez lokalizacji na mapie:” z liczbą punktów.
+„Nawiguj” prowadzi wtedy po adresie. Gdy żaden punkt nie ma pinezki, zamiast mapy jest napis „Żaden punkt
+trasy nie ma lokalizacji na mapie. Nawigacja działa po adresie.”
+
+### Mapka odbiorcy w „Kompletacji”
+
+1. Na kafelku zamówienia kliknij „Pokaż na mapie”. Rozwinie się mapka z pinezką odbiorcy, jego adresem i
+   „Nawiguj”.
+2. Kliknij „Pokaż na mapie” jeszcze raz, żeby zwinąć mapkę.
+
+Przycisk jest tylko przy zamówieniach, których odbiorca ma pinezkę. Dla klienta hurtowego mapka pokazuje
+jego najwcześniej założoną lokalizację B2B, tę samą, do której trafi punkt trasy po przypisaniu kierowcy.
+
+### Przypisanie kierowcy a pinezka
+
+Przy „Przypisz” albo „Sam dostarczę” punkt trasy bierze miejsce z pinezki odbiorcy, bez szukania adresu.
+Gdy odbiorca nie ma pinezki, aplikacja szuka adresu jak dotąd; jeśli go nie znajdzie, przypisanie i tak
+się udaje, a kierowca nawiguje po adresie. Pinezka dodana po przypisaniu działa od razu na trasie.
 
 ## Zwroty i puste
 
@@ -139,7 +173,8 @@ Bez odświeżania strony, po kilku sekundach:
 - nowe zamówienie klienta hurtowego pojawia się w „Do przyjęcia”;
 - zapisana inwentaryzacja punktu z brakami pojawia się jako kafelek „POS” w „Do przyjęcia”;
 - potwierdzona dostawa kierowcy usuwa kafelek z „W trasie”;
-- nowe partie z Produkcji i ruchy Magazynu zmieniają „Stan mroźni” i dostępne ilości w kompletacji.
+- nowe partie z Produkcji i ruchy Magazynu zmieniają „Stan mroźni” i dostępne ilości w kompletacji;
+- pinezka ustawiona albo przesunięta przez administratora zmienia mapy w „Auto”, „Trasy” i „Kompletacji”.
 
 Lista kierowców w oknie „Przypisz do kierowcy” nie odświeża się sama: nowego kierowcę zobaczysz po
 odświeżeniu strony.
@@ -157,3 +192,5 @@ odświeżeniu strony.
 | „Brak dostępnych smaków w mroźni” | W grupie kompletacji nie ma towaru | Uzgodnij z Produkcją |
 | „Nieprawidłowa ilość” albo „Podaj powód straty” | Formularz zwrotu lub straty jest niepełny | Popraw ilość albo dopisz powód |
 | „Błąd przy potwierdzeniu” | Zapis dostawy w widoku „Auto” się nie udał | Spróbuj jeszcze raz |
+| „Brak lokalizacji na mapie” | Punkt trasy nie ma pinezki | „Nawiguj” prowadzi po adresie; zgłoś punkt administratorowi |
+| Brak przycisku „Pokaż na mapie” | Odbiorca zamówienia nie ma pinezki | Zgłoś odbiorcę administratorowi |
