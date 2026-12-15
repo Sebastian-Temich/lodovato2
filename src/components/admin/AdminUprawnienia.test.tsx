@@ -50,7 +50,7 @@ const ROLE_KOLUMN = ["Prezes", "Produkcja", "Magazyn", "Logistyka", "Kierowca", 
 const KONFLIKT = "Uprawnienia zmienił w międzyczasie inny administrator. Odśwież i wprowadź zmiany ponownie.";
 const BLAD_ZAPISU = "Nie udało się zapisać uprawnień. Spróbuj ponownie.";
 
-/** 73 pary z migracji: wszystkie włączone (R5). */
+/** 74 pary z migracji n12 i n14 (T56: admin.mapa_punktow × ceo): wszystkie włączone (R5). */
 function matrycaDomyslna() {
   return WIDOKI.filter((w) => !w.tylkoAdministrator).flatMap((w) =>
     w.role.map((rola) => ({ widok: w.klucz, rola: rola as string, dozwolony: true })),
@@ -100,7 +100,8 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("button", { name: "Zapisz" })).toBeNull();
   });
 
-  test("kolumny ról R2, grupy paneli, 42 widoki; pola spoza R4 wyszarzone z podpowiedzią", async () => {
+  // T56 (#193, ADR-036 pkt 6): admin.mapa_punktow dodaje 1 widok i 1 dozwoloną parę (42→43, 73→74).
+  test("kolumny ról R2, grupy paneli, 43 widoki; pola spoza R4 wyszarzone z podpowiedzią", async () => {
     renderuj();
     await gotowy();
 
@@ -112,9 +113,9 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     for (const panel of ["Administracja", "Produkcja", "Magazyn", "Logistyka", "Punkt sprzedaży", "Klient B2B"]) {
       expect(within(tabela).getAllByText(panel, { selector: "th" }).length).toBeGreaterThan(0);
     }
-    expect(tabela.querySelectorAll("[data-widok-matrycy]")).toHaveLength(42);
+    expect(tabela.querySelectorAll("[data-widok-matrycy]")).toHaveLength(43);
     expect(tabela.querySelector('[data-widok-matrycy="admin.uprawnienia"]')).toBeNull();
-    expect(screen.getAllByRole("switch")).toHaveLength(42 * 7);
+    expect(screen.getAllByRole("switch")).toHaveLength(43 * 7);
 
     const dozwolony = przelacznik("Rola Magazyn, widok Straty");
     expect(dozwolony).toBeEnabled();
@@ -123,7 +124,7 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     const wyszarzony = przelacznik("Rola Magazyn, widok Zasilenie");
     expect(wyszarzony).toBeDisabled();
     expect(wyszarzony).toHaveAccessibleDescription("Ta rola nie ma dostępu do danych tego panelu");
-    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(73);
+    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(74);
   });
 
   test("pusta historia → „Brak zmian uprawnień.”", async () => {

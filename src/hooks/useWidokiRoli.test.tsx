@@ -113,7 +113,8 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
     stan.wiersze = [{ widok: "admin.pulpit", dozwolony: false }];
 
     expect(await widokiPo("admin")).toEqual(widokiPanelu("admin").map((w) => w.klucz));
-    expect(await widokiPo("admin")).toHaveLength(18);
+    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 18→19.
+    expect(await widokiPo("admin")).toHaveLength(19);
     expect(stan.zapytania).toBe(0);
   });
 
@@ -122,7 +123,8 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
     stan.wiersze = [{ widok: "admin.uzytkownicy", dozwolony: false }];
 
     const widoki = await widokiPo("admin");
-    expect(widoki).toHaveLength(16);
+    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 16→17.
+    expect(widoki).toHaveLength(17);
     expect(widoki).not.toContain("admin.uzytkownicy");
     expect(widoki).not.toContain("admin.uprawnienia");
   });

@@ -1,6 +1,6 @@
 // Panel Administratora i Prezesa w układzie biurowym v2 (issue #122, T33; W-63/K1, K4, W-62/K3).
 // Strona /admin (src/pages/AdminDashboard.tsx) z atrapami dzisiejszych komponentów zakładek: menu z
-// rejestru widoków w 5 grupach i 18 pozycjach, każda pozycja pokazuje dzisiejszy komponent, Prezes bez
+// rejestru widoków w 5 grupach i 19 pozycjach (od T56 z „Mapą punktów”), każda pozycja pokazuje dzisiejszy komponent, Prezes bez
 // „Uprawnień”, wąski ekran z przyciskiem „Menu”. Pełne przejście od logowania:
 // e2e/admin/W-63-panel-v2.spec.ts (CI).
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -48,6 +48,7 @@ vi.mock("@/components/admin/POSConfigPanel", () => ({ POSConfigPanel: () => <p>a
 vi.mock("@/components/admin/AdminPOSOverview", () => ({ AdminPOSOverview: () => <p>atrapa: AdminPOSOverview</p> }));
 vi.mock("@/components/admin/AdminCleanup", () => ({ AdminCleanup: () => <p>atrapa: AdminCleanup</p> }));
 vi.mock("@/components/admin/AdminUprawnienia", () => ({ AdminUprawnienia: () => null }));
+vi.mock("@/components/admin/MapaPunktow", () => ({ MapaPunktow: () => <p>atrapa: MapaPunktow</p> }));
 
 import AdminDashboard from "@/pages/AdminDashboard";
 
@@ -76,6 +77,8 @@ const MENU: [grupa: string, pozycje: [klucz: string, etykieta: string, komponent
     [
       ["admin.produkty", "Produkty", ["ProductsTable"]],
       ["admin.lokalizacje", "Lokalizacje", ["LocationsList"]],
+      // T56 (#193, W-81): nowy widok w grupie „Katalog” (ADR-036 pkt 6).
+      ["admin.mapa_punktow", "Mapa punktów", ["MapaPunktow"]],
       ["admin.alokacje", "Alokacje", ["AllocationsPanel"]],
     ],
   ],
@@ -146,7 +149,7 @@ afterEach(() => {
 });
 
 describe("W-63/K1: menu i podpięcie /admin", () => {
-  test("układ biurowy z bocznym menu: 5 grup w kolejności z designu i 18 pozycji", () => {
+  test("układ biurowy z bocznym menu: 5 grup w kolejności z designu i 19 pozycji (T56: + Mapa punktów)", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="biurowy"]')).not.toBeNull();
@@ -159,7 +162,7 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
       el.getAttribute("data-etykieta"),
     ]);
     expect(pozycje).toEqual(POZYCJE.map(([klucz, etykieta]) => [klucz, etykieta]));
-    expect(pozycje).toHaveLength(18);
+    expect(pozycje).toHaveLength(19);
   });
 
   test("bez ?widok= panel otwiera się na Pulpicie; licznik złożonych B2B przy „Zamówieniach B2B”", () => {
@@ -201,7 +204,7 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
 });
 
 describe("W-63/K4: Prezes", () => {
-  test("Prezes ma ten sam panel i menu co administrator minus „Uprawnienia” (17 pozycji)", () => {
+  test("Prezes ma ten sam panel i menu co administrator minus „Uprawnienia” (18 pozycji)", () => {
     rola.wartosc = "ceo";
     renderuj();
 
@@ -224,14 +227,14 @@ describe("W-63/K4: Prezes", () => {
 });
 
 describe("W-62/K3: wąski ekran", () => {
-  test("390 px: menu ukryte za przyciskiem „Menu”, który otwiera listę z 18 pozycjami", () => {
+  test("390 px: menu ukryte za przyciskiem „Menu”, który otwiera listę z 19 pozycjami", () => {
     ustawSzerokosc(390);
     renderuj();
 
     expect(document.querySelectorAll("[data-widok]")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const lista = screen.getByRole("dialog", { name: "Menu" });
-    expect(lista.querySelectorAll("[data-widok]")).toHaveLength(18);
+    expect(lista.querySelectorAll("[data-widok]")).toHaveLength(19);
     fireEvent.click(lista.querySelector('[data-widok="admin.korekty"]') as HTMLElement);
     expect(widoczneAtrapy()).toEqual(["AdminAdjustment"]);
   });

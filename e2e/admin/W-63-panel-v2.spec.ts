@@ -3,8 +3,8 @@ import { KONTA, zaloguj, type Konto } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
 // W-63/K1, K4 i W-62/K3 (issue #122, T33; scenariusz O-5): Administrator i Prezes wchodzą od logowania
-// na /admin i pracują w układzie biurowym v2: boczne menu w 5 grupach z designu (AdminV2.jsx NAV) i 18
-// pozycjach (17 dzisiejszych zakładek + Uprawnienia, W-69 Z9), każda pozycja otwiera dzisiejszy
+// na /admin i pracują w układzie biurowym v2: boczne menu w 5 grupach z designu (AdminV2.jsx NAV) i 19
+// pozycjach (17 dzisiejszych zakładek + Uprawnienia, W-69 Z9, + Mapa punktów, W-81/T56), każda pozycja otwiera
 // komponent zakładki. Prezes ma to samo menu minus „Uprawnienia” (matryca domyślna). Na 390×844 menu
 // jest za przyciskiem „Menu”. Konta z seeda; test tylko czyta (bez zapisów).
 
@@ -32,6 +32,7 @@ const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
     [
       ["admin.produkty", "Produkty"],
       ["admin.lokalizacje", "Lokalizacje"],
+      ["admin.mapa_punktow", "Mapa punktów"],
       ["admin.alokacje", "Alokacje"],
     ],
   ],
@@ -68,6 +69,8 @@ const DZISIEJSZY: Record<KluczWidoku & `admin.${string}`, ((region: Locator) => 
   "admin.magazyn_suchy": (r) => r.getByRole("tab", { name: /^Braki \(\d+\)$/ }),
   "admin.produkty": (r) => r.getByText("Słownik Produktów", { exact: true }),
   "admin.lokalizacje": (r) => r.getByText("Zarządzanie punktami, mroźniami, pojazdami i magazynami suchymi.", { exact: true }),
+  // W-81 (T56): mapa albo stan pusty, zależnie od współrzędnych punktów w bazie testowej.
+  "admin.mapa_punktow": (r) => r.locator("[data-mapa-punktow]"),
   // „Dodaj alokację” to tytuł okna; panel ma nagłówek karty (ten sam tekst co F-10/K3).
   "admin.alokacje": (r) => r.getByText("Pule Dostępności (Alokacje)", { exact: true }),
   "admin.dziennik": (r) => r.getByText("Dziennik operacji", { exact: true }),
@@ -113,7 +116,7 @@ async function zalogujDoPanelu(page: Page, konto: Konto): Promise<void> {
 test.describe("W-63 Panel Administratora v2 (komputer 1280×800)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("W-63/K1: po logowaniu /admin ma boczne menu w 5 grupach i 18 pozycjach; każda pozycja otwiera dzisiejszy komponent", async ({
+  test("W-63/K1: po logowaniu /admin ma boczne menu w 5 grupach i 19 pozycjach; każda pozycja otwiera dzisiejszy komponent", async ({
     page,
   }) => {
     test.setTimeout(120_000);
