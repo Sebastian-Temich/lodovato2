@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { SignatureCanvas } from '@/components/driver/SignatureCanvas';
+import { DeliveryMap } from '@/components/driver/DeliveryMap';
 import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
 import { toast } from 'sonner';
 import {
@@ -99,6 +100,23 @@ export function LogisticsVehicle() {
             <p className="text-center py-4 text-muted-foreground text-sm">Brak dostaw</p>
           ) : (
             <>
+              {/* W-80/K5 (R3): mapa trasy dnia tego auta, jak u kierowcy; punkty w kolejności dostaw. */}
+              <DeliveryMap
+                deliveryPoints={deliveries.map((d) => ({
+                  id: d.id,
+                  name: d.name,
+                  address: d.address,
+                  status: d.status,
+                  lat: d.lat,
+                  lng: d.lng,
+                  items: d.items.map((i) => ({ id: i.id, flavorName: i.flavor_name, quantity: i.quantity })),
+                }))}
+                onSelectPoint={(id) => {
+                  const dostawa = pending.find((d) => d.id === id);
+                  if (dostawa) setActiveDelivery(dostawa);
+                }}
+                className="h-[240px] sm:h-[320px]"
+              />
               {pending.map(d => (
                 <Button
                   key={d.id}

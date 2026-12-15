@@ -24,8 +24,12 @@ import {
   useAssignToDriver,
   useZamowieniaWTrasie,
   useZapotrzebowaniaDoZaladunku,
+  useMiejscaOdbiorcow,
   type AcceptedOrder,
+  type MiejsceOdbiorcy,
 } from '@/hooks/useLogistics';
+import { MapkaPunktu } from '@/components/driver/DeliveryMap';
+import { MapPin } from 'lucide-react';
 import { AssignDriverModal } from './AssignDriverModal';
 import { POSOrderResolver } from './POSOrderResolver';
 import { useRipeningFlavors } from '@/hooks/useRipeningFlavors';
@@ -47,6 +51,15 @@ const KOLUMNY_KOMPLETACJI = [
   { status: 'ready_for_dispatch', etykieta: 'Do załadunku', kropka: 'bg-status-indigo' },
   { status: 'in_route', etykieta: 'W trasie', kropka: 'bg-status-violet' },
 ] as const;
+
+/**
+ * Klucz odbiorcy zlecenia w mapie useMiejscaOdbiorcow (W-80/K6): punkt sprzedaży po `location_id`, klient
+ * B2B po `client_id` (jego najstarsza lokalizacja b2b albo b2b_virtual, jak przy przypisaniu kierowcy).
+ */
+function kluczOdbiorcy(zlecenie: AcceptedOrder): string | null {
+  if (zlecenie.source === 'pos') return zlecenie.location_id ? `pos:${zlecenie.location_id}` : null;
+  return `b2b:${zlecenie.client_id}`;
+}
 
 const CLASSIC_LABELS: Record<string, string> = {
   cream: 'Śmietanka',
@@ -83,6 +96,12 @@ export function LogisticsPickingQueue() {
     ...wTrasie.filter((w) => !dotychczasowe.some((o) => o.id === w.id && o.source === w.source)),
   ];
   const isLoading = b2bLoading || posLoading || wTrasieLoading || posDoZaladunkuLoading;
+  // W-80/K6 (Z5): miejsce odbiorcy zlecenia z lokalizacji, do mapki „Pokaż na mapie”.
+  const { data: miejscaOdbiorcow } = useMiejscaOdbiorcow(allOrders);
+  const odbiorcaZlecenia = (order: AcceptedOrder): MiejsceOdbiorcy | undefined => {
+    const klucz = kluczOdbiorcy(order);
+    return klucz ? miejscaOdbiorcow?.get(klucz) : undefined;
+  };
 
   const handleAccept = async (order: AcceptedOrder) => {
     try {
@@ -239,6 +258,7 @@ export function LogisticsPickingQueue() {
                   <OrderCard
                     key={order.id}
                     order={order}
+                    odbiorca={odbiorcaZlecenia(order)}
                     ripeningInfo={ripeningInfo}
                     onAccept={handleAccept}
                     onMarkReady={handleMarkReady}
@@ -299,6 +319,7 @@ export function LogisticsPickingQueue() {
 
 function OrderCard({
   order,
+  odbiorca,
   ripeningInfo = {},
   onAccept,
   onMarkReady,
@@ -309,6 +330,8 @@ function OrderCard({
   isAssigning,
 }: {
   order: AcceptedOrder;
+  /** Odbiorca z miejscem na mapie (W-80/K6); bez miejsca brak „Pokaż na mapie” (Z5). */
+  odbiorca?: MiejsceOdbiorcy;
   ripeningInfo?: Record<string, { hasRipening: boolean }>;
   onAccept: (order: AcceptedOrder) => void;
   onMarkReady: (order: AcceptedOrder) => void;
@@ -324,6 +347,8 @@ function OrderCard({
   const isInRoute = order.status === 'in_route';
   const isPOS = order.source === 'pos';
   const liczbaPozycji = isPOS && order.shortageItems ? order.shortageItems.length : order.items.length;
+  const [mapaOtwarta, setMapaOtwarta] = useState(false);
+  const idMapki = `mapka-${order.source}-${order.id}`;
 
   return (
     <Card className="border-2 bg-white">
@@ -459,6 +484,28 @@ function OrderCard({
             </Button>
           )}
         </div>
+
+        {/* W-80/K6 (Z5): mapka punktu odbiorcy, domyślnie zwinięta, tylko gdy odbiorca ma miejsce. */}
+        {odbiorca && (
+          <div className="space-y-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 w-full gap-1 text-xs"
+              aria-expanded={mapaOtwarta}
+              aria-controls={idMapki}
+              onClick={() => setMapaOtwarta((o) => !o)}
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Pokaż na mapie
+            </Button>
+            {mapaOtwarta && (
+              <div id={idMapki}>
+                <MapkaPunktu nazwa={odbiorca.nazwa} adres={odbiorca.adres} miejsce={odbiorca.miejsce} />
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

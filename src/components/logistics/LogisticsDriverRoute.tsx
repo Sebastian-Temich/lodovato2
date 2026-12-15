@@ -57,13 +57,15 @@ export function LogisticsDriverRoute() {
     );
   };
 
+  // W-80: mapa trasy dnia z miejscem punktu z lokalizacji (bez wyszukiwania adresów); telefon: mapa nad
+  // listą, 240 px (karta W-80, „Przypadki brzegowe”).
   const mapSection = isLoading ? (
-    <Skeleton className="h-[250px] md:h-full md:min-h-[500px] w-full rounded-xl" />
+    <Skeleton className="h-[240px] md:h-full md:min-h-[500px] w-full rounded-xl" />
   ) : (
     <DeliveryMap
       deliveryPoints={deliveryPoints}
       onSelectPoint={handleStartDelivery}
-      className={isMobile ? 'h-[250px]' : 'h-full min-h-[500px]'}
+      className={isMobile ? 'h-[240px]' : 'h-[500px]'}
     />
   );
 
