@@ -20,6 +20,8 @@ vi.mock("@/hooks/useLogistics", () => ({
   useZamowieniaWTrasie: () => ({ data: [], isLoading: false }),
   // Zapotrzebowania skompletowane na auto (Ł3, issue #171): puste, testy tego pliku ich nie dotyczą.
   useZapotrzebowaniaDoZaladunku: () => ({ data: [], isLoading: false }),
+  // Miejsca odbiorców do „Pokaż na mapie” (W-80/K6, issue #192): brak, testy tego pliku ich nie dotyczą.
+  useMiejscaOdbiorcow: () => ({ data: undefined }),
   useLogisticsTruckId: () => ({ data: "auto-1" }),
   useFreezerStockByBatch: () => ({ data: [] }),
   useUpdateOrderStatus: dane.mutacja,

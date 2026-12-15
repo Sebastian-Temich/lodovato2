@@ -4,6 +4,7 @@
 // publikacji (migracja) i tutaj. Klucze ekranów spoza łańcucha (matryca uprawnień, dziennik korekt,
 // użytkownicy, konfiguracja) celowo poza mapą (W-71 „Poza zakresem”). Wyjątek: lista punktów „Konfig. POS”
 // (`admin-pos-locations`) przy pos_locations, żeby nowy punkt pojawiał się bez przeładowania (#185 a).
+// Przy pos_locations też klucze map tras i Kompletacji (W-80, ADR-035 pkt 4).
 
 export type KluczZapytania = readonly string[];
 
@@ -143,6 +144,11 @@ export const KLUCZE_NA_ZYWO = {
     ["pos-delivery-history"],
     ["b2b-location"],
     ["admin-pos-locations"],
+    // W-80 (ADR-035 pkt 4): pinezka zmieniona przez administratora odświeża mapę „Trasy”, „Auto” i
+    // mapkę zlecenia w „Kompletacji” (miejsce punktu czytane na żywo z lokalizacji).
+    ["driver-deliveries"],
+    ["logistics-deliveries"],
+    ["logistics-miejsca-odbiorcow"],
   ],
 } as const satisfies Record<string, readonly KluczZapytania[]>;
 

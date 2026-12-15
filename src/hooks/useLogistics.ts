@@ -2,7 +2,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { geocodeAddress } from '@/lib/geocode';
 import { dzisWarszawa } from '@/lib/dataLokalna';
-import { numerZamowienia, zapytanieZNumerem } from '@/lib/numerZamowienia';
+import { czyBrakKolumnyNumeru, numerZamowienia, zapytanieZNumerem } from '@/lib/numerZamowienia';
+import { miejsceZKolumn, type Miejsce } from '@/components/mapa/stale';
+import { miejscaLokalizacji, miejscePunktuTrasy } from '@/hooks/useDeliveries';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -537,6 +539,9 @@ export interface LogisticsDelivery {
   delivery_date: string;
   location_id: string | null;
   delivered_at: string | null;
+  /** Miejsce punktu na mapie (W-80, ADR-035 pkt 2): z lokalizacji odbiorcy, bez niego z punktu trasy. */
+  lat: number | null;
+  lng: number | null;
   items: { id: string; flavor_id: string; flavor_name: string; quantity: number; batch_id: string | null }[];
 }
 
@@ -562,25 +567,32 @@ export function useLogisticsDeliveries() {
         .from('delivery_items')
         .select('*, flavors(name)')
         .in('delivery_point_id', points.map(p => p.id));
+      // W-80/K5 (ADR-035 pkt 2): mapa trasy auta z miejsca lokalizacji, bez wyszukiwania adresów.
+      const miejsca = await miejscaLokalizacji(points.map((p) => p.location_id));
 
-      return points.map((p): LogisticsDelivery => ({
-        id: p.id,
-        name: p.name,
-        address: p.address,
-        status: p.status,
-        delivery_date: p.delivery_date,
-        location_id: p.location_id,
-        delivered_at: p.delivered_at,
-        items: (items || [])
-          .filter(i => i.delivery_point_id === p.id)
-          .map(i => ({
-            id: i.id,
-            flavor_id: i.flavor_id,
-            flavor_name: (i as any).flavors?.name ?? '?',
-            quantity: i.quantity,
-            batch_id: i.batch_id,
-          })),
-      }));
+      return points.map((p): LogisticsDelivery => {
+        const miejsce = miejscePunktuTrasy(p.location_id, miejsca, p.lat, p.lng);
+        return {
+          id: p.id,
+          name: p.name,
+          address: p.address,
+          status: p.status,
+          delivery_date: p.delivery_date,
+          location_id: p.location_id,
+          delivered_at: p.delivered_at,
+          lat: miejsce?.lat ?? null,
+          lng: miejsce?.lng ?? null,
+          items: (items || [])
+            .filter(i => i.delivery_point_id === p.id)
+            .map(i => ({
+              id: i.id,
+              flavor_id: i.flavor_id,
+              flavor_name: (i as any).flavors?.name ?? '?',
+              quantity: i.quantity,
+              batch_id: i.batch_id,
+            })),
+        };
+      });
     },
     refetchInterval: 30_000,
   });
@@ -854,8 +866,12 @@ export function useAssignToDriver() {
         }
       }
 
-      // Geocode address
-      const coords = await geocodeAddress(address);
+      // W-80/K4 (R5, ADR-035 pkt 3): miejsce z lokalizacji odbiorcy; wyszukiwanie adresu tylko, gdy
+      // lokalizacja go nie ma (albo stara baza bez kolumn), jak dotąd. Sygnatura przypisz_trase bez zmian.
+      const miejsceLokalizacji = targetLocationId
+        ? (await miejscaLokalizacji([targetLocationId])).get(targetLocationId) ?? null
+        : null;
+      const coords = miejsceLokalizacji ?? (await geocodeAddress(address));
       // N8 (ADR-025 pkt 3, B-602): dzień polski, ten sam w rpc i w zapisie zapasowym.
       const deliveryDate = dzisWarszawa();
 
@@ -1021,6 +1037,66 @@ export function useAssignToDriver() {
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['current_stock'] });
       qc.invalidateQueries({ queryKey: ['driver-deliveries'] });
+      // W-80/K4: nowy punkt trasy od razu na mapie „Auto”, gdy logistyk przypisał trasę sobie.
+      qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
     },
+  });
+}
+
+// ── Miejsca odbiorców zleceń w Kompletacji („Pokaż na mapie”, W-80/K6, Z5) ──
+export interface MiejsceOdbiorcy {
+  nazwa: string;
+  adres: string;
+  miejsce: Miejsce;
+}
+
+/**
+ * Miejsca odbiorców zleceń (W-80/K6; ADR-035 pkt 2): klucz odbiorcy (`pos:ID_LOKALIZACJI` dla punktu
+ * sprzedaży, `b2b:ID_KLIENTA` dla klienta B2B: jego najstarsza lokalizacja b2b albo b2b_virtual, ta sama
+ * reguła co przy przypisaniu kierowcy, W-38 R5) → nazwa, adres i miejsce lokalizacji;
+ * tylko odbiorcy z miejscem. Stara baza bez kolumn (42703, PGRST204): pusta mapa, „Pokaż na mapie” się nie
+ * pokazuje. Klucz `logistics-miejsca-odbiorcow` jest w mapie zmian na żywo przy `pos_locations`.
+ */
+export function useMiejscaOdbiorcow(zlecenia: AcceptedOrder[]) {
+  const punkty = [...new Set(zlecenia.flatMap((z) => (z.source === 'pos' && z.location_id ? [z.location_id] : [])))].sort();
+  const klienci = [...new Set(zlecenia.flatMap((z) => (z.source === 'b2b' ? [z.client_id] : [])))].sort();
+  return useQuery({
+    queryKey: ['logistics-miejsca-odbiorcow', punkty, klienci],
+    enabled: punkty.length + klienci.length > 0,
+    queryFn: async (): Promise<Map<string, MiejsceOdbiorcy>> => {
+      const kolumny = 'id, name, address, lat, lng, leader_id, created_at';
+      const pusto = Promise.resolve({ data: [], error: null });
+      const [punktyWynik, klienciWynik] = await Promise.all([
+        punkty.length > 0 ? supabase.from('pos_locations').select(kolumny).in('id', punkty) : pusto,
+        klienci.length > 0
+          ? supabase
+              .from('pos_locations')
+              .select(kolumny)
+              .in('leader_id', klienci)
+              .in('type', ['b2b', 'b2b_virtual'])
+              .order('created_at', { ascending: true })
+          : pusto,
+      ]);
+      const miejsca = new Map<string, MiejsceOdbiorcy>();
+      for (const wynik of [punktyWynik, klienciWynik]) {
+        if (!wynik.error) continue;
+        if (czyBrakKolumnyNumeru(wynik.error)) return miejsca;
+        throw wynik.error;
+      }
+      type Lok = { id: string; name: string; address: string; lat: number | null; lng: number | null; leader_id: string | null; created_at: string };
+      const dodaj = (klucz: string, l: Lok) => {
+        const miejsce = miejsceZKolumn(l.lat, l.lng);
+        if (miejsce) miejsca.set(klucz, { nazwa: l.name, adres: l.address, miejsce });
+      };
+      for (const l of (punktyWynik.data ?? []) as Lok[]) dodaj(`pos:${l.id}`, l);
+      const najstarsze = new Map<string, Lok>();
+      const lokalizacjeKlientow = [...((klienciWynik.data ?? []) as Lok[])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+      for (const l of lokalizacjeKlientow) {
+        if (l.leader_id && !najstarsze.has(l.leader_id)) najstarsze.set(l.leader_id, l);
+      }
+      for (const [klient, l] of najstarsze) dodaj(`b2b:${klient}`, l);
+      return miejsca;
+    },
+    staleTime: 30_000,
   });
 }

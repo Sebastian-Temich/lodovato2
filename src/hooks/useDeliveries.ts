@@ -1,8 +1,43 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { dzisWarszawa } from '@/lib/dataLokalna';
-import { zapytanieZNumerem } from '@/lib/numerZamowienia';
+import { czyBrakKolumnyNumeru, zapytanieZNumerem } from '@/lib/numerZamowienia';
+import { miejsceZKolumn, type Miejsce } from '@/components/mapa/stale';
 import type { DeliveryPoint, DeliveryItem, TruckStockItem } from '@/types/driver';
+
+/**
+ * Miejsca lokalizacji (W-80; ADR-035 pkt 2–3): id lokalizacji → `pos_locations.lat/lng`, tylko
+ * lokalizacje z obiema współrzędnymi. Stara baza bez kolumn (42703, PGRST204, przed migracją N14):
+ * pusta mapa, bez błędu. Bez wyszukiwania adresów (ADR-036 pkt 3).
+ */
+export async function miejscaLokalizacji(ids: (string | null | undefined)[]): Promise<Map<string, Miejsce>> {
+  const miejsca = new Map<string, Miejsce>();
+  const unikalne = [...new Set(ids.filter((id): id is string => !!id))];
+  if (unikalne.length === 0) return miejsca;
+  const { data, error } = await supabase.from('pos_locations').select('id, lat, lng').in('id', unikalne);
+  if (error) {
+    if (czyBrakKolumnyNumeru(error)) return miejsca;
+    throw error;
+  }
+  for (const l of (data ?? []) as { id: string; lat: number | null; lng: number | null }[]) {
+    const miejsce = miejsceZKolumn(l.lat, l.lng);
+    if (miejsce) miejsca.set(l.id, miejsce);
+  }
+  return miejsca;
+}
+
+/**
+ * Miejsce punktu trasy przy wyświetlaniu (ADR-035 pkt 2): z lokalizacji odbiorcy (odczyt na żywo, więc
+ * pinezka przesunięta po przypisaniu działa od razu), a bez niego z `delivery_points.lat/lng`.
+ */
+export function miejscePunktuTrasy(
+  lokalizacjaId: string | null | undefined,
+  miejsca: Map<string, Miejsce>,
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+): Miejsce | null {
+  return (lokalizacjaId ? miejsca.get(lokalizacjaId) : undefined) ?? miejsceZKolumn(lat, lng);
+}
 
 /**
  * Numery zamówień B2B dostaw (W-61/K11, Z9; ADR-030 pkt 10): delivery_points.transfer_order_id →
@@ -71,9 +106,13 @@ export function useDriverDeliveries() {
       if (itemsError) throw itemsError;
 
       const numery = await numeryZamowienDostaw(points.map((p) => p.transfer_order_id));
+      // W-80 (ADR-035 pkt 2): miejsce z lokalizacji odbiorcy, bez wyszukiwania adresów.
+      const miejsca = await miejscaLokalizacji(points.map((p) => p.location_id));
 
       // Map to our types
-      return points.map((p): DeliveryPoint => ({
+      return points.map((p): DeliveryPoint => {
+        const miejsce = miejscePunktuTrasy(p.location_id, miejsca, p.lat, p.lng);
+        return {
         id: p.id,
         name: p.name,
         address: p.address,
@@ -83,8 +122,8 @@ export function useDriverDeliveries() {
           : null,
         deliveryDate: p.delivery_date,
         locationId: p.location_id,
-        lat: (p as any).lat ?? null,
-        lng: (p as any).lng ?? null,
+        lat: miejsce?.lat ?? null,
+        lng: miejsce?.lng ?? null,
         orderNumber: (p.transfer_order_id && numery.get(p.transfer_order_id)) || null,
         items: (items || [])
           .filter((i) => i.delivery_point_id === p.id)
@@ -96,7 +135,8 @@ export function useDriverDeliveries() {
             quantity: i.quantity,
             batchId: (i as any).batch_id ?? null,
           })),
-      }));
+        };
+      });
     },
     refetchInterval: 30_000,
   });
