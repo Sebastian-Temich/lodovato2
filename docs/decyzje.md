@@ -719,3 +719,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-15 | T-194 | - | `README.md`: odnośnik do `wydanie-N13.md` w „Realtime (od N13)” poprawiony na `docs/cykle/M14-porzadki-e2e/wydanie/techniczna/wydanie-N13.md` (dokument przeniesiono do `docs/cykle/`, stary odnośnik prowadził donikąd); zmiana w sekcji „Środowiska” z zakresu. |
 | 2026-12-15 | T-194 | Nagłówek trzech instrukcji | „stan na 2026-12-15 (z mapą z N14)”, bo treść zmieniła się po 2026-12-10. |
 | 2026-12-15 | T-194 | - | Dodatkowo przeczytane źródła: plan, ADR-035, ADR-036, karty W-79–W-81, raporty T-190–T-193, `docs/cykle/M14-porzadki-e2e/wydanie/` (wzór N13), fragment `wydanie-N12.md` (matryca na starej bazie), migracje N14 i pliki `src/` wymienione w „Co zrobiono” (teksty ekranów). |
+| 2026-12-15 | wlasciciel | Odbiór N14 Mapa lokalizacji (PR #201, QA M21+M22 PASS) | Właściciel: odbieram (2026-12-15). Cofnięcie: Nowe zlecenie poprawek |
