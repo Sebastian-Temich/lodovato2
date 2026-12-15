@@ -70,3 +70,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #185: Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) (PR #186)
 - #190: Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP (PR #195)
 - #191: Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy (PR #196)
+- #192: Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce (PR #197)

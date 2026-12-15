@@ -71,7 +71,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #185 | Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | done | 1 | - | #186 merged | pass |
 | #190 | Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP | done | 1 | M21 Miejsce punktu i nawigacja | #195 merged | pass |
 | #191 | Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | done | 2 | M21 Miejsce punktu i nawigacja | #196 merged | pass |
-| #192 | Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | in-progress | 0 | M21 Miejsce punktu i nawigacja | - | - |
+| #192 | Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | done | 1 | M21 Miejsce punktu i nawigacja | #197 merged | pass |
 | #193 | Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | todo | 0 | M22 Mapa punktów i wydanie | - | - |
 | #194 | Dokumentacja wydania N14 | todo | 0 | M22 Mapa punktów i wydanie | - | - |
 <!-- sync-status:end -->

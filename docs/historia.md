@@ -283,10 +283,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (66)
+## Wszystkie zadania zrobione (67)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #192 Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | M15-n14-mapa | M21 Miejsce punktu i nawigacja | #197 | 2026-12-15 |
 | #191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | M15-n14-mapa | M21 Miejsce punktu i nawigacja | #196 | 2026-12-15 |
 | #190 Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP | M15-n14-mapa | M21 Miejsce punktu i nawigacja | #195 | 2026-12-14 |
 | #185 Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | M14-porzadki-e2e · S | - | #186 | 2026-12-14 |
