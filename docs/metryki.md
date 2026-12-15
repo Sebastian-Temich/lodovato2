@@ -69,6 +69,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku | S | 1h 56min | 1 | 1 | 0 | PR #183 |
 | #185 Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo) | S | 1h 17min | 1 | 1 | 0 | PR #186 |
 | #190 Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP | M | 43min | 1 | 1 | 0 | PR #195 |
+| #191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | M | 58min | 1 | 2 | 0 | PR #196 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -132,3 +133,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #183 (#181 Potwierdzenia przed nieodwracalnymi akcjami, ekran awarii i statusy dostaw po polsku) | 1 | 1 | 0 | 0 | 0 |
 | review PR #186 (#185 Poprawki po teście lokalnym (pojemność, lider, Konfig. POS na żywo)) | 0 | 1 | 0 | 1 | 0 |
 | review PR #195 (#190 Migracja współrzędnych lokalizacji (pos_locations.lat/lng) z pgTAP) | 0 | 2 | 0 | 0 | 0 |
+| review PR #196 (#191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy) | 0 | 4 | 0 | 0 | 0 |
