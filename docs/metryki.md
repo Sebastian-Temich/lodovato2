@@ -139,3 +139,5 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #196 (#191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy) | 0 | 4 | 0 | 0 | 0 |
 | review PR #197 (#192 Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce) | 0 | 1 | 0 | 1 | 0 |
 | review PR #198 (#193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków) | 0 | 1 | 1 | 0 | 0 |
+| QA M21 | 0 | 0 | 0 | 0 | 0 |
+| QA M22 | 0 | 0 | 0 | 0 | 0 |
