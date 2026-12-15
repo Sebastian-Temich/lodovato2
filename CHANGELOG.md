@@ -72,3 +72,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #191: Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy (PR #196)
 - #192: Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce (PR #197)
 - #193: Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków (PR #198)
+- #194: Dokumentacja wydania N14 (PR #199)

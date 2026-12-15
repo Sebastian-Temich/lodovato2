@@ -314,3 +314,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-15 | T-193 | Karta W-81 ma Z6 (wygląd widoku) w statusie „do potwierdzenia”; zrealizowane według proponowanej odpowiedzi. | otwarta |
 | 2026-12-15 | review PR #198 | DopasujWidok wywołuje setView i fitBounds bez { animate: !useOgraniczonyRuch() }, inaczej niż MapaWyboruMiejsca. Przy prefers-reduced-motion: reduce przesunięcie mapy w tym samym przybliżeniu (np. zmiana filtra między dwiema pojedynczymi pinezkami) nadal jest animowane. Waga ⚪, a nie 🟡, bo animacje przybliżania i bezwładności wyłącza już MapaOSM. Poprawka: przekazać animate tak jak w MapaWyboruMiejsca. (`src/components/admin/MapaPunktow.tsx:69`) | otwarta |
 | 2026-12-15 | review PR #198 | Komentarz nadal mówi o „wszystkich 73 parach”, a od n14 jest ich 74. Worker sam to zauważył, a plik jest poza zakresem; do poprawienia przy okazji. (`e2e/admin/W-69-uprawnienia.spec.ts:9`) | otwarta |
+| 2026-12-15 | T-194 | `docs/uzytkownik/prezes.md` nie opisuje mapy w oknach lokalizacji ani „Mapy punktów”, które Prezes też ma (poza „Zakresem” issue: administrator, kierowca, logistyka). | otwarta |
+| 2026-12-15 | T-194 | `README.md`, „Środowiska”: zdanie „Stan po M1” i wiersz PROD („bez zmian z M1”) są nieaktualne wobec kolejnych zleceń (poza zakresem uzupełnienia o OSM). | otwarta |
+| 2026-12-15 | T-194 | `scripts/lint-prog.mjs`: próg 143 przy 140 błędach (jak w T-192, T-193). | otwarta |
+| 2026-12-15 | T-194 | Karty W-79–W-81: założenia Z1–Z6 wciąż „do potwierdzenia”, choć zadania je wdrożyły. | otwarta |

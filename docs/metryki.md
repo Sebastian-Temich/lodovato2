@@ -72,6 +72,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | M | 58min | 1 | 2 | 0 | PR #196 |
 | #192 Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | M | 13h 4min | 1 | 1 | 0 | PR #197 |
 | #193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | M | 32min | 1 | 1 | 0 | PR #198 |
+| #194 Dokumentacja wydania N14 | M | 10min | 1 | 1 | 0 | PR #199 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

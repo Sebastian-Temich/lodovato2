@@ -283,10 +283,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (68)
+## Wszystkie zadania zrobione (69)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #194 Dokumentacja wydania N14 | M15-n14-mapa | M22 Mapa punktów i wydanie | #199 | 2026-12-15 |
 | #193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | M15-n14-mapa | M22 Mapa punktów i wydanie | #198 | 2026-12-15 |
 | #192 Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | M15-n14-mapa | M21 Miejsce punktu i nawigacja | #197 | 2026-12-15 |
 | #191 Wybór miejsca punktu na mapie w oknach lokalizacji i wspólny moduł mapy | M15-n14-mapa | M21 Miejsce punktu i nawigacja | #196 | 2026-12-15 |
