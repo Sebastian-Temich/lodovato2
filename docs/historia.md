@@ -300,6 +300,8 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 ### Cykl M16-n15-dokumentacja
 
 - 2026-12-16 cykl `M16-n15-dokumentacja`: start (zlecenie_od 2026-12-16T21:42:43Z), cykl M15-n14-mapa w docs/cykle/M15-n14-mapa/
+- 2026-12-16 `00-intake`: in-progress
+- 2026-12-16 `00-intake`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
