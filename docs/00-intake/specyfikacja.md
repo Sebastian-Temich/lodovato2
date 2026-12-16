@@ -73,8 +73,9 @@ zrzutami, aby odebrać aplikację i szkolić pracowników.
   od nowa z danych syntetycznych, bez ręcznej pracy.
 - Given dowolny zrzut, when właściciel go ogląda, then nie zawiera prawdziwych danych osobowych ani
   haseł (tylko dane z `supabase/seed.sql` i testów).
-- Given kierowca i punkt sprzedaży, when dokumentacja pokazuje ich ekrany, then zrzuty są w widoku
-  telefonu; pozostałe role w widoku komputera.
+- Given kierowca, punkt sprzedaży i klient B2B, when dokumentacja pokazuje ich ekrany, then zrzuty są
+  w widoku telefonu (dla punktu sprzedaży i klienta B2B także tabletu, gdzie menu jest paskiem z boku);
+  pozostałe role w widoku komputera.
 
 ### W-84: Dokumentacja techniczna (musi) (bez karty: dokument techniczny)
 
