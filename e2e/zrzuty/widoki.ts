@@ -1,0 +1,59 @@
+import { PANELE, WIDOKI, type PanelWidokow, type Widok } from "../../src/lib/widoki";
+import type { NazwaKonta } from "../fikstury/konta";
+
+// Lista zrzutów dokumentacji (issue #206, T59; ADR-038 pkt 5) liczona z rejestru widoków
+// src/lib/widoki.ts: nowy widok w rejestrze = nowy zrzut, bez zmiany tego pliku. Poza listą tylko
+// „Instrukcja” (`pozaMatryca`), bo to ona pokazuje te zrzuty.
+
+/**
+ * Stała data przeglądarki (page.clock): wtorek 2026-12-15, 12:00 w Polsce. Ta sama chwila jest w
+ * e2e/zrzuty/przygotuj-dane.sql (tam przesuwane są daty seeda). Musi być w przeszłości: zegar
+ * przeglądarki po czasie serwera uznałby świeżą sesję logowania za wygasłą.
+ */
+export const CHWILA = new Date("2026-12-15T12:00:00+01:00");
+
+export interface Wariant {
+  /** Końcówka nazwy pliku: pusta dla komputera. */
+  koncowka: "" | "-telefon" | "-tablet";
+  okno: { width: number; height: number };
+  konto: NazwaKonta;
+}
+
+const KOMPUTER = { koncowka: "", okno: { width: 1280, height: 800 } } as const;
+const TELEFON = { koncowka: "-telefon", okno: { width: 390, height: 844 } } as const;
+const TABLET = { koncowka: "-tablet", okno: { width: 900, height: 1200 } } as const;
+
+/** Rozmiary i konta paneli; `Record` wymusza wpis dla nowego panelu (błąd typów). */
+const WARIANTY: Record<PanelWidokow, Wariant[]> = {
+  admin: [{ ...KOMPUTER, konto: "admin" }],
+  produkcja: [{ ...KOMPUTER, konto: "production_manager" }],
+  magazyn: [{ ...KOMPUTER, konto: "warehouse" }],
+  logistyka: [
+    { ...KOMPUTER, konto: "logistics" },
+    { ...TELEFON, konto: "driver" },
+  ],
+  pos: [
+    { ...TELEFON, konto: "pos_leader" },
+    { ...TABLET, konto: "pos_leader" },
+  ],
+  b2b: [
+    { ...TELEFON, konto: "b2b_client" },
+    { ...TABLET, konto: "b2b_client" },
+  ],
+};
+
+export interface Zrzut extends Wariant {
+  widok: Widok;
+  /** Ścieżka pliku w repo i w artefakcie `zrzuty-dokumentacji`. */
+  plik: string;
+}
+
+export const ZRZUTY: Zrzut[] = (Object.keys(PANELE) as PanelWidokow[]).flatMap((panel) =>
+  WARIANTY[panel].flatMap((wariant) =>
+    WIDOKI.filter((w) => w.panel === panel && !w.pozaMatryca).map((widok) => ({
+      ...wariant,
+      widok,
+      plik: `docs/uzytkownik/zrzuty/${panel}/${widok.zakladka}${wariant.koncowka}.png`,
+    })),
+  ),
+);

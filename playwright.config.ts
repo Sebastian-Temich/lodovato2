@@ -20,9 +20,24 @@ export default defineConfig({
   },
   projects: [
     // Test łańcucha (W-76 R1, decyzja właściciela 2026-12-09): osobny projekt tylko w chromium.
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/lancuch/**" },
-    { name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: "**/lancuch/**" },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: ["**/lancuch/**", "**/zrzuty/**"] },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: ["**/lancuch/**", "**/zrzuty/**"] },
     { name: "lancuch", testDir: "./e2e/lancuch", use: { ...devices["Desktop Chrome"] } },
+    // Zrzuty dokumentacji (W-83, ADR-038 pkt 5): tylko z ZRZUTY=1 (workflow zrzuty.yml), poza pnpm test:e2e.
+    ...(process.env.ZRZUTY === "1"
+      ? [
+          {
+            name: "zrzuty",
+            testDir: "./e2e/zrzuty",
+            use: {
+              ...devices["Desktop Chrome"],
+              locale: "pl-PL",
+              timezoneId: "Europe/Warsaw",
+              contextOptions: { reducedMotion: "reduce" as const },
+            },
+          },
+        ]
+      : []),
   ],
   webServer: process.env.BASE_URL
     ? undefined
