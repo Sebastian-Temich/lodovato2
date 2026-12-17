@@ -12,6 +12,13 @@
 | Hosting | Lovable (publikuje wyłącznie właściciel) |
 | Dokumentacja (N15) | Markdown w repo: `docs/uzytkownik/` (też „Instrukcja” w aplikacji, wbudowany renderer), `docs/techniczna/`; zrzuty z CI (workflow `zrzuty`, ADR-038) |
 
+## Dokumentacja
+
+| Dla kogo | Gdzie zacząć |
+|---|---|
+| Użytkownik aplikacji | [Instrukcje ról](docs/uzytkownik/README.md): rozdział ze zrzutem na każdy ekran. Ta sama treść jest w aplikacji, w pozycji „Instrukcja” na końcu menu |
+| Programista, wdrożenie, utrzymanie | [Dokumentacja techniczna](docs/techniczna/README.md): architektura, baza i RLS, testy i CI, migracje z cofnięciem, wdrożenie, historia wydań |
+
 ## Uruchomienie
 
 Wyłącznie lokalnie, bez bazy w chmurze (ADR-002). Wymagania: Node LTS (fnm), pnpm w wersji z pola
@@ -67,15 +74,16 @@ Testy i sprawdzenia:
 
 ## Środowiska
 
-Stan po M1 (`docs/04-plan/plan.md`, „Środowiska i droga na produkcję”; ADR-002).
+Stan po zleceniach N1–N15 (ADR-002). Droga na produkcję i lista kontrolna:
+[Wdrożenie i przekazanie](docs/techniczna/wdrozenie-i-przekazanie.md).
 
 | Środowisko | Stan | Opis |
 |---|---|---|
-| LOCAL | jest | Lokalny Supabase przez `shctl db` (porty 55521–55529), Vite na 55526, `.env.local` z `shctl db status`, seed z danymi syntetycznymi. Jedyne środowisko pracy wykonawców; bez bazy w chmurze |
-| CI | jest | GitHub Actions (`.github/workflows/ci.yml`, runner ubuntu-24.04): Supabase CLI w Dockerze runnera, reset bazy od zera z seedem, pgTAP (`baza`), testy integracyjne z `functions serve` (`integracja`), Playwright (`e2e`), lint, typy, testy, build, audit. Pełne testy na PR; push na `main` uruchamia tylko smoke (`scripts/ci-zakres.sh`), pełny przebieg na `main` daje „Run workflow” |
+| LOCAL | jest | Lokalny Supabase przez `shctl db` (porty 55521–55529) ze wszystkimi migracjami z repo, Vite na 55526, `.env.local` z `shctl db status`, seed z danymi syntetycznymi. Jedyne środowisko pracy wykonawców; bez bazy w chmurze |
+| CI | jest | GitHub Actions na lokalnym Supabase w runnerze, bez chmury i bez GitHub Secrets. `ci.yml`: lint, typy, testy, build, audit, `integracja` (`functions serve`), `e2e` (Playwright) i `baza` (reset od zera, pgTAP) przy zmianie `supabase/` lub zależności. PR z samą dokumentacją nie uruchamia testów, a push na `main` tylko job `zakres`; pełny przebieg daje „Run workflow”. `zrzuty.yml`: zrzuty ekranu do dokumentacji. Szczegóły: [Testy i CI](docs/techniczna/testy-i-ci.md) |
 | PREVIEW | brak | Brak podglądu dla PR. Podgląd edytora Lovable po synchronizacji widzi tylko właściciel |
-| STAGING | brak | Brak środowiska testowego (`staging_url` pusty, brak `STAGING_DB_URL`) |
-| PROD | Lovable | Obecna aplikacja w Lovable z dotychczasową bazą Supabase Cloud, bez zmian z M1 i bez dostępu agentów. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Przeniesienie na nowy projekt Supabase Cloud i Vercel to osobne zlecenie (ADR-002) |
+| STAGING | brak | Powstanie razem z produkcją (decyzja właściciela 2026-12-14); `staging_url` pusty, brak `STAGING_DB_URL` |
+| PROD | Lovable | Aplikacja publikowana z Lovable, ze starą bazą Supabase Cloud, bez dostępu agentów. Stara baza nie ma migracji z tego repo od M1, więc zmiany N1–N14 w bazie działają tylko w LOCAL i CI; „Instrukcja” (N15) nie potrzebuje bazy. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Nowa baza i hosting to osobne zlecenie (ADR-002) |
 
 Agenci nie publikują w Lovable, nie zmieniają ustawień projektu Lovable i nie łączą się z bazą w
 chmurze. Synchronizacja Lovable z GitHubem zostaje włączona.
@@ -111,7 +119,8 @@ moduł: `src/components/mapa/` (adres kafelków i atrybucja w `stale.ts`), wyszu
 Zasady: atrybucja „© autorzy OpenStreetMap” na każdej mapie; Nominatim tylko na kliknięcie „Znajdź na
 mapie” i przy przypisaniu kierowcy do lokalizacji bez pinezki (limit 8 s, przycisk zablokowany 1 s po
 wyszukiwaniu), nigdy przy wyświetleniu mapy ani przy pisaniu; ikony pinezek z bundla, bez CDN. „Nawiguj”
-to link do Google Maps bez klucza. Szczegóły, migracje i cofnięcie: `docs/wydanie/techniczna/wydanie-N14.md`.
+to link do Google Maps bez klucza. Szczegóły, migracje i cofnięcie:
+`docs/cykle/M15-n14-mapa/wydanie/techniczna/wydanie-N14.md`.
 
 ## Project info
 
