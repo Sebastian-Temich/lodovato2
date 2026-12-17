@@ -74,3 +74,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #193: Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków (PR #198)
 - #194: Dokumentacja wydania N14 (PR #199)
 - #205: „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem (PR #210)
+- #207: Dokumentacja techniczna stanu aplikacji po N1–N15 (PR #212)

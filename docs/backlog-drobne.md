@@ -332,3 +332,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-17 | review PR #210 | W panelach B2B i POS (POSDashboard.tsx:124) na stronie instrukcji są dwa nagłówki h1: baner panelu i „Instrukcja: ROLA”. Karta W-82 („Dostępność”) chce h1 dla nagłówka roli; baner mógłby być na tym widoku zwykłym tekstem. (`src/pages/B2BDashboard.tsx:258`) | otwarta |
 | 2026-12-17 | review PR #210 | Raport podaje 73 pary matrycy, a testy i migracje mają 74 (od T56). Popraw liczbę. (`docs/07-realizacja/T-205.md:27`) | otwarta |
 | 2026-12-17 | review PR #210 | Issue wymaga zmienionych oczekiwań testów „z linią i powodem”; raport podaje powody bez numerów linii. Powody są też w komentarzach T58 w testach, więc drobne: dopisz plik i linię przy każdej zmianie. (`docs/07-realizacja/T-205.md:60`) | otwarta |
+| 2026-12-17 | T-207 | `README.md` w katalogu głównym odsyła do `docs/wydanie/techniczna/wydanie-N14.md`, a plik jest w `docs/cykle/M15-n14-mapa/wydanie/techniczna/`. Nie poprawiam, bo README zmienia T62. | otwarta |
+| 2026-12-17 | T-207 | `deploy-prod.sh` wymaga zielonego CI commita, ale po scaleniu na `main` CI pomija testy. Dokumentacja zaleca ręczne uruchomienie CI przed wdrożeniem; lepiej, żeby skrypt sprawdzał wynik jobów. | otwarta |
+| 2026-12-17 | T-207 | PR ze zmianą tylko w `docs/uzytkownik/` nie uruchamia `test` ani `build`, choć te pliki trafiają do aplikacji. Dotyczy to też testu pokrycia instrukcji z T60. | otwarta |
+| 2026-12-17 | T-207 | Próg lintu (143) można obniżyć do 140. | otwarta |

@@ -74,6 +74,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | M | 32min | 1 | 1 | 0 | PR #198 |
 | #194 Dokumentacja wydania N14 | M | 10min | 1 | 1 | 0 | PR #199 |
 | #205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M | 1h 32min | 1 | 1 | 0 | PR #210 |
+| #207 Dokumentacja techniczna stanu aplikacji po N1–N15 | M | 14min | 1 | 1 | 0 | PR #212 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
