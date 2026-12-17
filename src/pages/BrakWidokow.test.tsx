@@ -39,7 +39,7 @@ import BrakWidokow from "@/pages/BrakWidokow";
 import Login from "@/pages/Login";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MatrycaWidokowProvider } from "@/hooks/useUprawnieniaWidokow";
-import { widokiPanelu } from "@/lib/widoki";
+import { widokiPanelu, wMatrycy } from "@/lib/widoki";
 import type { UserRole } from "@/types/auth";
 
 const TEKST = "Brak dostępnych widoków. Skontaktuj się z administratorem.";
@@ -113,6 +113,41 @@ describe("W-69/K9: rola bez włączonych widoków", () => {
 
     await waitFor(() => expect(stan.logout).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByTestId("adres").textContent).toBe("/login"));
+  });
+});
+
+// T58 (#205, W-82/K5, ADR-037 pkt 5): „Instrukcja” (pozaMatryca) nie liczy się jako dostępny widok.
+describe("W-82/K5: „Instrukcja” poza matrycą a „Brak dostępnych widoków”", () => {
+  /** Wiersze matrycy tylko dla widoków matrycy (w bazie nie ma par *.instrukcja). */
+  const matrycaWylaczona = () => widokiPanelu("logistyka").filter(wMatrycy).map((w) => ({ widok: w.klucz, dozwolony: false }));
+
+  test("matryca wyłącza wszystkie widoki roli: po logowaniu „Brak dostępnych widoków”, nie sama „Instrukcja”", async () => {
+    stan.wiersze = matrycaWylaczona();
+    renderuj("/login");
+
+    expect(await screen.findByText(TEKST)).toBeInTheDocument();
+    expect(screen.getByTestId("adres").textContent).toBe("/brak-widokow");
+  });
+
+  test("link /logistics?widok=instrukcja przy matrycy bez widoków roli kończy się na „Brak dostępnych widoków”", async () => {
+    stan.wiersze = matrycaWylaczona();
+    renderuj("/logistics?widok=instrukcja");
+
+    expect(await screen.findByText(TEKST)).toBeInTheDocument();
+    expect(screen.queryByText("panel logistyki")).toBeNull();
+  });
+
+  test("rola z jednym widokiem (Trasy): po logowaniu trasa panelu, bez ?widok=instrukcja; ?widok=instrukcja wpuszcza do panelu", async () => {
+    stan.wiersze = matrycaWylaczona().map((w) => (w.widok === "logistyka.trasy" ? { ...w, dozwolony: true } : w));
+    const { unmount } = renderuj("/login");
+
+    expect(await screen.findByText("panel logistyki")).toBeInTheDocument();
+    expect(screen.getByTestId("adres").textContent).toBe("/logistics");
+    unmount();
+
+    renderuj("/logistics?widok=instrukcja");
+    expect(await screen.findByText("panel logistyki")).toBeInTheDocument();
+    expect(screen.getByTestId("adres").textContent).toBe("/logistics?widok=instrukcja");
   });
 });
 

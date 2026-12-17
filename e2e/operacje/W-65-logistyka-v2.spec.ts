@@ -28,6 +28,8 @@ const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
       ["logistyka.mroznia", "Stan mroźni"],
     ],
   ],
+  // T58 (#205, W-82): „Instrukcja” ostatnia, w grupie „Pomoc”.
+  ["Pomoc", [["logistyka.instrukcja", "Instrukcja"]]],
 ];
 const POZYCJE = MENU.flatMap(([, p]) => p);
 
@@ -39,6 +41,8 @@ const DZISIEJSZY: Partial<Record<KluczWidoku, (page: Page) => Locator>> = {
   "logistyka.trasy": (page) => page.getByText(/^Punkty Dostawy \(/),
   "logistyka.zwroty": (page) => page.getByText("Zwroty / Straty", { exact: true }),
   "logistyka.mroznia": (page) => page.getByRole("heading", { level: 2, name: "Mroźnia", exact: true }),
+  // Instrukcja roli zalogowanego konta (logistyk albo kierowca): nagłówek „Instrukcja: …”.
+  "logistyka.instrukcja": (page) => page.getByRole("heading", { level: 1, name: /^Instrukcja: (Logistyka|Kierowca)$/ }),
 };
 
 function widokDzisiejszy(page: Page, klucz: KluczWidoku): Locator {
@@ -51,7 +55,7 @@ test.describe("W-65 Logistyka v2 (komputer 1280×800)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   for (const konto of ["logistics", "driver"] as const) {
-    test(`W-65/K1: ${konto} po logowaniu na /logistics ma menu Dzień i Ruchy z 6 pozycjami, start na Pulpicie, pozycje otwierają dzisiejsze komponenty`, async ({
+    test(`W-65/K1: ${konto} po logowaniu na /logistics ma menu Dzień, Ruchy i Pomoc z 7 pozycjami, start na Pulpicie, pozycje otwierają dzisiejsze komponenty`, async ({
       page,
     }) => {
       await atrapaMap(page);
@@ -99,12 +103,14 @@ test.describe("W-65 Logistyka v2 (telefon 390×844)", () => {
     await zaloguj(page, kierowca);
     await expect(page.getByRole("heading", { level: 1, name: "Pulpit" })).toBeVisible();
 
-    // Dolny pasek: jedna widoczna nawigacja, przy dolnej krawędzi, z pozycjami menu; bez przycisku „Menu”.
+    // Dolny pasek: jedna widoczna nawigacja, przy dolnej krawędzi; bez przycisku „Menu”.
+    // T58 (#205, W-82, ADR-037 pkt 2): 7 pozycji z „Instrukcją” → 4 pierwsze i „Więcej” z resztą.
     const pasek = page.getByRole("navigation", { name: "Menu panelu" }).filter({ visible: true });
     await expect(pasek).toHaveCount(1);
     expect(await pasek.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")))).toEqual(
-      POZYCJE.map(([klucz]) => klucz),
+      POZYCJE.slice(0, 4).map(([klucz]) => klucz),
     );
+    await expect(pasek.getByRole("button", { name: "Więcej", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0);
     const ramka = await pasek.boundingBox();
     expect(ramka).not.toBeNull();

@@ -17,6 +17,8 @@ const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
       ["magazyn.straty", "Straty"],
     ],
   ],
+  // T58 (#205, W-82): „Instrukcja” ostatnia, w grupie „Pomoc”.
+  ["Pomoc", [["magazyn.instrukcja", "Instrukcja"]]],
 ];
 
 /** Dzisiejszy formularz albo lista widoku: element, który go wyróżnia. */
@@ -25,6 +27,7 @@ const DZISIEJSZY: Partial<Record<KluczWidoku, (page: Page) => Locator>> = {
   "magazyn.wydanie": (page) => page.getByRole("combobox").filter({ hasText: "Wybierz odbiorcę..." }),
   "magazyn.zwroty": (page) => page.getByText("Rejestracja Zwrotu do Mroźni Centralnej", { exact: true }),
   "magazyn.straty": (page) => page.getByText("Zgłoś stratę towaru", { exact: true }),
+  "magazyn.instrukcja": (page) => page.getByRole("heading", { level: 1, name: "Instrukcja: Magazyn", exact: true }),
 };
 
 function widokDzisiejszy(page: Page, klucz: KluczWidoku): Locator {

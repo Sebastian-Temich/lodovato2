@@ -26,7 +26,9 @@ import {
   useGlobalStockMatrix,
   useAdminKPIs,
 } from '@/hooks/useAdmin';
+import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Panel Administratora i Prezesa w designie v2 (W-63, W-62/K3; ADR-032 pkt 6, 7; issue #122, T33):
@@ -115,6 +117,8 @@ export default function AdminDashboard() {
         <section key={aktywny.klucz} aria-label={aktywny.etykieta} className="flex min-w-0 flex-col gap-6">
           {aktywny.zakladka === 'pulpit' ? (
             <PulpitAdmina dostepneWidoki={widoki.map((w) => w.klucz)} onPrzejdz={ustawWidok} />
+          ) : aktywny.zakladka === ZAKLADKA_INSTRUKCJI ? (
+            <WidokInstrukcji />
           ) : (
             <>
               <NaglowekStrony

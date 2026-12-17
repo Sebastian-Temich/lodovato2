@@ -19,7 +19,7 @@ import {
   type WpisHistorii,
   type ZmianaUprawnienia,
 } from '@/hooks/useUprawnieniaWidokow';
-import { WIDOKI, rolaMaWidok, widok as widokRejestru, type PanelWidokow, type RolaMatrycy, type Widok } from '@/lib/widoki';
+import { WIDOKI, rolaMaWidok, wMatrycy, widok as widokRejestru, type PanelWidokow, type RolaMatrycy, type Widok } from '@/lib/widoki';
 import { STREFA_POLSKA } from '@/lib/dataLokalna';
 import { cn } from '@/lib/utils';
 
@@ -49,7 +49,8 @@ const NAZWA_PANELU: Record<PanelWidokow, string> = {
   b2b: 'Klient B2B',
 };
 
-const WIDOKI_MATRYCY = WIDOKI.filter((w) => !w.tylkoAdministrator);
+// Bez admin.uprawnienia i widoków pozaMatryca („Instrukcja”, W-82 R2, ADR-037 pkt 1).
+const WIDOKI_MATRYCY = WIDOKI.filter(wMatrycy);
 const PANELE_MATRYCY = [...new Set(WIDOKI_MATRYCY.map((w) => w.panel))];
 
 /** Etykieta widoku w nazwie przełącznika; przy powtórzonej etykiecie (np. „Mroźnia”) z nazwą panelu. */

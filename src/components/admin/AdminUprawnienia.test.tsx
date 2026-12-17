@@ -44,7 +44,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 import { AdminUprawnienia } from "@/components/admin/AdminUprawnienia";
-import { WIDOKI } from "@/lib/widoki";
+import { WIDOKI, wMatrycy } from "@/lib/widoki";
 
 const ROLE_KOLUMN = ["Prezes", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B"];
 const KONFLIKT = "Uprawnienia zmienił w międzyczasie inny administrator. Odśwież i wprowadź zmiany ponownie.";
@@ -52,7 +52,8 @@ const BLAD_ZAPISU = "Nie udało się zapisać uprawnień. Spróbuj ponownie.";
 
 /** 74 pary z migracji n12 i n14 (T56: admin.mapa_punktow × ceo): wszystkie włączone (R5). */
 function matrycaDomyslna() {
-  return WIDOKI.filter((w) => !w.tylkoAdministrator).flatMap((w) =>
+  // T58 (#205): widoki pozaMatryca („Instrukcja”) nie mają par w migracjach.
+  return WIDOKI.filter(wMatrycy).flatMap((w) =>
     w.role.map((rola) => ({ widok: w.klucz, rola: rola as string, dozwolony: true })),
   );
 }
@@ -124,6 +125,19 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     const wyszarzony = przelacznik("Rola Magazyn, widok Zasilenie");
     expect(wyszarzony).toBeDisabled();
     expect(wyszarzony).toHaveAccessibleDescription("Ta rola nie ma dostępu do danych tego panelu");
+    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(74);
+  });
+
+  // T58 (#205, W-82/K5, R2; ADR-037 pkt 1): „Instrukcja” jest poza matrycą, liczby bez zmian.
+  test("W-82/K5: na ekranie „Uprawnienia” nie ma wierszy „Instrukcja” (*.instrukcja), 43 widoki i 74 pary bez zmian", async () => {
+    renderuj();
+    await gotowy();
+
+    const tabela = screen.getByRole("table", { name: "Matryca uprawnień do widoków" });
+    expect(tabela.querySelectorAll('[data-widok-matrycy$=".instrukcja"]')).toHaveLength(0);
+    expect(within(tabela).queryByText("Instrukcja")).toBeNull();
+    expect(screen.queryAllByRole("switch", { name: /widok Instrukcja$/ })).toEqual([]);
+    expect(tabela.querySelectorAll("[data-widok-matrycy]")).toHaveLength(43);
     expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(74);
   });
 

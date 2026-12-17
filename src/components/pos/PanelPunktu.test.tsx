@@ -51,6 +51,7 @@ vi.mock("@/components/pos/ShortageView", () => ({
 vi.mock("@/components/pos/IncomingDeliveries", () => ({ IncomingDeliveries: () => <p>atrapa: IncomingDeliveries</p> }));
 vi.mock("@/components/pos/DryStorageForm", () => ({ DryStorageForm: () => <p>atrapa: DryStorageForm</p> }));
 vi.mock("@/components/pos/POSHistoryView", () => ({ POSHistoryView: () => <p>atrapa: POSHistoryView</p> }));
+vi.mock("@/components/instrukcja/WidokInstrukcji", () => ({ WidokInstrukcji: () => <p>atrapa: WidokInstrukcji</p> }));
 
 import POSDashboard from "@/pages/POSDashboard";
 
@@ -84,7 +85,8 @@ beforeEach(() => {
 });
 
 describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
-  test("pasek z 5 pozycjami: Start, Stan, Inwentaryzacja, Dostawy i Więcej; w „Więcej” Zgłoś brak, Magazyn suchy, Historia, Wyloguj", () => {
+  // T58 (#205, W-82, ADR-037 pkt 2): „Instrukcja” ostatnia na liście „Więcej” (przed stopką „Wyloguj”).
+  test("pasek z 5 pozycjami: Start, Stan, Inwentaryzacja, Dostawy i Więcej; w „Więcej” Zgłoś brak, Magazyn suchy, Historia, Instrukcja, Wyloguj", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="dotykowy"]')).not.toBeNull();
@@ -102,6 +104,7 @@ describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
       "pos.braki",
       "pos.magazyn_suchy",
       "pos.historia",
+      "pos.instrukcja",
     ]);
     fireEvent.click(within(wiecej).getByRole("button", { name: "Wyloguj" }));
     expect(logout).toHaveBeenCalled();
@@ -143,6 +146,7 @@ describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
     ["pos.braki", "braki", "atrapa: ShortageView"],
     ["pos.magazyn_suchy", "magazyn_suchy", "atrapa: DryStorageForm"],
     ["pos.historia", "historia", "atrapa: POSHistoryView"],
+    ["pos.instrukcja", "instrukcja", "atrapa: WidokInstrukcji"],
   ])("pozycja %s ustawia ?widok=%s i pokazuje dzisiejszy komponent", (klucz, zakladka, komponent) => {
     renderuj();
 

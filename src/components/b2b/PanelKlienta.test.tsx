@@ -55,6 +55,7 @@ vi.mock("@/components/b2b/ProductCatalog", () => ({
 vi.mock("@/components/b2b/IncomingDeliveries", () => ({
   B2BIncomingDeliveries: () => <p>atrapa: dostawy</p>,
 }));
+vi.mock("@/components/instrukcja/WidokInstrukcji", () => ({ WidokInstrukcji: () => <p>atrapa: WidokInstrukcji</p> }));
 
 import B2BDashboard from "@/pages/B2BDashboard";
 
@@ -99,7 +100,9 @@ afterEach(() => {
 });
 
 describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
-  test("pasek z 5 pozycjami: Start, Katalog, Koszyk, Zamówienia, Dostawy; bez „Więcej”", () => {
+  // T58 (#205, W-82, ADR-037 pkt 2): z „Instrukcją” 6 pozycji → w pasku Start, Katalog, Koszyk,
+  // Zamówienia i „Więcej” z Dostawami i „Instrukcją” (oczekiwanie zmienione z „Dostawy w pasku, bez Więcej”).
+  test("pasek z 5 pozycjami: Start, Katalog, Koszyk, Zamówienia, Więcej; w „Więcej” Dostawy i Instrukcja", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="dotykowy"]')).not.toBeNull();
@@ -109,18 +112,22 @@ describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
       "Katalog",
       "Koszyk",
       "Zamówienia",
-      "Dostawy",
+      "Więcej",
     ]);
     expect([...pasek().querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
       "b2b.start",
       "b2b.katalog",
       "b2b.zamowienia",
-      "b2b.dostawy",
     ]);
     const koszyk = pasek().querySelector('[data-pozycja="koszyk"]');
     expect(koszyk).not.toBeNull();
     expect(koszyk?.hasAttribute("data-widok")).toBe(false);
-    expect(within(pasek()).queryByRole("button", { name: "Więcej" })).toBeNull();
+    fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
+    const wiecej = screen.getByRole("dialog", { name: "Więcej" });
+    expect([...wiecej.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
+      "b2b.dostawy",
+      "b2b.instrukcja",
+    ]);
   });
 
   test("bez ?widok= Start z dzisiejszym pulpitem i nagłówkiem „Panel B2B”", () => {
@@ -137,10 +144,15 @@ describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
     ["b2b.katalog", "katalog", () => screen.getByRole("region", { name: "atrapa: katalog" })],
     ["b2b.zamowienia", "zamowienia", () => screen.getByText("Nie masz jeszcze żadnych zamówień")],
     ["b2b.dostawy", "dostawy", () => screen.findByText("atrapa: dostawy")],
+    ["b2b.instrukcja", "instrukcja", () => screen.findByText("atrapa: WidokInstrukcji")],
   ])("pozycja %s ustawia ?widok=%s i pokazuje dzisiejszy widok", async (klucz, zakladka, widok) => {
     renderuj();
 
-    fireEvent.click(pasek().querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
+    // T58: Dostawy i Instrukcja są na telefonie w „Więcej”.
+    if (!pasek().querySelector(`[data-widok="${klucz}"]`)) {
+      fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
+    }
+    fireEvent.click(document.querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
 
     expect(screen.getByTestId("adres").textContent).toBe(`/b2b?widok=${zakladka}`);
     expect(await widok()).toBeInTheDocument();

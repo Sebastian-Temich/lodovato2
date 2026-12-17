@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { ArkuszDolny } from "./ArkuszDolny";
 import { MenuBoczne } from "./MenuBoczne";
 import { PozycjaMenu } from "./PozycjaMenu";
+import { POZYCJE_PASKA } from "./UkladDotykowy";
 import { DO_TELEFONU, OD_BIURKA, useZapytanieMedialne } from "./useZapytanieMedialne";
 
 export interface UkladBiurowyProps {
@@ -23,7 +24,8 @@ export interface UkladBiurowyProps {
 /**
  * Układ paneli pracy przy biurku (Admin, Magazyn, Logistyka, Produkcja; ADR-032 pkt 6): nagłówek
  * DashboardLayout jak dziś, boczne menu z grupami od 1024 px, poniżej przycisk „Menu” z listą od dołu
- * (W-62 Z3), a w wariancie `pasekNaTelefonie` dolny pasek do 767 px. Każdy klucz jest w nawigacji
+ * (W-62 Z3), a w wariancie `pasekNaTelefonie` dolny pasek do 767 px (najwyżej 5 pozycji, reszta w
+ * „Więcej”, ADR-037 pkt 3). Każdy klucz jest w nawigacji
  * najwyżej raz: renderuje się tylko nawigacja bieżącej szerokości. Treść panelu (`children`) jest we
  * wszystkich wariantach w tym samym miejscu drzewa, więc zmiana szerokości przełącza tylko nawigację i
  * nie odmontowuje treści (stan formularzy zostaje; review iteracji 1).
@@ -32,13 +34,20 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
   const odBiurka = useZapytanieMedialne(OD_BIURKA);
   const telefon = useZapytanieMedialne(DO_TELEFONU);
   const [menuOtwarte, ustawMenuOtwarte] = useState(false);
+  const [wiecejOtwarte, ustawWiecejOtwarte] = useState(false);
   const tryb = odBiurka ? "menu-boczne" : pasekNaTelefonie && telefon ? "pasek" : "przycisk-menu";
   // W-75 B6: arkusz „Menu” znika razem z trybem przycisku, więc jego stan otwarcia też; inaczej po
-  // powrocie poniżej 1024 px arkusz otwierał się sam.
+  // powrocie poniżej 1024 px arkusz otwierał się sam. To samo dla arkusza „Więcej” paska (T58).
   useEffect(() => {
     if (tryb !== "przycisk-menu") ustawMenuOtwarte(false);
+    if (tryb !== "pasek") ustawWiecejOtwarte(false);
   }, [tryb]);
   const aktywnyWidok = widoki.find((w) => w.klucz === aktywny);
+  // ADR-037 pkt 3: pasek najwyżej POZYCJE_PASKA pozycji; przy większej liczbie widoków cztery pierwsze
+  // i „Więcej” z resztą (jak w UkladDotykowy).
+  const sMiejscem = widoki.length <= POZYCJE_PASKA;
+  const wPasku = sMiejscem ? widoki : widoki.slice(0, POZYCJE_PASKA - 1);
+  const wWiecej = sMiejscem ? [] : widoki.slice(POZYCJE_PASKA - 1);
 
   let nawigacja: ReactNode;
   if (tryb === "menu-boczne") {
@@ -51,7 +60,7 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
         aria-label="Menu panelu"
         className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-border bg-white px-1 pb-4 pt-1"
       >
-        {widoki.map((w) => (
+        {wPasku.map((w) => (
           <PozycjaMenu
             key={w.klucz}
             wariant="pasek"
@@ -63,6 +72,16 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
             onClick={() => onWybierz(w.klucz)}
           />
         ))}
+        {wWiecej.length > 0 && (
+          <PozycjaMenu
+            wariant="pasek"
+            etykieta="Więcej"
+            ikona={Menu}
+            aktywna={wWiecej.some((w) => w.klucz === aktywny)}
+            rozwiniete={wiecejOtwarte}
+            onClick={() => ustawWiecejOtwarte(true)}
+          />
+        )}
       </nav>
     );
   } else {
@@ -117,6 +136,27 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
               onWybierz(klucz);
             }}
           />
+        </ArkuszDolny>
+      )}
+      {tryb === "pasek" && wWiecej.length > 0 && (
+        <ArkuszDolny otwarty={wiecejOtwarte} onZmianaOtwarcia={ustawWiecejOtwarte} tytul="Więcej">
+          <div className="flex flex-col">
+            {wWiecej.map((w) => (
+              <PozycjaMenu
+                key={w.klucz}
+                wariant="lista"
+                klucz={w.klucz}
+                etykieta={w.etykieta}
+                ikona={w.ikona}
+                aktywna={w.klucz === aktywny}
+                licznik={liczniki?.[w.klucz]}
+                onClick={() => {
+                  ustawWiecejOtwarte(false);
+                  onWybierz(w.klucz);
+                }}
+              />
+            ))}
+          </div>
         </ArkuszDolny>
       )}
     </DashboardLayout>

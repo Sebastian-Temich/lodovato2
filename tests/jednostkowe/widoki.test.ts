@@ -4,14 +4,15 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import type { UserRole } from "@/types/auth";
+import { BookOpenText } from "lucide-react";
+import { TRASA_BRAK_WIDOKOW, sciezkaStartowa, widokiRoli, type MatrycaRoli, type UserRole } from "@/types/auth";
 
 const auth = vi.hoisted(() => ({ rola: null as string | null }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: auth.rola ? { id: "u", email: "u@example.com", name: "U", role: auth.rola } : null }),
 }));
 
-import { PANELE, WIDOKI, widokiPanelu, type PanelWidokow } from "@/lib/widoki";
+import { PANELE, WIDOKI, widokiPanelu, wMatrycy, type PanelWidokow } from "@/lib/widoki";
 import { useAktywnyWidok, useWidokiRoli } from "@/hooks/useWidokiRoli";
 
 const ROLE: UserRole[] = ["ceo", "admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
@@ -32,15 +33,17 @@ function dzisiejszeUprawnieniaTras(): Record<string, string[]> {
   };
 }
 
-const MATRYCA = WIDOKI.filter((w) => !w.tylkoAdministrator);
+const MATRYCA = WIDOKI.filter(wMatrycy);
+const PANELE_KOLEJNO: PanelWidokow[] = ["admin", "produkcja", "magazyn", "logistyka", "pos", "b2b"];
 
 describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
   // T56 (#193, ADR-036 pkt 6): admin.mapa_punktow dodaje 1 widok matrycy (42→43, 43→44 z uprawnieniami).
-  test("43 klucze matrycy + admin.uprawnienia, unikalne, w formacie panel.zakladka", () => {
+  // T58 (#205, ADR-037 pkt 1): + 6 widoków PANEL.instrukcja poza matrycą (44→50), matryca bez zmian.
+  test("43 klucze matrycy + admin.uprawnienia + 6 × instrukcja, unikalne, w formacie panel.zakladka", () => {
     expect(MATRYCA).toHaveLength(43);
-    expect(WIDOKI).toHaveLength(44);
+    expect(WIDOKI).toHaveLength(50);
     const klucze = WIDOKI.map((w) => w.klucz);
-    expect(new Set(klucze).size).toBe(44);
+    expect(new Set(klucze).size).toBe(50);
     for (const w of WIDOKI) {
       expect(w.klucz).toMatch(/^[a-z0-9_]+\.[a-z0-9_]+$/);
       expect(w.klucz).toBe(`${w.panel}.${w.zakladka}`);
@@ -52,14 +55,32 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
       "admin.pulpit", "admin.zamowienia_b2b", "admin.zamowienia_pos", "admin.trasy", "admin.mroznia",
       "admin.stan_pos", "admin.stan_globalny", "admin.magazyn_suchy", "admin.produkty", "admin.lokalizacje",
       "admin.mapa_punktow", "admin.alokacje", "admin.dziennik", "admin.korekty", "admin.bezpieczenstwo", "admin.porzadkowanie",
-      "admin.uzytkownicy", "admin.konfiguracja_pos", "admin.uprawnienia",
-      "produkcja.zasilenie", "produkcja.mroznia", "produkcja.smaki", "produkcja.historia",
-      "magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", "magazyn.straty",
+      "admin.uzytkownicy", "admin.konfiguracja_pos", "admin.uprawnienia", "admin.instrukcja",
+      "produkcja.zasilenie", "produkcja.mroznia", "produkcja.smaki", "produkcja.historia", "produkcja.instrukcja",
+      "magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", "magazyn.straty", "magazyn.instrukcja",
       "logistyka.pulpit", "logistyka.kompletacja", "logistyka.auto", "logistyka.trasy", "logistyka.zwroty",
-      "logistyka.mroznia",
+      "logistyka.mroznia", "logistyka.instrukcja",
       "pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy", "pos.braki", "pos.magazyn_suchy", "pos.historia",
-      "b2b.start", "b2b.katalog", "b2b.zamowienia", "b2b.dostawy",
+      "pos.instrukcja",
+      "b2b.start", "b2b.katalog", "b2b.zamowienia", "b2b.dostawy", "b2b.instrukcja",
     ]);
+  });
+
+  test("„Instrukcja” (ADR-037 pkt 1, 2): ostatni widok każdego z 6 paneli, pozaMatryca, grupa „Pomoc”, ikona BookOpenText", () => {
+    for (const panel of PANELE_KOLEJNO) {
+      const lista = widokiPanelu(panel);
+      const ostatni = lista[lista.length - 1];
+      expect(ostatni.klucz, panel).toBe(`${panel}.instrukcja`);
+      expect(ostatni.zakladka).toBe("instrukcja");
+      expect(ostatni.etykieta).toBe("Instrukcja");
+      expect(ostatni.grupa).toBe("Pomoc");
+      expect(ostatni.ikona).toBe(BookOpenText);
+      expect(ostatni.pozaMatryca).toBe(true);
+      expect(ostatni.tylkoAdministrator).toBe(false);
+      expect(wMatrycy(ostatni)).toBe(false);
+    }
+    expect(WIDOKI.filter((w) => w.pozaMatryca)).toHaveLength(6);
+    expect(WIDOKI.filter((w) => w.pozaMatryca && w.tylkoAdministrator)).toEqual([]);
   });
 
   test("74 dozwolone pary (widok, rola), bez roli admin; admin.uprawnienia tylko administrator", () => {
@@ -102,25 +123,33 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
       ["Katalog", ["Produkty", "Lokalizacje", "Mapa punktów", "Alokacje"]],
       ["Kontrola", ["Dziennik", "Korekty", "Bezpieczeństwo", "Porządkowanie"]],
       ["System", ["Użytkownicy", "Konfig. POS", "Uprawnienia"]],
+      ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("magazyn")).toEqual([
       ["Mroźnia", ["Stan magazynu"]],
       ["Ruchy", ["Wydanie do POS", "Zwroty", "Straty"]],
+      ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("logistyka")).toEqual([
       ["Dzień", ["Pulpit", "Kompletacja", "Auto", "Trasy"]],
       ["Ruchy", ["Zwroty i puste", "Stan mroźni"]],
+      ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("produkcja")).toEqual([
       ["Produkcja", ["Zasilenie", "Mroźnia"]],
       ["Katalog", ["Smaki"]],
       ["Historia", ["Historia partii"]],
+      ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("pos")).toEqual([
       ["Pasek", ["Start", "Stan", "Inwentaryzacja", "Dostawy"]],
       ["Więcej", ["Zgłoś brak", "Magazyn suchy", "Historia"]],
+      ["Pomoc", ["Instrukcja"]],
     ]);
-    expect(grupy("b2b")).toEqual([["Pasek", ["Start", "Katalog", "Zamówienia", "Dostawy"]]]);
+    expect(grupy("b2b")).toEqual([
+      ["Pasek", ["Start", "Katalog", "Zamówienia", "Dostawy"]],
+      ["Pomoc", ["Instrukcja"]],
+    ]);
   });
 
   test("kolejność rośnie w panelu, każdy widok ma trasę panelu i ikonę lucide", () => {
@@ -149,10 +178,12 @@ describe("useWidokiRoli: dzisiejsze uprawnienia (ADR-032 pkt 4)", () => {
       for (const panel of Object.keys(PANELE) as PanelWidokow[]) {
         const { result } = renderHook(() => useWidokiRoli(panel));
         const wpuszcza = trasy[PANELE[panel].trasa].includes(rola);
-        // Dziś zakładki w panelu nie zależą od roli: rola wpuszczona widzi wszystkie widoki matrycy.
+        // Dziś zakładki w panelu nie zależą od roli: rola wpuszczona widzi wszystkie widoki matrycy
+        // i „Instrukcję” na końcu (T58, ADR-037 pkt 1).
         const oczekiwane = wpuszcza
           ? widokiPanelu(panel).filter((w) => !w.tylkoAdministrator || rola === "admin").map((w) => w.klucz)
           : [];
+        if (wpuszcza) expect(oczekiwane[oczekiwane.length - 1]).toBe(`${panel}.instrukcja`);
         expect(result.current.map((w) => w.klucz), `${rola} w ${panel}`).toEqual(oczekiwane);
       }
     }
@@ -160,17 +191,71 @@ describe("useWidokiRoli: dzisiejsze uprawnienia (ADR-032 pkt 4)", () => {
 
   test("administrator dostaje wszystkie widoki, z admin.uprawnienia; Prezes bez niego", () => {
     auth.rola = "admin";
-    // T56: + admin.mapa_punktow (administrator 18→19, Prezes 17→18).
-    expect(renderHook(() => useWidokiRoli("admin")).result.current).toHaveLength(19);
+    // T56: + admin.mapa_punktow (administrator 18→19, Prezes 17→18). T58: + admin.instrukcja (20, 19).
+    expect(renderHook(() => useWidokiRoli("admin")).result.current).toHaveLength(20);
     auth.rola = "ceo";
     const prezes = renderHook(() => useWidokiRoli("admin")).result.current.map((w) => w.klucz);
-    expect(prezes).toHaveLength(18);
+    expect(prezes).toHaveLength(19);
     expect(prezes).toContain("admin.mapa_punktow");
     expect(prezes).not.toContain("admin.uprawnienia");
+    expect(prezes[prezes.length - 1]).toBe("admin.instrukcja");
   });
 
   test("bez zalogowanego użytkownika brak widoków", () => {
     expect(renderHook(() => useWidokiRoli("pos")).result.current).toEqual([]);
+  });
+});
+
+/** Matryca roli z wyłączonymi widokami (klucz → false); pozostałe klucze włączone (R7). */
+function matrycaZWylaczonymi(klucze: string[]): MatrycaRoli {
+  return new Map(klucze.map((k) => [k, false]));
+}
+
+describe("widokiRoli i sciezkaStartowa z widokami pozaMatryca (W-82/K5, ADR-037 pkt 1, 5)", () => {
+  test("każda z 8 ról z co najmniej jednym widokiem ma „Instrukcję” na końcu listy menu każdego swojego panelu", () => {
+    for (const rola of ROLE) {
+      const widoki = widokiRoli(rola, null);
+      expect(widoki.length, rola).toBeGreaterThan(0);
+      const panele = [...new Set(widoki.map((w) => w.panel))];
+      for (const panel of panele) {
+        const wPanelu = widoki.filter((w) => w.panel === panel).map((w) => w.klucz);
+        expect(wPanelu[wPanelu.length - 1], `${rola} w ${panel}`).toBe(`${panel}.instrukcja`);
+        expect(wPanelu.filter((k) => k.endsWith(".instrukcja"))).toHaveLength(1);
+      }
+    }
+  });
+
+  test("„Instrukcji” nie da się wyłączyć: wpis false w matrycy dla *.instrukcja jest pomijany (R2)", () => {
+    const widoki = widokiRoli("driver", matrycaZWylaczonymi(["logistyka.instrukcja"])).map((w) => w.klucz);
+    expect(widoki[widoki.length - 1]).toBe("logistyka.instrukcja");
+  });
+
+  test("rola z matrycą wyłączającą wszystkie widoki: bez widoków (także bez „Instrukcji”) i sciezkaStartowa /brak-widokow", () => {
+    const wszystkie = widokiPanelu("logistyka").filter(wMatrycy).map((w) => w.klucz);
+    const matryca = matrycaZWylaczonymi(wszystkie);
+    expect(widokiRoli("driver", matryca)).toEqual([]);
+    expect(sciezkaStartowa("driver", matryca)).toBe(TRASA_BRAK_WIDOKOW);
+  });
+
+  test("rola z jednym widokiem: sciezkaStartowa to trasa tego widoku, nie „Instrukcja”; menu = widok i „Instrukcja”", () => {
+    const poza = widokiPanelu("logistyka").filter((w) => wMatrycy(w) && w.klucz !== "logistyka.trasy").map((w) => w.klucz);
+    const matryca = matrycaZWylaczonymi(poza);
+    expect(widokiRoli("driver", matryca).map((w) => w.klucz)).toEqual(["logistyka.trasy", "logistyka.instrukcja"]);
+    expect(sciezkaStartowa("driver", matryca)).toBe("/logistics");
+    // Prezes z wyłączonymi widokami panelu punktu: brak „Instrukcji” w tym panelu, inne panele z nią.
+    const prezes = widokiRoli("ceo", matrycaZWylaczonymi(widokiPanelu("pos").filter(wMatrycy).map((w) => w.klucz)));
+    expect(prezes.some((w) => w.panel === "pos")).toBe(false);
+    expect(prezes.filter((w) => w.pozaMatryca).map((w) => w.klucz)).toEqual([
+      "admin.instrukcja", "produkcja.instrukcja", "magazyn.instrukcja", "logistyka.instrukcja", "b2b.instrukcja",
+    ]);
+  });
+
+  test("sciezkaStartowa każdej roli bez matrycy to trasa pierwszego widoku matrycy (bez zmian po T58)", () => {
+    const oczekiwane: Record<UserRole, string> = {
+      admin: "/admin", ceo: "/admin", production_manager: "/production", warehouse: "/warehouse",
+      logistics: "/logistics", driver: "/logistics", pos_leader: "/pos", b2b_client: "/b2b",
+    };
+    for (const rola of ROLE) expect(sciezkaStartowa(rola, null), rola).toBe(oczekiwane[rola]);
   });
 });
 

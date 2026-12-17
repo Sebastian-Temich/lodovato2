@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { NaglowekStrony, UkladBiurowy } from '@/components/uklad';
+import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
 import { useAcceptedOrders, usePOSOrders } from '@/hooks/useLogistics';
 import { LogisticsSummary } from '@/components/logistics/LogisticsSummary';
 import { LogisticsFreezerView } from '@/components/logistics/LogisticsFreezerView';
@@ -84,12 +86,16 @@ export default function LogisticsDashboard() {
       liczniki={{ 'logistyka.kompletacja': doObsluzenia }}
       pasekNaTelefonie
     >
-      {tresc && (
-        <>
-          <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
-          {/* key: zmiana widoku montuje widok od nowa, jak przełączenie dzisiejszej zakładki. */}
-          <div key={aktywny?.klucz}>{tresc.widok(przejdz)}</div>
-        </>
+      {aktywny?.zakladka === ZAKLADKA_INSTRUKCJI ? (
+        <WidokInstrukcji />
+      ) : (
+        tresc && (
+          <>
+            <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
+            {/* key: zmiana widoku montuje widok od nowa, jak przełączenie dzisiejszej zakładki. */}
+            <div key={aktywny?.klucz}>{tresc.widok(przejdz)}</div>
+          </>
+        )
       )}
     </UkladBiurowy>
   );

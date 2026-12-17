@@ -46,18 +46,25 @@ export type MatrycaRoli = ReadonlyMap<string, boolean>;
 /**
  * Widoki roli w kolejności menu (wszystkie panele). Administrator: wszystkie, z `admin.uprawnienia`.
  * Inna rola: pary dozwolone w rejestrze (R4) bez wyłączonych w matrycy; bez matrycy (`null`: stara baza,
- * błąd odczytu) dzisiejsze uprawnienia; klucz rejestru bez wiersza w bazie włączony (R7).
+ * błąd odczytu) dzisiejsze uprawnienia; klucz rejestru bez wiersza w bazie włączony (R7). Widok
+ * `pozaMatryca` („Instrukcja”, ADR-037 pkt 1) dochodzi na końcu panelu, w którym rola ma co najmniej
+ * jeden widok matrycy, niezależnie od wpisów matrycy (W-82 R2).
  */
 export function widokiRoli(rola: UserRole | null | undefined, matryca: MatrycaRoli | null | undefined): Widok[] {
   if (!rola) return [];
   if (rola === 'admin') return [...WIDOKI];
-  return WIDOKI.filter((w) => rolaMaWidok(rola, w) && (matryca?.get(w.klucz) ?? true));
+  const zMatrycy = WIDOKI.filter((w) => !w.pozaMatryca && rolaMaWidok(rola, w) && (matryca?.get(w.klucz) ?? true));
+  const panele = new Set(zMatrycy.map((w) => w.panel));
+  return WIDOKI.filter((w) => (w.pozaMatryca ? panele.has(w.panel) : zMatrycy.includes(w)));
 }
 
-/** Ścieżka po logowaniu (R8): trasa pierwszego włączonego widoku roli albo „Brak dostępnych widoków”. */
+/**
+ * Ścieżka po logowaniu (R8): trasa pierwszego włączonego widoku matrycy roli albo „Brak dostępnych
+ * widoków”; widok `pozaMatryca` się nie liczy (ADR-037 pkt 5).
+ */
 export function sciezkaStartowa(rola: UserRole | null | undefined, matryca: MatrycaRoli | null | undefined): string {
   if (!rola) return TRASA_OCZEKIWANIA;
-  const pierwszy = widokiRoli(rola, matryca)[0];
+  const pierwszy = widokiRoli(rola, matryca).find((w) => !w.pozaMatryca);
   return pierwszy ? pierwszy.trasa : TRASA_BRAK_WIDOKOW;
 }
 

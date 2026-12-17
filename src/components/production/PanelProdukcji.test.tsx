@@ -22,6 +22,7 @@ vi.mock("@/components/DashboardLayout", () => ({
 vi.mock("@/components/production/FreezerDashboard", () => ({ FreezerDashboard: () => <p>atrapa: FreezerDashboard</p> }));
 vi.mock("@/components/production/ProductionHistory", () => ({ ProductionHistory: () => <p>atrapa: ProductionHistory</p> }));
 vi.mock("@/components/production/AddFlavorForm", () => ({ AddFlavorForm: () => <p>atrapa: AddFlavorForm</p> }));
+vi.mock("@/components/instrukcja/WidokInstrukcji", () => ({ WidokInstrukcji: () => <p>atrapa: WidokInstrukcji</p> }));
 
 function smak(nazwa: string, kategoria: string, kolor: string): Flavor {
   const slug = nazwa.toLowerCase();
@@ -109,20 +110,31 @@ afterEach(() => {
 describe("W-66/K1: panel Produkcji w układzie biurowym", () => {
   beforeEach(() => ustawSzerokosc(1280));
 
-  test("strona w układzie biurowym z menu w grupach Produkcja (Zasilenie, Mroźnia), Katalog (Smaki), Historia (Historia partii)", () => {
+  // T58 (#205, W-82, ADR-037 pkt 2): + grupa „Pomoc” z „Instrukcją” na końcu menu.
+  test("strona w układzie biurowym z menu w grupach Produkcja (Zasilenie, Mroźnia), Katalog (Smaki), Historia (Historia partii), Pomoc (Instrukcja)", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="biurowy"]')).not.toBeNull();
     const menu = screen.getByRole("navigation", { name: "Menu panelu" });
     const grupy = within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(grupy).toEqual(["Produkcja", "Katalog", "Historia"]);
+    expect(grupy).toEqual(["Produkcja", "Katalog", "Historia", "Pomoc"]);
     const pozycje = [...menu.querySelectorAll("[data-widok]")].map((el) => [el.getAttribute("data-widok"), el.textContent]);
     expect(pozycje).toEqual([
       ["produkcja.zasilenie", "Zasilenie"],
       ["produkcja.mroznia", "Mroźnia"],
       ["produkcja.smaki", "Smaki"],
       ["produkcja.historia", "Historia partii"],
+      ["produkcja.instrukcja", "Instrukcja"],
     ]);
+  });
+
+  test("W-82/K1: pozycja produkcja.instrukcja ustawia ?widok=instrukcja i pokazuje stronę instrukcji", () => {
+    renderuj();
+
+    fireEvent.click(document.querySelector('[data-widok="produkcja.instrukcja"]') as HTMLElement);
+
+    expect(screen.getByTestId("adres").textContent).toBe("?widok=instrukcja");
+    expect(screen.getByText("atrapa: WidokInstrukcji")).toBeInTheDocument();
   });
 
   test("bez ?widok= panel otwiera się na Zasileniu z kafelkami smaków i pustym panelem rejestracji", () => {

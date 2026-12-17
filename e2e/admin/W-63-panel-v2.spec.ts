@@ -4,7 +4,8 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
 // W-63/K1, K4 i W-62/K3 (issue #122, T33; scenariusz O-5): Administrator i Prezes wchodzą od logowania
 // na /admin i pracują w układzie biurowym v2: boczne menu w 5 grupach z designu (AdminV2.jsx NAV) i 19
-// pozycjach (17 dzisiejszych zakładek + Uprawnienia, W-69 Z9, + Mapa punktów, W-81/T56), każda pozycja otwiera
+// pozycjach (17 dzisiejszych zakładek + Uprawnienia, W-69 Z9, + Mapa punktów, W-81/T56) oraz grupa „Pomoc”
+// z „Instrukcją” (W-82/T58, razem 20), każda pozycja otwiera
 // komponent zakładki. Prezes ma to samo menu minus „Uprawnienia” (matryca domyślna). Na 390×844 menu
 // jest za przyciskiem „Menu”. Konta z seeda; test tylko czyta (bez zapisów).
 
@@ -53,6 +54,8 @@ const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
       ["admin.uprawnienia", "Uprawnienia"],
     ],
   ],
+  // T58 (#205, W-82): „Instrukcja” ostatnia, w grupie „Pomoc”.
+  ["Pomoc", [["admin.instrukcja", "Instrukcja"]]],
 ];
 const POZYCJE = MENU.flatMap(([, p]) => p);
 const OPIS_UPRAWNIEN = "Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.";
@@ -80,6 +83,8 @@ const DZISIEJSZY: Record<KluczWidoku & `admin.${string}`, ((region: Locator) => 
   "admin.uzytkownicy": (r) => r.getByText(/^Lista Użytkowników \(\d+\)/).first(),
   "admin.konfiguracja_pos": (r) => r.getByRole("heading", { name: "Konfiguracja POS", exact: true }),
   "admin.uprawnienia": null,
+  // T58: strona instrukcji ma własny nagłówek „Instrukcja: ROLA” zamiast nagłówka z etykietą widoku.
+  "admin.instrukcja": (r) => r.getByRole("heading", { level: 1, name: /^Instrukcja: (Administrator|Prezes)$/ }),
 };
 
 /** Treść aktywnego widoku: sekcja z nazwą widoku (AdminDashboard.tsx). */
@@ -116,7 +121,7 @@ async function zalogujDoPanelu(page: Page, konto: Konto): Promise<void> {
 test.describe("W-63 Panel Administratora v2 (komputer 1280×800)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("W-63/K1: po logowaniu /admin ma boczne menu w 5 grupach i 19 pozycjach; każda pozycja otwiera dzisiejszy komponent", async ({
+  test("W-63/K1: po logowaniu /admin ma boczne menu w 5 grupach z designu i „Pomoc” (20 pozycji); każda pozycja otwiera dzisiejszy komponent", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -130,7 +135,9 @@ test.describe("W-63 Panel Administratora v2 (komputer 1280×800)", () => {
       await otworzWidok(page, klucz);
       await expect(page.locator(`[data-widok="${klucz}"]`)).toHaveAttribute("aria-current", "page");
       const tresc = region(page, etykieta);
-      await expect(tresc.getByRole("heading", { level: 1, name: etykieta, exact: true })).toBeVisible();
+      if (klucz !== "admin.instrukcja") {
+        await expect(tresc.getByRole("heading", { level: 1, name: etykieta, exact: true })).toBeVisible();
+      }
       const dzisiejszy = DZISIEJSZY[klucz as keyof typeof DZISIEJSZY];
       if (dzisiejszy) {
         await expect(dzisiejszy(tresc)).toBeVisible();
