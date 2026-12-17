@@ -4,11 +4,11 @@ tryb: M
 cykl: "M16-n15-dokumentacja"
 etap_opis: "Rozpisanie zadań"
 postep_etapy: "3/6"
-postep_zadania: "0/0"
+postep_zadania: "0/5"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-17T10:57:13Z
+ostatnia_synchronizacja: 2026-12-17T10:59:02Z
 ---
 
 # lodovato
@@ -19,9 +19,10 @@ ostatnia_synchronizacja: 2026-12-17T10:57:13Z
 
 - **Etap:** Rozpisanie zadań
 - **Cykl:** M16-n15-dokumentacja (od 2026-12-16); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md)
-- **Postęp:** Etapy 3/6 · Zadania 0/0 w bieżącym zleceniu (łącznie 69)
+- **Postęp:** Etapy 3/6 · Zadania 0/5 w bieżącym zleceniu (łącznie 74)
 - **Co się dzieje:** etap rozpisanie zadań w review
 - **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Szacowany czas:** ok. 3 h 48 min pracy agentów (5 zadań, średnio 1 h 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,20 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M23 Instrukcja w aplikacji i zrzuty | brak |
+
+### Zaplanowane (4)
+
+| Zadanie | Kamień | Czeka na |
+|---|---|---|
+| #206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | M23 Instrukcja w aplikacji i zrzuty | #205 |
+| #207 Dokumentacja techniczna stanu aplikacji po N1–N15 | M24 Dokumentacja użytkowa, techniczna i wydanie | #205 |
+| #208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M24 Dokumentacja użytkowa, techniczna i wydanie | #206 |
+| #209 Dokumentacja wydania N15 | M24 Dokumentacja użytkowa, techniczna i wydanie | #205, #206, #207, #208 |
 
 ### Zrobione w bieżącym zleceniu (0)
 

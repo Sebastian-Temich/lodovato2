@@ -74,6 +74,11 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #192 | Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | done | 1 | M21 Miejsce punktu i nawigacja | #197 merged | pass |
 | #193 | Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | done | 1 | M22 Mapa punktów i wydanie | #198 merged | pass |
 | #194 | Dokumentacja wydania N14 | done | 1 | M22 Mapa punktów i wydanie | #199 merged | pass |
+| #205 | „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | todo | 0 | M23 Instrukcja w aplikacji i zrzuty | - | - |
+| #206 | Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | todo | 0 | M23 Instrukcja w aplikacji i zrzuty | - | - |
+| #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | todo | 0 | M24 Dokumentacja użytkowa, techniczna i wydanie | - | - |
+| #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | todo | 0 | M24 Dokumentacja użytkowa, techniczna i wydanie | - | - |
+| #209 | Dokumentacja wydania N15 | todo | 0 | M24 Dokumentacja użytkowa, techniczna i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -152,4 +157,9 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T55 | #192 | Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | #191 |
 | T56 | #193 | Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | #191, #192 |
 | T57 | #194 | Dokumentacja wydania N14 | #190, #191, #192, #193 |
+| T58 | #205 | „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | - |
+| T59 | #206 | Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | #205 |
+| T61 | #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | #205 |
+| T60 | #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | #206 |
+| T62 | #209 | Dokumentacja wydania N15 | #205, #206, #208, #207 |
 <!-- shctl:mapa:end -->
