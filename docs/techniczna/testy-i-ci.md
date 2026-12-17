@@ -94,7 +94,7 @@ lokalnie `pnpm test` i `pnpm build`.
 
 Zrzuty ekranu w instrukcjach użytkownika robi CI, nie człowiek. Zasady ustala
 [ADR-038](../04-plan/adr/ADR-038-jedna-tresc-instrukcji-i-zrzuty-z-ci-n15.md), a wdraża je osobne
-zadanie N15 (T59, #206). W chwili pisania tego rozdziału workflow nie było jeszcze na `main`.
+zadanie N15 (T59, #206, PR #211); workflow jest na `main`.
 
 | Element | Wartość |
 |---|---|
