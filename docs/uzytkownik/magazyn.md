@@ -1,111 +1,136 @@
-# Magazyn: instrukcja krok po kroku
+# Instrukcja: Magazyn
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+Panel Magazynu służy osobie, która pilnuje mroźni centralnej. Widzisz w nim wszystkie partie w mroźni w
+kolejności wydawania, wydajesz towar do punktów przez kierowcę, przyjmujesz zwroty i zgłaszasz straty.
+Zamówieniami klientów hurtowych zajmuje się Logistyka.
 
-[← Spis treści](README.md)
-
-## Do czego służy ta rola
-
-Panel Magazynu służy osobie, która pilnuje mroźni centralnej. Widzisz w nim wszystkie partie w
-mroźni w kolejności wydawania, wydajesz towar do punktów przez kierowcę, przyjmujesz zwroty i
-zgłaszasz straty. Zamówieniami klientów hurtowych zajmuje się Logistyka: Magazyn je widzi, ale ich
-nie zmienia.
+Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
 ## Menu
 
-Po zalogowaniu otwiera się widok „Stan magazynu”. Menu ma dwie grupy:
+Po zalogowaniu otwiera się widok „Stan magazynu”. Na komputerze menu jest stale po lewej stronie. Na tablecie i
+telefonie otwierasz je przyciskiem „Menu” u góry ekranu.
 
 | Grupa | Widok | Do czego |
 |---|---|---|
-| Mroźnia | Stan magazynu | Partie w mroźni według smaku, od najstarszej |
-| Ruchy | Wydanie do POS | Wydanie towaru kierowcy dla punktu |
-| Ruchy | Zwroty | Przyjęcie towaru z punktu albo z auta |
-| Ruchy | Straty | Zgłoszenie utraty towaru |
+| Mroźnia | [Stan magazynu](#magazyn-stan) | Partie w mroźni według smaku, od najstarszej |
+| Ruchy | [Wydanie do POS](#magazyn-wydanie) | Wydanie towaru kierowcy dla punktu |
+| Ruchy | [Zwroty](#magazyn-zwroty) | Przyjęcie towaru z punktu albo z auta |
+| Ruchy | [Straty](#magazyn-straty) | Zgłoszenie utraty towaru |
+| Pomoc | Instrukcja | Ta instrukcja |
 
-Na szerokim ekranie menu jest stale po lewej stronie. Na tablecie i telefonie otwierasz je przyciskiem
-„Menu” u góry ekranu.
+## Stan magazynu {#magazyn-stan}
 
-## Stan magazynu
+Widok „Stan wg smaku” pokazuje partie w mroźni pogrupowane według smaku. Niczego tu nie zapisujesz.
 
-Widok „Stan wg smaku” pokazuje partie w mroźni pogrupowane według smaku, z łączną liczbą sztuk przy
-każdym smaku. Na górze widać „szt. łącznie” i liczbę partii „zalegających”.
+**Jak wejść:** widok otwiera się po zalogowaniu. Z innego widoku: menu, grupa „Mroźnia”, „Stan magazynu”.
 
-- Partie są w kolejności wydawania. Obramowana partia idzie pierwsza (najstarsza gotowa partia).
+![Widok Stan magazynu: partie pogrupowane według smaku, pierwsza do wydania w ramce, oznaczenia Zalega i Dojrzewa](zrzuty/magazyn/stan.png)
+
+Na górze widać „szt. łącznie” i liczbę partii „zalegających”, a przy każdym smaku łączną liczbę sztuk.
+
+### Sprawdź, którą partię wydać
+
+1. W polu „Szukaj smaku...” wpisz nazwę smaku.
+2. Znajdź partię w ramce: to najstarsza gotowa partia, idzie pierwsza.
+3. Sprawdź oznaczenia pozostałych partii.
+
+Oznaczenia partii:
+
 - „Dojrzewa”: partia ma mniej niż 18 godzin. Można ją wydać, ale z ostrzeżeniem.
 - „Zalega”: partia leży w mroźni dłużej niż 14 dni. Wydaj ją jak najszybciej.
 
-Smak znajdziesz w polu „Szukaj smaku...”. Gdy nic nie pasuje, widzisz: „Brak smaków pasujących do
-wyszukiwania.” Gdy mroźnia jest pusta: „Magazyn jest pusty”.
+Gdy nic nie pasuje: „Brak smaków pasujących do wyszukiwania.” Gdy mroźnia jest pusta: „Magazyn jest pusty”.
 
-## Wydanie do POS
+**Przejścia:** wybraną partię wydasz w widoku [Wydanie do POS](#magazyn-wydanie). Towar, który wrócił, przyjmiesz
+w widoku [Zwroty](#magazyn-zwroty), a uszkodzony zgłosisz w widoku [Straty](#magazyn-straty).
 
-Wydajesz towar z mroźni na auto kierowcy, dla wybranego punktu. Kierowca dostaje ten punkt na swojej
-trasie na dziś. Formularz ma cztery kroki.
+## Wydanie do POS {#magazyn-wydanie}
+
+Wydajesz towar z mroźni na auto kierowcy, dla wybranego punktu. Kierowca dostaje ten punkt na swojej trasie na
+dziś.
+
+**Jak wejść:** menu, grupa „Ruchy”, „Wydanie do POS”.
+
+![Widok Wydanie do POS: ponumerowane kroki wyboru odbiorcy, smaku i partii](zrzuty/magazyn/wydanie.png)
+
+Formularz ma cztery kroki. Kolejny krok jest wyszarzony, dopóki nie wypełnisz poprzedniego.
 
 ### Wydaj towar do punktu
 
 1. W kroku „Wybierz Odbiorcę” otwórz listę „Wybierz odbiorcę...” i wybierz punkt.
 2. W kroku „Wybierz Smak” kliknij kafelek smaku. Widać tylko smaki, które są w mroźni.
-3. W kroku „Wybierz Partię” kliknij partię. Partia „REKOMENDOWANA” to najstarsza. Ilość ustawi się na
-   cały stan partii.
+3. W kroku „Wybierz Partię” kliknij partię. Partia „REKOMENDOWANA” to najstarsza. Ilość ustawi się na cały
+   stan partii.
 4. Jeśli wydajesz mniej, zmień liczbę w polu „Ilość (szt.)”.
 5. W kroku „Wybierz Kierowcę” wybierz kierowcę z listy „Wybierz kierowcę...”.
-6. Sprawdź podsumowanie („Wydajesz”, „Kierowca”, „Do”) i kliknij „Wydaj Towar” (na przycisku jest
-   liczba sztuk).
-7. Jeśli partia ma mniej niż 18 godzin, pojawi się okno „Świeża produkcja”. Kliknij „Tak, wydaj mimo
-   to” albo „Anuluj”.
+6. Sprawdź podsumowanie („Wydajesz”, „Kierowca”, „Do”) i kliknij „Wydaj Towar” (na przycisku jest liczba sztuk).
+7. Jeśli partia ma mniej niż 18 godzin, pojawi się okno „Świeża produkcja”. Kliknij „Tak, wydaj mimo to” albo
+   „Anuluj”.
 8. Pojawi się komunikat „Towar wydany!” z ilością, kierowcą i punktem. Formularz się wyczyści.
 
-Uwaga: partia „REKOMENDOWANA” to zawsze najstarsza partia, także gdy jeszcze dojrzewa. W „Stanie
-magazynu” obramowana jest najstarsza partia gotowa. Przed wydaniem sprawdź oznaczenie partii
-(„DOJRZEWANIE”, „ZALEGAJĄCE” albo „OK”).
+Uwaga: „REKOMENDOWANA” to zawsze najstarsza partia, także gdy jeszcze dojrzewa, a w widoku „Stan magazynu” w ramce
+jest najstarsza partia gotowa. Przed wydaniem sprawdź oznaczenie partii: „DOJRZEWANIE”, „ZALEGAJĄCE” albo „OK”.
 
-## Zwroty
+**Przejścia:** po wydaniu stan partii maleje w widoku [Stan magazynu](#magazyn-stan). Gdy kierowca odda towar,
+przyjmij go w widoku [Zwroty](#magazyn-zwroty).
+
+## Zwroty {#magazyn-zwroty}
+
+Tu przyjmujesz do mroźni towar, który wraca z punktu albo z auta.
+
+**Jak wejść:** menu, grupa „Ruchy”, „Zwroty”.
+
+![Widok Zwroty: formularz Rejestracja Zwrotu do Mroźni Centralnej z listą wyboru punktu albo auta](zrzuty/magazyn/zwroty.png)
 
 ### Przyjmij zwrot do mroźni
 
-1. Otwórz widok „Zwroty”. Zobaczysz formularz „Rejestracja Zwrotu do Mroźni Centralnej”.
-2. W polu „Lokalizacja źródłowa” wybierz punkt albo auto, z którego wraca towar.
-3. W polu „Partia do zwrotu” wybierz partię (przy partii jest smak, numer i ilość).
-4. Wpisz ilość. Nie wpiszesz więcej, niż jest w wybranej lokalizacji.
-5. Jeśli chcesz, opisz powód w polu „Powód zwrotu”.
-6. Kliknij „Zarejestruj zwrot”.
-7. Pojawi się komunikat „Zwrot zarejestrowany pomyślnie”.
+1. W polu „Lokalizacja źródłowa” wybierz punkt albo auto, z którego wraca towar.
+2. W polu „Partia do zwrotu” wybierz partię (przy partii jest smak, numer i ilość).
+3. Wpisz ilość. Nie wpiszesz więcej, niż jest w wybranej lokalizacji.
+4. Jeśli chcesz, opisz powód w polu „Powód zwrotu”.
+5. Kliknij „Zarejestruj zwrot”.
+6. Pojawi się komunikat „Zwrot zarejestrowany pomyślnie”.
 
-Gdy w wybranej lokalizacji nie ma towaru, widzisz: „Brak towaru w wybranej lokalizacji”.
+Gdy w wybranej lokalizacji nie ma towaru: „Brak towaru w wybranej lokalizacji”.
 
-## Straty
+**Przejścia:** przyjęty towar jest w widoku [Stan magazynu](#magazyn-stan). Jeśli nie nadaje się do sprzedaży,
+zgłoś go potem w widoku [Straty](#magazyn-straty).
+
+## Straty {#magazyn-straty}
+
+Tu zgłaszasz towar, który został zniszczony albo zginął. Strata od razu zmniejsza stan mroźni.
+
+**Jak wejść:** menu, grupa „Ruchy”, „Straty”.
+
+![Widok Straty: formularz Zgłoś stratę towaru z polami Partia, Ilość i Powód straty](zrzuty/magazyn/straty.png)
 
 ### Zgłoś stratę
 
-1. Otwórz widok „Straty”. Zobaczysz formularz „Zgłoś stratę towaru”.
-2. W polu „Partia *” wybierz partię.
-3. Wpisz ilość (najwyżej tyle, ile jest w partii).
-4. Opisz przyczynę w polu „Powód straty *”.
-5. Kliknij „Zgłoś stratę”. Przycisk działa dopiero, gdy wszystkie trzy pola są wypełnione.
-6. Pojawi się komunikat „Strata zgłoszona” z liczbą sztuk.
+1. W polu „Partia *” wybierz partię.
+2. Wpisz ilość (najwyżej tyle, ile jest w partii).
+3. Opisz przyczynę w polu „Powód straty *”.
+4. Kliknij „Zgłoś stratę”. Przycisk działa dopiero, gdy wszystkie trzy pola są wypełnione.
+5. Pojawi się komunikat „Strata zgłoszona” z liczbą sztuk.
 
-## Udział w głównym przebiegu
+Straty nie cofniesz sam: gdy się pomylisz, poproś administratora o korektę stanu.
 
-W łańcuchu dostaw Magazyn obserwuje mroźnię: partia zarejestrowana przez Produkcję pojawia się w
-„Stanie magazynu”, a po załadunku zamówień przez Logistykę stan smaku maleje. Wszystko bez
-odświeżania strony.
+**Przejścia:** sprawdź nowy stan partii w widoku [Stan magazynu](#magazyn-stan).
 
-## Co widać na żywo z innych paneli
+## Zmiany na żywo
 
-Po kilku sekundach, bez odświeżania strony, widzisz w „Stanie magazynu” i w formularzach:
+Po kilku sekundach, bez odświeżania strony, w widoku „Stan magazynu” i w formularzach widzisz:
 
 - nowe partie z Produkcji;
 - załadunki i wydania Logistyki, dostawy kierowców i zwroty, które zmieniają stan mroźni.
 
-Listy odbiorców, kierowców i lokalizacji w formularzach nie odświeżają się same. Gdy brakuje nowego
-punktu albo kierowcy, odśwież stronę.
+Listy odbiorców, kierowców i lokalizacji w formularzach nie odświeżają się same. Gdy brakuje nowego punktu albo
+kierowcy, odśwież stronę.
 
 ## Typowe błędy i komunikaty
 
 | Komunikat | Co znaczy | Co zrobić |
 |---|---|---|
-| „Uzupełnij wszystkie pola” | W wydaniu brakuje odbiorcy, smaku, partii albo kierowcy | Uzupełnij brakujący krok |
 | „Podaj ilość od 1 do” (z liczbą) | Ilość jest większa niż stan partii albo równa zero | Popraw ilość |
 | „Brak kierowców z przypisanymi ciężarówkami” | Żaden kierowca nie ma auta | Poproś administratora o przypisanie auta |
 | „Brak towaru w magazynie” | W mroźni nie ma żadnego smaku | Poczekaj na partie z Produkcji |

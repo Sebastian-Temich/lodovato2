@@ -1,138 +1,217 @@
-# Punkt sprzedaży (kierownik punktu): instrukcja krok po kroku
+# Instrukcja: Punkt sprzedaży
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+Panel punktu sprzedaży służy kierownikowi lodziarni. Rano robisz inwentaryzację: aplikacja sama wylicza braki i
+wysyła zapotrzebowanie do Logistyki. W ciągu dnia potwierdzasz odbiór dostaw od kierowcy, sprawdzasz stan punktu i
+raportujesz produkty suche. Pracujesz tylko w punkcie, do którego przypisał cię administrator.
 
-[← Spis treści](README.md)
-
-## Do czego służy ta rola
-
-Panel punktu sprzedaży służy kierownikowi lodziarni. Rano robisz inwentaryzację: aplikacja sama
-wylicza braki i wysyła zapotrzebowanie do Logistyki. W ciągu dnia potwierdzasz odbiór dostaw od
-kierowcy, sprawdzasz stan punktu i braki oraz raportujesz produkty suche. Pracujesz tylko w punkcie,
-do którego przypisał cię administrator. Aplikacja nie wymaga kodu PIN.
-
-Jeśli zamiast panelu widzisz „Brak przypisanej lokalizacji” i „Skontaktuj się z administratorem, aby
-przypisać Ci punkt sprzedaży.”, administrator musi przypisać cię do punktu.
+Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
 ## Menu
 
-Panel jest przystosowany do tabletu i telefonu. Na telefonie menu jest paskiem na dole ekranu, na
-tablecie pionowym paskiem z boku. Na górze ekranu widzisz nazwę punktu i łączny stan w sztukach.
+Panel jest przygotowany na telefon i tablet. Na telefonie menu jest paskiem na dole ekranu, na tablecie i komputerze
+paskiem z boku. Na górze widzisz nazwę punktu, „Stan:” w sztukach i liczbę smaków z niskim stanem.
 
-| Miejsce | Widok | Do czego |
+| Gdzie | Widok | Do czego |
 |---|---|---|
-| Pasek | Start | Zadania na dziś i podsumowanie kuwet |
-| Pasek | Stan | Stan punktu: witryna i szafa według smaku |
-| Pasek | Inwentaryzacja | Poranny spis stanu, z którego powstaje zapotrzebowanie |
-| Pasek | Dostawy | Potwierdzenie odbioru dostaw |
-| Więcej | Zgłoś brak | Lista braków z ostatniej inwentaryzacji |
-| Więcej | Magazyn suchy | Raport produktów suchych |
-| Więcej | Historia | Inwentaryzacje, zapotrzebowania i dostawy |
+| Pasek | [Start](#pos-start) | Zadania na dziś i podsumowanie kuwet |
+| Pasek | [Stan](#pos-stan) | Stan punktu: witryna i szafa według smaku |
+| Pasek | [Inwentaryzacja](#pos-inwentaryzacja) | Poranny spis stanu, z którego powstaje zapotrzebowanie |
+| Pasek | [Dostawy](#pos-dostawy) | Potwierdzenie odbioru dostaw |
+| Więcej | [Zgłoś brak](#pos-braki) | Lista braków z ostatniej inwentaryzacji |
+| Więcej | [Magazyn suchy](#pos-magazyn_suchy) | Raport produktów suchych |
+| Więcej | [Historia](#pos-historia) | Inwentaryzacje, zapotrzebowania i dostawy |
+| Więcej | Instrukcja | Ta instrukcja |
 
-Ostatni przycisk paska, „Więcej”, otwiera pozostałe widoki i czerwony przycisk „Wyloguj”. Czerwona
-liczba przy pozycji menu pokazuje, ile spraw czeka (np. 1 przy „Inwentaryzacji”, dopóki dziś jej nie
-zrobisz).
+Ostatni przycisk paska, „Więcej”, wysuwa listę pozostałych widoków. Na jej końcu jest czerwony przycisk „Wyloguj”.
+Liczba przy pozycji menu pokazuje, ile spraw czeka, np. 1 przy pozycji „Inwentaryzacja”, dopóki dziś jej nie zrobisz.
+Strzałka w lewo przy nagłówku widoku wraca do widoku „Start”.
 
-## Start
+## Start {#pos-start}
 
-Sekcja „Dziś do zrobienia” ma trzy zadania. Kliknięcie zadania otwiera właściwy widok.
+Trzy zadania na dziś i podsumowanie kuwet w punkcie.
 
-- „Inwentaryzacja”: „Poranna — jeszcze nie zrobiona” albo „Zrobione o” z godziną.
-- „Dostawy”: liczba „do potwierdzenia” albo „Wszystko przyjęte”.
-- „Braki”: liczba smaków z niskim stanem (otwiera widok „Stan”).
+**Jak wejść:** widok otwiera się po zalogowaniu. Z innego widoku: „Start” na pasku albo strzałka w lewo.
 
-Niżej, w sekcji „Stan punktu”, karta „Podsumowanie kuwet” pokazuje „Pełne kuwety”, „Resztki”, „Puste
-kuwety”, „Łącznie z lodami” i „Zajętość” witryny i szafy. Ostrzeżenie „Przekroczono pojemność punktu”
-znaczy, że w punkcie jest więcej towaru, niż mieści się w witrynie i szafie.
+![Widok Start na telefonie: zadania Dziś do zrobienia, na dole pasek z pozycją Więcej](zrzuty/pos/start-telefon.png)
 
-## Stan
+![Widok Start na tablecie: pasek menu z boku, zadania dnia i Podsumowanie kuwet](zrzuty/pos/start-tablet.png)
 
-Widok „Stan punktu” pokazuje stan od ostatniej inwentaryzacji, z dostawami po niej: „Witryna” w gramach,
-„Szafa” w kuwetach i tabelę z kolumnami „Smak”, „Góra (g)”, „Dół (g)”, „Szafa (kuw)”. Gdy punkt nie
-ma jeszcze inwentaryzacji: „Brak inwentaryzacji”. Tu niczego nie zapisujesz.
+### Zrób zadania dnia
 
-## Inwentaryzacja
+1. Sprawdź zadanie „Inwentaryzacja”: „Poranna — jeszcze nie zrobiona” albo „Zrobione o” z godziną.
+2. Sprawdź zadanie „Dostawy”: liczba „do potwierdzenia” albo „Wszystko przyjęte”.
+3. Sprawdź zadanie „Braki”: liczba smaków z niskim stanem.
+4. Dotknij zadania, żeby otworzyć jego widok.
+
+Niżej karta „Podsumowanie kuwet” pokazuje „Pełne kuwety”, „Resztki”, „Puste kuwety”, „Łącznie z lodami” i „Zajętość”.
+Ostrzeżenie „Przekroczono pojemność punktu” znaczy, że w punkcie jest więcej towaru, niż mieści się w witrynie i
+szafie.
+
+**Przejścia:** zadania otwierają widoki [Inwentaryzacja](#pos-inwentaryzacja), [Dostawy](#pos-dostawy) i
+[Zgłoś brak](#pos-braki).
+
+## Stan {#pos-stan}
+
+Stan punktu od ostatniej inwentaryzacji, z dostawami po niej. Niczego tu nie zapisujesz.
+
+**Jak wejść:** „Stan” na pasku.
+
+![Widok Stan na telefonie: podsumowanie kuwet w punkcie](zrzuty/pos/stan-telefon.png)
+
+![Widok Stan na tablecie: podsumowanie kuwet, witryna, szafa i tabela smaków](zrzuty/pos/stan-tablet.png)
+
+### Sprawdź ilość smaku
+
+1. Odczytaj sumy: „Witryna” w gramach i „Szafa” w kuwetach.
+2. Przewiń do tabeli i znajdź smak: kolumny „Góra (g)”, „Dół (g)” i „Szafa (kuw)”.
+
+Gdy punkt nie ma jeszcze inwentaryzacji: „Brak inwentaryzacji”.
+
+**Przejścia:** gdy stan się nie zgadza, zrób nową [inwentaryzację](#pos-inwentaryzacja). Czego brakuje do stanu
+optymalnego, pokazuje widok [Zgłoś brak](#pos-braki).
+
+## Inwentaryzacja {#pos-inwentaryzacja}
+
+Poranny spis stanu. Z braków powstaje zapotrzebowanie dla Logistyki.
+
+**Jak wejść:** „Inwentaryzacja” na pasku albo zadanie „Inwentaryzacja” w widoku „Start”.
+
+![Inwentaryzacja na telefonie: krok jednego smaku z polami witryny i licznikiem kuwet w szafie](zrzuty/pos/inwentaryzacja-telefon.png)
+
+![Inwentaryzacja na tablecie: lista kroków ze smakami i Podsumowaniem obok formularza](zrzuty/pos/inwentaryzacja-tablet.png)
+
+Formularz prowadzi przez smaki po kolei, a na końcu jest „Podsumowanie”. Na tablecie lista kroków jest obok i możesz
+przejść od razu do wybranego smaku.
 
 ### Zrób poranną inwentaryzację (główny przebieg)
 
-Inwentaryzacja to początek drogi dostawy do twojego punktu: z braków powstaje zapotrzebowanie dla
-Logistyki.
+1. Sprawdź smaki: formularz ma wpisane smaki z ostatniej inwentaryzacji. Gdy któregoś brakuje, wybierz go z
+   listy „+ Dodaj smak”.
+2. Na kroku smaku wpisz gramy w polach „Witryna góra” i „Witryna dół”.
+3. W części „Szafa (kuwety)” ustaw liczbę kuwet przyciskami plus i minus.
+4. Dotknij „Dalej”, żeby przejść do kolejnego smaku („Wstecz” wraca). Smak, którego nie ma w punkcie, usuniesz
+   krzyżykiem przy nazwie.
+5. Na kroku „Podsumowanie” ustaw „Puste kuwety” (do zabrania przez Logistykę).
+6. W części „Produkty suche” wpisz stan każdego produktu (pod polem widać „Optymalnie”).
+7. Sprawdź ramkę z brakami: przy nazwie jest słowo „brak” z liczbą oraz stan wobec stanu optymalnego.
+8. Dotknij „Zapisz inwentaryzację”.
+9. Pojawi się komunikat „Inwentaryzacja zapisana!” i wrócisz do widoku „Start”, a zadanie pokaże godzinę zapisu.
 
-1. Otwórz widok „Inwentaryzacja”. Formularz ma wpisane smaki z ostatniej inwentaryzacji.
-2. Jeśli brakuje smaku, kliknij „+ Dodaj smak” i wybierz go z listy.
-3. Na kroku smaku (nad nazwą smaku widać, który to smak z ilu) wpisz:
-   - „Witryna góra” i „Witryna dół” w gramach,
-   - „Szafa (kuwety)”: liczbę kuwet ustaw przyciskami plus i minus.
-4. Kliknij „Dalej”, żeby przejść do kolejnego smaku („Wstecz” wraca). Smak, którego nie ma w punkcie,
-   usuniesz przyciskiem kosza przy nazwie.
-5. Na ostatnim kroku „Podsumowanie”:
-   - ustaw „Puste kuwety” (kuwety do zabrania przez Logistykę),
-   - w części „Produkty suche” wpisz stan każdego produktu (obok widać „Optymalnie”),
-   - sprawdź ramkę z brakami w grupach „Klasyki”, „Kategorie”, „Produkty suche”: przy każdej nazwie
-     jest słowo „brak” z liczbą i stan (kuwety w szafie wobec stanu optymalnego).
-6. Kliknij „Zapisz inwentaryzację”.
-7. Pojawi się komunikat „Inwentaryzacja zapisana!” z opisem: „Wykryto” z liczbą braków i „—
-   zapotrzebowanie wysłane do logistyki.” albo „Brak braków — zapotrzebowanie nie zostało
-   wygenerowane.” Wracasz na
-   „Start”, a zadanie pokazuje godzinę zapisu.
+Opis w komunikacie mówi, co dalej:
 
-Braki liczone są z liczby kuwet w szafie. Twoje zapotrzebowanie po kilku sekundach widzi Logistyka (w
-„Kompletacji”) i Prezes.
+- „Wykryto” z liczbą braków i „zapotrzebowanie wysłane do logistyki.”: Logistyka widzi twoje braki po kilku
+  sekundach.
+- „Brak braków — zapotrzebowanie nie zostało wygenerowane.”: nic nie trzeba dowozić.
 
-### Druga inwentaryzacja tego samego dnia
+Braki lodów liczone są z kuwet w szafie, a nie z gramów w witrynie.
 
-Możesz zrobić inwentaryzację jeszcze raz. Jeśli dzisiejsze zapotrzebowanie nie zostało jeszcze
-spakowane, komunikat powie, co się z nim stało:
+### Zrób drugą inwentaryzację tego samego dnia
 
-- „Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki.” (gdy są braki),
-- „Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane.” (gdy braków już nie ma).
+Zrób ją tak samo jak pierwszą. Jeśli dzisiejsze zapotrzebowanie nie zostało jeszcze spakowane, komunikat powie, co się z
+nim stało:
 
-Gdy ta sama inwentaryzacja zostanie wysłana dwa razy: „Ta inwentaryzacja była już zapisana. Dzisiejsze
-zapotrzebowanie bez zmian.”
+- „Poprzednie dzisiejsze zapotrzebowanie zastąpione nowym i wysłane do logistyki.”: są braki.
+- „Brak braków. Poprzednie dzisiejsze zapotrzebowanie anulowane.”: braków już nie ma.
+- „Ta inwentaryzacja była już zapisana. Dzisiejsze zapotrzebowanie bez zmian.”: ten sam formularz został wysłany dwa
+  razy.
 
-## Dostawy
+**Przejścia:** zapisane braki zobaczysz w widoku [Zgłoś brak](#pos-braki), a status zapotrzebowania w widoku
+[Historia](#pos-historia). Towar odbierzesz w widoku [Dostawy](#pos-dostawy).
+
+## Dostawy {#pos-dostawy}
+
+Tu potwierdzasz, że towar od kierowcy dotarł do punktu.
+
+**Jak wejść:** „Dostawy” na pasku albo zadanie „Dostawy” w widoku „Start”.
+
+![Widok Dostawy na telefonie: karta dostawy z listą smaków i przyciskiem Potwierdź odbiór](zrzuty/pos/dostawy-telefon.png)
+
+![Widok Dostawy na tablecie: dostawa do potwierdzenia, pasek menu z boku](zrzuty/pos/dostawy-tablet.png)
 
 ### Potwierdź odbiór dostawy (główny przebieg)
 
-1. Gdy kierowca potwierdzi dostawę, na „Starcie” w zadaniu „Dostawy” pojawi się „1 do potwierdzenia”.
-2. Otwórz „Dostawy”. Sekcja „Dostawy do potwierdzenia” pokazuje kartę dostawy z listą smaków i ilości.
+1. Poczekaj, aż kierowca potwierdzi dostawę: przy pozycji „Dostawy” pojawi się liczba.
+2. W części „Dostawy do potwierdzenia” znajdź kartę dostawy z listą smaków i ilości.
 3. Sprawdź, czy towar się zgadza.
-4. Kliknij „Potwierdź odbiór”.
-5. Pojawi się komunikat „Odbiór potwierdzony!”. Karta znika, a stan punktu i liczby Prezesa
-   uwzględniają dostawę.
+4. Dotknij „Potwierdź odbiór”.
+5. Pojawi się komunikat „Odbiór potwierdzony!”, a karta zniknie.
 
-Gdy nic nie czeka: „Brak dostaw do potwierdzenia” i „Wszystkie dostawy zostały potwierdzone”.
+Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą albo z Logistyką. Gdy nic nie czeka: „Brak
+dostaw do potwierdzenia”.
 
-## Zgłoś brak
+**Przejścia:** dostarczony towar jest w widoku [Stan](#pos-stan), a potwierdzona dostawa w widoku
+[Historia](#pos-historia).
 
-Ten widok (nagłówek „Braki”) nie jest formularzem. Pokazuje braki z ostatniej inwentaryzacji w grupach
-„Klasyki”, „Kategorie” i „Produkty suche”. Braki znikają same po dostawie albo korekcie. Gdy braków nie
-ma: „Brak braków!”. Gdy nie było jeszcze inwentaryzacji: „Brak danych” i „Wykonaj pierwszą
-inwentaryzację, aby zobaczyć braki.” Żeby zgłosić brak, zrób inwentaryzację.
+## Zgłoś brak {#pos-braki}
 
-## Magazyn suchy
+Lista braków według ostatniej inwentaryzacji. Nagłówek widoku to „Braki”. To nie jest formularz: brak zgłaszasz,
+robiąc inwentaryzację.
+
+**Jak wejść:** „Więcej” na pasku, potem „Zgłoś brak” albo zadanie „Braki” w widoku „Start”.
+
+![Widok Zgłoś brak na telefonie: braki w grupach Klasyki, Kategorie i Produkty suche](zrzuty/pos/braki-telefon.png)
+
+![Widok Zgłoś brak na tablecie: braki ze stanem wobec stanu optymalnego](zrzuty/pos/braki-tablet.png)
+
+### Sprawdź, czego brakuje
+
+1. Znajdź pozycję w grupie „Klasyki”, „Kategorie” albo „Produkty suche”.
+2. Odczytaj stan i stan optymalny, np. „2/4”, oraz czerwoną liczbę brakujących sztuk, np. „-2”.
+
+Braki znikają same po dostawie albo korekcie. Gdy braków nie ma: „Brak braków!”. Gdy nie było jeszcze inwentaryzacji:
+„Brak danych”.
+
+**Przejścia:** żeby wysłać zapotrzebowanie, zrób [inwentaryzację](#pos-inwentaryzacja). Same produkty suche zgłosisz w
+widoku [Magazyn suchy](#pos-magazyn_suchy).
+
+## Magazyn suchy {#pos-magazyn_suchy}
+
+Raport produktów suchych (np. wafle, kubki, serwetki), gdy nie robisz całej inwentaryzacji.
+
+**Jak wejść:** „Więcej” na pasku, potem „Magazyn suchy”.
+
+![Magazyn suchy na telefonie: pola ilości produktów i przycisk Zapisz i wyślij raport](zrzuty/pos/magazyn_suchy-telefon.png)
+
+![Magazyn suchy na tablecie: produkty suche, ramka z brakami i przycisk zapisu](zrzuty/pos/magazyn_suchy-tablet.png)
 
 ### Wyślij raport produktów suchych
 
-1. Otwórz „Więcej”, potem „Magazyn suchy”.
-2. Przy każdym produkcie wpisz ilość (obok widać „Optymalnie”).
-3. Sprawdź ramkę z brakami do zgłoszenia.
-4. Kliknij „Zapisz i wyślij raport”.
-5. Pojawi się komunikat „Raport zapisany” z liczbą zgłoszonych braków.
+1. Przy każdym produkcie wpisz ilość (obok widać „Optymalnie”).
+2. Sprawdź ramkę z brakami do zgłoszenia.
+3. Dotknij „Zapisz i wyślij raport”.
+4. Pojawi się komunikat „Raport zapisany” z liczbą zgłoszonych braków.
 
-## Historia
+**Przejścia:** braki produktów suchych są też w widoku [Zgłoś brak](#pos-braki).
 
-Widok ma trzy zakładki: „Inwentaryzacje”, „Zapotrzebowania” i „Dostawy” (w nawiasie liczba wpisów).
-Kliknij kartę, żeby zobaczyć szczegóły. Zapotrzebowanie ma status, np. „Złożone”, „Przyjęte”, „W
-trasie”, „Dostarczone”. Dostawa ma status „Potwierdzona” albo „Oczekuje”.
+## Historia {#pos-historia}
 
-## Co widać na żywo z innych paneli
+Wcześniejsze inwentaryzacje, zapotrzebowania i dostawy twojego punktu.
+
+**Jak wejść:** „Więcej” na pasku, potem „Historia”.
+
+![Widok Historia na telefonie: zakładki Inwentaryzacje, Zapotrzebowania i Dostawy](zrzuty/pos/historia-telefon.png)
+
+![Widok Historia na tablecie: trzy zakładki z liczbą wpisów i lista kart](zrzuty/pos/historia-tablet.png)
+
+### Sprawdź, co się dzieje z zapotrzebowaniem
+
+1. Otwórz zakładkę „Zapotrzebowania” (w nawiasie jest liczba wpisów).
+2. Znajdź dzisiejszą kartę i odczytaj status, np. „Złożone”, „Przyjęte”, „W trasie”, „Dostarczone”.
+3. Dotknij karty, żeby zobaczyć szczegóły.
+
+W zakładce „Dostawy” status „Oczekuje” znaczy, że odbiór czeka na twoje potwierdzenie, a „Potwierdzona”, że już go
+potwierdzono.
+
+**Przejścia:** dostawę ze statusem „Oczekuje” potwierdzisz w widoku [Dostawy](#pos-dostawy). Nowy spis zrobisz w widoku
+[Inwentaryzacja](#pos-inwentaryzacja).
+
+## Zmiany na żywo
 
 Bez odświeżania strony, po kilku sekundach:
 
-- dostawa potwierdzona przez kierowcę pojawia się w „Dostawach” i na „Starcie”;
+- dostawa potwierdzona przez kierowcę pojawia się w widokach „Dostawy” i „Start”;
 - stan punktu rośnie o dostarczony towar;
-- zmiany statusu zapotrzebowania (przyjęcie i załadunek przez Logistykę) widać w „Historii”;
+- zmiany statusu zapotrzebowania (przyjęcie i załadunek przez Logistykę) widać w widoku „Historia”;
 - zmiana pojemności punktu przez administratora zmienia „Zajętość”.
 
 Wpisane dane inwentaryzacji nie znikają przy odświeżeniu na żywo.
@@ -141,10 +220,8 @@ Wpisane dane inwentaryzacji nie znikają przy odświeżeniu na żywo.
 
 | Komunikat | Co znaczy | Co zrobić |
 |---|---|---|
-| „Pusta inwentaryzacja” | Nie dodano żadnego smaku | Dodaj smak przyciskiem „+ Dodaj smak” |
-| „Pozycja pusta” | Smak ma same zera | Uzupełnij wartość albo usuń smak |
-| „Liczba pustych kuwet nie może być ujemna.” | Ujemna liczba pustych kuwet | Popraw liczbę |
-| „dodany dwa razy — usuń duplikat.” | Ten sam smak jest dwa razy | Usuń jedną pozycję |
+| „Pusta inwentaryzacja” | Nie dodano żadnego smaku | Dodaj smak z listy „+ Dodaj smak” |
+| „Pozycja pusta” | Smak ma same zera | Uzupełnij wartość albo usuń smak krzyżykiem |
 | „Błąd potwierdzania” | Odbiór dostawy się nie zapisał | Spróbuj jeszcze raz |
 | „Capacity nieustawione — skontaktuj się z administratorem” | Punkt nie ma ustawionej pojemności | Poproś administratora o ustawienie pojemności |
 | „Brak przypisanej lokalizacji” | Konto nie jest przypisane do punktu | Poproś administratora o przypisanie |

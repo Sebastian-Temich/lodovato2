@@ -1,9 +1,8 @@
 # Instrukcja użytkownika LODOWATO
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
-
-Instrukcja opisuje aplikację w obecnym stanie: po zmianach na żywo, poprawkach ekranów i obsłudze
-zapotrzebowań punktów. Zrzuty ekranu dojdą w kolejnej wersji.
+Każda rola ma własną instrukcję: rozdział na każdy widok z menu, ze zrzutem ekranu, krokami i przejściami do
+innych widoków. Tę samą treść pokazuje aplikacja w pozycji „Instrukcja” na końcu menu. Zrzuty powstały na danych
+przykładowych, a imiona i adresy kont są zasłonięte.
 
 ## Spis treści
 
@@ -66,12 +65,21 @@ Hasło dostajesz od administratora. Nie zapisuj go w widocznym miejscu i nie prz
 Każda rola ma swój panel z menu. Są dwa rodzaje paneli:
 
 - **Panele biurowe** (Prezes, Administrator, Produkcja, Magazyn, Logistyka, Kierowca): na szerokim
-  ekranie menu z grupami jest stale po lewej stronie, na tablecie otwierasz je przyciskiem „Menu”. W
-  Logistyce i u Kierowcy na telefonie wszystkie widoki są na pasku na dole ekranu.
+  ekranie menu z grupami jest stale po lewej stronie, na mniejszym otwierasz je przyciskiem „Menu”. W
+  Logistyce i u Kierowcy na telefonie zamiast przycisku jest pasek na dole ekranu: cztery pierwsze
+  widoki i „Więcej” z pozostałymi.
 - **Panele dotykowe** (Punkt sprzedaży, Klient B2B): na telefonie pasek na dole ekranu, na tablecie
-  pionowy pasek z boku. Gdy widoków jest więcej niż pięć, ostatni przycisk to „Więcej”.
+  pionowy pasek z boku. Cztery pierwsze pozycje są na pasku, a reszta pod przyciskiem „Więcej”.
 
 Liczba przy pozycji menu pokazuje, ile spraw czeka w tym widoku.
+
+### Instrukcja w aplikacji
+
+1. Otwórz „Instrukcja” na końcu menu (na pasku telefonu: „Więcej”, potem „Instrukcja”).
+2. W spisie rozdziałów kliknij nazwę widoku, żeby przejść do jego opisu.
+
+Widzisz instrukcję swojej roli. Prezes i Administrator mają nad nią przełącznik „Pokaż instrukcję roli”, który
+pokazuje instrukcję każdej innej roli. „Instrukcja” jest zawsze dostępna, niezależnie od uprawnień.
 
 Każdy widok ma własny adres. Możesz go zapisać w zakładkach przeglądarki, a przyciski „Wstecz” i
 „Dalej” przeglądarki przełączają widoki. Administrator decyduje w widoku „Uprawnienia”, które widoki widzi
