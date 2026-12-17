@@ -357,7 +357,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-17 | T-208 | Porządkowanie używa słów „Ukryj artefakt testowy” i „Usuń artefakt”, choć rekord jest tylko ukrywany. | otwarta |
 | 2026-12-17 | T-208 | W „Konfig. POS” pola stanów optymalnych zapisują się po wyjściu z pola także bez zmiany wartości (pojemność nie). | otwarta |
 | 2026-12-17 | review PR #213 | Sekcja „Testy” nie mówi, czy po poprawkach z e85af1e powtórzono test pokrycia (opisuje tylko przebiegi sprzed review); dopisz wynik `pnpm test tests/jednostkowe/instrukcja-pokrycie.test.ts` po tych zmianach. Waga drobna, bo zmieniła się tylko treść, a ten sam test uruchamia CI. (`docs/07-realizacja/T-208.md:42`) | otwarta |
-| 2026-12-17 | T-209 | `docs/techniczna/testy-i-ci.md`, „Zrzuty do dokumentacji”: zdanie, że workflow nie ma jeszcze na `main`, jest nieaktualne. Poza zakresem (dokument techniczny). | otwarta |
-| 2026-12-17 | T-209 | `docs/techniczna/README.md`: „N15 jest w toku” i brak wiersza N15 w „Historii wydań”; do uzupełnienia po zamknięciu cyklu, gdy znana będzie ścieżka w `docs/cykle/`. | otwarta |
+| 2026-12-17 | T-209 | `docs/techniczna/testy-i-ci.md`, „Zrzuty do dokumentacji”: zdanie, że workflow nie ma jeszcze na `main`, jest nieaktualne. Poza zakresem (dokument techniczny). | zamknięta (PR #216) |
+| 2026-12-17 | T-209 | `docs/techniczna/README.md`: „N15 jest w toku” i brak wiersza N15 w „Historii wydań”; do uzupełnienia po zamknięciu cyklu, gdy znana będzie ścieżka w `docs/cykle/`. | zamknięta (PR #216) |
 | 2026-12-17 | T-209 | `README.md` ma w tytule i dolnych sekcjach tekst szablonu Lovable z `REPLACE_WITH_PROJECT_ID`. | otwarta |
 | 2026-12-17 | review PR #216 | `docs/wydanie/techniczna/wydanie-N15.md`, „Cofnięcie”: po kroku 1 (`git rm` testu QA) brakuje `git commit`; `git revert` z kroku 2 odmawia przy niezatwierdzonych zmianach. | otwarta |

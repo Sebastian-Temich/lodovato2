@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: in-progress
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
@@ -29,8 +29,8 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel odebrał projekt
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor): PR #216, iteracja 2, commit 330376a
+- [x] Właściciel odebrał projekt: 2026-12-17, „odbieram” (decyzje.md)
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 2 zaliczony
 <!-- /tylko-tryb -->

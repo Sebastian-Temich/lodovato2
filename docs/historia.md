@@ -5,7 +5,18 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-15, N14 „Mapa lokalizacji” (cykl `M15-n14-mapa`, kamienie M21–M22) odebrane: T53–T57 (#190–#194,
+2026-12-17, N15 „Instrukcja w menu i dokumentacja” (cykl `M16-n15-dokumentacja`, kamienie M23–M24)
+odebrane: T58–T62 (#205–#209, PR #210–#214), QA M23+M24 PASS (PR #215, E2E 357/357), wydanie PR #216
+(review PASS w iteracji 2, „odbieram”). Opis repo zaktualizowany.
+
+- Stan: brak otwartych zadań i eskalacji; cykl etapów zamknięty; produkcja dalej w Lovable, stara baza
+  w chmurze bez zmian (bez publikacji w Lovable bez decyzji właściciela).
+- Następny krok wg właściciela: jego test lokalny, potem produkcja razem z właścicielem, w tym staging.
+- Przy starcie następnego cyklu: odnośniki wiersza N15 w `docs/techniczna/README.md` na
+  `../cykle/M16-n15-dokumentacja/wydanie/…` (inaczej test pokrycia instrukcji czerwony).
+- Odłożone do akceptacji klienta: kilku pracowników POS poza liderem; dodawanie widoków do ról.
+
+Poprzedni punkt: 2026-12-15, N14 „Mapa lokalizacji” (cykl `M15-n14-mapa`, kamienie M21–M22) odebrane: T53–T57 (#190–#194,
 PR #195–#199), QA M21+M22 PASS (PR #200, E2E 317/317), wydanie PR #201 (review PASS, „odbieram”).
 Wcześniej odebrane S #185 (PR #186).
 
@@ -319,6 +330,7 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-17 `wydanie`: in-progress
 - 2026-12-17 `wydanie`: review
 - 2026-12-17 `wydanie`: iteracja 2 (FAIL review PR #216)
+- 2026-12-17 `wydanie`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
