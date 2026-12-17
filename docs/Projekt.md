@@ -8,7 +8,7 @@ postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-17T10:53:47Z
+ostatnia_synchronizacja: 2026-12-17T10:57:13Z
 ---
 
 # lodovato
