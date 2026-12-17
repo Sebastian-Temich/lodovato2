@@ -1,0 +1,75 @@
+# Zrzuty ekranu do dokumentacji użytkowej (issue #206, T59; W-83, ADR-038 pkt 5, 6). Osobno od ci.yml:
+# zrzuty powstają na PR ze zmianą specu albo dokumentacji i ręcznie po zmianach aplikacji. Wyłącznie
+# lokalny Supabase w Dockerze runnera z seedem, bez chmury i bez GitHub Secrets (ADR-002).
+# Wynik: artefakt zrzuty-dokumentacji ze ścieżkami jak w repo (docs/uzytkownik/zrzuty/…); pliki
+# commituje się w PR po `gh run download`.
+name: Zrzuty
+
+on:
+  pull_request:
+    paths:
+      - "e2e/zrzuty/**"
+      - "docs/uzytkownik/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zrzuty-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Ta sama wersja Supabase CLI co w ci.yml.
+  SUPABASE_CLI_VERSION: 2.121.0
+
+jobs:
+  zrzuty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - name: Lokalny Supabase z seedem
+        run: supabase start -x studio,imgproxy,logflare,vector
+      - name: Stała data i miejsca na mapie w danych seeda
+        run: |
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f e2e/zrzuty/przygotuj-dane.sql
+      - name: Build z kluczami lokalnymi
+        run: |
+          eval "$(supabase status -o env)"
+          export VITE_SUPABASE_URL="$API_URL"
+          export VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
+          export VITE_SUPABASE_PROJECT_ID="lokalny"
+          pnpm build
+      - name: Przeglądarka Playwright (chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      # Klucz service_role lokalnego Supabase tylko dla procesu testów (sprawdzenie dat seeda).
+      - name: Zrzuty
+        env:
+          ZRZUTY: "1"
+        run: |
+          eval "$(supabase status -o env)"
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          pnpm exec playwright test --project=zrzuty
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: zrzuty-dokumentacji
+          path: test-results/zrzuty-dokumentacji/
+          if-no-files-found: error
+          retention-days: 14
+      # Bez trace i raportu HTML w artefakcie: ślad zawiera ekrany bez masek.
+      - name: Zatrzymanie Supabase
+        if: always()
+        run: supabase stop --no-backup
