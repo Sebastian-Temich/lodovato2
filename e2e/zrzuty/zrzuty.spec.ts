@@ -74,6 +74,8 @@ for (const { widok, konto: nazwaKonta, okno, plik } of ZRZUTY) {
       await zaloguj(page, konto);
       await otworzWidok(page, widok.klucz as KluczWidoku);
       await page.clock.setFixedTime(CHWILA);
+      // Kursor po kliknięciu menu podświetlałby na zrzucie przypadkową pozycję.
+      await page.mouse.move(0, 0);
       await page.reload();
       await expect(page.locator("header").getByText(konto.etykieta, { exact: true })).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`${konto.panel}\\?widok=${widok.zakladka}$`));
