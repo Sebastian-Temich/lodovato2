@@ -1,6 +1,6 @@
 ---
 etap: 00-intake
-status: in-progress
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
@@ -38,5 +38,5 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel zaakceptował specyfikację
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor): PR #202, iteracja 2, commit 1c193d4
+- [x] Właściciel zaakceptował specyfikację: 2026-12-17, „akceptuję” (decyzje.md)

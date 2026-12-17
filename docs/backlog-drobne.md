@@ -318,3 +318,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-15 | T-194 | `README.md`, „Środowiska”: zdanie „Stan po M1” i wiersz PROD („bez zmian z M1”) są nieaktualne wobec kolejnych zleceń (poza zakresem uzupełnienia o OSM). | otwarta |
 | 2026-12-15 | T-194 | `scripts/lint-prog.mjs`: próg 143 przy 140 błędach (jak w T-192, T-193). | otwarta |
 | 2026-12-15 | T-194 | Karty W-79–W-81: założenia Z1–Z6 wciąż „do potwierdzenia”, choć zadania je wdrożyły. | otwarta |
+| 2026-12-17 | review PR #202 (iteracja 2) | Karta W-82: pasek logistyki na telefonie ma 6 widoków, z „Instrukcją” 7 bez obsługi przepełnienia; plan N15 rozstrzyga i aktualizuje K1 (W-82.md:89). | otwarta |
