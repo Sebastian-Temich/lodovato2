@@ -23,7 +23,8 @@ Data: 2026-12-17
 1. **Widok w rejestrze, poza matrycą.** Każdy z 6 paneli dostaje ostatni wpis `PANEL.instrukcja`
    („Instrukcja”, ikona lucide `BookOpenText`) z nową flagą `pozaMatryca: true`. Taki widok:
    - jest dostępny dla wszystkich ról panelu i administratora niezależnie od matrycy (`widokiRoli`
-     dokłada go zawsze, także przy matrycy bez żadnego widoku roli);
+     dokłada go na końcu listy panelu, gdy rola ma w tym panelu co najmniej jeden widok matrycy;
+     ścieżka startowa i ekran „Brak dostępnych widoków” go pomijają, punkt 5);
    - nie występuje na ekranie „Uprawnienia” ani w parach matrycy (`AdminUprawnienia` i porównanie
      rejestru z migracjami pomijają `pozaMatryca`); liczba par i widoków matrycy się nie zmienia;
    - nie wymaga migracji ani zmian w RLS: treść instrukcji nie pochodzi z bazy.
@@ -42,7 +43,15 @@ Data: 2026-12-17
    instrukcję roli” renderuje się tylko dla `admin` i `ceo`; wybór trzymany w stanie komponentu, bez
    zapisu w adresie ani pamięci przeglądarki (Z2). Inna rola nie ma przełącznika, a parametr adresu
    wskazujący inną rolę jest ignorowany (W-82/K4).
-5. **Strona w panelach.** Każdy z 6 dashboardów (`src/pages/*Dashboard.tsx`) renderuje dla zakładki
+5. **Ścieżka startowa i „Brak dostępnych widoków” bez zmian (W-69 R8).** `sciezkaStartowa`
+   (`src/types/auth.ts`) i sprawdzenie „rola nie ma widoków” w `BrakWidokow.tsx` oraz
+   `ProtectedRoute.tsx` liczą tylko widoki matrycy (bez `pozaMatryca`). Rola, której matryca wyłącza
+   wszystkie widoki, nadal trafia na `/brak-widokow` i widzi „Brak dostępnych widoków”, a nie samą
+   „Instrukcję”; po logowaniu nikt nie ląduje na „Instrukcji” jako pierwszym widoku. „Instrukcja”
+   jest dołożona tylko do listy menu w panelu, do którego rola ma dostęp. Test jednostkowy w
+   `tests/jednostkowe/widoki.test.ts`: rola z matrycą bez widoków → `sciezkaStartowa` zwraca
+   `/brak-widokow`; rola z jednym widokiem → trasa tego widoku, nie `instrukcja`.
+6. **Strona w panelach.** Każdy z 6 dashboardów (`src/pages/*Dashboard.tsx`) renderuje dla zakładki
    `instrukcja` wspólny komponent `src/components/instrukcja/StronaInstrukcji.tsx` (ładowany leniwie,
    `React.lazy`), w granicy błędów układu (#181).
 
@@ -59,11 +68,13 @@ Data: 2026-12-17
 
 ## Konsekwencje
 
-- Zmiana w `src/lib/widoki.ts`, `src/types/auth.ts` (`widokiRoli`), `src/components/uklad/UkladBiurowy.tsx`
+- Zmiana w `src/lib/widoki.ts`, `src/types/auth.ts` (`widokiRoli`, `sciezkaStartowa`),
+  `src/pages/BrakWidokow.tsx` i `src/components/ProtectedRoute.tsx` (sprawdzenie bez `pozaMatryca`), `src/components/uklad/UkladBiurowy.tsx`
   (pasek z „Więcej”), `MenuBoczne.tsx` (grupa „Pomoc” na końcu), `AdminUprawnienia.tsx` (filtr) i w
   6 dashboardach; testy rejestru (`tests/jednostkowe/widoki*.test.ts`) dostają przypadek `pozaMatryca`.
-- Dowody (Auth i role): test pozytywny (każda z 8 ról ma „Instrukcję” jako ostatnią pozycję, także z
-  matrycą wyłączającą wszystkie inne widoki roli), negatywny (pracownik bez przełącznika i z
+- Dowody (Auth i role): test pozytywny (każda z 8 ról z co najmniej jednym widokiem matrycy ma
+  „Instrukcję” jako ostatnią pozycję menu), test „Brak dostępnych widoków” (matryca bez widoków roli
+  daje `/brak-widokow`, punkt 5), negatywny (pracownik bez przełącznika i z
   ignorowanym parametrem innej roli), pgTAP `n12_uprawnienia_widokow.sql` bez zmian liczb.
 - Kierowca i logistyka na telefonie widzą „Więcej” w pasku (zmiana nawigacji W-65 Z3); e2e
   logistyki na telefonie przechodzą przez `otworzWidok` bez zmian kroków poza „Więcej”.

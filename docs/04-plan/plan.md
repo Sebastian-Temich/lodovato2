@@ -79,9 +79,9 @@ Zarys zadań (szczegóły w `06-zadania`):
 
 | ID | Tytuł | Kamień | Kryteria | Zależy | db | Pliki (własne) |
 |---|---|---|---|---|---|---|
-| T58 | „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M23 | W-82/K1–K6 | — | nie | `src/lib/widoki.ts`, `src/types/auth.ts`, `src/components/uklad/MenuBoczne.tsx`, `UkladBiurowy.tsx`, `uklad.test.tsx`, `src/components/admin/AdminUprawnienia.tsx`, `src/pages/*Dashboard.tsx` (6), `src/components/instrukcja/` (nowy), `src/lib/markdown.ts` (+ test), `tests/jednostkowe/widoki*.test.ts`, `e2e/wspolne/menu.ts`, `e2e/instrukcja/W-82-*.spec.ts` |
-| T59 | Automat zrzutów ekranu w CI i pierwsze zrzuty | M23 | W-83 (zrzuty, maski, telefon i tablet) | T58 | nie | `playwright.config.ts` (projekt `zrzuty`), `e2e/zrzuty/` (nowy), `.github/workflows/zrzuty.yml` (nowy), `docs/uzytkownik/zrzuty/` (nowy) |
-| T60 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M24 | W-83 (rozdział na widok, przejścia, zrzuty) | T59 | nie | `docs/uzytkownik/*.md`, `tests/jednostkowe/instrukcja-pokrycie.test.ts` (nowy) |
+| T58 | „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M23 | W-82/K1, K2 (nagłówek „Instrukcja: Kierowca”, spis rozdziałów, brak przełącznika; obraz w treści sprawdzony testem renderera na przykładowym pliku), K3–K6; „Brak dostępnych widoków” bez zmian (ADR-037 pkt 5) | — | nie | `src/lib/widoki.ts`, `src/types/auth.ts` (`widokiRoli`, `sciezkaStartowa`), `src/pages/BrakWidokow.tsx`, `src/components/ProtectedRoute.tsx`, `src/components/uklad/MenuBoczne.tsx`, `UkladBiurowy.tsx`, `uklad.test.tsx`, `src/components/admin/AdminUprawnienia.tsx`, `src/pages/*Dashboard.tsx` (6), `src/components/instrukcja/` (nowy), `src/lib/markdown.ts` (+ test), `tests/jednostkowe/widoki*.test.ts`, `e2e/wspolne/menu.ts`, `e2e/instrukcja/W-82-*.spec.ts` |
+| T59 | Automat zrzutów ekranu w CI i pierwsze zrzuty | M23 | W-83 (zrzuty, maski, telefon i tablet) | T58 | nie | `playwright.config.ts` (projekt `zrzuty` tylko przy `ZRZUTY=1`), `e2e/zrzuty/` (nowy), `.github/workflows/zrzuty.yml` (nowy), `docs/uzytkownik/zrzuty/` (nowy) |
+| T60 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M24 | W-83 (rozdział na widok, przejścia, zrzuty); W-82/K2 (część: co najmniej jeden zrzut w „Instrukcji” kierowcy, e2e) | T59 | nie | `docs/uzytkownik/*.md`, `tests/jednostkowe/instrukcja-pokrycie.test.ts` (nowy), `e2e/instrukcja/W-82-zrzut.spec.ts` (nowy) |
 | T61 | Dokumentacja techniczna stanu po N1–N14 | M24 | W-84 | T58 | nie | `docs/techniczna/` (nowy) |
 | T62 | Dokumentacja wydania N15 | M24 | wszystkie (granice) | T58–T61 | nie | `docs/wydanie/techniczna/wydanie-N15.md`, `docs/wydanie/produktowa/N15.md`, `README.md` (odnośniki do dokumentacji, „Środowiska”) |
 
@@ -102,7 +102,7 @@ też odnośniki `docs/techniczna/`, dlatego T61 i T62 sprawdzają go jako komend
 | Ryzyko | Skutek | Działanie (ADR, spike, dowody) | Właściciel |
 |---|---|---|---|
 | Dane osobowe na zrzucie (e-mail konta testowego, PIN) | Wyciek w publicznym repo | Maski w `e2e/zrzuty/maski.ts`, test zrzutów sprawdza, że maski istnieją na widokach z danymi kont; review T59 i QA oglądają artefakt | orkiestrator |
-| „Instrukcja” znika przy matrycy bez widoków roli albo pojawia się w „Uprawnieniach” | Sprzeczność z decyzją 2 | ADR-037 pkt 1, testy pozytywne i negatywne (T58), pgTAP bez zmian liczb | orkiestrator |
+| „Instrukcja” znika przy matrycy bez widoków roli albo pojawia się w „Uprawnieniach” | Sprzeczność z decyzją 2 | ADR-037 pkt 1 i 5, testy pozytywne i negatywne (T58), test `sciezkaStartowa` dla matrycy bez widoków, pgTAP bez zmian liczb | orkiestrator |
 | Pasek logistyki na telefonie zmienia się na „Więcej” | Pracownicy logistyki szukają widoku | ADR-037 pkt 3, opis w instrukcji logistyki (T60) i w dokumentacji wydania | orkiestrator |
 | Zrzuty niestabilne (data, animacje, mapa) | Różne obrazy przy każdym przebiegu | `page.clock`, wyłączone animacje (`reducedMotion`), atrapa OSM (ADR-038 pkt 5, 6) | orkiestrator |
 | Rozjazd instrukcji z aplikacją po przyszłych zmianach | Nieaktualne rozdziały | Test pokrycia (ADR-038 pkt 4) blokuje CI przy nowym widoku bez rozdziału; zrzuty odświeża workflow | orkiestrator |
@@ -112,10 +112,10 @@ też odnośniki `docs/techniczna/`, dlatego T61 i T62 sprawdzają go jako komend
 | Nr | Scenariusz | Kroki | Oczekiwany wynik | Wymagania | Kamień |
 |---|---|---|---|---|---|
 | O-1 | „Instrukcja” ostatnia w menu | Zaloguj się każdą z 8 ról na komputerze i telefonie | „Instrukcja” jest ostatnią pozycją menu, paska albo listy „Więcej” (job `e2e`, testy układów T58) | W-82/K1 | M23 |
-| O-2 | Instrukcja swojej roli | Kierowca otwiera „Instrukcję”; pracownik wpisuje adres z inną rolą | Nagłówek „Instrukcja: Kierowca”, spis rozdziałów i zrzut, bez przełącznika; inna rola ignorowana | W-82/K2, K4 | M23 |
+| O-2 | Instrukcja swojej roli | Kierowca otwiera „Instrukcję”; pracownik wpisuje adres z inną rolą | Nagłówek „Instrukcja: Kierowca”, spis rozdziałów, bez przełącznika; inna rola ignorowana (M23); zrzut w treści (po T60) | W-82/K2, K4 | M23, M24 |
 | O-3 | Przełącznik ról | Administrator i prezes wybierają „Magazyn” w „Pokaż instrukcję roli” | Instrukcja magazynu; po powrocie znowu własna | W-82/K3 | M23 |
-| O-4 | Poza matrycą | Administrator otwiera „Uprawnienia”; matryca wyłącza widoki prezesa | Brak „Instrukcji” w matrycy; prezes dalej ją widzi; liczby par bez zmian | W-82/K5 | M23 |
-| O-5 | Zrzuty z CI | Workflow `zrzuty` na PR T59 | Artefakt z zrzutem każdego widoku każdej roli (telefon i tablet dla punktu i B2B, telefon dla kierowcy), maski na danych kont | W-83 | M23 |
+| O-4 | Poza matrycą | Administrator otwiera „Uprawnienia”; matryca wyłącza widoki prezesa | Brak „Instrukcji” w matrycy; prezes dalej ją widzi; liczby par bez zmian; rola z matrycą bez widoków widzi „Brak dostępnych widoków” | W-82/K5 | M23 |
+| O-5 | Zrzuty z CI | Workflow `zrzuty` na PR T59 | Artefakt ze zrzutem każdego widoku każdego panelu, ścieżki `zrzuty/<panel>/<zakladka>` (telefon i tablet dla punktu i B2B, telefon dla kierowcy), maski na danych kont | W-83 | M23 |
 | O-6 | Dokumentacja użytkowa | Właściciel czyta `docs/uzytkownik/` i tę samą treść w „Instrukcji” | Rozdział na każdy widok z przejściami i zrzutem; test pokrycia zielony | W-82/K6, W-83 | M24 |
 | O-7 | Dokumentacja techniczna | Programista czyta `docs/techniczna/README.md` i wykonuje „Uruchomienie” | Wszystkie rozdziały z W-84; komendy te same co w CI; odnośniki działają | W-84 | M24 |
 | O-8 | Granice N15 | `git diff` po T62, `grep -rn dangerouslySetInnerHTML src/components/instrukcja src/lib/markdown.ts` | Zmienione tylko pliki z „Zakresu autoryzacji”, bez migracji i nowych zależności, renderer bez surowego HTML | W-82–W-84 | M24 |
