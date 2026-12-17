@@ -76,6 +76,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M | 1h 32min | 1 | 1 | 0 | PR #210 |
 | #207 Dokumentacja techniczna stanu aplikacji po N1–N15 | M | 14min | 1 | 1 | 0 | PR #212 |
 | #206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | M | 49min | 1 | 1 | 0 | PR #211 |
+| #208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M | 56min | 1 | 1 | 0 | PR #213 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -146,3 +147,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M22 | 0 | 0 | 0 | 0 | 0 |
 | review PR #210 (#205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem) | 1 | 5 | 0 | 1 | 0 |
 | review PR #211 (#206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty) | 0 | 3 | 0 | 0 | 0 |
+| review PR #213 (#208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia) | 0 | 5 | 1 | 0 | 0 |

@@ -317,10 +317,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (72)
+## Wszystkie zadania zrobione (73)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M16-n15-dokumentacja | M24 Dokumentacja użytkowa, techniczna i wydanie | #213 | 2026-12-17 |
 | #206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | M16-n15-dokumentacja | M23 Instrukcja w aplikacji i zrzuty | #211 | 2026-12-17 |
 | #207 Dokumentacja techniczna stanu aplikacji po N1–N15 | M16-n15-dokumentacja | M24 Dokumentacja użytkowa, techniczna i wydanie | #212 | 2026-12-17 |
 | #205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M16-n15-dokumentacja | M23 Instrukcja w aplikacji i zrzuty | #210 | 2026-12-17 |

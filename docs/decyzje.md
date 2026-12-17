@@ -749,3 +749,8 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-17 | T-206 | Czy dołączyć trace i raport HTML do artefaktu? | nie, zawierają ekrany bez masek. |
 | 2026-12-17 | T-206 | Co z językiem pól dat (`mm/dd/yyyy` w „Historii partii”)? | zostaje. Flaga `--lang=pl-PL` niczego nie zmieniła (plik identyczny co do bajta), więc została usunięta. |
 | 2026-12-17 | T-206 | Jakie źródła spoza „Wejścia” przeczytano? | ADR-038, plan, komponenty widoków, migracje numeracji zamówień i fikstury e2e, potrzebne do masek i danych. |
+| 2026-12-17 | T-208 | Czy zmienić test spoza „Zakresu”, `src/components/instrukcja/StronaInstrukcji.test.tsx`? | Tak, jedna asercja. Issue wymaga nagłówka `# Instrukcja: Kierowca`, czyli tego samego tekstu co nagłówek strony, a test zakładał, że taki tekst nie występuje wcale. Teraz sprawdza, że nie ma go w treści (`article`), a na stronie jest jeden h1. |
+| 2026-12-17 | T-208 | Czy prezes ma odsyłać do instrukcji administratora po kroki? | Nie, `prezes.md` ma własne, krótsze kroki we wszystkich 18 rozdziałach: odnośniki do plików innych ról są w aplikacji zwykłym tekstem, więc prezes nie mógłby w nie kliknąć. |
+| 2026-12-17 | T-208 | Jakie kotwice sprawdza test? | W plikach ról te, które liczy renderer aplikacji (`naglowki`), w README i `docs/techniczna/` kotwice GitHuba, bo te pliki czyta się na GitHubie. |
+| 2026-12-17 | T-208 | Jakie zrzuty są wymagane w rozdziale? | Zrzut własnego widoku w wariancie urządzenia roli: kierowca `-telefon`, punkt i klient B2B `-telefon` oraz `-tablet`, pozostali komputer. |
+| 2026-12-17 | T-208 | Dodatkowo przeczytane źródła | komponenty widoków w `src/components/` i `src/pages/`, żeby opisać rzeczywiste przyciski, okna i komunikaty; bez zmian w tym kodzie. |
