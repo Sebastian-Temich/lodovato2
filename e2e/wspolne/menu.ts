@@ -71,6 +71,9 @@ function pozycjaV2(page: Page, klucz: KluczWidoku): Locator {
 /** Otwiera widok `klucz` w bieżącym panelu (układ v2). */
 export async function otworzWidok(page: Page, klucz: KluczWidoku): Promise<void> {
   await expect(page.locator("[data-uklad]").first()).toBeVisible({ timeout: CZAS_NAWIGACJI });
+  // Lista „Menu”/„Więcej” zamknięta poprzednim wyborem znika z animacją (Radix, data-state="closed"):
+  // jej pozycje są jeszcze widoczne, ale za chwilę odpięte od DOM. Czekamy, aż zniknie (T58, #205).
+  await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   const pozycja = pozycjaV2(page, klucz);
   if ((await pozycja.count()) === 0) {
     // Pozycja ukryta: „Menu” (układ biurowy poniżej 1024 px) albo „Więcej” (układ dotykowy).
