@@ -229,9 +229,8 @@ Potem w tym samym PR poprawia się wzmianki o „Instrukcji” i zrzutach w `REA
 
 ## Znany stan
 
-- `docs/techniczna/testy-i-ci.md` („Zrzuty do dokumentacji”) pisze, że workflow zrzutów nie ma jeszcze na
-  `main`, a `docs/techniczna/README.md`, że N15 jest w toku. Oba zdania są nieaktualne po merge'u T59 i T62;
-  dokument techniczny jest poza zakresem T62.
+- Nieaktualne zdania o N15 „w toku” w `docs/techniczna/README.md` i `testy-i-ci.md` poprawione w PR
+  wydania.
 - Kotwice `{#panel-zakladka}` działają w aplikacji. Na GitHubie widać je jako tekst w nagłówku, a
   odnośniki do rozdziałów nie przewijają strony.
 - Odnośniki do instrukcji innych ról są w aplikacji zwykłym tekstem; administrator i prezes używają

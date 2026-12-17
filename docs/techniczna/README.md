@@ -52,8 +52,10 @@ językiem użytkownika. Te pliki są zamknięte: nowy stan opisujesz tutaj, nie 
 | N12 | Numer zamówienia, design v2, matryca uprawnień | [wydanie-N12](../cykle/M13-n12-id-design-uprawnienia/wydanie/techniczna/wydanie-N12.md) | [N12](../cykle/M13-n12-id-design-uprawnienia/wydanie/produktowa/N12.md) |
 | N13 | Zmiany na żywo, archiwizacja, porządki | [wydanie-N13](../cykle/M14-porzadki-e2e/wydanie/techniczna/wydanie-N13.md) | [N13](../cykle/M14-porzadki-e2e/wydanie/produktowa/N13.md) |
 | N14 | Mapy i współrzędne punktów | [wydanie-N14](../cykle/M15-n14-mapa/wydanie/techniczna/wydanie-N14.md) | [N14](../cykle/M15-n14-mapa/wydanie/produktowa/N14.md) |
+| N15 | Instrukcja w menu i dokumentacja | [wydanie-N15](../wydanie/techniczna/wydanie-N15.md) | [N15](../wydanie/produktowa/N15.md) |
 
-N15 (Instrukcja w menu i dokumentacja) jest w toku; jej dokumenty wydania powstają na końcu zlecenia.
+Dokumenty N15 leżą w `docs/wydanie/` do startu następnego cyklu; potem `shctl cykl new` przenosi je do
+`docs/cykle/M16-n15-dokumentacja/wydanie/`.
 
 ## Powiązane dokumenty
 
