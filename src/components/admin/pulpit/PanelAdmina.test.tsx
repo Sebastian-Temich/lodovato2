@@ -49,6 +49,7 @@ vi.mock("@/components/admin/AdminPOSOverview", () => ({ AdminPOSOverview: () => 
 vi.mock("@/components/admin/AdminCleanup", () => ({ AdminCleanup: () => <p>atrapa: AdminCleanup</p> }));
 vi.mock("@/components/admin/AdminUprawnienia", () => ({ AdminUprawnienia: () => null }));
 vi.mock("@/components/admin/MapaPunktow", () => ({ MapaPunktow: () => <p>atrapa: MapaPunktow</p> }));
+vi.mock("@/components/instrukcja/WidokInstrukcji", () => ({ WidokInstrukcji: () => <p>atrapa: WidokInstrukcji</p> }));
 
 import AdminDashboard from "@/pages/AdminDashboard";
 
@@ -99,6 +100,8 @@ const MENU: [grupa: string, pozycje: [klucz: string, etykieta: string, komponent
       ["admin.uprawnienia", "Uprawnienia", []],
     ],
   ],
+  // T58 (#205, W-82, ADR-037 pkt 2): „Instrukcja” ostatnia, w grupie „Pomoc” (strona z własnym nagłówkiem).
+  ["Pomoc", [["admin.instrukcja", "Instrukcja", ["WidokInstrukcji"]]]],
 ];
 const POZYCJE = MENU.flatMap(([, p]) => p);
 
@@ -149,7 +152,7 @@ afterEach(() => {
 });
 
 describe("W-63/K1: menu i podpięcie /admin", () => {
-  test("układ biurowy z bocznym menu: 5 grup w kolejności z designu i 19 pozycji (T56: + Mapa punktów)", () => {
+  test("układ biurowy z bocznym menu: 5 grup z designu i „Pomoc”, 20 pozycji (T56: + Mapa punktów, T58: + Instrukcja)", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="biurowy"]')).not.toBeNull();
@@ -162,7 +165,7 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
       el.getAttribute("data-etykieta"),
     ]);
     expect(pozycje).toEqual(POZYCJE.map(([klucz, etykieta]) => [klucz, etykieta]));
-    expect(pozycje).toHaveLength(19);
+    expect(pozycje).toHaveLength(20);
   });
 
   test("bez ?widok= panel otwiera się na Pulpicie; licznik złożonych B2B przy „Zamówieniach B2B”", () => {
@@ -185,7 +188,8 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
       expect(document.querySelector(`[data-widok="${klucz}"]`)).toHaveAttribute("aria-current", "page");
       expect(widoczneAtrapy()).toEqual(komponenty);
       expect(screen.getByRole("region", { name: etykieta })).toBeInTheDocument();
-      if (klucz !== "admin.pulpit") {
+      // Pulpit i Instrukcja mają własny nagłówek (PulpitAdmina, StronaInstrukcji „Instrukcja: ROLA”).
+      if (klucz !== "admin.pulpit" && klucz !== "admin.instrukcja") {
         expect(screen.getByRole("heading", { level: 1, name: etykieta })).toBeInTheDocument();
       }
     },
@@ -204,7 +208,7 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
 });
 
 describe("W-63/K4: Prezes", () => {
-  test("Prezes ma ten sam panel i menu co administrator minus „Uprawnienia” (18 pozycji)", () => {
+  test("Prezes ma ten sam panel i menu co administrator minus „Uprawnienia” (19 pozycji z „Instrukcją”)", () => {
     rola.wartosc = "ceo";
     renderuj();
 
@@ -227,14 +231,15 @@ describe("W-63/K4: Prezes", () => {
 });
 
 describe("W-62/K3: wąski ekran", () => {
-  test("390 px: menu ukryte za przyciskiem „Menu”, który otwiera listę z 19 pozycjami", () => {
+  test("390 px: menu ukryte za przyciskiem „Menu”, który otwiera listę z 20 pozycjami (T58: „Instrukcja” ostatnia)", () => {
     ustawSzerokosc(390);
     renderuj();
 
     expect(document.querySelectorAll("[data-widok]")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const lista = screen.getByRole("dialog", { name: "Menu" });
-    expect(lista.querySelectorAll("[data-widok]")).toHaveLength(19);
+    expect(lista.querySelectorAll("[data-widok]")).toHaveLength(20);
+    expect([...lista.querySelectorAll("[data-widok]")].at(-1)?.getAttribute("data-widok")).toBe("admin.instrukcja");
     fireEvent.click(lista.querySelector('[data-widok="admin.korekty"]') as HTMLElement);
     expect(widoczneAtrapy()).toEqual(["AdminAdjustment"]);
   });

@@ -53,6 +53,7 @@ vi.mock("@/components/logistics/LogisticsReturns", () => ({ LogisticsReturns: ()
 vi.mock("@/components/logistics/LogisticsFreezerView", () => ({
   LogisticsFreezerView: () => <p>atrapa: LogisticsFreezerView</p>,
 }));
+vi.mock("@/components/instrukcja/WidokInstrukcji", () => ({ WidokInstrukcji: () => <p>atrapa: WidokInstrukcji</p> }));
 
 import LogisticsDashboard from "@/pages/LogisticsDashboard";
 
@@ -98,6 +99,8 @@ const POZYCJE: [klucz: string, etykieta: string][] = [
   ["logistyka.trasy", "Trasy"],
   ["logistyka.zwroty", "Zwroty i puste"],
   ["logistyka.mroznia", "Stan mroźni"],
+  // T58 (#205, W-82, ADR-037 pkt 2): „Instrukcja” ostatnia, w grupie „Pomoc”.
+  ["logistyka.instrukcja", "Instrukcja"],
 ];
 
 afterEach(() => {
@@ -107,7 +110,7 @@ afterEach(() => {
 
 describe("W-65/K1: panel Logistyki w układzie biurowym", () => {
   test.each(["logistics", "driver"])(
-    "rola %s: menu w grupach Dzień i Ruchy z 6 pozycjami z designu",
+    "rola %s: menu w grupach Dzień i Ruchy z 6 pozycjami z designu i „Instrukcją” w grupie „Pomoc”",
     (rola) => {
       sesja.rola = rola;
       ustawSzerokosc(1280);
@@ -115,7 +118,7 @@ describe("W-65/K1: panel Logistyki w układzie biurowym", () => {
 
       expect(container.querySelector('[data-uklad="biurowy"]')).not.toBeNull();
       const menu = screen.getByRole("navigation", { name: "Menu panelu" });
-      expect(within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Dzień", "Ruchy"]);
+      expect(within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Dzień", "Ruchy", "Pomoc"]);
       const pozycje = [...menu.querySelectorAll("[data-widok]")].map((el) => [
         el.getAttribute("data-widok"),
         el.getAttribute("data-etykieta"),
@@ -170,19 +173,40 @@ describe("W-65/K1: panel Logistyki w układzie biurowym", () => {
     expect(screen.getByTestId("adres").textContent).toBe(`?widok=${zakladka}`);
     expect(screen.getByText(komponent)).toBeInTheDocument();
   });
+
+  test("W-82/K1: pozycja logistyka.instrukcja ustawia ?widok=instrukcja i pokazuje stronę instrukcji (bez nagłówka widoku panelu)", () => {
+    ustawSzerokosc(1280);
+    renderuj();
+
+    fireEvent.click(document.querySelector('[data-widok="logistyka.instrukcja"]') as HTMLElement);
+
+    expect(screen.getByTestId("adres").textContent).toBe("?widok=instrukcja");
+    expect(screen.getByText("atrapa: WidokInstrukcji")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  });
 });
 
 describe("W-65/K4: panel Logistyki na telefonie", () => {
-  test("przy 390 px dolny pasek nawigacji z 6 pozycjami menu, bez przycisku „Menu”", () => {
+  // T58 (#205, ADR-037 pkt 3): 7 pozycji z „Instrukcją” → w pasku 4 widoki i „Więcej” (oczekiwanie
+  // zmienione z „6 pozycji w pasku”); reszta w arkuszu „Więcej”, „Instrukcja” ostatnia.
+  test("przy 390 px dolny pasek nawigacji z 4 pozycjami menu i „Więcej”, bez przycisku „Menu”", () => {
     ustawSzerokosc(390);
     renderuj();
 
     const pasek = screen.getByRole("navigation", { name: "Menu panelu" });
     expect(pasek.className).toContain("bottom-0");
     expect([...pasek.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual(
-      POZYCJE.map(([klucz]) => klucz),
+      POZYCJE.slice(0, 4).map(([klucz]) => klucz),
     );
     expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    fireEvent.click(within(pasek).getByRole("button", { name: "Więcej" }));
+    const wiecej = screen.getByRole("dialog", { name: "Więcej" });
+    expect([...wiecej.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual(
+      POZYCJE.slice(4).map(([klucz]) => klucz),
+    );
+    fireEvent.click(wiecej.querySelector('[data-widok="logistyka.zwroty"]') as HTMLElement);
+    expect(screen.getByTestId("adres").textContent).toBe("?widok=zwroty");
+    expect(screen.getByText("atrapa: LogisticsReturns")).toBeInTheDocument();
 
     fireEvent.click(pasek.querySelector('[data-widok="logistyka.trasy"]') as HTMLElement);
     expect(screen.getByTestId("adres").textContent).toBe("?widok=trasy");

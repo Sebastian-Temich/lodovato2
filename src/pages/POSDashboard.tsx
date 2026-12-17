@@ -15,7 +15,9 @@ import { POSHistoryView } from '@/components/pos/POSHistoryView';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
 import { usePOSLocation, usePOSStock } from '@/hooks/usePOS';
 import { useIncomingDeliveries } from '@/hooks/useIncomingDeliveries';
 import { useLatestShortages } from '@/hooks/usePOSInventory';
@@ -92,6 +94,7 @@ export default function POSDashboard() {
     braki: <ShortageView locationId={location.id} onBack={naStart} />,
     magazyn_suchy: <DryStorageForm locationId={location.id} onBack={naStart} />,
     historia: <POSHistoryView locationId={location.id} onBack={naStart} />,
+    [ZAKLADKA_INSTRUKCJI]: <WidokInstrukcji />,
   };
 
   return (

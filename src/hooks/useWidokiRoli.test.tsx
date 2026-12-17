@@ -74,12 +74,14 @@ async function widokiPo(panel: PanelWidokow): Promise<string[]> {
 }
 
 const MAGAZYN = ["magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", "magazyn.straty"];
+// T58 (#205, ADR-037 pkt 1): widok poza matrycą na końcu każdej listy panelu roli.
+const INSTRUKCJA_MAGAZYNU = "magazyn.instrukcja";
 
 describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)", () => {
   test("odczyt z bazy filtruje widoki: Magazyn z wyłączonymi Stratami nie ma magazyn.straty", async () => {
     stan.wiersze = MAGAZYN.map((widok) => ({ widok, dozwolony: widok !== "magazyn.straty" }));
 
-    expect(await widokiPo("magazyn")).toEqual(["magazyn.stan", "magazyn.wydanie", "magazyn.zwroty"]);
+    expect(await widokiPo("magazyn")).toEqual(["magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", INSTRUKCJA_MAGAZYNU]);
     expect(stan.zapytania).toBe(1);
   });
 
@@ -89,7 +91,7 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
       { widok: "magazyn.straty", dozwolony: false },
     ];
 
-    expect(await widokiPo("magazyn")).toEqual(["magazyn.stan", "magazyn.wydanie", "magazyn.zwroty"]);
+    expect(await widokiPo("magazyn")).toEqual(["magazyn.stan", "magazyn.wydanie", "magazyn.zwroty", INSTRUKCJA_MAGAZYNU]);
   });
 
   test("rola bez dostępu do danych panelu nie dostaje jego widoków mimo wiersza w bazie (R4)", async () => {
@@ -105,7 +107,7 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
   ])("błąd odczytu %s → dzisiejsze uprawnienia z rejestru", async (code, message) => {
     stan.blad = { code, message };
 
-    expect(await widokiPo("magazyn")).toEqual(MAGAZYN);
+    expect(await widokiPo("magazyn")).toEqual([...MAGAZYN, INSTRUKCJA_MAGAZYNU]);
   });
 
   test("administrator zawsze wszystkie widoki (z admin.uprawnienia), bez odczytu matrycy", async () => {
@@ -113,8 +115,8 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
     stan.wiersze = [{ widok: "admin.pulpit", dozwolony: false }];
 
     expect(await widokiPo("admin")).toEqual(widokiPanelu("admin").map((w) => w.klucz));
-    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 18→19.
-    expect(await widokiPo("admin")).toHaveLength(19);
+    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 18→19. T58: + admin.instrukcja, 19→20.
+    expect(await widokiPo("admin")).toHaveLength(20);
     expect(stan.zapytania).toBe(0);
   });
 
@@ -123,8 +125,8 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
     stan.wiersze = [{ widok: "admin.uzytkownicy", dozwolony: false }];
 
     const widoki = await widokiPo("admin");
-    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 16→17.
-    expect(widoki).toHaveLength(17);
+    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 16→17. T58: + admin.instrukcja, 17→18.
+    expect(widoki).toHaveLength(18);
     expect(widoki).not.toContain("admin.uzytkownicy");
     expect(widoki).not.toContain("admin.uprawnienia");
   });

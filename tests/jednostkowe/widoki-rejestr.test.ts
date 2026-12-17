@@ -5,7 +5,7 @@
 import { describe, expect, test } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { PANELE, WIDOKI } from "@/lib/widoki";
+import { PANELE, WIDOKI, wMatrycy } from "@/lib/widoki";
 
 const KATALOG_MIGRACJI = path.resolve(__dirname, "../../supabase/migrations");
 const migracje = readdirSync(KATALOG_MIGRACJI);
@@ -22,7 +22,8 @@ function paryMigracji(sql: string): string[] {
 }
 
 const paryMatrycy = () => [...paryMigracji(tekstN12), ...paryMigracji(tekstN14)];
-const paryRejestru = WIDOKI.filter((w) => !w.tylkoAdministrator).flatMap((w) => w.role.map((r) => `${w.klucz}|${r}`));
+// T58 (#205, ADR-037 pkt 1): widoki pozaMatryca („Instrukcja”) nie mają par w migracjach.
+const paryRejestru = WIDOKI.filter(wMatrycy).flatMap((w) => w.role.map((r) => `${w.klucz}|${r}`));
 
 describe("rejestr widoków i migracje matrycy (ADR-031 pkt 1, 9; ADR-036 pkt 6)", () => {
   test("w supabase/migrations jest dokładnie jeden plik *_n12_uprawnienia_widokow.sql, późniejszy niż migracja T30", () => {
@@ -60,8 +61,17 @@ describe("rejestr widoków i migracje matrycy (ADR-031 pkt 1, 9; ADR-036 pkt 6)"
     expect([...paryMatrycy()].sort()).toEqual([...paryRejestru].sort());
   });
 
+  test("widoki pozaMatryca (W-82/K5): żaden klucz *.instrukcja nie występuje w migracjach matrycy", () => {
+    const poza = WIDOKI.filter((w) => w.pozaMatryca).map((w) => w.klucz);
+    expect(poza).toHaveLength(6);
+    for (const klucz of poza) {
+      expect(paryMatrycy().some((p) => p.startsWith(`${klucz}|`)), klucz).toBe(false);
+      expect(`${tekstN12}\n${tekstN14}`).not.toContain(`'${klucz}'`);
+    }
+  });
+
   test("rejestr: 43 widoki w matrycy, admin.uprawnienia tylko dla administratora (pusta lista ról)", () => {
-    expect(WIDOKI.filter((w) => !w.tylkoAdministrator)).toHaveLength(43);
+    expect(WIDOKI.filter(wMatrycy)).toHaveLength(43);
     const uprawnienia = WIDOKI.find((w) => w.klucz === "admin.uprawnienia");
     expect(uprawnienia?.tylkoAdministrator).toBe(true);
     expect(uprawnienia?.role).toEqual([]);

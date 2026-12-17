@@ -52,7 +52,8 @@ export function ProtectedRoute({ children, panel }: ProtectedRouteProps) {
   }
 
   const widokiPaneluRoli = widokiRoli(user.role, matryca).filter((w) => w.panel === panel);
-  if (widokiPaneluRoli.length === 0) {
+  // Liczą się tylko widoki matrycy: sama „Instrukcja” (pozaMatryca) nie wpuszcza do panelu (ADR-037 pkt 5).
+  if (!widokiPaneluRoli.some((w) => !w.pozaMatryca)) {
     return <Navigate to={sciezkaStartowa(user.role, matryca)} replace />;
   }
 

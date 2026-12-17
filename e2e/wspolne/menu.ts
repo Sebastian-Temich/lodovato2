@@ -51,7 +51,14 @@ export type KluczWidoku =
   | "b2b.start"
   | "b2b.katalog"
   | "b2b.zamowienia"
-  | "b2b.dostawy";
+  | "b2b.dostawy"
+  // T58 (#205, W-82, ADR-037 pkt 1): „Instrukcja” na końcu każdego panelu (poza matrycą).
+  | "admin.instrukcja"
+  | "produkcja.instrukcja"
+  | "magazyn.instrukcja"
+  | "logistyka.instrukcja"
+  | "pos.instrukcja"
+  | "b2b.instrukcja";
 
 /** Czas na pojawienie się nawigacji panelu po wejściu na trasę (dane panelu ładują się po logowaniu). */
 const CZAS_NAWIGACJI = 15_000;

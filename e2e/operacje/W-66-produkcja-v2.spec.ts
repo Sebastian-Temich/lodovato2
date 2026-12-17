@@ -20,6 +20,8 @@ const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
   ],
   ["Katalog", [["produkcja.smaki", "Smaki"]]],
   ["Historia", [["produkcja.historia", "Historia partii"]]],
+  // T58 (#205, W-82): „Instrukcja” ostatnia, w grupie „Pomoc”.
+  ["Pomoc", [["produkcja.instrukcja", "Instrukcja"]]],
 ];
 
 /** Dzisiejszy komponent widoku: element, który go wyróżnia. */
@@ -28,6 +30,7 @@ const DZISIEJSZY: Partial<Record<KluczWidoku, (page: Page) => Locator>> = {
   "produkcja.mroznia": (page) => page.getByText("Stan Mroźni Centralnej", { exact: true }),
   "produkcja.smaki": (page) => page.getByText("Dodaj Nowy Smak", { exact: true }),
   "produkcja.historia": (page) => page.getByText("Historia Zasileń", { exact: true }),
+  "produkcja.instrukcja": (page) => page.getByRole("heading", { level: 1, name: "Instrukcja: Produkcja", exact: true }),
 };
 
 function widokDzisiejszy(page: Page, klucz: KluczWidoku): Locator {

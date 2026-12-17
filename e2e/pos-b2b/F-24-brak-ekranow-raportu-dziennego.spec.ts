@@ -22,7 +22,10 @@ test.describe("F-24: punkt sprzedaży – raport dzienny, sprzedaż z PIN-em i r
     await page.getByRole("button", { name: "Więcej", exact: true }).filter({ visible: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     const widoki = await page.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")));
-    expect([...widoki].sort()).toEqual(["pos.start", ...WIDOKI_POS.map((k) => KLUCZ_WIDOKU_POS[k])].sort());
+    // T58 (#205, W-82): „Instrukcja” to pomoc poza kafelkami ekranu (ADR-037), ostatnia w „Więcej”.
+    expect(widoki.at(-1)).toBe("pos.instrukcja");
+    const kafelki = widoki.filter((w) => w !== "pos.instrukcja");
+    expect([...kafelki].sort()).toEqual(["pos.start", ...WIDOKI_POS.map((k) => KLUCZ_WIDOKU_POS[k])].sort());
     await expect(page.getByRole("heading", { name: /raport dzienny|sprzedaż|zgłoś braki|zamów lody/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /raport dzienny|sprzedaż|zgłoś braki|zamów lody/i })).toHaveCount(0);
   });

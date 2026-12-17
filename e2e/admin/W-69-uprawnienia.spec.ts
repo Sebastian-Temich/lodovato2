@@ -31,7 +31,11 @@ async function otworzUprawnienia(page: Page): Promise<void> {
   const region = page.getByRole("region", { name: "Uprawnienia", exact: true });
   await expect(region.getByRole("heading", { level: 1, name: "Uprawnienia" })).toBeVisible();
   await expect(region.getByText(OPIS_UPRAWNIEN, { exact: true })).toBeVisible();
-  await expect(page.getByRole("table", { name: "Matryca uprawnień do widoków" })).toBeVisible();
+  const tabela = page.getByRole("table", { name: "Matryca uprawnień do widoków" });
+  await expect(tabela).toBeVisible();
+  // W-82/K5 (T58, ADR-037 pkt 3): „Instrukcja” jest poza matrycą, bez wiersza i bez przełączników.
+  await expect(tabela.getByText("Instrukcja")).toHaveCount(0);
+  await expect(page.getByRole("switch", { name: /widok Instrukcja$/ })).toHaveCount(0);
 }
 
 /** Wyłącza pole o nazwie „Rola X, widok Y” i zapisuje zmianę. */
@@ -69,6 +73,8 @@ test.describe("W-69: ekran Uprawnienia i egzekwowanie matrycy (O-7)", () => {
       await expect(magazyn.locator('[data-widok="magazyn.stan"]')).toBeVisible();
       await expect(magazyn.locator('[data-widok="magazyn.straty"]')).toHaveCount(0);
       await expect(magazyn.locator('[data-widok="magazyn.zwroty"]')).toBeVisible();
+      // T58 (W-82): „Instrukcja” zostaje ostatnią pozycją menu niezależnie od matrycy.
+      await expect(magazyn.locator("[data-widok]").last()).toHaveAttribute("data-widok", "magazyn.instrukcja");
 
       await magazyn.goto("/warehouse?widok=straty");
       await expect(magazyn).toHaveURL(/\/warehouse\?widok=stan$/);

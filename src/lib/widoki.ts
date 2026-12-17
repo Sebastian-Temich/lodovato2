@@ -1,10 +1,12 @@
 // Rejestr widoków: jedno źródło dla menu, tras, przekierowań i matrycy uprawnień
 // (ADR-031 pkt 1, ADR-032 pkt 3). Klucz `panel.zakladka`, kolejność = kolejność menu v2.
-// Zadania paneli (M16, M17) czytają rejestr i go nie zmieniają.
+// Zadania paneli (M16, M17) czytają rejestr i go nie zmieniają. Ostatni widok każdego panelu to
+// „Instrukcja” poza matrycą (`pozaMatryca`, W-82, ADR-037 pkt 1, 2; T58).
 import {
   AlertTriangle,
   BarChart3,
   BookOpen,
+  BookOpenText,
   ClipboardCheck,
   ClipboardList,
   Eye,
@@ -63,6 +65,12 @@ export interface Widok {
   role: readonly RolaMatrycy[];
   /** Widok poza matrycą, tylko dla administratora (`admin.uprawnienia`). */
   tylkoAdministrator: boolean;
+  /**
+   * Widok poza matrycą dla każdej roli panelu (`PANEL.instrukcja`, ADR-037 pkt 1): bez pary w
+   * `uprawnienia_widokow`, bez wiersza na ekranie „Uprawnienia”, nie do wyłączenia; wyklucza się z
+   * `tylkoAdministrator`.
+   */
+  pozaMatryca: boolean;
 }
 
 export const PANELE: Record<PanelWidokow, Panel> = {
@@ -144,9 +152,14 @@ const WPISY: Record<PanelWidokow, Wpis[]> = {
 
 const KOLEJNOSC_PANELI: PanelWidokow[] = ["admin", "produkcja", "magazyn", "logistyka", "pos", "b2b"];
 
+/** Zakładka widoku „Instrukcja” (W-82, ADR-037 pkt 1): ostatni wpis każdego panelu, poza matrycą. */
+export const ZAKLADKA_INSTRUKCJI = "instrukcja";
+const INSTRUKCJA: Wpis = [ZAKLADKA_INSTRUKCJI, "Instrukcja", "Pomoc", BookOpenText];
+
 export const WIDOKI: readonly Widok[] = KOLEJNOSC_PANELI.flatMap((panel) =>
-  WPISY[panel].map(([zakladka, etykieta, grupa, ikona]) => {
+  [...WPISY[panel], INSTRUKCJA].map(([zakladka, etykieta, grupa, ikona]) => {
     const tylkoAdministrator = panel === "admin" && zakladka === "uprawnienia";
+    const pozaMatryca = zakladka === ZAKLADKA_INSTRUKCJI;
     return {
       klucz: `${panel}.${zakladka}`,
       panel,
@@ -158,9 +171,15 @@ export const WIDOKI: readonly Widok[] = KOLEJNOSC_PANELI.flatMap((panel) =>
       ikona,
       role: tylkoAdministrator ? [] : PANELE[panel].role,
       tylkoAdministrator,
+      pozaMatryca,
     };
   }),
 ).map((w, i) => ({ ...w, kolejnosc: i + 1 }));
+
+/** Czy widok ma pary w matrycy uprawnień (bez `admin.uprawnienia` i widoków `pozaMatryca`). */
+export function wMatrycy(w: Widok): boolean {
+  return !w.tylkoAdministrator && !w.pozaMatryca;
+}
 
 /** Widoki panelu w kolejności menu. */
 export function widokiPanelu(panel: PanelWidokow): Widok[] {

@@ -84,7 +84,8 @@ afterEach(() => {
 describe("MenuBoczne (W-62/K2)", () => {
   const widoki = widokiPanelu("produkcja");
 
-  test("menu z 3 grupami i licznikiem: grupy i pozycje w kolejności z rejestru", () => {
+  // T58 (#205): + grupa „Pomoc” z „Instrukcją” na końcu (oczekiwanie zmienione z 3 grup).
+  test("menu z 3 grupami, grupą „Pomoc” i licznikiem: grupy i pozycje w kolejności z rejestru", () => {
     render(
       <MenuBoczne
         widoki={widoki}
@@ -94,10 +95,10 @@ describe("MenuBoczne (W-62/K2)", () => {
       />,
     );
     const nav = screen.getByRole("navigation", { name: "Menu panelu" });
-    expect(within(nav).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Produkcja", "Katalog", "Historia"]);
+    expect(within(nav).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Produkcja", "Katalog", "Historia", "Pomoc"]);
     expect(kluczeNawigacji(nav)).toEqual(widoki.map((w) => w.klucz));
     const etykiety = within(nav).getAllByRole("button").map((b) => b.getAttribute("data-etykieta"));
-    expect(etykiety).toEqual(["Zasilenie", "Mroźnia", "Smaki", "Historia partii"]);
+    expect(etykiety).toEqual(["Zasilenie", "Mroźnia", "Smaki", "Historia partii", "Instrukcja"]);
   });
 
   test("aktywna pozycja ma aria-current=\"page\", pozostałe nie", () => {
@@ -170,6 +171,8 @@ describe("UkladBiurowy (ADR-032 pkt 6)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  // T58 (#205, ADR-037 pkt 3): 7 widoków logistyki z „Instrukcją” → w pasku 4 widoki i „Więcej”
+  // (oczekiwanie zmienione z „wszystkie widoki w pasku”).
   test("wariant pasekNaTelefonie: do 767 px dolny pasek z pozycjami menu, bez przycisku „Menu”", () => {
     ustawSzerokosc(390);
     const logistyka = widokiPanelu("logistyka");
@@ -179,9 +182,60 @@ describe("UkladBiurowy (ADR-032 pkt 6)", () => {
       </UkladBiurowy>,
     );
     const pasek = screen.getByRole("navigation", { name: "Menu panelu" });
-    expect(kluczeNawigacji(pasek)).toEqual(logistyka.map((w) => w.klucz));
+    expect(kluczeNawigacji(pasek)).toEqual(logistyka.slice(0, 4).map((w) => w.klucz));
+    expect(within(pasek).getAllByRole("button")[4]).toHaveAccessibleName("Więcej");
     expect(within(pasek).getByRole("button", { name: "Trasy" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+  });
+
+  test("pasek UkladBiurowy z ponad 5 pozycjami (ADR-037 pkt 3): „Więcej” otwiera listę reszty widoków, wybór zamyka listę, aktywny widok z listy zaznacza „Więcej”", () => {
+    ustawSzerokosc(390);
+    const logistyka = widokiPanelu("logistyka");
+    const onWybierz = vi.fn();
+    const { rerender } = zRouterem(
+      <UkladBiurowy widoki={logistyka} aktywny="logistyka.pulpit" onWybierz={onWybierz} pasekNaTelefonie>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Menu panelu" });
+    expect(within(pasek).getAllByRole("button")).toHaveLength(5);
+    const wiecej = screen.getByRole("button", { name: "Więcej" });
+    expect(wiecej).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(wiecej);
+    const lista = screen.getByRole("dialog", { name: "Więcej" });
+    expect(kluczeNawigacji(lista)).toEqual(["logistyka.zwroty", "logistyka.mroznia", "logistyka.instrukcja"]);
+    const wszystkie = kluczeNawigacji();
+    expect(new Set(wszystkie).size).toBe(wszystkie.length);
+    expect(wszystkie).toHaveLength(7);
+    fireEvent.click(lista.querySelector('[data-widok="logistyka.instrukcja"]') as HTMLElement);
+    expect(onWybierz).toHaveBeenCalledWith("logistyka.instrukcja");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    rerender(
+      <MemoryRouter>
+        <UkladBiurowy widoki={logistyka} aktywny="logistyka.instrukcja" onWybierz={onWybierz} pasekNaTelefonie>
+          <p>Treść</p>
+        </UkladBiurowy>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: "Więcej" })).toHaveAttribute("aria-current", "page");
+    expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  });
+
+  test("arkusz „Więcej” paska znika po przejściu na szerszy ekran i nie otwiera się sam po powrocie", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu("logistyka")} aktywny="logistyka.pulpit" onWybierz={() => {}} pasekNaTelefonie>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    expect(screen.getByRole("dialog", { name: "Więcej" })).toBeInTheDocument();
+    zmienSzerokosc(1280);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    zmienSzerokosc(390);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Więcej" })).toHaveAttribute("aria-expanded", "false");
   });
 
   test("zmiana szerokości przez progi 1024 px i 768 px nie odmontowuje treści panelu (stan zostaje)", () => {
@@ -226,7 +280,8 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
 
   beforeEach(() => ustawSzerokosc(390));
 
-  test("7 widoków Punktu: w pasku 4 widoki i „Więcej”", () => {
+  // T58 (#205): Punkt ma 8 widoków z „Instrukcją”; pasek bez zmian (4 widoki i „Więcej”).
+  test("8 widoków Punktu: w pasku 4 widoki i „Więcej”", () => {
     zRouterem(
       <UkladDotykowy widoki={pos} aktywny="pos.start" onWybierz={() => {}}>
         <p>Treść</p>
@@ -250,10 +305,11 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
     const lista = screen.getByRole("dialog", { name: "Więcej" });
-    expect(kluczeNawigacji(lista)).toEqual(["pos.braki", "pos.magazyn_suchy", "pos.historia"]);
+    // T58 (#205): lista „Więcej” kończy się „Instrukcją” (8 widoków zamiast 7).
+    expect(kluczeNawigacji(lista)).toEqual(["pos.braki", "pos.magazyn_suchy", "pos.historia", "pos.instrukcja"]);
     const wszystkie = kluczeNawigacji();
     expect(new Set(wszystkie).size).toBe(wszystkie.length);
-    expect(wszystkie).toHaveLength(7);
+    expect(wszystkie).toHaveLength(8);
 
     fireEvent.click(lista.querySelector('[data-widok="pos.braki"]') as HTMLElement);
     expect(onWybierz).toHaveBeenCalledWith("pos.braki");
@@ -270,8 +326,9 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
     expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   });
 
+  // T58 (#205): reguła paska sprawdzana na 4 widokach matrycy B2B (bez „Instrukcji”), jak przed T58.
   test("bez widoków poza paskiem nie ma „Więcej”; pozycja pomocnicza ma data-pozycja i liczy się do 5 pozycji", () => {
-    const b2b = widokiPanelu("b2b");
+    const b2b = widokiPanelu("b2b").filter((w) => !w.pozaMatryca);
     const onKoszyk = vi.fn();
     zRouterem(
       <UkladDotykowy
@@ -302,7 +359,7 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
   });
 
   test("pozycja pomocnicza przy 4 widokach i 2 pomocniczych przesuwa ostatni widok do „Więcej”", () => {
-    const b2b = widokiPanelu("b2b");
+    const b2b = widokiPanelu("b2b").filter((w) => !w.pozaMatryca);
     zRouterem(
       <UkladDotykowy
         widoki={b2b}
@@ -323,6 +380,125 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
     const lista = screen.getByRole("dialog", { name: "Więcej" });
     expect(kluczeNawigacji(lista)).toEqual(["b2b.dostawy"]);
     expect(lista.querySelector('[data-pozycja="inna"]')).not.toBeNull();
+  });
+});
+
+/**
+ * Ostatnia pozycja nawigacji (PozycjaMenu, [data-etykieta]) w kontenerze: klucz widoku albo etykieta
+ * pozycji bez klucza (np. „Więcej”); przycisk zamknięcia arkusza nie jest pozycją.
+ */
+function ostatniaPozycja(korzen: HTMLElement): string {
+  const pozycje = [...korzen.querySelectorAll("[data-etykieta]")];
+  const ostatni = pozycje[pozycje.length - 1];
+  return ostatni.getAttribute("data-widok") ?? ostatni.getAttribute("data-etykieta") ?? "";
+}
+
+describe("W-82/K1: „Instrukcja” ostatnią pozycją w każdym wariancie nawigacji (ADR-037 pkt 2, 3)", () => {
+  const BIUROWE = ["admin", "produkcja", "magazyn", "logistyka"] as const;
+
+  test.each(BIUROWE)("menu boczne 1280 px, panel %s: „Instrukcja” ostatnia, w grupie „Pomoc” na końcu", (panel) => {
+    ustawSzerokosc(1280);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu(panel)} aktywny={widokiPanelu(panel)[0].klucz} onWybierz={() => {}} pasekNaTelefonie={panel === "logistyka"}>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    const nav = screen.getByRole("navigation", { name: "Menu panelu" });
+    expect(ostatniaPozycja(nav)).toBe(`${panel}.instrukcja`);
+    const naglowki = within(nav).getAllByRole("heading").map((h) => h.textContent);
+    expect(naglowki[naglowki.length - 1]).toBe("Pomoc");
+    expect(within(nav).getByRole("button", { name: "Instrukcja" })).toBeInTheDocument();
+  });
+
+  test.each(BIUROWE)("arkusz „Menu” 900 px, panel %s: „Instrukcja” ostatnia na liście", (panel) => {
+    ustawSzerokosc(900);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu(panel)} aktywny={widokiPanelu(panel)[0].klucz} onWybierz={() => {}} pasekNaTelefonie={panel === "logistyka"}>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Menu" }))).toBe(`${panel}.instrukcja`);
+  });
+
+  test("arkusz „Menu” na telefonie (admin, produkcja, magazyn bez paska): „Instrukcja” ostatnia", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu("admin")} aktywny="admin.pulpit" onWybierz={() => {}}>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Menu" }))).toBe("admin.instrukcja");
+  });
+
+  test("pasek logistyki 390 px (7 widoków): 4 pozycje i „Więcej”, „Instrukcja” ostatnia na liście „Więcej”", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladBiurowy widoki={widokiPanelu("logistyka")} aktywny="logistyka.pulpit" onWybierz={() => {}} pasekNaTelefonie>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Menu panelu" });
+    expect(within(pasek).getAllByRole("button")).toHaveLength(5);
+    expect(ostatniaPozycja(pasek)).toBe("Więcej");
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Więcej" }))).toBe("logistyka.instrukcja");
+  });
+
+  test("pasek kierowcy 390 px z 3 widokami z matrycy: bez „Więcej”, „Instrukcja” ostatnia pozycja paska", () => {
+    ustawSzerokosc(390);
+    const kierowca = widokiPanelu("logistyka").filter((w) => ["auto", "trasy", "zwroty", "instrukcja"].includes(w.zakladka));
+    zRouterem(
+      <UkladBiurowy widoki={kierowca} aktywny="logistyka.trasy" onWybierz={() => {}} pasekNaTelefonie>
+        <p>Treść</p>
+      </UkladBiurowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Menu panelu" });
+    expect(within(pasek).getAllByRole("button")).toHaveLength(4);
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(ostatniaPozycja(pasek)).toBe("logistyka.instrukcja");
+  });
+
+  test.each([390, 900])("punkt sprzedaży %i px: „Instrukcja” ostatnia na liście „Więcej”", (px) => {
+    ustawSzerokosc(px);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    expect(ostatniaPozycja(pasek)).toBe("Więcej");
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Więcej" }))).toBe("pos.instrukcja");
+  });
+
+  test.each([390, 900])("klient B2B %i px bez koszyka (5 pozycji): „Instrukcja” ostatnia pozycja paska lub szyny", (px) => {
+    ustawSzerokosc(px);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={() => {}}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(ostatniaPozycja(pasek)).toBe("b2b.instrukcja");
+  });
+
+  test.each([390, 900])("klient B2B %i px z koszykiem (6 pozycji): „Instrukcja” ostatnia na liście „Więcej”", (px) => {
+    ustawSzerokosc(px);
+    zRouterem(
+      <UkladDotykowy
+        widoki={widokiPanelu("b2b")}
+        aktywny="b2b.katalog"
+        onWybierz={() => {}}
+        pozycjePomocnicze={[{ nazwa: "koszyk", etykieta: "Koszyk", ikona: ShoppingCart, po: "b2b.katalog", onClick: () => {} }]}
+      >
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Więcej" }))).toBe("b2b.instrukcja");
   });
 });
 

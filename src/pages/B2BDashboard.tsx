@@ -14,7 +14,9 @@ import {
   useB2BProducts, useB2BOrders, useSubmitB2BOrder,
   useB2BAllocations, useB2BAvailability, useCancelB2BOrder
 } from '@/hooks/useB2B';
+import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
 import { CartItem } from '@/types/admin';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -229,6 +231,7 @@ export default function B2BDashboard() {
         Brak przypisanej lokalizacji B2B
       </div>
     ),
+    [ZAKLADKA_INSTRUKCJI]: <WidokInstrukcji />,
   };
 
   const koszykAktywny = pokazKoszyk && aktywny?.klucz === 'b2b.katalog';

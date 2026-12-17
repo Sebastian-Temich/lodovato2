@@ -6,11 +6,12 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 // W-67/K1, W-62/K4 (issue #121, T39; scenariusz O-9): kierownik punktu wchodzi od logowania na /pos i
 // pracuje w układzie dotykowym v2: przy 390×844 dolny pasek z 5 pozycjami (Start, Stan, Inwentaryzacja,
 // Dostawy, Więcej), przy 1024×768 szyna nawigacji z boku; każda pozycja otwiera dzisiejszy widok, a
-// Zgłoś brak, Magazyn suchy i Historia są w „Więcej”. Plus i minus inwentaryzacji mają co najmniej 48 px.
+// Zgłoś brak, Magazyn suchy, Historia i (od T58) Instrukcja są w „Więcej”. Plus i minus inwentaryzacji mają co najmniej 48 px.
 // Własny punkt z fikstury z jedną dzisiejszą inwentaryzacją (krok smaku w formularzu); test nic nie zapisuje.
 
 const PASEK: KluczWidoku[] = ["pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy"];
-const WIECEJ: KluczWidoku[] = ["pos.braki", "pos.magazyn_suchy", "pos.historia"];
+// T58 (#205, W-82): „Instrukcja” ostatnia na liście „Więcej”.
+const WIECEJ: KluczWidoku[] = ["pos.braki", "pos.magazyn_suchy", "pos.historia", "pos.instrukcja"];
 
 /** Dzisiejszy komponent widoku: element, który go wyróżnia. */
 const DZISIEJSZY: Record<string, (page: Page) => Locator> = {
@@ -21,6 +22,7 @@ const DZISIEJSZY: Record<string, (page: Page) => Locator> = {
   "pos.braki": (page) => page.getByRole("heading", { name: "Braki", exact: true }),
   "pos.magazyn_suchy": (page) => page.getByRole("heading", { name: "Magazyn suchy", exact: true }),
   "pos.historia": (page) => page.getByText("Historia operacyjna POS", { exact: true }),
+  "pos.instrukcja": (page) => page.getByRole("heading", { level: 1, name: "Instrukcja: Punkt sprzedaży", exact: true }),
 };
 
 const EKRANY = [
@@ -62,7 +64,7 @@ for (const ekran of EKRANY) {
       await expect(page.locator('[data-uklad="dotykowy"]')).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: kierownik.punkt.nazwa })).toBeVisible();
 
-      // Pasek: 5 pozycji, w tym „Więcej”; Zgłoś brak, Magazyn suchy i Historia poza paskiem.
+      // Pasek: 5 pozycji, w tym „Więcej”; Zgłoś brak, Magazyn suchy, Historia i Instrukcja poza paskiem.
       const pasek = page.getByRole("navigation", { name: "Nawigacja panelu" });
       await expect(pasek.getByRole("button")).toHaveCount(5);
       expect(await pasek.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")))).toEqual(

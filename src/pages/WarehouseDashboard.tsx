@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { NaglowekStrony, UkladBiurowy } from '@/components/uklad';
+import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
+import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
 import { InventoryList } from '@/components/warehouse/InventoryList';
 import { TransferForm } from '@/components/warehouse/TransferForm';
 import { ReportLossForm } from '@/components/warehouse/ReportLossForm';
@@ -45,12 +47,16 @@ export default function WarehouseDashboard() {
 
   return (
     <UkladBiurowy widoki={widoki} aktywny={aktywny?.klucz} onWybierz={ustawWidok}>
-      {tresc && (
-        <>
-          <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
-          {/* key: zmiana widoku montuje formularz od nowa, jak przełączenie dzisiejszej zakładki. */}
-          <div key={aktywny?.klucz}>{tresc.widok}</div>
-        </>
+      {aktywny?.zakladka === ZAKLADKA_INSTRUKCJI ? (
+        <WidokInstrukcji />
+      ) : (
+        tresc && (
+          <>
+            <NaglowekStrony tytul={tresc.tytul} opis={tresc.opis} />
+            {/* key: zmiana widoku montuje formularz od nowa, jak przełączenie dzisiejszej zakładki. */}
+            <div key={aktywny?.klucz}>{tresc.widok}</div>
+          </>
+        )
       )}
     </UkladBiurowy>
   );
