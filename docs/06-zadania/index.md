@@ -78,7 +78,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #206 | Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | done | 1 | M23 Instrukcja w aplikacji i zrzuty | #211 merged | pass |
 | #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #212 merged | pass |
 | #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #213 merged | pass |
-| #209 | Dokumentacja wydania N15 | todo | 0 | M24 Dokumentacja użytkowa, techniczna i wydanie | - | - |
+| #209 | Dokumentacja wydania N15 | in-progress | 0 | M24 Dokumentacja użytkowa, techniczna i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
