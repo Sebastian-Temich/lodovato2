@@ -740,3 +740,12 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-17 | T-207 | Co podać osobie bez `shctl`? | Obok każdej komendy `shctl db` odpowiednik Supabase CLI z `ci.yml`. |
 | 2026-12-17 | T-207 | Czy podawać identyfikatory i adresy kont technicznych z migracji? | Nie; rozdziały wskazują tylko plik. |
 | 2026-12-17 | T-207 | Dodatkowo przeczytane źródła | ADR-001–ADR-038 (wybrane), dokumenty wydań M1 i N1–N14, nagłówki migracji, `src/lib/widoki.ts`, `src/types/auth.ts`, hooki, edge functions, `scripts/deploy-prod.sh`, `scripts/ci-zakres.sh`, `playwright.config.ts`, `supabase/tests/`, `docs/decyzje.md`. |
+| 2026-12-17 | T-206 | Jak pogodzić stałą datę z seedem liczonym od `now()`? | `przygotuj-dane.sql` przesuwa daty w bazie runnera na tę samą chwilę, a spec sprawdza zgodność przed zrzutami. Sam zegar przeglądarki dałby z czasem puste listy „na dziś”. Seed bez zmian. |
+| 2026-12-17 | T-206 | Jaka stała data? | 15.12.2026 12:00, w przeszłości, żeby zamrożony zegar nie uznał sesji logowania za wygasłą. |
+| 2026-12-17 | T-206 | Zrzut całej strony czy okna? | okno, bo issue podaje dokładne rozmiary. Treść poniżej krawędzi nie jest widoczna, np. sekcja zablokowanych partii w „Bezpieczeństwie”. |
+| 2026-12-17 | T-206 | Skąd punkty na mapach, skoro seed nie ma współrzędnych? | `przygotuj-dane.sql` nadaje je czterem punktom seeda, tylko w bazie runnera. |
+| 2026-12-17 | T-206 | Co zrobić z e-mailem w alercie „Nowa rejestracja” na Pulpicie? | zasłonić; maska jest tam wymagana, choć issue tego widoku nie wymienia. |
+| 2026-12-17 | T-206 | Czy zasłaniać nazwy „Seed …” i „Konto techniczne …” w tabelach? | nie, to nazwy syntetyczne, a bez nich tabele byłyby nieczytelne. |
+| 2026-12-17 | T-206 | Czy dołączyć trace i raport HTML do artefaktu? | nie, zawierają ekrany bez masek. |
+| 2026-12-17 | T-206 | Co z językiem pól dat (`mm/dd/yyyy` w „Historii partii”)? | zostaje. Flaga `--lang=pl-PL` niczego nie zmieniła (plik identyczny co do bajta), więc została usunięta. |
+| 2026-12-17 | T-206 | Jakie źródła spoza „Wejścia” przeczytano? | ADR-038, plan, komponenty widoków, migracje numeracji zamówień i fikstury e2e, potrzebne do masek i danych. |

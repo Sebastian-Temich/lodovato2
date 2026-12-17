@@ -336,3 +336,16 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-17 | T-207 | `deploy-prod.sh` wymaga zielonego CI commita, ale po scaleniu na `main` CI pomija testy. Dokumentacja zaleca ręczne uruchomienie CI przed wdrożeniem; lepiej, żeby skrypt sprawdzał wynik jobów. | otwarta |
 | 2026-12-17 | T-207 | PR ze zmianą tylko w `docs/uzytkownik/` nie uruchamia `test` ani `build`, choć te pliki trafiają do aplikacji. Dotyczy to też testu pokrycia instrukcji z T60. | otwarta |
 | 2026-12-17 | T-207 | Próg lintu (143) można obniżyć do 140. | otwarta |
+| 2026-12-17 | T-206 | Usterki aplikacji widoczne na zrzutach, poza zakresem zadania (kod `src/` bez zmian): | otwarta |
+| 2026-12-17 | T-206 | „Auto” na telefonie (`logistyka/auto-telefon.png`): mapa zasłania dolny pasek nawigacji. Prawdopodobna przyczyna: warstwy Leaflet mają wyższy `z-index` niż pasek (`z-40`). | otwarta |
+| 2026-12-17 | T-206 | „Kompletacja” na 1280 px (`logistyka/kompletacja.png`): ucięty napis na przycisku „Przyjmij zamówienie”. | otwarta |
+| 2026-12-17 | T-206 | Katalog B2B na tablecie (`b2b/katalog-tablet.png`): ucięty napis i ikona na przycisku „Dodaj do zamówienia”. | otwarta |
+| 2026-12-17 | T-206 | „Historia” punktu na telefonie (`pos/historia-telefon.png`): napisy zakładek nachodzą na siebie. | otwarta |
+| 2026-12-17 | T-206 | „Dziennik” (`admin/dziennik.png`): operacja `delivery` bez tłumaczenia, prawie niewidoczna (jasny tekst na jasnym tle). | otwarta |
+| 2026-12-17 | T-206 | „Porządkowanie” (`admin/porzadkowanie.png`): status `submitted` bez tłumaczenia. | otwarta |
+| 2026-12-17 | T-206 | „Produkty” (`admin/produkty.png`): waga netto „4000 kg”; historia partii liczy 4 kg na sztukę, więc to gramy z błędną jednostką. | otwarta |
+| 2026-12-17 | T-206 | Dla T60: „Koszyk” klienta B2B to pozycja pomocnicza widoku Katalog, a nie widok z rejestru, więc nie ma własnego zrzutu. Instrukcja powinna opisać go w rozdziale Katalog. | otwarta |
+| 2026-12-17 | T-206 | Dla T60: po naprawie usterek powyżej zrzuty trzeba odświeżyć (workflow „Zrzuty”, Run workflow). | otwarta |
+| 2026-12-17 | review PR #211 | Nowa zmienna ZRZUTY nie ma wpisu w .env.example, choć są tam opisane inne zmienne testów (BASE_URL, SUPABASE_ANON_KEY); dopisz zakomentowaną linię `# ZRZUTY=` z opisem. Waga niższa niż istotne, bo to przełącznik ustawiany tylko w workflow, a nie konfiguracja aplikacji; tak samo oceniono zmienne testów w review PR #18. (`playwright.config.ts:27`) | otwarta |
+| 2026-12-17 | review PR #211 | Po przeładowaniu menu boczne administratora jest przewinięte na górę, więc na 6 zrzutach (korekty, bezpieczenstwo, porzadkowanie, uzytkownicy, konfiguracja_pos, uprawnienia) nie widać podświetlonej pozycji menu; przed zrzutem przewiń menu do aktywnej pozycji, np. scrollIntoViewIfNeeded na [data-widok], i wróć na górę strony. (`e2e/zrzuty/zrzuty.spec.ts:79`) | otwarta |
+| 2026-12-17 | review PR #211 | Pola dat pokazują angielski format mm/dd/yyyy w polskiej instrukcji. Raport opisuje nieudaną próbę z --lang=pl-PL; przy odświeżaniu zrzutów warto sprawdzić zmienne LANG/LANGUAGE procesu przeglądarki w workflow albo opisać to w tekście instrukcji (T60). (`docs/uzytkownik/zrzuty/produkcja/historia.png`) | otwarta |
