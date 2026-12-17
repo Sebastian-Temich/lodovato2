@@ -76,7 +76,8 @@ describe("W-82/K2 (część): kierowca", () => {
     pokaz(<StronaInstrukcji />);
     const pierwszy = /^# (.+)$/m.exec(trescRoli("driver") ?? "")?.[1] ?? "";
     expect(pierwszy).not.toBe("");
-    expect(screen.queryByRole("heading", { name: pierwszy })).toBeNull();
+    // Od T60 (#208) nagłówek # pliku ma ten sam tekst co nagłówek strony, więc liczy się jego brak w treści.
+    expect(within(screen.getByRole("article")).queryByRole("heading", { name: pierwszy })).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });

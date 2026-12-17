@@ -1,289 +1,415 @@
-# Administrator: instrukcja krok po kroku
+# Instrukcja: Administrator
 
-> Szkic, stan na 2026-12-15 (z mapą z N14), przed testem właściciela.
+Administrator zarządza całą aplikacją: kontami i rolami, lokalizacjami, katalogiem smaków, konfiguracją punktów,
+uprawnieniami do widoków oraz korektami stanów. Widzi też wszystko, co widzi Prezes: zamówienia, trasy, mroźnię i
+stany punktów. Tylko administrator ma widok „Uprawnienia” i zawsze widzi wszystkie widoki, niezależnie od ustawień.
 
-[← Spis treści](README.md)
-
-## Do czego służy ta rola
-
-Administrator zarządza całą aplikacją: kontami i rolami, lokalizacjami, katalogiem smaków,
-konfiguracją punktów, uprawnieniami do widoków oraz korektami stanów. Widzi też wszystko, co widzi
-Prezes: zamówienia, trasy, mroźnię i stany punktów. Tylko administrator ma widok „Uprawnienia” i
-zawsze widzi wszystkie widoki, niezależnie od ustawień uprawnień.
+Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
 ## Menu
 
-Po zalogowaniu otwiera się „Pulpit” panelu administratora. Menu jest po lewej stronie (na tablecie
-otwierasz je przyciskiem „Menu”). Przy pozycjach „Zamówienia B2B” i „Zamówienia POS” liczba pokazuje sprawy
-w toku.
+Po zalogowaniu otwiera się „Pulpit”. Na komputerze menu jest stale po lewej stronie, na mniejszym ekranie otwierasz
+je przyciskiem „Menu”. Przy pozycjach „Zamówienia B2B” i „Zamówienia POS” liczba pokazuje sprawy w toku.
 
 | Grupa | Widok | Do czego |
 |---|---|---|
-| Operacje | Pulpit | Sprawy do decyzji, etapy zamówień hurtowych, liczby dnia |
-| Operacje | Zamówienia B2B | Zamówienia klientów hurtowych: podgląd, edycja ilości, anulowanie |
-| Operacje | Zamówienia POS | Zapotrzebowania punktów (podgląd) |
-| Operacje | Trasy | Rejestr dostaw wszystkich kierowców |
-| Operacje | Mroźnia | Stan mroźni i dostępność smaków dla klientów hurtowych |
-| Stany | Stan POS | Stan i inwentaryzacje wszystkich punktów |
-| Stany | Stan globalny | Stan każdego smaku w każdej lokalizacji |
-| Stany | Magazyn suchy | Produkty suche i braki w punktach |
-| Katalog | Produkty | Słownik smaków |
-| Katalog | Lokalizacje | Punkty, mroźnie, magazyny suche, auta; pinezka punktu na mapie |
-| Katalog | Mapa punktów | Punkty sprzedaży i klientów hurtowych na jednej mapie |
-| Katalog | Alokacje | Limity smaków dla klientów hurtowych |
-| Kontrola | Dziennik | Wszystkie operacje magazynowe |
-| Kontrola | Korekty | Ręczna korekta stanów mroźni |
-| Kontrola | Bezpieczeństwo | Blokada partii |
-| Kontrola | Porządkowanie | Stare, zawieszone rekordy do ukrycia |
-| System | Użytkownicy | Konta i role |
-| System | Konfig. POS | Pojemność i stany optymalne punktów |
-| System | Uprawnienia | Kto widzi które widoki (tylko administrator) |
+| Operacje | [Pulpit](#admin-pulpit) | Sprawy do decyzji, etapy zamówień hurtowych, liczby dnia |
+| Operacje | [Zamówienia B2B](#admin-zamowienia_b2b) | Zamówienia hurtowe: podgląd, edycja ilości, anulowanie |
+| Operacje | [Zamówienia POS](#admin-zamowienia_pos) | Zapotrzebowania punktów (podgląd) |
+| Operacje | [Trasy](#admin-trasy) | Rejestr dostaw wszystkich kierowców |
+| Operacje | [Mroźnia](#admin-mroznia) | Stan mroźni i dostępność smaków dla klientów hurtowych |
+| Stany | [Stan POS](#admin-stan_pos) | Stan i inwentaryzacje wszystkich punktów |
+| Stany | [Stan globalny](#admin-stan_globalny) | Stan każdego smaku w każdej lokalizacji |
+| Stany | [Magazyn suchy](#admin-magazyn_suchy) | Produkty suche i braki w punktach |
+| Katalog | [Produkty](#admin-produkty) | Słownik smaków |
+| Katalog | [Lokalizacje](#admin-lokalizacje) | Punkty, mroźnie, magazyny suche, auta; pinezka punktu |
+| Katalog | [Mapa punktów](#admin-mapa_punktow) | Punkty sprzedaży i klientów hurtowych na jednej mapie |
+| Katalog | [Alokacje](#admin-alokacje) | Limity smaków dla klientów hurtowych |
+| Kontrola | [Dziennik](#admin-dziennik) | Wszystkie operacje magazynowe |
+| Kontrola | [Korekty](#admin-korekty) | Ręczna korekta stanów mroźni |
+| Kontrola | [Bezpieczeństwo](#admin-bezpieczenstwo) | Blokada partii |
+| Kontrola | [Porządkowanie](#admin-porzadkowanie) | Stare, zawieszone rekordy do ukrycia |
+| System | [Użytkownicy](#admin-uzytkownicy) | Konta i role |
+| System | [Konfig. POS](#admin-konfiguracja_pos) | Pojemność i stany optymalne punktów |
+| System | [Uprawnienia](#admin-uprawnienia) | Kto widzi które widoki (tylko administrator) |
+| Pomoc | Instrukcja | Ta instrukcja i instrukcje innych ról |
 
-Administrator może też otworzyć każdy inny panel (Produkcja, Magazyn, Logistyka, Punkt sprzedaży,
-Klient B2B), wpisując jego adres albo używając zakładki w przeglądarce. Adresy są w
-[spisie treści](README.md#prezes-i-administrator-w-innych-panelach).
+## Pulpit {#admin-pulpit}
 
-## Archiwizacja (wspólne dla kilku widoków)
+Pierwszy ekran dnia: co czeka na decyzję i najważniejsze liczby.
 
-W widokach „Zamówienia B2B”, „Zamówienia POS”, „Trasy” i „Porządkowanie” przy rekordzie jest menu z
-trzema kropkami. Filtr nad listą przełącza „Aktywne”, „Historia”, „Archiwalne” i „Wszystkie”.
+**Jak wejść:** widok otwiera się po zalogowaniu. Z innego widoku: menu, grupa „Operacje”, „Pulpit”.
 
-1. Kliknij trzy kropki przy rekordzie i wybierz „Archiwizuj”.
-2. W oknie „Archiwizacja rekordu” wpisz „Powód archiwizacji” (co najmniej 3 znaki).
-3. Kliknij „Archiwizuj”. Pojawi się komunikat „Zarchiwizowano”. Rekord znika z listy aktywnych, ale
-   zostaje w bazie.
-4. Żeby przywrócić: przełącz filtr na „Archiwalne”, kliknij trzy kropki i wybierz „Przywróć”
-   (komunikat „Przywrócono”).
+![Pulpit administratora: liczba spraw do decyzji, karta Wymaga uwagi i etapy zamówień B2B](zrzuty/admin/pulpit.png)
 
-Gdy się nie uda, widzisz „Błąd archiwizacji” albo „Błąd” z opisem.
+Nagłówek pokazuje datę i liczbę spraw do decyzji.
 
-## Pulpit
+- „Wymaga uwagi”: sprawy (np. zamówienia hurtowe czekające na akceptację, aktywne zamówienia punktów) i alerty
+  („Błąd”, „Ostrzeżenie”, „Informacja”). Gdy nic nie czeka: „Wszystko zrobione. Nic nie czeka.”
+- „Zamówienia B2B — etapy”: liczby zamówień w etapach „Złożone”, „Przyjęte do realizacji”, „Spakowane”, „W
+  dostawie”.
+- Kafle: „Mroźnia PEŁNE”, „Mroźnia RESZTKI”, „Całkowity Stan”, „Wartość Magazynu”, „B2B Złożone”, „B2B Przyjęte / W
+  trasie”, „Alerty”, „POS Aktywne”, „Dostawy w trasie”, „Braki Suche”.
 
-Nagłówek pokazuje datę i liczbę spraw do decyzji. Przyciski „Korekta” i „Dodaj smak” otwierają widoki
-„Korekty” i „Produkty”.
+### Załatw sprawy dnia
 
-- Karta „Wymaga uwagi”: sprawy (np. zamówienia hurtowe czekające na akceptację, aktywne zamówienia
-  punktów) i alerty („Błąd”, „Ostrzeżenie”, „Informacja”). „Przejrzyj” otwiera sprawę, przycisk z
-  ptaszkiem oznacza alert jako załatwiony („Alert usunięty”). Gdy nic nie czeka: „Wszystko zrobione.
-  Nic nie czeka.”
-- „Zamówienia B2B — etapy”: liczby zamówień w etapach „Złożone”, „Przyjęte do realizacji”,
-  „Spakowane”, „W dostawie”.
-- Kafle „Mroźnia PEŁNE”, „Mroźnia RESZTKI”, „Całkowity Stan”, „Wartość Magazynu”, „B2B Złożone”,
-  „B2B Przyjęte / W trasie”, „Alerty”, „POS Aktywne”, „Dostawy w trasie”, „Braki Suche”. Kafel
-  prowadzący do widoku wyłączonego w uprawnieniach jest wyszarzony.
+1. W karcie „Wymaga uwagi” kliknij „Przejrzyj” przy sprawie. Otworzy się właściwy widok.
+2. Alert, który jest już załatwiony, zamknij przyciskiem z ptaszkiem. Pojawi się komunikat „Alert usunięty”.
 
-## Zamówienia B2B
+**Przejścia:** przycisk „Korekta” otwiera widok [Korekty](#admin-korekty), „Dodaj smak” widok
+[Produkty](#admin-produkty), a etapy i kafle między innymi widoki [Zamówienia B2B](#admin-zamowienia_b2b) i
+[Mroźnia](#admin-mroznia).
 
-Tabela „Zamówienia B2B” z kolumnami „Numer”, „Klient”, „Data dostawy”, „Status”, „Pozycje”, „Akcje”.
-Listę zawęzisz filtrem i listą „Wszystkie statusy”. Kliknięcie numeru rozwija pozycje i uwagi.
-Przyjmowanie zamówień robi Logistyka.
+## Zamówienia B2B {#admin-zamowienia_b2b}
+
+Wszystkie zamówienia klientów hurtowych. Przyjmowaniem i pakowaniem zajmuje się Logistyka; tu poprawiasz ilości,
+anulujesz i archiwizujesz.
+
+**Jak wejść:** menu, grupa „Operacje”, „Zamówienia B2B” albo etap zamówień na Pulpicie.
+
+![Widok Zamówienia B2B: filtry i tabela z numerem, klientem, datą dostawy, statusem i akcjami](zrzuty/admin/zamowienia_b2b.png)
+
+Listę zawęzisz filtrem „Aktywne”, „Historia”, „Archiwalne”, „Wszystkie” i listą „Wszystkie statusy”.
 
 ### Zmień ilości w zamówieniu
 
-Tylko zamówienie ze statusem „Złożone”.
+Zmienisz tylko zamówienie ze statusem „Złożone”.
 
-1. Kliknij numer zamówienia.
+1. Kliknij numer zamówienia. Rozwiną się pozycje i uwagi.
 2. Kliknij „Edytuj”. Otworzy się okno „Edycja zamówienia B2B”.
-3. Zmień ilości.
+3. Zmień ilości (muszą być większe od zera).
 4. Kliknij „Zapisz Zmiany”. Pojawi się komunikat „Zaktualizowano ilości w zamówieniu”.
-
-Ilość musi być większa od zera, inaczej widzisz „Ilość musi być większa od zera.” i nic się nie
-zapisuje.
 
 ### Anuluj zamówienie
 
-Przycisk „Anuluj” jest przy zamówieniach złożonych, przyjętych i spakowanych. Działa od razu, bez
-pytania: komunikat „Zaktualizowano” i status „Anulowane”.
+Przycisk „Anuluj” jest przy zamówieniach złożonych, przyjętych i spakowanych.
 
-## Zamówienia POS
+1. Kliknij „Anuluj” w wierszu zamówienia.
+2. W oknie „Anulować zamówienie?” kliknij „Anuluj zamówienie”. Zarezerwowany towar wróci do puli.
+3. Pojawi się komunikat „Zaktualizowano” z nowym statusem.
 
-Tabela „Zapotrzebowania POS” z kolumnami „POS”, „Data”, „Status”, „Pozycje”. Statusy: „Złożone”,
-„Przyjęte”, „Gotowe”, „W dostawie”, „Dostarczone”, „Częściowe”, „Anulowane”. Widok służy do podglądu i
-archiwizacji. Zapotrzebowanie punktu pojawia się tu na żywo po zapisaniu inwentaryzacji z brakami.
+**Przejścia:** dostępność smaków dla klientów ustawiasz w widoku [Mroźnia](#admin-mroznia), limity w widoku
+[Alokacje](#admin-alokacje). Zamówienie w drodze zobaczysz w widoku [Trasy](#admin-trasy).
 
-## Trasy
+## Zamówienia POS {#admin-zamowienia_pos}
 
-„Rejestr Dostaw” wszystkich kierowców: liczniki „Łącznie tras”, „Dostarczonych”, „Potwierdzonych”,
-„Produktów” i zakładki „Wszystkie”, „POS”, „B2B”. Karta trasy pokazuje kierowcę, odbiorcę i stan
-(„W drodze”, „Dost.”, „Potw.”). Administrator może archiwizować i przywracać punkty tras każdego
-kierowcy.
+Zapotrzebowania punktów sprzedaży. Powstają same, gdy kierownik punktu zapisze inwentaryzację z brakami.
 
-## Mroźnia
+**Jak wejść:** menu, grupa „Operacje”, „Zamówienia POS”.
 
-„Mroźnia Centralna” pokazuje dla każdego smaku „PEŁNE”, „RESZTKI”, „B2B Widoczne”, „Rezerw.”,
-„Dostępne” i przełącznik „B2B”.
+![Widok Zamówienia POS: tabela Zapotrzebowania POS z punktem, datą, statusem i pozycjami](zrzuty/admin/zamowienia_pos.png)
+
+### Sprawdź zapotrzebowanie punktu
+
+1. Znajdź punkt w kolumnie „POS” i dzień w kolumnie „Data”.
+2. Odczytaj „Status”: „Złożone”, „Przyjęte”, „Gotowe”, „W dostawie”, „Dostarczone”, „Częściowe” albo „Anulowane”.
+3. W kolumnie „Pozycje” sprawdź, czego punkt potrzebuje.
+
+Widok służy do podglądu i archiwizacji.
+
+**Przejścia:** stan i braki punktu są w widoku [Stan POS](#admin-stan_pos), a dostawa w widoku
+[Trasy](#admin-trasy).
+
+## Trasy {#admin-trasy}
+
+„Rejestr Dostaw”: punkty tras wszystkich kierowców.
+
+**Jak wejść:** menu, grupa „Operacje”, „Trasy”.
+
+![Widok Trasy: Rejestr Dostaw z licznikami, zakładkami Wszystkie, POS i B2B oraz kartami w drodze](zrzuty/admin/trasy.png)
+
+Na górze są liczniki „Łącznie tras”, „Dostarczonych”, „Potwierdzonych” i „Produktów”.
+
+### Sprawdź, gdzie jest dostawa
+
+1. Wybierz zakładkę „Wszystkie”, „POS” albo „B2B”.
+2. Na karcie odczytaj kierowcę i odbiorcę.
+3. Odczytaj stan: „W drodze”, „Dost.” (kierowca dostarczył) albo „Potw.” (odbiorca potwierdził).
+
+Możesz archiwizować i przywracać punkty tras każdego kierowcy.
+
+**Przejścia:** po dostawie stan punktu rośnie w widoku [Stan POS](#admin-stan_pos). Zamówienie hurtowe znajdziesz w
+widoku [Zamówienia B2B](#admin-zamowienia_b2b).
+
+## Mroźnia {#admin-mroznia}
+
+„Mroźnia Centralna”: stan każdego smaku i to, co z niego widzą klienci hurtowi.
+
+**Jak wejść:** menu, grupa „Operacje”, „Mroźnia”.
+
+![Widok Mroźnia: smaki z kolumnami PEŁNE, RESZTKI, B2B Widoczne, Rezerw. i Dostępne oraz przełącznikiem B2B](zrzuty/admin/mroznia.png)
 
 ### Ustaw, co widzi klient hurtowy
 
 1. Przełącznikiem w kolumnie „B2B” włącz albo wyłącz smak dla klientów hurtowych.
-2. W polu „B2B Widoczne” wpisz, ile sztuk mają widzieć klienci (najwyżej tyle, ile jest pełnych).
-   Zmiana zapisuje się od razu.
+2. W polu „B2B Widoczne” wpisz, ile sztuk mają widzieć klienci (najwyżej tyle, ile jest pełnych). Zmiana zapisuje
+   się od razu.
 
-## Stan POS
+„Rezerw.” to towar w zamówieniach, a „Dostępne” to ilość, którą można jeszcze zamówić.
 
-Lista punktów z kolumnami „Punkt”, „Ostatnia inwentaryzacja”, „Status”, „Zajętość”, „Puste kuwety”,
-„Akcja”. Filtry: „Szukaj”, „Status” (OK, WARNING, ERROR) i „Inwentaryzacja” (np. „Dzisiaj”, „Starsze
-niż 24h”). Przy punkcie widać liczbę braków, np. „1 brak”, „2 braki”, „5 braków”. „Szczegóły” otwiera
-panel punktu: witrynę i szafę według smaku oraz braki. Komunikat „Przeterminowana inwentaryzacja”
-znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
+**Przejścia:** błędny stan poprawisz w widoku [Korekty](#admin-korekty). Limit dla jednego klienta ustawisz w widoku
+[Alokacje](#admin-alokacje).
 
-## Stan globalny
+## Stan POS {#admin-stan_pos}
 
-„Globalny Stan Magazynowy”: wiersze to smaki, kolumny to lokalizacje, a ostatnia kolumna i ostatni
-wiersz to „SUMA”. Zero jest czerwone, mała liczba pomarańczowa. Stan punktu uwzględnia dostawy po
-ostatniej inwentaryzacji. Widok tylko do odczytu.
+Stan, inwentaryzacje i braki wszystkich punktów sprzedaży.
 
-## Magazyn suchy
+**Jak wejść:** menu, grupa „Stany”, „Stan POS”.
 
-Zakładka „Produkty”: lista produktów suchych z kolumną „Optymalna ilość” i przełącznikiem „Aktywny”.
+![Widok Stan POS: filtry, liczniki statusów i lista punktów z zajętością i przyciskiem Szczegóły](zrzuty/admin/stan_pos.png)
+
+Kolumny: „Punkt”, „Ostatnia inwentaryzacja”, „Status”, „Zajętość”, „Puste kuwety”, „Akcja”. Przy punkcie widać liczbę
+braków, np. „2 braki”.
+
+### Znajdź punkt, który wymaga uwagi
+
+1. W filtrze „Inwentaryzacja” wybierz np. „Starsze niż 24h” albo w filtrze „Status” wybierz „WARNING” lub „ERROR”.
+2. Kliknij „Szczegóły” przy punkcie. Zobaczysz witrynę i szafę według smaku oraz braki.
+
+Filtr „Starsze niż 24h” pomija punkty, które nie mają żadnej inwentaryzacji: w kolumnie „Ostatnia inwentaryzacja” mają
+„Brak”. „Przeterminowana inwentaryzacja” znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
+
+**Przejścia:** pojemność i stany optymalne ustawisz w widoku [Konfig. POS](#admin-konfiguracja_pos). Zapotrzebowanie
+punktu jest w widoku [Zamówienia POS](#admin-zamowienia_pos).
+
+## Stan globalny {#admin-stan_globalny}
+
+„Globalny Stan Magazynowy”: każdy smak w każdej lokalizacji. Widok tylko do odczytu.
+
+**Jak wejść:** menu, grupa „Stany”, „Stan globalny”.
+
+![Widok Stan globalny: tabela ze smakami w wierszach, lokalizacjami w kolumnach i sumami](zrzuty/admin/stan_globalny.png)
+
+### Sprawdź, gdzie jest smak
+
+1. Znajdź smak w wierszu i lokalizację w kolumnie.
+2. Odczytaj liczbę. Zero jest czerwone, mała liczba pomarańczowa.
+3. Łączną ilość odczytaj w kolumnie „SUMA”, a stan całej lokalizacji w ostatnim wierszu.
+
+Stan punktu uwzględnia dostawy po ostatniej inwentaryzacji.
+
+**Przejścia:** skąd wziął się stan, sprawdzisz w widoku [Dziennik](#admin-dziennik). Szczegóły punktu są w widoku
+[Stan POS](#admin-stan_pos).
+
+## Magazyn suchy {#admin-magazyn_suchy}
+
+Produkty suche (np. wafle, kubki) i ich braki w punktach.
+
+**Jak wejść:** menu, grupa „Stany”, „Magazyn suchy”.
+
+![Widok Magazyn suchy: zakładki Produkty i Braki, lista produktów i przycisk Dodaj](zrzuty/admin/magazyn_suchy.png)
+
+Zakładka „Produkty” ma kolumnę „Optymalna ilość” i przełącznik „Aktywny”. Zakładka „Braki” pokazuje braki w punktach
+(„Brak braków”, gdy ich nie ma).
 
 ### Dodaj produkt suchy
 
-1. Kliknij „Dodaj”.
+1. W zakładce „Produkty” kliknij „Dodaj”.
 2. W oknie „Nowy produkt suchy” wpisz „Nazwa” i „Ilość optymalna”.
 3. Kliknij „Zapisz”. Pojawi się komunikat „Dodano produkt”.
 
-Zakładka „Braki” pokazuje braki produktów suchych w punktach („Brak braków”, gdy ich nie ma).
+**Przejścia:** stan optymalny dla jednego punktu ustawisz w widoku [Konfig. POS](#admin-konfiguracja_pos), w zakładce
+„Opt. suche”.
 
-## Produkty
+## Produkty {#admin-produkty}
 
-„Słownik Produktów”: tabela smaków z kolorem, nazwą, kategorią, ceną, wagą, statusem i dostępnością
-dla klientów hurtowych. Kliknięcie znacznika „Aktywny” albo „Nieaktywny” zmienia status.
+„Słownik Produktów”: wszystkie smaki z kolorem, kategorią, ceną, wagą, statusem i dostępnością dla klientów
+hurtowych.
+
+**Jak wejść:** menu, grupa „Katalog”, „Produkty” albo „Dodaj smak” na Pulpicie.
+
+![Widok Produkty: Słownik Produktów z tabelą smaków i przyciskiem Dodaj smak](zrzuty/admin/produkty.png)
+
+Kliknięcie znacznika „Aktywny” albo „Nieaktywny” zmienia status smaku.
 
 ### Dodaj smak
 
 1. Kliknij „DODAJ SMAK”.
 2. W oknie „Nowy Smak” wpisz „Nazwa smaku” i wybierz „Kategoria”.
-3. Uzupełnij „Cena (PLN)” i „Domyślna waga netto (kg)”, zaznacz „Dostępny dla klientów B2B” i
-   „Opakowanie zwrotne”, jeśli trzeba.
-4. Kliknij „DODAJ SMAK”. Pojawi się komunikat „Smak dodany!”.
+3. Uzupełnij „Cena (PLN)” i „Domyślna waga netto (kg)”.
+4. Jeśli trzeba, zaznacz „Dostępny dla klientów B2B” i „Opakowanie zwrotne”.
+5. Kliknij „DODAJ SMAK”. Pojawi się komunikat „Smak dodany!”.
 
-### Zmień nazwę albo usuń smak
+### Zmień nazwę smaku
 
-- „Edytuj nazwę” otwiera okno „Edycja Nazwy Produktu”: wpisz nazwę i kliknij „Zapisz”.
-- „Usuń” pyta o potwierdzenie. Smaku z historią nie da się usunąć („Zablokowano usunięcie”): zmień
-  jego status na „Nieaktywny”.
+1. Na komputerze kliknij trzy kropki przy smaku i wybierz „Edytuj nazwę”. Na mniejszym ekranie kliknij „Edytuj”.
+2. W oknie „Edycja Nazwy Produktu” wpisz nazwę i kliknij „Zapisz”.
 
-## Lokalizacje
+### Usuń smak
 
-Lista w sekcjach „Punkty Sprzedaży (POS)”, „Lokalizacje B2B”, „Mroźnie”, „Magazyny Suche”, „Pojazdy”.
-Kolumna stanu punktu uwzględnia dostawy po ostatniej inwentaryzacji. Po rozwinięciu widać pracowników
-(„Lider”, „Sprzedawca”) i przycisk „Szczegóły lokalizacji →”.
+1. Na komputerze kliknij trzy kropki przy smaku i wybierz „Usuń”. Na mniejszym ekranie kliknij „Usuń”.
+2. Potwierdź pytanie przeglądarki. Pojawi się komunikat „Usunięto”.
+
+Smaku z historią nie da się usunąć („Zablokowano usunięcie”): zmień jego status na „Nieaktywny”.
+
+**Przejścia:** ile sztuk smaku widzą klienci hurtowi, ustawisz w widoku [Mroźnia](#admin-mroznia), a limity w widoku
+[Alokacje](#admin-alokacje).
+
+## Lokalizacje {#admin-lokalizacje}
+
+Wszystkie miejsca w firmie: punkty sprzedaży, punkty klientów hurtowych, mroźnie, magazyny suche i auta. Tu też
+przypisujesz kierownika do punktu, kierowcę do auta i ustawiasz pinezkę na mapie.
+
+**Jak wejść:** menu, grupa „Katalog”, „Lokalizacje”.
+
+![Widok Lokalizacje: sekcje punktów, mroźni i pojazdów z ikonami ołówka i kosza](zrzuty/admin/lokalizacje.png)
+
+Sekcje: „Punkty Sprzedaży (POS)”, „Lokalizacje B2B”, „Mroźnie”, „Magazyny Suche”, „Pojazdy”. Po rozwinięciu widać
+pracowników („Lider”, „Sprzedawca”) i przycisk „Szczegóły lokalizacji →”.
 
 ### Dodaj lokalizację
 
 1. Kliknij „Dodaj”.
-2. W oknie „Dodaj lokalizację” wpisz „Nazwa” i „Adres” i wybierz „Typ” („Mroźnia”, „Magazyn Suchy”,
-   „Punkt Sprzedaży”, „Punkt B2B”, „Auto”).
+2. W oknie „Dodaj lokalizację” wpisz „Nazwa” i „Adres” i wybierz „Typ” („Mroźnia”, „Magazyn Suchy”, „Punkt
+   Sprzedaży”, „Punkt B2B”, „Auto”).
 3. Dla punktu B2B wybierz „Klient B2B”.
-4. Dla punktu sprzedaży i punktu B2B pod adresem jest mapa: możesz od razu ustawić pinezkę (opis niżej,
-   „Miejsce punktu na mapie”). Pinezka nie jest wymagana.
+4. Dla punktu sprzedaży i punktu B2B możesz od razu ustawić pinezkę na mapie pod adresem. Nie jest wymagana.
 5. Kliknij „Dodaj”. Pojawi się komunikat „Dodano lokalizację”.
 
-### Miejsce punktu na mapie
-
-Pinezka mówi kierowcy, gdzie dokładnie jest punkt (np. wejście od podwórza). Z pinezki korzystają mapa
-trasy, przycisk „Nawiguj” i widok „Mapa punktów”. Mapa jest tylko przy punktach sprzedaży i punktach B2B;
-mroźnia, magazyn suchy i auta jej nie mają.
-
-1. Kliknij ikonę ołówka przy punkcie (albo „Dodaj” przy nowym punkcie i wpisz „Adres”).
-2. Pod adresem widzisz mapę Polski i napis „Nie wskazano miejsca na mapie…”. Przy edycji punktu z
-   pinezką mapa od razu pokazuje zapisane miejsce.
-3. Kliknij „Znajdź na mapie”. Przycisk na chwilę zmieni się w „Szukam…”, a mapa przybliży się do adresu i
-   postawi pinezkę. Pod mapą zobaczysz „Miejsce wskazane. Możesz przeciągnąć pinezkę.”
-4. Sprawdź, czy pinezka stoi przy wejściu. Jeśli nie, przeciągnij ją albo kliknij właściwe miejsce na
-   mapie. Mapę przybliżasz przyciskami „+” i „−”.
-5. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lokalizację” (przy nowym punkcie kliknij „Dodaj”:
-   komunikat „Dodano lokalizację”).
-
-- Adresu nie trzeba poprawiać: mapa nigdy go nie zmienia. W oknie edycji adres widać nad mapą („Adres:”).
-- „Usuń pinezkę” czyści miejsce; po „Zapisz” punkt jest znowu bez pinezki, a nawigacja działa po adresie.
-- Gdy wyszukiwanie nie znajdzie adresu albo nie działa, kliknij właściwe miejsce na mapie ręcznie.
-- Pinezka zmieniona w trakcie dnia od razu działa na trasie kierowcy.
-
-### Po wdrożeniu: uzupełnij pinezki istniejących punktów
-
-Punkty założone przed N14 nie mają pinezek, a aplikacja nie ustawia ich sama. Otwórz „Mapa punktów”:
-lista „Bez miejsca na mapie” pod mapą pokazuje, które punkty trzeba uzupełnić. Ustaw pinezkę każdego z
-nich w „Lokalizacjach”, zaczynając od punktów, do których kierowcy jeżdżą najczęściej. Do tego czasu
-nawigacja do tych punktów działa po adresie.
-
-### Przypisz kierownika punktu albo kierowcę do auta
+### Przypisz kierownika do punktu albo kierowcę do auta
 
 1. Kliknij ikonę ołówka przy lokalizacji.
-2. W oknie „Edytuj lokalizację” (dla auta „Przypisz kierowcę do pojazdu”) wybierz osobę z listy.
-   Lista zaczyna się od „— Brak —”, nie od obecnej osoby: wybierz osobę zawsze, także gdy się nie
-   zmienia.
+2. W oknie „Edytuj lokalizację” (dla auta „Przypisz kierowcę do pojazdu”) wybierz osobę z listy. Pole pokazuje
+   obecną osobę, a „— Brak —” usuwa przypisanie.
 3. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lidera lokalizacji”.
 
-Kierownik punktu musi mieć rolę „PUNKT SPRZEDAŻY”, a kierowca auto, inaczej nie wyda ani nie dostarczy
-towaru.
+Kierownik punktu musi mieć rolę „PUNKT SPRZEDAŻY”. Kierowca bez auta nie dostanie towaru.
+
+### Ustaw miejsce punktu na mapie
+
+Pinezka mówi kierowcy, gdzie dokładnie jest punkt (np. wejście od podwórza). Mapa jest tylko przy punktach sprzedaży i
+punktach B2B.
+
+1. Kliknij ikonę ołówka przy punkcie. Punkt bez pinezki ma mapę Polski i napis zaczynający się od „Nie wskazano miejsca
+   na mapie”.
+2. Kliknij „Znajdź na mapie”. Mapa przybliży się do adresu i postawi pinezkę.
+3. Sprawdź, czy pinezka stoi przy wejściu. Jeśli nie, przeciągnij ją albo kliknij właściwe miejsce na mapie.
+4. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lokalizację”.
+
+Dobrze wiedzieć:
+
+- Mapa nigdy nie zmienia adresu.
+- „Usuń pinezkę” czyści miejsce; po „Zapisz” nawigacja działa po adresie.
+- Gdy wyszukiwanie nie znajdzie adresu, kliknij właściwe miejsce na mapie ręcznie.
+- Pinezka zmieniona w trakcie dnia od razu działa na trasie kierowcy.
 
 ### Usuń lokalizację
 
-Ikona kosza, potem „Usuń” w oknie „Usunąć lokalizację?”. Lokalizacji z historią nie da się usunąć
-(„Nie można usunąć lokalizacji”).
+1. Kliknij ikonę kosza przy lokalizacji.
+2. W oknie „Usunąć lokalizację?” kliknij „Usuń”.
 
-## Mapa punktów
+Lokalizacji z historią nie da się usunąć („Nie można usunąć lokalizacji”).
 
-Mapa wszystkich punktów sprzedaży i punktów klientów hurtowych, które mają pinezkę. Widzi ją administrator
-i Prezes (Prezesowi można ją wyłączyć w „Uprawnieniach”). Na mapie niczego się nie zmienia: pinezkę
-ustawiasz w „Lokalizacjach”.
+**Przejścia:** punkty bez pinezki znajdziesz w widoku [Mapa punktów](#admin-mapa_punktow). Pojemność nowego punktu
+ustawisz w widoku [Konfig. POS](#admin-konfiguracja_pos), a konto kierownika założysz w widoku
+[Użytkownicy](#admin-uzytkownicy).
 
-1. W menu w grupie „Katalog” kliknij „Mapa punktów”.
-2. Nad mapą wybierz „Wszystkie”, „POS” albo „B2B”. Mapa pokazuje tylko punkty wybranego rodzaju.
-3. Pinezki różnią się kolorem i literą: „P” to punkt sprzedaży, „B” to klient B2B (legenda pod mapą).
-4. Kliknij pinezkę: zobaczysz nazwę, adres i przycisk „Szczegóły”, który otwiera szczegóły lokalizacji.
+## Mapa punktów {#admin-mapa_punktow}
 
-Pod mapą „Bez miejsca na mapie:” z liczbą i listą nazw pokazuje punkty bez pinezki. Gdy żaden punkt nie
-ma pinezki, zamiast mapy jest napis „Żaden punkt nie ma jeszcze miejsca na mapie. Wskaż je w edycji
-lokalizacji.”
+Punkty sprzedaży i punkty klientów hurtowych, które mają pinezkę. Na mapie niczego się nie zmienia.
 
-## Alokacje
+**Jak wejść:** menu, grupa „Katalog”, „Mapa punktów”.
 
-„Pule Dostępności (Alokacje)”: limity smaków dla klientów hurtowych (kolumny „Klient”, „Smak”,
-„Limit”, „Okres”).
+![Widok Mapa punktów: filtry rodzaju i pinezki P oraz B na mapie](zrzuty/admin/mapa_punktow.png)
+
+### Znajdź punkt na mapie
+
+1. Nad mapą wybierz „Wszystkie”, „POS” albo „B2B”.
+2. Odszukaj pinezkę: „P” to punkt sprzedaży, „B” to klient B2B (legenda jest pod mapą).
+3. Kliknij pinezkę. Zobaczysz nazwę, adres i przycisk „Szczegóły”.
+
+### Uzupełnij brakujące pinezki
+
+1. Pod mapą odczytaj listę „Bez miejsca na mapie:”.
+2. Ustaw pinezkę każdego z tych punktów w widoku „Lokalizacje”, zaczynając od najczęściej odwiedzanych.
+
+Do tego czasu nawigacja do tych punktów działa po adresie. Gdy żaden punkt nie ma pinezki, zamiast mapy jest napis
+„Żaden punkt nie ma jeszcze miejsca na mapie. Wskaż je w edycji lokalizacji.”
+
+**Przejścia:** pinezkę ustawiasz w widoku [Lokalizacje](#admin-lokalizacje).
+
+## Alokacje {#admin-alokacje}
+
+„Pule Dostępności (Alokacje)”: ile kuwet smaku może zamówić klient hurtowy w tygodniu albo miesiącu. Klient z limitami
+widzi w katalogu tylko smaki z limitem.
+
+**Jak wejść:** menu, grupa „Katalog”, „Alokacje”.
+
+![Widok Alokacje: tabela limitów z kolumnami Klient, Smak, Limit i Okres](zrzuty/admin/alokacje.png)
 
 ### Dodaj limit dla klienta
 
 1. Kliknij „Dodaj”.
-2. W oknie „Dodaj alokację” wybierz „Klient B2B” i „Smak”, wpisz „Limit (kuwety)” i wybierz „Okres”
-   („Tygodniowy” albo „Miesięczny”).
-3. Kliknij „Dodaj alokację”. Pojawi się komunikat „Alokacja dodana”.
+2. W oknie „Dodaj alokację” wybierz „Klient B2B” i „Smak”.
+3. Wpisz „Limit (kuwety)” i wybierz „Okres” („Tygodniowy” albo „Miesięczny”).
+4. Kliknij „Dodaj alokację”. Pojawi się komunikat „Alokacja dodana”.
 
-Edycja: okno „Edytuj alokację” i „Zapisz zmiany”. Kosz usuwa alokację od razu, bez pytania.
+### Zmień albo usuń limit
 
-## Dziennik
+1. Żeby zmienić limit, kliknij ikonę ołówka, popraw wartości w oknie „Edytuj alokację” i kliknij „Zapisz zmiany”.
+   Pojawi się komunikat „Alokacja zaktualizowana”.
+2. Żeby usunąć limit, kliknij ikonę kosza, a w oknie „Usunąć alokację?” kliknij „Usuń”. Pojawi się komunikat
+   „Alokacja usunięta”.
 
-„Dziennik operacji”: wszystkie ruchy magazynowe, bez możliwości edycji. Filtr „Typ operacji”
-(„Produkcja”, „Transfer”, „Sprzedaż”, „Korekta”, „Strata”, „Zwrot”). Kolumny „Data”, „Użytkownik”,
-„Operacja”, „Produkt”, „Partia”, „Ilość”, „Źródło”, „Cel”. Widok nie odświeża się na żywo.
+**Przejścia:** zamówienia klienta są w widoku [Zamówienia B2B](#admin-zamowienia_b2b), a ogólna dostępność smaku w widoku
+[Mroźnia](#admin-mroznia).
 
-## Korekty
+## Dziennik {#admin-dziennik}
 
-„Korekty Mroźni Centralnej” mają zakładki „Szybka korekta”, „Inwentaryzacja” i „Historia”.
+„Dziennik operacji”: wszystkie ruchy magazynowe, bez możliwości edycji.
+
+**Jak wejść:** menu, grupa „Kontrola”, „Dziennik”.
+
+![Widok Dziennik: lista operacji magazynowych z filtrem typu operacji](zrzuty/admin/dziennik.png)
+
+### Znajdź operację
+
+1. W filtrze „Typ operacji” wybierz „Produkcja”, „Transfer”, „Sprzedaż”, „Korekta”, „Strata” albo „Zwrot”.
+2. Odczytaj kolumny „Data”, „Użytkownik”, „Operacja”, „Produkt”, „Partia”, „Ilość”, „Źródło” i „Cel”.
+
+Dziennik nie odświeża się na żywo: odśwież stronę, żeby zobaczyć najnowsze operacje.
+
+**Przejścia:** błędny stan poprawisz w widoku [Korekty](#admin-korekty).
+
+## Korekty {#admin-korekty}
+
+„Korekty Mroźni Centralnej”: ręczna zmiana stanu, gdy liczby w aplikacji nie zgadzają się z mroźnią.
+
+**Jak wejść:** menu, grupa „Kontrola”, „Korekty” albo „Korekta” na Pulpicie.
+
+![Widok Korekty: zakładki Szybka korekta, Inwentaryzacja i Historia oraz Podgląd zmiany](zrzuty/admin/korekty.png)
 
 ### Popraw stan jednego smaku
 
 1. W zakładce „Szybka korekta” wybierz „Smak”.
 2. Wybierz „Typ partii” („PEŁNE” albo „RESZTKI”) i „Tryb”: „SET (nowa wartość)” albo „DELTA ±”.
-3. Wpisz liczbę i „Powód korekty” (pole obowiązkowe, co najmniej 3 znaki; powód trafia do dziennika).
+3. Wpisz liczbę i „Powód korekty” (co najmniej 3 znaki; trafia do dziennika).
 4. Sprawdź „Podgląd zmiany” i kliknij „Zapisz korektę”.
-5. W oknie „Potwierdź korektę” sprawdź linię, która zaczyna się od „Było” i pokazuje starą i nową
-   wartość. Jeśli widzisz „Konflikt z rezerwacjami
-   B2B”, zaznacz „Wymuś mimo konfliktu (powstanie alert ostrzegawczy)” tylko, gdy jesteś pewien.
-6. Kliknij „Zatwierdź”. Pojawi się komunikat „Korekta zapisana”.
+5. W oknie „Potwierdź korektę” porównaj starą i nową wartość i kliknij „Zatwierdź”.
+6. Pojawi się komunikat „Korekta zapisana”.
 
-### Pełna inwentaryzacja mroźni
+Gdy okno pokazuje „Konflikt z rezerwacjami B2B”, nowy stan jest niższy niż towar w zamówieniach. Zaznacz „Wymuś mimo
+konfliktu (powstanie alert ostrzegawczy)” tylko wtedy, gdy jesteś pewien.
 
-1. W zakładce „Inwentaryzacja” wpisz „Powód inwentaryzacji” (pole obowiązkowe).
-2. W tabeli wpisz nowe wartości w kolumnach „Nowe PEŁNE” i „Nowe RESZTKI”.
-3. Kliknij „Zatwierdź inwentaryzację”, sprawdź okno „Potwierdź inwentaryzację” i kliknij „Zatwierdź”.
-4. Pojawi się komunikat „Inwentaryzacja zapisana”.
+### Zrób pełną inwentaryzację mroźni
+
+1. W zakładce „Inwentaryzacja” wpisz „Powód inwentaryzacji”.
+2. W tabeli wpisz wartości w kolumnach „Nowe PEŁNE” i „Nowe RESZTKI”.
+3. Kliknij „Zatwierdź inwentaryzację”.
+4. Sprawdź okno „Potwierdź inwentaryzację” i kliknij „Zatwierdź”. Pojawi się komunikat „Inwentaryzacja zapisana”.
 
 Zakładka „Historia” pokazuje wszystkie korekty z powodem.
 
-## Bezpieczeństwo
+**Przejścia:** nowy stan zobaczysz w widoku [Mroźnia](#admin-mroznia), a operację w widoku
+[Dziennik](#admin-dziennik).
+
+## Bezpieczeństwo {#admin-bezpieczenstwo}
+
+Tu blokujesz partię, której nie wolno wydać, np. z podejrzeniem wady.
+
+**Jak wejść:** menu, grupa „Kontrola”, „Bezpieczeństwo”.
+
+![Widok Bezpieczeństwo: lista Aktywne partie z przyciskami Zablokuj](zrzuty/admin/bezpieczenstwo.png)
 
 ### Zablokuj partię
 
@@ -291,93 +417,175 @@ Zakładka „Historia” pokazuje wszystkie korekty z powodem.
 2. W oknie „Zablokuj partię” wpisz „Powód blokady *”.
 3. Kliknij „Potwierdź blokadę”. Pojawi się komunikat „Partia zablokowana”, a na Pulpicie alert.
 
-Lista „Zablokowane partie” ma przycisk „Odblokuj”, który działa od razu („Partia odblokowana”).
+### Odblokuj partię
 
-## Porządkowanie
+1. Na liście „Zablokowane partie” kliknij „Odblokuj”.
+2. W oknie „Odblokować partię?” kliknij „Odblokuj”. Pojawi się komunikat „Partia odblokowana”.
 
-„Porządkowanie danych” pokazuje podejrzane rekordy w zakładkach „B2B >14 dni”, „POS >14 dni” i
-„Dostawy >7 dni”. Nic nie dzieje się samo.
+**Przejścia:** alert o blokadzie jest w widoku [Pulpit](#admin-pulpit). Drogę partii sprawdzisz w widoku
+[Dziennik](#admin-dziennik).
 
-1. Kliknij trzy kropki przy rekordzie i wybierz „Archiwizuj”.
-2. W oknie „Ukryj artefakt testowy” popraw powód, jeśli trzeba.
-3. Kliknij „Usuń artefakt”. Rekord jest ukryty, nie skasowany: przywrócisz go w filtrze
-   „Archiwalne” na liście źródłowej.
+## Porządkowanie {#admin-porzadkowanie}
+
+„Porządkowanie danych”: stare rekordy, które zawisły w toku. Nic nie dzieje się tu samo.
+
+**Jak wejść:** menu, grupa „Kontrola”, „Porządkowanie”.
+
+![Widok Porządkowanie: liczniki i zakładki starych zamówień B2B, POS i dostaw](zrzuty/admin/porzadkowanie.png)
+
+### Ukryj stary rekord
+
+1. Wybierz zakładkę „B2B >14 dni”, „POS >14 dni” albo „Dostawy >7 dni”.
+2. Kliknij trzy kropki przy rekordzie i wybierz „Archiwizuj”.
+3. W oknie „Ukryj artefakt testowy” popraw powód, jeśli trzeba.
+4. Kliknij „Usuń artefakt”. Rekord jest ukryty, nie skasowany.
 
 Gdy nic nie ma: „Brak podejrzanych rekordów ✓”.
 
-## Użytkownicy
+**Przejścia:** ukryty rekord przywrócisz filtrem „Archiwalne” w widokach [Zamówienia B2B](#admin-zamowienia_b2b),
+[Zamówienia POS](#admin-zamowienia_pos) albo [Trasy](#admin-trasy).
 
-„Lista Użytkowników” z kolumnami „Email”, „Imię”, „Rola”, „Akcje”. Konta czekające na rolę są na
-górze ze znacznikiem „Brak roli”. Widok nie odświeża się na żywo: użyj przycisku odświeżania.
+## Użytkownicy {#admin-uzytkownicy}
+
+„Lista Użytkowników”: konta, role i hasła. Konta czekające na rolę są na górze.
+
+**Jak wejść:** menu, grupa „System”, „Użytkownicy”.
+
+![Widok Użytkownicy: lista kont z rolą, znacznikiem Brak roli i przyciskiem Dodaj użytkownika, adresy zasłonięte](zrzuty/admin/uzytkownicy.png)
+
+Lista nie odświeża się na żywo: użyj przycisku odświeżania.
 
 ### Nadaj rolę nowemu kontu
 
-1. W wierszu ze znacznikiem „Brak roli” otwórz listę „Przypisz rolę”.
-2. Wybierz rolę. Zapisuje się od razu („Rola przypisana”).
+1. W wierszu ze znacznikiem „Brak roli” otwórz listę „Przypisz rolę” i wybierz rolę.
+2. W oknie „Przypisać rolę użytkownikowi?” kliknij „Przypisz rolę”. Pojawi się komunikat „Rola przypisana”.
+
+### Zmień rolę
+
+1. W kolumnie „Rola” wybierz nową rolę z listy.
+2. W oknie „Zmienić rolę użytkownika?” kliknij „Zmień rolę”. Pojawi się komunikat „Rola zmieniona”.
 
 ### Dodaj użytkownika
 
 1. Kliknij „DODAJ UŻYTKOWNIKA”.
-2. W oknie „Nowy Użytkownik” wypełnij „Email”, „Imię i nazwisko”, „Hasło” i „Rola”.
+2. W oknie „Nowy Użytkownik” wypełnij „Email”, „Imię i nazwisko”, „Hasło” (co najmniej 6 znaków) i „Rola”.
 3. Kliknij „Dodaj”. Pojawi się komunikat „Użytkownik dodany”.
 
-W tym oknie nie ma roli „LOGISTYKA”: dodaj konto z inną rolą, a potem zmień ją w kolumnie „Rola”.
+### Zmień hasło
 
-### Zmień hasło albo usuń konto
+1. Kliknij „Resetuj” w wierszu osoby.
+2. W oknie „Resetuj Hasło” wpisz „Nowe hasło” (co najmniej 6 znaków) i kliknij „Zapisz”.
+3. Pojawi się komunikat „Hasło zmienione”. Nowe hasło przekaż osobie osobiście.
 
-- „Resetuj” otwiera okno „Resetuj Hasło”: wpisz „Nowe hasło” (co najmniej 6 znaków) i kliknij
-  „Zapisz”. Pojawi się „Hasło zmienione”. Nowe hasło przekaż osobie osobiście.
-- Ikona kosza pyta „Czy na pewno chcesz usunąć użytkownika?”; „Usuń” usuwa konto na stałe. Nie usuniesz
-  własnego konta ani ostatniego administratora.
+### Usuń konto
 
-## Konfig. POS
+1. Kliknij ikonę kosza w wierszu osoby.
+2. W oknie „Czy na pewno chcesz usunąć użytkownika?” kliknij „Usuń”. Konto znika na stałe.
 
-„Konfiguracja POS”: wybierz punkt z listy „Wybierz punkt POS”, potem zakładkę „Pojemność”, „Klasyki”,
-„Kategorie”, „Opt. klasyków” albo „Opt. suche”.
+Nie usuniesz własnego konta ani ostatniego administratora.
+
+**Przejścia:** kierownika punktu i kierowcę przypisz potem w widoku [Lokalizacje](#admin-lokalizacje). Widoki roli
+ustawisz w widoku [Uprawnienia](#admin-uprawnienia).
+
+## Konfig. POS {#admin-konfiguracja_pos}
+
+„Konfiguracja POS”: pojemność punktu i stany optymalne, z których aplikacja liczy braki przy inwentaryzacji.
+
+**Jak wejść:** menu, grupa „System”, „Konfig. POS”.
+
+![Widok Konfig. POS: wybór punktu i zakładki Pojemność, Klasyki, Kategorie, Opt. klasyków i Opt. suche](zrzuty/admin/konfiguracja_pos.png)
 
 ### Ustaw pojemność punktu
 
-1. Wybierz punkt z listy.
+1. Wybierz punkt z listy „Wybierz punkt POS”.
 2. W zakładce „Pojemność” wpisz liczby w polach „Witryna (miejsca)” i „Szafa (miejsca)”.
 3. Kliknij poza polem. Pojawi się komunikat „Zapisano pojemność”.
 
-Przełączenie punktu albo wyjście z pola bez zmiany niczego nie zapisuje. W pozostałych zakładkach
-ustawiasz klasyki (smaki zaliczane do grup „Śmietanka”, „Czekolada”, „Truskawka”) i stany optymalne;
-zmiana zapisuje się po wyjściu z pola („Zapisano”). Ze stanów optymalnych aplikacja liczy braki przy
-inwentaryzacji punktu.
+Przełączenie punktu albo wyjście z pola pojemności bez zmiany niczego nie zapisuje.
 
-## Uprawnienia
+### Ustaw stany optymalne
 
-Widok „Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.” Tabela ma wiersz dla
-każdego widoku i kolumnę dla każdej roli: „Prezes”, „Produkcja”, „Magazyn”, „Logistyka”, „Kierowca”,
-„Punkt sprzedaży”, „Klient B2B”. Wyszarzone pole znaczy, że rola nie ma dostępu do danych tego
-panelu.
+1. Wybierz punkt z listy „Wybierz punkt POS”.
+2. Otwórz zakładkę „Opt. klasyków”, „Kategorie” albo „Opt. suche”.
+3. Wpisz liczbę i kliknij poza polem. Pojawi się komunikat „Zapisano”.
+
+### Przypisz smaki do klasyków
+
+Przypisanie jest wspólne dla wszystkich punktów.
+
+1. Otwórz zakładkę „Klasyki”.
+2. W grupie „Śmietanka”, „Czekolada” albo „Truskawka” wybierz smak z listy „Dodaj smak...”.
+3. Żeby usunąć smak z grupy, kliknij ikonę kosza przy jego nazwie.
+
+**Przejścia:** zajętość i braki punktu zobaczysz w widoku [Stan POS](#admin-stan_pos). Produkty suche dodajesz w widoku
+[Magazyn suchy](#admin-magazyn_suchy).
+
+## Uprawnienia {#admin-uprawnienia}
+
+Kto widzi które widoki aplikacji. Ten widok ma tylko administrator. Nie zmienia on dostępu do danych w bazie.
+
+**Jak wejść:** menu, grupa „System”, „Uprawnienia”.
+
+![Widok Uprawnienia: tabela widoków i ról z przełącznikami](zrzuty/admin/uprawnienia.png)
+
+Tabela ma wiersz dla każdego widoku i kolumnę dla każdej roli. Wyszarzone pole znaczy, że rola nie ma dostępu do danych
+tego panelu. „Instrukcji” nie ma w tabeli: widzi ją zawsze każda rola.
 
 ### Zmień, kto widzi widok
 
-1. Zaznacz albo odznacz pola w tabeli. Zmienione pola są obwiedzione, a pasek pokazuje „Niezapisane
-   zmiany”.
+1. Zaznacz albo odznacz pola w tabeli. Zmienione pola są obwiedzione, a pasek pokazuje „Niezapisane zmiany”.
 2. Kliknij „Zapisz” (albo „Anuluj”, żeby cofnąć).
-3. Jeśli rola nie będzie miała żadnego widoku, aplikacja zapyta, czy zapisać mimo to: „Zapisz” albo
-   „Wróć”.
+3. Jeśli rola nie będzie miała żadnego widoku, aplikacja zapyta, czy zapisać mimo to: „Zapisz” albo „Wróć”.
 4. Pojawi się komunikat „Uprawnienia zapisane”.
 
-Zmiana dotrze do innych osób w ciągu minuty albo po powrocie do karty przeglądarki. Sekcja „Historia
-zmian” pokazuje, kto i kiedy włączył albo wyłączył widok.
+Zmiana dotrze do innych osób w ciągu minuty albo po powrocie do karty przeglądarki. „Historia zmian” pokazuje, kto i
+kiedy włączył albo wyłączył widok.
 
-## Udział w głównym przebiegu
+**Przejścia:** rolę konkretnej osoby zmienisz w widoku [Użytkownicy](#admin-uzytkownicy).
 
-Administrator nie wykonuje kroków łańcucha dostaw, ale przygotowuje go: zakłada konta i nadaje role,
-przypisuje kierowników do punktów i kierowców do aut, ustawia pojemność i stany optymalne punktów oraz
-limity klientów hurtowych. W trakcie dnia widzi łańcuch tak samo jak Prezes (opis w instrukcji
-[Prezes](prezes.md)).
+## Archiwizacja
 
-## Co widać na żywo z innych paneli
+Działa tak samo w widokach [Zamówienia B2B](#admin-zamowienia_b2b), [Zamówienia POS](#admin-zamowienia_pos) i
+[Trasy](#admin-trasy). Zarchiwizowany rekord znika z listy aktywnych, ale zostaje w bazie.
 
-Na żywo odświeżają się widoki łańcucha: „Pulpit”, „Zamówienia B2B”, „Zamówienia POS”, „Trasy”,
-„Mroźnia”, „Stan POS”, „Stan globalny”, „Lokalizacje”, „Mapa punktów”, „Alokacje”. Bez odświeżania na żywo są
-„Uprawnienia”, „Dziennik”, „Korekty”, „Użytkownicy” i konfiguracja: tam zmiany innych osób zobaczysz
-po odświeżeniu strony.
+### Zarchiwizuj rekord
+
+1. Kliknij trzy kropki przy rekordzie i wybierz „Archiwizuj”.
+2. W oknie „Archiwizacja rekordu” wpisz „Powód archiwizacji” (co najmniej 3 znaki).
+3. Kliknij „Archiwizuj”. Pojawi się komunikat „Zarchiwizowano”.
+
+### Przywróć rekord
+
+1. Przełącz filtr nad listą na „Archiwalne”.
+2. Kliknij trzy kropki przy rekordzie i wybierz „Przywróć”. Pojawi się komunikat „Przywrócono”.
+
+## Inne panele
+
+Administrator może otworzyć panel każdej roli. Menu pokazuje tylko widoki panelu, w którym jesteś, więc do innego
+panelu wchodzisz, dopisując jego końcówkę do adresu aplikacji.
+
+| Panel | Końcówka adresu | Instrukcja |
+|---|---|---|
+| Produkcja | `/production` | [Produkcja](produkcja.md) |
+| Magazyn | `/warehouse` | [Magazyn](magazyn.md) |
+| Logistyka | `/logistics` | [Logistyka](logistyka.md), [Kierowca](kierowca.md) |
+| Punkt sprzedaży | `/pos` | [Punkt sprzedaży](punkt-sprzedazy.md) |
+| Klient B2B | `/b2b` | [Klient B2B](klient-b2b.md) |
+
+Instrukcję innej roli pokazuje w aplikacji przełącznik „Pokaż instrukcję roli” na górze widoku „Instrukcja”. Po ponownym
+otwarciu widoku wraca twoja instrukcja.
+
+## Przygotowanie do pracy i zmiany na żywo
+
+Administrator nie wykonuje kroków łańcucha dostaw, ale go przygotowuje:
+
+- zakłada konta i nadaje role;
+- przypisuje kierowników do punktów i kierowców do aut;
+- ustawia pojemność i stany optymalne punktów oraz limity klientów hurtowych.
+
+Na żywo odświeżają się „Pulpit”, „Zamówienia B2B”, „Zamówienia POS”, „Trasy”, „Mroźnia”, „Stan POS”, „Stan globalny”,
+„Lokalizacje”, „Mapa punktów” i „Alokacje”. W widokach „Uprawnienia”, „Dziennik”, „Korekty”, „Użytkownicy” i w
+konfiguracji zmiany innych osób zobaczysz po odświeżeniu strony.
 
 ## Typowe błędy i komunikaty
 
@@ -396,7 +604,7 @@ po odświeżeniu strony.
 | „Nie udało się wczytać danych.” | Pulpit się nie wczytał | Odśwież stronę |
 | „Wpisz adres, żeby wyszukać miejsce.” | Kliknięto „Znajdź na mapie” przy pustym adresie | Wpisz adres albo kliknij na mapie |
 | „Nie znaleziono adresu. Kliknij na mapie, żeby wskazać miejsce ręcznie.” | Wyszukiwarka map nie zna tego adresu | Przybliż mapę i kliknij miejsce punktu |
-| „Wyszukiwanie adresu jest chwilowo niedostępne. Kliknij na mapie albo spróbuj za chwilę.” | Usługa wyszukiwania nie odpowiada | Kliknij na mapie albo spróbuj później; punkt zapiszesz też bez pinezki |
-| „Nie udało się zapisać miejsca na mapie. Spróbuj ponownie.” | Pinezka się nie zapisała | Spróbuj jeszcze raz; jeśli powtarza się, zgłoś to |
+| „Wyszukiwanie adresu jest chwilowo niedostępne. Kliknij na mapie albo spróbuj za chwilę.” | Usługa wyszukiwania nie odpowiada | Kliknij na mapie; punkt zapiszesz też bez pinezki |
+| „Nie udało się zapisać miejsca na mapie. Spróbuj ponownie.” | Pinezka się nie zapisała | Spróbuj jeszcze raz |
 | „Nie udało się wczytać punktów. Odśwież stronę.” | „Mapa punktów” się nie wczytała | Odśwież stronę |
-| Szara mapa bez ulic | Podkład mapy się nie wczytał (brak internetu albo usługa map nie działa) | Pinezki i zapis działają dalej; odśwież później |
+| Szara mapa bez ulic | Podkład mapy się nie wczytał | Pinezki i zapis działają dalej; odśwież stronę później |

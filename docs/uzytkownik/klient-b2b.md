@@ -1,110 +1,154 @@
-# Klient B2B (klient hurtowy): instrukcja krok po kroku
+# Instrukcja: Klient B2B
 
-> Szkic, stan na 2026-12-10, przed testem właściciela.
+Panel klienta hurtowego służy firmie, która kupuje lody w kuwetach. Przeglądasz katalog dostępnych smaków, składasz
+zamówienie z datą dostawy, śledzisz jego etapy i potwierdzasz odbiór dostawy.
 
-[← Spis treści](README.md)
-
-## Do czego służy ta rola
-
-Panel klienta hurtowego służy firmie, która kupuje lody w kuwetach. Przeglądasz katalog dostępnych
-smaków, składasz zamówienie z datą dostawy, śledzisz jego etapy i potwierdzasz odbiór dostawy.
+Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
 ## Menu
 
-Panel jest przystosowany do telefonu i tabletu. Na telefonie menu jest paskiem na dole ekranu, na
-tablecie pionowym paskiem z boku.
+Panel jest przygotowany na telefon i tablet. Na telefonie menu jest paskiem na dole ekranu, na tablecie i komputerze
+paskiem z boku.
 
-| Widok | Do czego |
-|---|---|
-| Start | Skróty i ostatnie zamówienia |
-| Katalog | Smaki do zamówienia |
-| Koszyk | Wybrane smaki, data dostawy i złożenie zamówienia (część Katalogu) |
-| Zamówienia | Twoje zamówienia i ich etapy |
-| Dostawy | Potwierdzenie odbioru dostaw |
+| Gdzie | Pozycja | Do czego |
+|---|---|---|
+| Pasek | [Start](#b2b-start) | Skróty i ostatnie zamówienia |
+| Pasek | [Katalog](#b2b-katalog) | Smaki do zamówienia |
+| Pasek | Koszyk | Wybrane smaki, data dostawy i złożenie zamówienia (opis w rozdziale Katalog) |
+| Pasek | [Zamówienia](#b2b-zamowienia) | Twoje zamówienia i ich etapy |
+| Więcej | [Dostawy](#b2b-dostawy) | Potwierdzenie odbioru dostaw |
+| Więcej | Instrukcja | Ta instrukcja |
 
-Liczba przy „Koszyku” pokazuje, ile kuwet jest w koszyku.
+Ostatni przycisk paska, „Więcej”, wysuwa listę pozostałych widoków. Liczba przy pozycji „Koszyk” pokazuje, ile kuwet
+jest w koszyku.
 
-## Start
+## Start {#b2b-start}
 
-Dwa kafelki: „Złóż zamówienie” (otwiera Katalog) i „Historia zamówień” (otwiera Zamówienia). Niżej
-liczba aktywnych zamówień i lista „Ostatnie zamówienia” (do 5). Gdy nie masz zamówień: „Brak
-zamówień”.
+Skróty do zamawiania i twoje ostatnie zamówienia.
 
-## Katalog i Koszyk
+**Jak wejść:** widok otwiera się po zalogowaniu. Z innego widoku: „Start” na pasku.
 
-Na karcie smaku widzisz nazwę, kategorię, cenę za kuwetę, dostępność („Brak” albo liczba sztuk) i
-limit, jeśli go masz („Limit:” z liczbą kuwet na tydzień albo miesiąc). Oznaczenie „DOJRZEWA” znaczy,
-że część partii jest świeża (młodsza niż 18 godzin): możesz ją zamówić. Smak znajdziesz w polu
-„Szukaj smaku...” albo przyciskami kategorii.
+![Widok Start na telefonie: przyciski Złóż zamówienie i Historia zamówień oraz ostatnie zamówienia](zrzuty/b2b/start-telefon.png)
+
+![Widok Start na tablecie: pasek menu z boku, liczba aktywnych zamówień i lista ostatnich zamówień](zrzuty/b2b/start-tablet.png)
+
+### Zacznij od Startu
+
+1. Dotknij „Złóż zamówienie”, żeby otworzyć widok „Katalog”.
+2. Dotknij „Historia zamówień” albo zamówienia z listy „Ostatnie zamówienia”, żeby otworzyć widok „Zamówienia”.
+
+Lista pokazuje najwyżej 5 ostatnich zamówień, a ramka nad nią liczbę aktywnych. Bez zamówień: „Brak zamówień”.
+
+**Przejścia:** do widoków [Katalog](#b2b-katalog) i [Zamówienia](#b2b-zamowienia).
+
+## Katalog {#b2b-katalog}
+
+Smaki, które możesz zamówić, oraz koszyk. „Koszyk” to osobna pozycja na pasku, ale należy do Katalogu.
+
+**Jak wejść:** „Katalog” na pasku albo „Złóż zamówienie” w widoku „Start”. Wybrane smaki: „Koszyk” na pasku.
+
+![Katalog na telefonie: wyszukiwarka, kategorie i karty smaków z limitem, ceną i przyciskiem Dodaj](zrzuty/b2b/katalog-telefon.png)
+
+![Katalog na tablecie: karty smaków z dostępnością, limitem i ceną, na pasku pozycja Koszyk](zrzuty/b2b/katalog-tablet.png)
+
+Na karcie smaku widzisz nazwę, kategorię, cenę za kuwetę i dostępność (na większym ekranie liczba sztuk, a gdy towaru nie
+ma: „Brak”). Gdy masz limity, katalog pokazuje tylko smaki z limitem, a „Limit:” mówi, ile kuwet ci zostało w tym
+tygodniu albo miesiącu. „DOJRZEWA” znaczy, że część partii jest młodsza niż 18 godzin: możesz ją zamówić.
 
 ### Złóż zamówienie (główny przebieg)
 
-1. Otwórz „Katalog”.
-2. Na karcie smaku kliknij „DODAJ DO ZAMÓWIENIA” (na telefonie „DODAJ”).
-3. W okienku „Wybierz ilość” ustaw liczbę kuwet przyciskami plus i minus (widać „Dostępne” i „Suma”).
-   Kliknij „POTWIERDŹ”.
+1. Znajdź smak w polu „Szukaj smaku...” albo przyciskami kategorii.
+2. Na karcie smaku dotknij „DODAJ” (na większym ekranie „DODAJ DO ZAMÓWIENIA”).
+3. W okienku „Wybierz ilość” ustaw liczbę kuwet przyciskami plus i minus i dotknij „POTWIERDŹ”.
 4. Powtórz dla innych smaków.
-5. Otwórz koszyk: „Koszyk” w menu albo na telefonie pasek „Przejdź do koszyka”.
-6. W części „Data dostawy” kliknij „Wybierz datę” i wybierz dzień w kalendarzu (dni minione są
-   nieaktywne).
+5. Otwórz „Koszyk” na pasku albo „Przejdź do koszyka” pod katalogiem. Na komputerze koszyk jest obok katalogu.
+6. W części „Data dostawy” dotknij „Wybierz datę” i wybierz dzień w kalendarzu (minione dni są nieaktywne).
 7. Jeśli chcesz, wpisz uwagi w polu „Uwagi do zamówienia”.
-8. Sprawdź kwotę w wierszu „Suma” i kliknij „ZŁÓŻ ZAMÓWIENIE”.
-9. Jeśli w koszyku są świeże partie, pojawi się okno „Świeże partie w zamówieniu”. Kliknij „Złóż
-   zamówienie mimo to” (albo „Anuluj”).
-10. Pojawi się okno „Zamówienie złożone!” z numerem zamówienia, listą pozycji i datą dostawy. Kliknij
-    „Moje zamówienia”, żeby przejść do listy, albo „Zamknij”.
+8. Sprawdź kwotę w wierszu „Suma” i dotknij „ZŁÓŻ ZAMÓWIENIE”.
+9. Jeśli w koszyku są świeże partie, pojawi się okno „Świeże partie w zamówieniu”. Dotknij „Złóż zamówienie mimo to”
+   albo „Anuluj”.
+10. Pojawi się okno „Zamówienie złożone!” z numerem zamówienia, pozycjami i datą dostawy. Dotknij „Moje zamówienia”
+    albo „Zamknij”.
 
-Dostępność w katalogu od razu zmniejsza się o zamówioną ilość. Logistyka widzi twoje zamówienie po
-kilku sekundach.
+Dostępność w katalogu od razu maleje o zamówioną ilość. Logistyka widzi zamówienie po kilku sekundach.
 
-Usunięcie smaku z koszyka: kliknij ikonę kosza przy pozycji. „Wyczyść koszyk” usuwa wszystko.
+### Popraw koszyk przed wysłaniem
 
-## Zamówienia
+1. Otwórz „Koszyk” na pasku.
+2. Dotknij ikony kosza przy pozycji, żeby usunąć smak, albo „Wyczyść koszyk”, żeby usunąć wszystko.
+3. Żeby zmienić ilość, usuń smak i dodaj go jeszcze raz z katalogu.
 
-Lista ma filtry „Aktywne” (domyślnie), „Historia” i „Wszystkie”. Na karcie zamówienia jest numer,
-data, status, „Dostawa:” z datą, liczba kuwet i kwota. Kliknięcie karty pokazuje „Pozycje” i uwagi.
+**Przejścia:** złożone zamówienie i jego etapy są w widoku [Zamówienia](#b2b-zamowienia).
 
-Pasek z pięcioma kropkami pokazuje etap zamówienia:
+## Zamówienia {#b2b-zamowienia}
 
-1. Złożone (czeka na Logistykę),
-2. Przyjęte do realizacji,
-3. Spakowane,
-4. W dostawie (towar jest na aucie kierowcy),
-5. Dostarczone (także „Dostarczone częściowo”).
+Twoje zamówienia i etap każdego z nich.
 
-Etap zmienia się sam, gdy Logistyka i kierowca wykonują kolejne kroki. Zamówienie dostarczone przechodzi
-z filtra „Aktywne” do filtra „Historia”.
+**Jak wejść:** „Zamówienia” na pasku, „Historia zamówień” w widoku „Start” albo „Moje zamówienia” po złożeniu zamówienia.
+
+![Widok Zamówienia na telefonie: filtry i karty zamówień z paskiem pięciu etapów](zrzuty/b2b/zamowienia-telefon.png)
+
+![Widok Zamówienia na tablecie: karty z numerem, datą dostawy, kwotą i paskiem etapów](zrzuty/b2b/zamowienia-tablet.png)
+
+Filtry: „Aktywne” (na początku), „Historia” i „Wszystkie”. Na karcie jest numer, status, „Dostawa:” z datą, liczba kuwet
+i kwota.
+
+### Sprawdź etap zamówienia
+
+1. Znajdź kartę zamówienia po numerze.
+2. Odczytaj status i pasek z pięcioma kropkami: ile kropek jest wypełnionych, tyle etapów za tobą.
+3. Dotknij karty, żeby zobaczyć „Pozycje” i uwagi.
+
+Etapy po kolei:
+
+- Złożone: zamówienie czeka na Logistykę.
+- Przyjęte do realizacji: Logistyka je przyjęła.
+- Spakowane: towar jest gotowy do załadunku.
+- W dostawie: towar jest na aucie kierowcy.
+- Dostarczone (albo „Dostarczone częściowo”): zamówienie przechodzi z filtra „Aktywne” do filtra „Historia”.
 
 ### Anuluj zamówienie
 
-Anulować możesz tylko zamówienie ze statusem „Złożone” (zanim Logistyka je przyjmie). Zmienić
-zamówienia nie możesz: gdy chcesz inne ilości, anuluj i złóż nowe.
+Anulujesz tylko zamówienie ze statusem „Złożone”, zanim Logistyka je przyjmie. Ilości w złożonym zamówieniu nie
+zmienisz: anuluj je i złóż nowe.
 
-1. Kliknij kartę zamówienia.
-2. Kliknij „Anuluj zamówienie”.
-3. W oknie „Anulować zamówienie?” kliknij „Tak, anuluj” (albo „Nie”).
-4. Pojawi się komunikat „Zamówienie anulowane”. Zamówienie przechodzi do „Historii”, a towar wraca do
-   puli.
+1. Dotknij karty zamówienia.
+2. Dotknij „Anuluj zamówienie”.
+3. W oknie „Anulować zamówienie?” dotknij „Tak, anuluj” (albo „Nie”).
+4. Pojawi się komunikat „Zamówienie anulowane”. Zamówienie przechodzi do filtra „Historia”.
 
-## Dostawy
+**Przejścia:** gdy kierowca dostarczy towar, potwierdź odbiór w widoku [Dostawy](#b2b-dostawy). Nowe zamówienie złożysz w
+widoku [Katalog](#b2b-katalog).
+
+## Dostawy {#b2b-dostawy}
+
+Tu potwierdzasz, że towar od kierowcy dotarł.
+
+**Jak wejść:** „Więcej” na pasku, potem „Dostawy”.
+
+![Widok Dostawy na telefonie: karta Dostawa od z listą smaków i przyciskiem Potwierdź odbiór](zrzuty/b2b/dostawy-telefon.png)
+
+![Widok Dostawy na tablecie: karta dostawy do potwierdzenia, pasek menu z boku](zrzuty/b2b/dostawy-tablet.png)
 
 ### Potwierdź odbiór dostawy (główny przebieg)
 
-1. Gdy kierowca potwierdzi dostawę, w widoku „Dostawy” pojawi się karta „Dostawa od:” z nazwą twojej
-   lokalizacji, datą i listą smaków.
+1. Poczekaj, aż kierowca potwierdzi dostawę. Pojawi się karta „Dostawa od:” z nazwą auta, godziną i listą smaków.
 2. Sprawdź, czy towar się zgadza.
-3. Kliknij „Potwierdź odbiór”.
-4. Pojawi się komunikat „Odbiór potwierdzony!”. Zamówienie ma piąty etap i jest w „Historii”.
+3. Dotknij „Potwierdź odbiór”.
+4. Pojawi się komunikat „Odbiór potwierdzony!”, a karta zniknie.
 
-Gdy nic nie czeka: „Brak dostaw do potwierdzenia”.
+Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą. Gdy nic nie czeka: „Brak dostaw do
+potwierdzenia”.
 
-## Co widać na żywo z innych paneli
+**Przejścia:** dostarczone zamówienie znajdziesz w widoku [Zamówienia](#b2b-zamowienia), w filtrze „Historia”.
+
+## Zmiany na żywo
 
 Bez odświeżania strony, po kilku sekundach:
 
 - nowa partia z Produkcji zwiększa dostępność w katalogu;
 - przyjęcie, spakowanie i załadunek przez Logistykę zmieniają etap zamówienia;
-- dostawa potwierdzona przez kierowcę pojawia się w „Dostawach”.
+- dostawa potwierdzona przez kierowcę pojawia się w widoku „Dostawy”.
 
 Koszyk nie znika przy odświeżeniu na żywo.
 
@@ -112,7 +156,7 @@ Koszyk nie znika przy odświeżeniu na żywo.
 
 | Komunikat | Co znaczy | Co zrobić |
 |---|---|---|
-| „Wybierz datę dostawy” | W koszyku brakuje daty | Kliknij „Wybierz datę” |
+| „Wybierz datę dostawy” | W koszyku brakuje daty | Dotknij „Wybierz datę” |
 | „Przekroczony limit smaku” | Zamawiasz więcej, niż pozwala limit | Zmniejsz ilość w koszyku |
 | „nie jest objęty Twoimi limitami. Usuń go z koszyka.” | Nie masz limitu na ten smak | Usuń smak z koszyka |
 | „Brak wystarczającej ilości” | Ktoś w tym czasie zamówił ten smak | Zmniejsz ilość w koszyku |
