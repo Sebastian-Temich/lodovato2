@@ -10,6 +10,7 @@
 | Testy | Vitest, pgTAP (`supabase/tests/`), Playwright 1.61.1 (chromium + webkit, w CI) |
 | Rozwój | Wyłącznie lokalny Supabase (`shctl db`, porty 55521–55529), `docs/04-plan/adr/ADR-002-lokalny-supabase-i-droga-na-produkcje.md` |
 | Hosting | Lovable (publikuje wyłącznie właściciel) |
+| Dokumentacja (N15) | Markdown w repo: `docs/uzytkownik/` (też „Instrukcja” w aplikacji, wbudowany renderer), `docs/techniczna/`; zrzuty z CI (workflow `zrzuty`, ADR-038) |
 
 ## Uruchomienie
 
