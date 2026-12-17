@@ -8,7 +8,7 @@ postep_zadania: "5/5"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-17T15:18:00Z
+ostatnia_synchronizacja: 2026-12-17T15:21:40Z
 ---
 
 # lodovato
