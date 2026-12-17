@@ -1,0 +1,132 @@
+# Architektura
+
+[Spis treści](README.md)
+
+## Obraz całości
+
+```mermaid
+flowchart LR
+  U["Przeglądarka: SPA (React, Vite)"]
+  subgraph S["Supabase"]
+    A["Auth"]
+    P["Data API (PostgREST)"]
+    R["Realtime"]
+    F["Edge functions (Deno)"]
+    D[("Postgres: RLS, funkcje, triggery")]
+  end
+  O["OpenStreetMap: kafelki i Nominatim"]
+  U -- logowanie --> A
+  U -- "zapytania i RPC z tokenem użytkownika" --> P
+  U -- "sygnał o zmianie" --> R
+  U -- "konta, edycja zamówienia B2B" --> F
+  U -- "mapa, wyszukanie adresu" --> O
+  P --> D
+  R --> D
+  F --> D
+  A --> D
+```
+
+Nie ma własnego serwera aplikacji. Reguły dostępu i operacje na kilku tabelach naraz są w bazie, więc
+obowiązują niezależnie od ekranu, z którego przychodzi zapis.
+
+## Stack
+
+| Warstwa | Technologia |
+|---|---|
+| Frontend | React 18, TypeScript, Vite 5, React Router 6 |
+| Wygląd | shadcn/ui, Tailwind CSS 3, czcionka Inter z repo (`src/assets/fonts/`) |
+| Dane w przeglądarce | TanStack Query 5, `@supabase/supabase-js` 2 |
+| Mapy | Leaflet i react-leaflet |
+| Backend | Supabase: Postgres, Auth, Realtime, edge functions w Deno |
+| Testy | Vitest, Playwright, pgTAP |
+| Pakiety | pnpm, wersja w polu `packageManager` pliku `package.json` |
+
+Dokładne wersje podają `package.json` i `pnpm-lock.yaml`.
+
+## Katalogi
+
+| Ścieżka | Zawartość |
+|---|---|
+| `src/pages/` | Strony: logowanie, oczekiwanie na rolę, sześć paneli |
+| `src/components/<panel>/` | Widoki paneli: `admin`, `production`, `warehouse`, `logistics`, `driver`, `pos`, `b2b` |
+| `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”) |
+| `src/components/mapa/` | Wspólny moduł mapy ([Mapy](mapy.md)) |
+| `src/components/instrukcja/` | Strona „Instrukcja” ([Role i matryca](role-i-matryca.md)) |
+| `src/components/ui/` | Komponenty shadcn/ui |
+| `src/hooks/` | Odczyt i zapis danych: zapytania, mutacje, wywołania RPC |
+| `src/lib/` | Logika bez interfejsu: rejestr widoków, mapa zmian na żywo, daty, renderer Markdown |
+| `src/contexts/AuthContext.tsx` | Sesja, profil i rola zalogowanej osoby |
+| `src/integrations/supabase/` | Klient Supabase i typy bazy |
+| `supabase/migrations/` | Schemat bazy ([Migracje](migracje.md)) |
+| `supabase/functions/` | Edge functions ([Funkcje brzegowe](funkcje-brzegowe.md)) |
+| `supabase/tests/`, `supabase/seed.sql` | Testy pgTAP i syntetyczne dane lokalne |
+| `tests/`, `e2e/` | Testy jednostkowe, integracyjne i end-to-end ([Testy i CI](testy-i-ci.md)) |
+| `docs/` | Dokumentacja i dokumenty procesu |
+
+## Trasy
+
+| Trasa | Strona | Dostęp |
+|---|---|---|
+| `/` | Przekierowanie na `/login` | Publiczny |
+| `/login`, `/aktywacja` | Logowanie, potwierdzenie aktywacji konta | Publiczny |
+| `/oczekiwanie` | Konto bez przypisanej roli | Publiczny |
+| `/brak-widokow` | Rola bez włączonych widoków | Publiczny |
+| `/admin`, `/production`, `/warehouse`, `/logistics`, `/pos`, `/b2b` | Panele | `ProtectedRoute` z kluczem panelu |
+
+Widok w panelu wybiera parametr `?widok=`, np. `/logistics?widok=trasy`. Brak albo nieznana wartość
+otwiera pierwszy dostępny widok. Trasy definiuje `src/App.tsx`, a widoki `src/lib/widoki.ts`.
+
+## Logowanie i wejście do panelu
+
+1. `AuthContext` loguje przez Supabase Auth i czyta profil (`profiles`) oraz rolę (`user_roles`).
+2. Konto bez roli trafia na `/oczekiwanie`.
+3. `MatrycaWidokowProvider` czyta matrycę uprawnień roli.
+4. `sciezkaStartowa` (`src/types/auth.ts`) wskazuje pierwszy włączony widok roli.
+5. `ProtectedRoute` wpuszcza do panelu, gdy rola ma w nim co najmniej jeden włączony widok z matrycy.
+   W przeciwnym razie przekierowuje na ścieżkę startową.
+
+Ukrycie widoku w menu nie jest zabezpieczeniem danych. Dostęp do danych wyznacza RLS.
+
+## Odczyt i zapis danych
+
+- **Odczyt**: hook w `src/hooks/` wysyła zapytanie przez klienta Supabase z tokenem użytkownika, a RLS
+  ogranicza wiersze. TanStack Query trzyma wynik w pamięci (dane świeże przez 5 minut, usuwane po 30,
+  do 3 ponowień).
+- **Odświeżanie**: zmiana w bazie unieważnia powiązane zapytania ([Zmiany na żywo](zmiany-na-zywo.md)).
+- **Zapis prosty**: `insert` albo `update` wprost na tabeli, pod kontrolą RLS i triggerów.
+- **Zapis wieloetapowy**: jedno wywołanie funkcji bazy (RPC), całość w jednej transakcji, np. wydanie z
+  mroźni albo potwierdzenie dostawy ([ADR-022](../04-plan/adr/ADR-022-operacje-wieloetapowe-w-funkcjach-bazy-n7.md)).
+
+### Zapis zapasowy na starej bazie
+
+Obecna baza w chmurze nie ma nowych funkcji. Część hooków rozpoznaje więc błąd `PGRST202` (funkcji nie
+ma) i zapisuje krok po kroku starym sposobem. Każdy inny błąd kończy operację bez zapisu zapasowego.
+Po przejściu na nową bazę ten kod jest zbędny i można go usunąć osobnym zadaniem
+([ADR-024](../04-plan/adr/ADR-024-migracje-i-zapis-zapasowy-n7-zgodne-wstecz.md)).
+
+## Główny łańcuch pracy
+
+1. Produkcja rejestruje partię: ruch `production` do mroźni centralnej, numer partii nadaje baza.
+2. Klient B2B składa zamówienie, a punkt wysyła inwentaryzację, z której powstaje zapotrzebowanie.
+3. Logistyka kompletuje i ładuje towar na auto: ruch z mroźni na lokalizację auta.
+4. Logistyka przypisuje trasę kierowcy: zlecenie (`transfer_orders`) i punkt trasy (`delivery_points`).
+5. Kierowca potwierdza dostawę: ruch `delivery` z auta do odbiorcy.
+6. Odbiorca potwierdza odbiór, co domyka zamówienie albo zapotrzebowanie.
+
+Stan magazynu to suma ruchów w `inventory_moves`, nie osobna kolumna z ilością. Ruch, który zszedłby
+poniżej zera, odrzuca trigger.
+
+Cały łańcuch sprawdza test `e2e/lancuch/lancuch.spec.ts`.
+
+## Zasady przekrojowe
+
+- **Daty**: dzień roboczy liczony w strefie `Europe/Warsaw`, w przeglądarce przez
+  `src/lib/dataLokalna.ts` ([ADR-025](../04-plan/adr/ADR-025-data-lokalna-europe-warsaw-na-ekranie-n8.md)).
+- **Numery**: numer partii (`RRRRMMDD-smak-NN`) i numer zamówienia B2B nadaje baza
+  ([ADR-023](../04-plan/adr/ADR-023-numer-partii-nadawany-w-bazie-n7.md),
+  [ADR-030](../04-plan/adr/ADR-030-numer-zamowienia-b2b.md)).
+- **Błędy renderowania**: łapie je `GranicaBledow`, osobna dla aplikacji i dla układu panelu.
+- **Wygląd**: kolory i odstępy z tokenów w `src/index.css` i `tailwind.config.ts`
+  ([ADR-032](../04-plan/adr/ADR-032-design-v2-fundament-i-uklady.md)).
+- **Archiwizacja**: rekordów się nie kasuje, tylko archiwizuje przez RPC `archiwizuj_rekord`
+  ([ADR-034](../04-plan/adr/ADR-034-uprawnienia-n13.md)).
