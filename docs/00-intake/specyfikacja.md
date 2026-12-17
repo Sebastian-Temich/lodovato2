@@ -45,7 +45,7 @@ W zakresie:
 - W-88: przyciski bez uciętego tekstu w całej aplikacji, nazwa produktu zamiast identyfikatora;
 - aktualizacja instrukcji ról i zrzutów (`docs/uzytkownik/`, workflow zrzutów z N15) oraz dokumentacji
   technicznej o zmienione przepływy;
-- odnośniki wiersza N15 w `docs/techniczna/README.md` po przeniesieniu do archiwum cyklu.
+- odnośniki wiersza N15 w `docs/techniczna/README.md` po przeniesieniu do archiwum cyklu (zrobione w PR specyfikacji #217, bez zadania w planie).
 
 Poza zakresem:
 
@@ -83,6 +83,9 @@ obsłużyć zamówienie od przyjęcia do wyjazdu.
   „W trasie” tak samo jak u logistyka.
 - Given administrator wyłącza kierowcy widok w „Uprawnieniach”, when kierowca otwiera menu, then
   pozycji nie ma.
+- Given trasy dwóch kierowców, zwrot i towar w mroźni, when kierowca odczytuje cudzą trasę, przyjmuje
+  zwrot i wydaje towar z mroźni, then wszystko udaje się jak logistykowi, a innym rolom bez uprawnień
+  logistyki system odmawia.
 
 ### W-87: Kolumna „Dostarczone” (musi)
 
@@ -161,7 +164,7 @@ opisane w `zrodlo.md`.
 | Płatności | nie | — |
 | Dane osobowe | nie | Zapis konta potwierdzającego jak dziś; podpisy sprzed N16 zostają w bazie bez nowych odczytów |
 | AI przetwarzające dane użytkowników | nie | — |
-| Migracje bazy produkcyjnej | tak | ADR w 04-plan: migracje N16 zgodne wstecz. Wiadomo: nowe RPC, zmiana straży statusów, pary matrycy kierowcy, jednorazowa naprawa zamówień utkniętych „W trasie” (Z2), bez usuwania danych. Plan rozstrzyga: expand/contract dla `potwierdz_dostawe` i `potwierdz_odbior` (stara wersja aplikacji w Lovable dalej działa), test `supabase db reset` od zera |
+| Migracje bazy produkcyjnej | tak | ADR w 04-plan: migracje N16 zgodne wstecz. Wiadomo: nowe RPC, zmiana straży statusów, pary matrycy kierowcy, jednorazowa naprawa zamówień utkniętych „W trasie” (Z2), bez usuwania danych. Stare `potwierdz_dostawe` i `potwierdz_odbior` zostają do kolejnego wydania (expand/contract), ale od N16 pierwsza odmawia każdemu, a druga przyjmuje tylko odbiorcę (W-85/K5). Plan rozstrzyga: kształt nowej operacji i migracji, test `supabase db reset` od zera |
 | Upload plików, integracje zewnętrzne | nie | Mapy bez zmian (atrapa OSM w testach) |
 | Płatne usługi, sekrety, nowe konta | nie | — |
 
