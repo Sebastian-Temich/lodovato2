@@ -166,7 +166,8 @@ braków, np. „2 braki”.
 1. W filtrze „Inwentaryzacja” wybierz np. „Starsze niż 24h” albo w filtrze „Status” wybierz „WARNING” lub „ERROR”.
 2. Kliknij „Szczegóły” przy punkcie. Zobaczysz witrynę i szafę według smaku oraz braki.
 
-„Przeterminowana inwentaryzacja” znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
+Filtr „Starsze niż 24h” pomija punkty, które nie mają żadnej inwentaryzacji: w kolumnie „Ostatnia inwentaryzacja” mają
+„Brak”. „Przeterminowana inwentaryzacja” znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
 
 **Przejścia:** pojemność i stany optymalne ustawisz w widoku [Konfig. POS](#admin-konfiguracja_pos). Zapotrzebowanie
 punktu jest w widoku [Zamówienia POS](#admin-zamowienia_pos).
@@ -268,8 +269,8 @@ pracowników („Lider”, „Sprzedawca”) i przycisk „Szczegóły lokalizac
 ### Przypisz kierownika do punktu albo kierowcę do auta
 
 1. Kliknij ikonę ołówka przy lokalizacji.
-2. W oknie „Edytuj lokalizację” (dla auta „Przypisz kierowcę do pojazdu”) wybierz osobę z listy. Lista zaczyna się od
-   „— Brak —”, nie od obecnej osoby: wybierz osobę zawsze, także gdy się nie zmienia.
+2. W oknie „Edytuj lokalizację” (dla auta „Przypisz kierowcę do pojazdu”) wybierz osobę z listy. Pole pokazuje
+   obecną osobę, a „— Brak —” usuwa przypisanie.
 3. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lidera lokalizacji”.
 
 Kierownik punktu musi mieć rolę „PUNKT SPRZEDAŻY”. Kierowca bez auta nie dostanie towaru.

@@ -162,9 +162,13 @@ Stan, inwentaryzacje i braki wszystkich punktów sprzedaży.
 
 ### Znajdź punkt bez dzisiejszej inwentaryzacji
 
-1. W filtrze „Inwentaryzacja” wybierz „Starsze niż 24h”.
-2. Kliknij „Szczegóły” przy punkcie. Zobaczysz witrynę, szafę i braki.
-3. Skontaktuj się z kierownikiem punktu.
+1. W filtrach „Status” i „Inwentaryzacja” zostaw „Wszystkie”.
+2. W kolumnie „Ostatnia inwentaryzacja” znajdź punkty z datą wcześniejszą niż dzisiejsza albo z napisem „Brak”.
+3. Kliknij „Szczegóły” przy punkcie. Zobaczysz witrynę, szafę i braki.
+4. Skontaktuj się z kierownikiem punktu.
+
+Filtr „Starsze niż 24h” pokazuje tylko punkty z dawnym spisem. Pomija punkty bez żadnej inwentaryzacji („Brak”) i te,
+które robiły ją wczoraj, ale mniej niż 24 godziny temu.
 
 Przy punkcie widać zajętość, puste kuwety i liczbę braków, np. „2 braki”.
 
@@ -249,7 +253,7 @@ Punkty sprzedaży, punkty klientów hurtowych, mroźnie, magazyny suche i auta.
 ### Przypisz kierownika albo kierowcę
 
 1. Kliknij ikonę ołówka przy punkcie albo aucie.
-2. Wybierz osobę z listy. Lista zaczyna się od „— Brak —”: wybierz osobę zawsze, także gdy się nie zmienia.
+2. Wybierz osobę z listy. Pole pokazuje obecną osobę, a „— Brak —” usuwa przypisanie.
 3. Kliknij „Zapisz”. Pojawi się komunikat „Zapisano lidera lokalizacji”.
 
 ### Popraw pinezkę punktu

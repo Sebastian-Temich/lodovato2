@@ -2,7 +2,7 @@
 
 Każda rola ma własną instrukcję: rozdział na każdy widok z menu, ze zrzutem ekranu, krokami i przejściami do
 innych widoków. Tę samą treść pokazuje aplikacja w pozycji „Instrukcja” na końcu menu. Zrzuty powstały na danych
-przykładowych, a imiona i adresy kont są zasłonięte.
+przykładowych (imiona i nazwy są testowe). Adresy e-mail i nazwa zalogowanego konta są zasłonięte.
 
 ## Spis treści
 

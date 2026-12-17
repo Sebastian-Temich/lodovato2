@@ -223,6 +223,6 @@ Wpisane dane inwentaryzacji nie znikają przy odświeżeniu na żywo.
 | „Pusta inwentaryzacja” | Nie dodano żadnego smaku | Dodaj smak z listy „+ Dodaj smak” |
 | „Pozycja pusta” | Smak ma same zera | Uzupełnij wartość albo usuń smak krzyżykiem |
 | „Błąd potwierdzania” | Odbiór dostawy się nie zapisał | Spróbuj jeszcze raz |
-| „Capacity nieustawione — skontaktuj się z administratorem” | Punkt nie ma ustawionej pojemności | Poproś administratora o ustawienie pojemności |
+| „Pojemność nieustawiona — skontaktuj się z administratorem (menu „Konfig. POS”).” | Punkt nie ma ustawionej pojemności | Poproś administratora o ustawienie pojemności |
 | „Brak przypisanej lokalizacji” | Konto nie jest przypisane do punktu | Poproś administratora o przypisanie |
 | „Błąd” z opisem | Inny błąd zapisu | Spróbuj jeszcze raz; gdy się powtarza, zgłoś administratorowi |

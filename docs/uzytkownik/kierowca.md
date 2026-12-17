@@ -67,7 +67,8 @@ Pusta kolumna pokazuje „Brak zamówień”. Zapotrzebowań punktów tu nie wid
 
 ## Auto {#logistyka-auto}
 
-Co wieziesz i dokąd. Tylko tu zapiszesz dostawę częściową z wpisanymi ilościami albo nieudaną.
+Co wieziesz i dokąd. Tylko tu zapiszesz dostawę jako częściową (z wpisanymi ilościami) albo nieudaną. W widoku „Trasy”
+każda potwierdzona dostawa jest zapisana jako dostarczona, także z mniejszą ilością.
 
 **Jak wejść:** „Auto” na pasku albo kafelek „Dostawy dziś” lub „Na aucie” na Pulpicie.
 
@@ -125,13 +126,21 @@ stoi w złym miejscu, powiedz o tym administratorowi: poprawioną zobaczysz od r
 1. Na liście „Punkty Dostawy” przy punkcie dotknij „ROZPOCZNIJ” (albo „Szczegóły” na mapie).
 2. Jeśli w dostawie jest świeża partia, pojawi się okno „Produkt w fazie dojrzewania”. Dotknij „Potwierdzam —
    kontynuuj” (albo „Anuluj”, żeby wrócić do listy).
-3. Zobaczysz nazwę i adres odbiorcy oraz „Towar do wydania” z liczbą sztuk. Jeśli wydajesz mniej, zmniejsz ilość
-   przyciskiem minus przy pozycji.
+3. Zobaczysz nazwę i adres odbiorcy oraz „Towar do wydania” z liczbą sztuk. Sprawdź, czy wydajesz całość.
 4. Poproś odbiorcę o podpis w polu „Podpis Odbiorcy” („Wyczyść” kasuje podpis).
 5. Dotknij „POTWIERDŹ DOSTAWĘ”.
 6. Pojawi się komunikat „Dostawa potwierdzona!” i wrócisz do listy. Liczba pozostałych punktów maleje.
 
 Po potwierdzeniu punkt albo klient hurtowy widzi dostawę u siebie i potwierdza jej odbiór.
+
+Gdy wydajesz mniej, niż jest na liście, wybierz właściwy widok:
+
+- Widok „Auto”, przycisk „Częściowa dostawa”: punkt jest zapisany jako dostarczony częściowo, z ilościami, które
+  wpiszesz. Tak zapisuj dostawę, w której czegoś brakuje.
+- Widok „Trasy”, przycisk minus przy pozycji: zapisuje się mniejsza ilość, ale punkt jest oznaczony jako dostarczony,
+  a nie częściowo.
+
+W obu przypadkach niewydany towar zostaje na aucie.
 
 ### Zwróć towar z auta do mroźni
 
@@ -143,7 +152,7 @@ Po potwierdzeniu punkt albo klient hurtowy widzi dostawę u siebie i potwierdza 
 
 Gdy na aucie nic nie ma: „Brak towaru na aucie do zwrotu”.
 
-**Przejścia:** dostawę nieudaną zapisz w widoku [Auto](#logistyka-auto). Stratę towaru na aucie zgłoś w widoku
+**Przejścia:** dostawę częściową albo nieudaną zapisz w widoku [Auto](#logistyka-auto). Stratę towaru na aucie zgłoś w widoku
 [Zwroty i puste](#logistyka-zwroty).
 
 ## Zwroty i puste {#logistyka-zwroty}
