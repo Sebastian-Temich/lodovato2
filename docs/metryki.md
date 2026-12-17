@@ -77,6 +77,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #207 Dokumentacja techniczna stanu aplikacji po N1–N15 | M | 14min | 1 | 1 | 0 | PR #212 |
 | #206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | M | 49min | 1 | 1 | 0 | PR #211 |
 | #208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M | 56min | 1 | 1 | 0 | PR #213 |
+| #209 Dokumentacja wydania N15 | M | 12min | 1 | 1 | 0 | PR #214 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

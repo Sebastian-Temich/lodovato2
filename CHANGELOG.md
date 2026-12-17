@@ -77,3 +77,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #207: Dokumentacja techniczna stanu aplikacji po N1–N15 (PR #212)
 - #206: Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty (PR #211)
 - #208: Dokumentacja użytkowa ról ze zrzutami i test pokrycia (PR #213)
+- #209: Dokumentacja wydania N15 (PR #214)

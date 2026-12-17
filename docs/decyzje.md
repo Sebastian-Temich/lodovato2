@@ -754,3 +754,9 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-17 | T-208 | Jakie kotwice sprawdza test? | W plikach ról te, które liczy renderer aplikacji (`naglowki`), w README i `docs/techniczna/` kotwice GitHuba, bo te pliki czyta się na GitHubie. |
 | 2026-12-17 | T-208 | Jakie zrzuty są wymagane w rozdziale? | Zrzut własnego widoku w wariancie urządzenia roli: kierowca `-telefon`, punkt i klient B2B `-telefon` oraz `-tablet`, pozostali komputer. |
 | 2026-12-17 | T-208 | Dodatkowo przeczytane źródła | komponenty widoków w `src/components/` i `src/pages/`, żeby opisać rzeczywiste przyciski, okna i komunikaty; bez zmian w tym kodzie. |
+| 2026-12-17 | T-209 | Jaki punkt odniesienia dla „początku cyklu”? | `2d4e3c6`, ostatni commit przed `37e8434` (start cyklu). Diff obejmuje wtedy wszystko, także przeniesienie dokumentów N14, które dokument opisuje osobno. |
+| 2026-12-17 | T-209 | Czy wiersz N15 w `AGENTS.md` narusza granice? | Nie. Dodał go PR planu (#203), razem z planem zaakceptowanym przez właściciela, a nie zadanie. Dokument podaje to wprost. |
+| 2026-12-17 | T-209 | Jak opisać cofnięcie? | Trzy rewerty w kolejności T60, T59, T58, sprawdzone próbnie. Sam automat zrzutów cofa się bez rewertu, bo rewert skasowałby obrazy, których wymaga test pokrycia. |
+| 2026-12-17 | T-209 | Jakie odnośniki w dokumencie dla właściciela? | Względne, jak w N14, do plików ról bez kotwic, bo kotwice `{#…}` nie działają na GitHubie. |
+| 2026-12-17 | T-209 | Czy wymienić usterki widoczne na zrzutach w dokumencie dla właściciela? | Tak, krótko: zobaczy je przy odbiorze, a są już w backlogu. |
+| 2026-12-17 | T-209 | Dodatkowo przeczytane źródła | ADR-037, ADR-038, dokumenty wydania N14, raporty T-205–T-208, `docs/techniczna/` (README, uruchomienie, testy i CI, wdrożenie), `docs/uzytkownik/README.md`, `zrzuty.yml`, `ci.yml`, `scripts/ci-zakres.sh`, `playwright.config.ts`, `docs/decyzje.md`, `docs/backlog-drobne.md`, logi CI. |
