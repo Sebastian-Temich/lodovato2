@@ -34,8 +34,6 @@ export default defineConfig({
               locale: "pl-PL",
               timezoneId: "Europe/Warsaw",
               contextOptions: { reducedMotion: "reduce" as const },
-              // Pola dat rysuje sama przeglądarka w swoim języku, `locale` ich nie zmienia.
-              launchOptions: { args: ["--lang=pl-PL"] },
             },
           },
         ]
