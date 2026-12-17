@@ -73,6 +73,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #192 Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce | M | 13h 4min | 1 | 1 | 0 | PR #197 |
 | #193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków | M | 32min | 1 | 1 | 0 | PR #198 |
 | #194 Dokumentacja wydania N14 | M | 10min | 1 | 1 | 0 | PR #199 |
+| #205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem | M | 1h 32min | 1 | 1 | 0 | PR #210 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -141,3 +142,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #198 (#193 Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków) | 0 | 1 | 1 | 0 | 0 |
 | QA M21 | 0 | 0 | 0 | 0 | 0 |
 | QA M22 | 0 | 0 | 0 | 0 | 0 |
+| review PR #210 (#205 „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem) | 1 | 5 | 0 | 1 | 0 |

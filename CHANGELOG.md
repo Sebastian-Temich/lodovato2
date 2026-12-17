@@ -73,3 +73,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #192: Mapa trasy kierowcy, „Nawiguj”, mapa auta i mapka zlecenia w logistyce (PR #197)
 - #193: Widok „Mapa punktów” w panelu administracji z wierszem matrycy widoków (PR #198)
 - #194: Dokumentacja wydania N14 (PR #199)
+- #205: „Instrukcja” w menu każdej roli: rejestr poza matrycą, nawigacja, strona z rendererem i przełącznikiem (PR #210)
