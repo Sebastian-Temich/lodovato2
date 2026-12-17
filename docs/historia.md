@@ -332,6 +332,10 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-17 `wydanie`: iteracja 2 (FAIL review PR #216)
 - 2026-12-17 `wydanie`: done
 
+### Cykl M17-n16-dostawy-logistyka
+
+- 2026-12-18 cykl `M17-n16-dostawy-logistyka`: start (zlecenie_od 2026-12-17T23:04:58Z), cykl M16-n15-dokumentacja w docs/cykle/M16-n15-dokumentacja/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
