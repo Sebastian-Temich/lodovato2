@@ -204,17 +204,22 @@ więc `git revert SHA` bez `-m`.
 
 **Całe N15 w aplikacji**, w tej kolejności, w jednym PR:
 
-1. `git revert ee79eb4` (T60: instrukcje ról i test pokrycia).
-2. `git revert 992f4f8` (T59: workflow, projekt `zrzuty`, obrazy).
-3. `git revert 3b9f63e` (T58: „Instrukcja” i „Więcej” w pasku).
+1. `git rm e2e/qa/M23-M24-instrukcja-przeplyw.spec.ts` (test QA z PR #215, `6960da1`; usuwamy sam plik,
+   bo revert `6960da1` cofnąłby też raporty QA `docs/08-qa/`).
+2. `git revert ee79eb4` (T60: instrukcje ról i test pokrycia).
+3. `git revert 992f4f8` (T59: workflow, projekt `zrzuty`, obrazy).
+4. `git revert 3b9f63e` (T58: „Instrukcja” i „Więcej” w pasku).
 
-Kolejność jest ważna: test pokrycia z T60 używa obrazów z T59 i renderera z T58. Każdy krok zgłasza
-konflikt tylko na raporcie `docs/07-realizacja/T-NR.md`, bo `shctl task close` dopisał w nim numer PR:
-raport zostawiamy (`git add`, potem `git revert --continue`).
+Kolejność jest ważna: test QA używa widoków `pos.instrukcja` i `admin.instrukcja` z T58 (bez kroku 1
+`typecheck` i `e2e` są czerwone), test pokrycia z T60 używa obrazów z T59 i renderera z T58. Każdy rewert
+zgłasza konflikt tylko na raporcie `docs/07-realizacja/T-NR.md`, bo `shctl task close` dopisał w nim
+numer PR: raport zostawiamy (`git add`, potem `git revert --continue`).
 
-Sprawdzone próbnie 2026-12-17 na gałęzi T62, bez commita: po trzech rewertach `git diff --stat 2d4e3c6` dla
-`src`, `e2e`, `tests`, `supabase`, `scripts`, `playwright.config.ts`, `.github`, `package.json` i
-`docs/uzytkownik` jest pusty, czyli kod jest taki sam jak przed N15. Testów po cofnięciu nie uruchamiano.
+Sprawdzone próbnie 2026-12-17 na gałęzi T62 (przed QA), bez commita: po trzech rewertach
+`git diff --stat 2d4e3c6` dla `src`, `e2e`, `tests`, `supabase`, `scripts`, `playwright.config.ts`,
+`.github`, `package.json` i `docs/uzytkownik` był pusty. Na `main` po QA jedynym innym commitem w tych
+katalogach jest `6960da1` (`git log 2d4e3c6..main -- …`), a jego plik w `e2e/` usuwa krok 1; po czterech
+krokach diff jest więc pusty. Testów po cofnięciu nie uruchamiano.
 
 Potem w tym samym PR poprawia się wzmianki o „Instrukcji” i zrzutach w `README.md`, `AGENTS.md` i
 `docs/techniczna/` (`README.md`, `role-i-matryca.md`, `testy-i-ci.md`). Dokumentacja techniczna może zostać.

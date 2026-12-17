@@ -55,7 +55,9 @@ językiem użytkownika. Te pliki są zamknięte: nowy stan opisujesz tutaj, nie 
 | N15 | Instrukcja w menu i dokumentacja | [wydanie-N15](../wydanie/techniczna/wydanie-N15.md) | [N15](../wydanie/produktowa/N15.md) |
 
 Dokumenty N15 leżą w `docs/wydanie/` do startu następnego cyklu; potem `shctl cykl new` przenosi je do
-`docs/cykle/M16-n15-dokumentacja/wydanie/`.
+`docs/cykle/M16-n15-dokumentacja/wydanie/`. Przy starcie cyklu trzeba zmienić oba odnośniki wiersza N15
+na `../cykle/M16-n15-dokumentacja/wydanie/…` (shctl ich nie poprawia, a test
+`tests/jednostkowe/instrukcja-pokrycie.test.ts` sprawdza odnośniki w `docs/techniczna/`).
 
 ## Powiązane dokumenty
 
