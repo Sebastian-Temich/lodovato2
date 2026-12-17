@@ -360,3 +360,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-17 | T-209 | `docs/techniczna/testy-i-ci.md`, „Zrzuty do dokumentacji”: zdanie, że workflow nie ma jeszcze na `main`, jest nieaktualne. Poza zakresem (dokument techniczny). | otwarta |
 | 2026-12-17 | T-209 | `docs/techniczna/README.md`: „N15 jest w toku” i brak wiersza N15 w „Historii wydań”; do uzupełnienia po zamknięciu cyklu, gdy znana będzie ścieżka w `docs/cykle/`. | otwarta |
 | 2026-12-17 | T-209 | `README.md` ma w tytule i dolnych sekcjach tekst szablonu Lovable z `REPLACE_WITH_PROJECT_ID`. | otwarta |
+| 2026-12-17 | review PR #216 | `docs/wydanie/techniczna/wydanie-N15.md`, „Cofnięcie”: po kroku 1 (`git rm` testu QA) brakuje `git commit`; `git revert` z kroku 2 odmawia przy niezatwierdzonych zmianach. | otwarta |
