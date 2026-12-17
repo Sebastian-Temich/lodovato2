@@ -15,7 +15,7 @@
 # - Pary plików wspólnych rozwiązane zależnością:
 #   src/lib/widoki.ts, src/types/auth.ts, src/components/uklad/, src/pages/*Dashboard.tsx,
 #   src/components/instrukcja/, src/lib/markdown.ts, tests/jednostkowe/widoki*.test.ts,
-#   e2e/wspolne/menu.ts: tylko T58;
+#   e2e/wspolne/menu.ts, istniejące testy pełnej listy menu (e2e W-63..W-69 v2, Panel*.test.tsx): tylko T58;
 #   playwright.config.ts, e2e/zrzuty/, .github/workflows/zrzuty.yml, docs/uzytkownik/zrzuty/: tylko T59
 #   (po T58);
 #   docs/uzytkownik/*.md, tests/jednostkowe/instrukcja-pokrycie.test.ts: tylko T60 (po T59);
@@ -47,9 +47,13 @@ zadania:
       ponad 5 pozycjach, przełącznik tylko admin i ceo w stanie komponentu, ścieżka startowa i
       „Brak dostępnych widoków” bez zmian) i ADR-038 (pkt 1–3: treść z docs/uzytkownik/<rola>.md przez
       import.meta.glob, renderer src/lib/markdown.ts bez surowego HTML z kotwicami {#panel-zakladka}).
-      Strona renderuje własny nagłówek „Instrukcja: NAZWA ROLI” (Z3) i pomija pierwszy nagłówek # pliku,
-      spis rozdziałów z nagłówków ##. Design: design-v2 (components, guidelines) i
-      src/components/uklad/ (MenuBoczne, ArkuszDolny, UkladBiurowy); strona instrukcji wg Z1 karty.
+      Istniejące testy, które porównują pełną listę pozycji menu albo paska, dostają „Instrukcję” na
+      końcu i „Więcej” w pasku logistyki (zmiana oczekiwań w zakresie autoryzacji planu, z linią i
+      powodem w raporcie). Strona renderuje własny nagłówek „Instrukcja: NAZWA ROLI” (Z3) i pomija pierwszy nagłówek # pliku,
+      spis rozdziałów z nagłówków ##. Design: docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/ShellV2.jsx
+      (menu boczne i pasek), components/navigation/Tabs.jsx (przełącznik), components/overlays/Sheet.jsx
+      (arkusz „Więcej”) oraz src/components/uklad/ (MenuBoczne, ArkuszDolny, UkladBiurowy); strona
+      instrukcji wg Z1 karty (karta v2).
       Poza zakresem: treść plików docs/uzytkownik/*.md (T60), zrzuty (T59), dokumentacja techniczna
       (T61), migracje i matryca w bazie.
     kryteria:
@@ -87,7 +91,14 @@ zadania:
         wyświetlany jako tekst; grep dangerouslySetInnerHTML w src/components/instrukcja i
         src/lib/markdown.ts pusty; stany karty: obraz 404 → tekst alternatywny, błąd renderowania →
         granica błędu układu
-      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą; job e2e zielony
+      - >-
+        Regresja nawigacji: istniejące testy pełnej listy pozycji menu i paska zaktualizowane o
+        „Instrukcję” (ostatnia) i „Więcej” w pasku logistyki i kierowcy, bez innych zmian oczekiwań:
+        e2e/operacje/W-64-magazyn-v2.spec.ts, W-65-logistyka-v2.spec.ts, W-66-produkcja-v2.spec.ts,
+        e2e/pos-b2b/W-67-punkt-v2.spec.ts, W-68-klient-b2b-v2.spec.ts, e2e/admin/W-63-panel-v2.spec.ts,
+        W-69-uprawnienia.spec.ts oraz testy komponentów paneli (PanelAdmina, PanelLogistyki,
+        PanelProdukcji, PanelMagazynu, PanelPunktu, PanelKlienta, AdminUprawnienia); pnpm lint:prog,
+        pnpm typecheck, pnpm test i pnpm build przechodzą; job e2e zielony
     pliki:
       - src/lib/widoki.ts
       - src/types/auth.ts
@@ -112,6 +123,20 @@ zadania:
       - e2e/wspolne/menu.ts
       - e2e/instrukcja/W-82-menu.spec.ts
       - e2e/instrukcja/W-82-strona.spec.ts
+      - e2e/operacje/W-64-magazyn-v2.spec.ts
+      - e2e/operacje/W-65-logistyka-v2.spec.ts
+      - e2e/operacje/W-66-produkcja-v2.spec.ts
+      - e2e/pos-b2b/W-67-punkt-v2.spec.ts
+      - e2e/pos-b2b/W-68-klient-b2b-v2.spec.ts
+      - e2e/admin/W-63-panel-v2.spec.ts
+      - e2e/admin/W-69-uprawnienia.spec.ts
+      - src/components/admin/pulpit/PanelAdmina.test.tsx
+      - src/components/admin/AdminUprawnienia.test.tsx
+      - src/components/logistics/PanelLogistyki.test.tsx
+      - src/components/production/PanelProdukcji.test.tsx
+      - src/components/warehouse/PanelMagazynu.test.tsx
+      - src/components/pos/PanelPunktu.test.tsx
+      - src/components/b2b/PanelKlienta.test.tsx
     testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e e2e/instrukcja
     zaleznosci: []
     milestone: M23 Instrukcja w aplikacji i zrzuty
@@ -183,7 +208,8 @@ zadania:
         W-83: tests/jednostkowe/instrukcja-pokrycie.test.ts: dla każdej roli każdy widok jej własnego
         panelu (bez pozaMatryca i tylkoAdministrator), do którego ma dostęp w rejestrze, ma rozdział ## z
         kotwicą {#panel-zakladka}; administrator.md i prezes.md mają odnośnik do pliku roli każdego
-        innego panelu; każdy rozdział widoku ma co najmniej jeden obraz
+        innego panelu; każdy rozdział widoku ma co najmniej jeden obraz i co najmniej jeden odnośnik
+        do kotwicy innego widoku (przejścia)
       - >-
         Spójność: każdy obraz wskazany w docs/uzytkownik/*.md istnieje w docs/uzytkownik/zrzuty/
         (zrzuty kierowcy i punktu oraz B2B w wariantach -telefon, punktu i B2B także -tablet); każdy

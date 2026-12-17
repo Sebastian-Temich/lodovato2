@@ -9,7 +9,7 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue
+- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (5 zadań T58–T62; issue i `index.md` zakłada `shctl task create` na main po merge'u)
 
 ## Funkcjonalność
 
@@ -17,7 +17,7 @@ akceptacja_wlasciciela: false
 - [x] Kryteria każdego zadania z funkcją obejmują podpięcie do punktu wejścia lub routingu
 - [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie
 - [x] Zadania z UI wskazują konkretne pliki designu
-- [ ] Kamienie milowe są założone jako GitHub Milestones
+- [x] Kamienie milowe są założone jako GitHub Milestones (M23, M24 zakłada `shctl task create` po merge'u; dry-run kod 0)
 
 ## Checklisty jakości
 
