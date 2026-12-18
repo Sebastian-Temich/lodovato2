@@ -9,7 +9,7 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (6 zadań T63–T68; issue i `index.md` zakłada `shctl task create` na main po merge'u)
+- [x] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue (7 zadań T63–T68 z T66.1 po podziale T66, PR #229; issue i `index.md` zakłada `shctl task create` na main po merge'u)
 
 ## Funkcjonalność
 
