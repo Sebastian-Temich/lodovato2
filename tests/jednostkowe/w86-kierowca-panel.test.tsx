@@ -8,7 +8,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { sciezkaStartowa, widokiRoli, type MatrycaRoli } from "@/types/auth";
 import { widokiPanelu } from "@/lib/widoki";
 
@@ -18,6 +18,7 @@ const baza = vi.hoisted(() => ({
   tabele: {} as Record<string, Record<string, unknown>[]>,
   kierowcy: [] as Record<string, unknown>[],
   zapytaniaPunktow: [] as { kolumna: string; wartosc: unknown }[][],
+  montowaniaMapy: 0,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -93,13 +94,18 @@ vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/components/driver/TruckInventory", () => ({ TruckInventory: () => null }));
 vi.mock("@/components/driver/DeliveryMap", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/driver/DeliveryMap")>()),
-  DeliveryMap:({ deliveryPoints }: { deliveryPoints: { id: string; name: string }[] }) => (
-    <ul aria-label="Mapa trasy dnia (atrapa)">
-      {deliveryPoints.map((p) => (
-        <li key={p.id}>{p.name}</li>
-      ))}
-    </ul>
-  ),
+  DeliveryMap: function AtrapaMapy({ deliveryPoints }: { deliveryPoints: { id: string; name: string }[] }) {
+    // Numer montowania: pinezki Leaflet nie zmieniają tytułu po utworzeniu, więc mapa po zmianie filtra
+    // musi powstać od nowa (CI PR #234: W-80/K1 i QA M21 widziały „Punkt N” z listy wszystkich kierowców).
+    const [montowanie] = useState(() => ++baza.montowaniaMapy);
+    return (
+      <ul aria-label="Mapa trasy dnia (atrapa)" data-montowanie={montowanie}>
+        {deliveryPoints.map((p) => (
+          <li key={p.id}>{p.name}</li>
+        ))}
+      </ul>
+    );
+  },
 }));
 
 import { LogisticsDriverRoute } from "@/components/logistics/LogisticsDriverRoute";
@@ -287,6 +293,25 @@ describe("W-86/K6: „Trasy” pokazują trasy wszystkich kierowców z filtrem �
     fireEvent.change(filtr(), { target: { value: "kierowca-x" } });
     expect(screen.getByRole("heading", { name: "Punkt bez auta" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Punkt Adama" })).toBeNull();
+  });
+
+  test("zmiana filtra odtwarza mapę (pinezki z numerem trasy po filtrze), odświeżenie danych bez zmiany filtra nie", async () => {
+    ustawTrasy([punktTrasy("p-a", "kierowca-a", "Punkt Adama"), punktTrasy("p-b", "kierowca-b", "Punkt Bogdana")]);
+
+    const { rerender } = render(<LogisticsDriverRoute />, { wrapper: owijka });
+    await screen.findByRole("heading", { name: "Punkt Bogdana" });
+    const montowanie = () => screen.getByRole("list", { name: "Mapa trasy dnia (atrapa)" }).getAttribute("data-montowanie");
+    const przed = montowanie();
+
+    rerender(<LogisticsDriverRoute />);
+    expect(montowanie()).toBe(przed);
+
+    fireEvent.change(filtr(), { target: { value: "kierowca-b" } });
+    const poFiltrze = montowanie();
+    expect(poFiltrze).not.toBe(przed);
+
+    fireEvent.change(filtr(), { target: { value: "wszyscy" } });
+    expect(montowanie()).not.toBe(poFiltrze);
   });
 
   test("filtr zostaje po powrocie ze szczegółu przystanku", async () => {

@@ -85,6 +85,8 @@ test.describe("W-86 Kierowca z pełnym panelem logistyki", () => {
     const { konto: kierowca } = await dane.kontoZAutem("driver", "Kierowca W86 tablica");
     const { konto: drugiKierowca, auto: autoDrugiego } = await dane.kontoZAutem("driver", "Kierowca W86 trasa");
     const klient = await dane.konto("b2b_client", "Klient W86");
+    // Lokalizacja dostawy klienta: bez niej zaladuj_z_kierowca odmawia („Klient nie ma lokalizacji dostawy.”).
+    await dane.lokalizacja("b2b_virtual", "Hurt W86", klient.id);
     const smak = await dane.smak("Tablica W86");
     const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
     const zamowienie = await dane.zamowienieB2b(klient.id, "submitted", [{ smak, ilosc: 2 }]);

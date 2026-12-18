@@ -54,7 +54,10 @@ export function LogisticsDriverRoute() {
   const mapSection = isLoading ? (
     <Skeleton className="h-[240px] md:h-full md:min-h-[500px] w-full rounded-xl" />
   ) : (
+    // Klucz filtra: zmiana kierowcy odtwarza mapę, bo pinezki Leaflet nie aktualizują tytułu („Punkt N”)
+    // po zmianie numeru (react-leaflet Marker, title tylko przy utworzeniu) i widok dopasowuje się od nowa.
     <DeliveryMap
+      key={kierowcaFiltra}
       deliveryPoints={deliveryPoints}
       onSelectPoint={handleStartDelivery}
       className={isMobile ? 'h-[240px]' : 'h-[500px]'}
