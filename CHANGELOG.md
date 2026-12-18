@@ -80,3 +80,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #209: Dokumentacja wydania N15 (PR #214)
 - #221: Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki (PR #226)
 - #220: Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień (PR #227)
+- #223: Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca (PR #231)

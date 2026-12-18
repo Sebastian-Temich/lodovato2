@@ -80,6 +80,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #209 Dokumentacja wydania N15 | M | 12min | 1 | 1 | 0 | PR #214 |
 | #221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | M | 6h 45min | 1 | 1 | 0 | PR #226 |
 | #220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | M | 6h 48min | 1 | 2 | 0 | PR #227 |
+| #223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | M | 50min | 1 | 1 | 0 | PR #231 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -155,3 +156,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M24 | 0 | 0 | 0 | 0 | 0 |
 | review PR #226 (#221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki) | 0 | 1 | 2 | 1 | 0 |
 | review PR #227 (#220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień) | 0 | 3 | 1 | 0 | 0 |
+| review PR #231 (#223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca) | 1 | 2 | 0 | 0 | 0 |
