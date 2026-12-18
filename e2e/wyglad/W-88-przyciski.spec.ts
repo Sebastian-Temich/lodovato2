@@ -96,7 +96,11 @@ async function przejdzDoPanelu(page: Page, trasa: string): Promise<void> {
   }
 }
 
-/** Mierzy bieżący ekran w trzech szerokościach; okno wraca do pierwszej szerokości. */
+/**
+ * Mierzy bieżący ekran w trzech szerokościach; okno wraca do pierwszej szerokości. Po powrocie czeka,
+ * aż układ biurowy przełączy się z wąskiego (przycisk „Menu”) na szeroki (boczna nawigacja): inaczej
+ * otworzWidok następnego widoku klika „Menu”, które React za chwilę odpina od DOM (webkit w CI).
+ */
 async function zmierz(page: Page, miejsce: string, zaWaskie: string[]): Promise<void> {
   for (const szerokosc of SZEROKOSCI) {
     await page.setViewportSize({ width: szerokosc, height: WYSOKOSC_OKNA });
@@ -104,6 +108,8 @@ async function zmierz(page: Page, miejsce: string, zaWaskie: string[]): Promise<
     for (const opis of await przyciskiZaWaskie(page)) zglos(zaWaskie, `${miejsce} @${szerokosc}px: ${opis}`);
   }
   await page.setViewportSize({ width: SZEROKOSCI[0], height: WYSOKOSC_OKNA });
+  await expect(page.getByRole("button", { name: "Menu", exact: true }).filter({ visible: true })).toHaveCount(0);
+  await poPrzeliczeniu(page);
 }
 
 test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej roli (390, 900, 1280 px)", () => {
