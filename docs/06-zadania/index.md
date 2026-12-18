@@ -83,7 +83,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #221 | Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | done | 1 | M25 Dostawa B2B i przyciski | #226 merged | fail |
 | #222 | Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | done | 1 | M25 Dostawa B2B i przyciski | #232 merged | pass |
 | #223 | Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | done | 1 | M26 Wspólny panel logistyki i kolumna Dostarczone | #231 merged | pass |
-| #224 | Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
+| #224 | Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | in-progress | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
 | #225 | Instrukcje ról, zrzuty i dokumentacja wydania N16 | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
 | #230 | „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie | done | 1 | M26 Wspólny panel logistyki i kolumna Dostarczone | #234 merged | pending |
 <!-- sync-status:end -->
