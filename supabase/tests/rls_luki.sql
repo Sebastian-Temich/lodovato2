@@ -277,20 +277,23 @@ select is(
   'nie',
   'kierowca nie przepisuje swojej dostawy na innego kierowcę'
 );
+-- N16, ADR-039 pkt 4 (issue #220): status przystanku, delivered_at i recipient_confirmed zmieniają
+-- wyłącznie funkcje bazy (potwierdz_dostawe_odbiorcy, potwierdz_odbior); zwykły UPDATE odbiorcy i
+-- kierowcy to odmowa straży. Oczekiwania do N16: 'tak' w trzech asercjach niżej (F-23, F-18).
 select is(
   pg_temp.dostep('pos_leader', $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '92000000-0000-4000-8000-000000000007'$q$),
-  'tak',
-  'kierownik punktu potwierdza odbiór dostawy do swojego punktu (F-23)'
+  'nie',
+  'N16 (ADR-039 pkt 4): kierownik punktu nie potwierdza odbioru zwykłym UPDATE (tylko funkcją bazy)'
 );
 select is(
   pg_temp.dostep('b2b_client', $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '92000000-0000-4000-8000-000000000008'$q$),
-  'tak',
-  'klient B2B potwierdza odbiór dostawy do swojego punktu (F-23)'
+  'nie',
+  'N16 (ADR-039 pkt 4): klient B2B nie potwierdza odbioru zwykłym UPDATE (tylko funkcją bazy)'
 );
 select is(
   pg_temp.dostep('driver', $q$update public.delivery_points set status = 'delivered', delivered_at = now() where id = '92000000-0000-4000-8000-000000000001'$q$),
-  'tak',
-  'kierowca oznacza swoją dostawę jako dostarczoną (F-18)'
+  'nie',
+  'N16 (ADR-039 pkt 4, W-85 R5): kierowca nie oznacza dostawy jako dostarczonej'
 );
 select is(
   pg_temp.dostep('pos_leader', $q$update public.delivery_points set recipient_confirmed = true where id = '92000000-0000-4000-8000-000000000001'$q$),

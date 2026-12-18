@@ -111,6 +111,14 @@
 -- pos_locations_capacity_nonneg). Dwie nowe asercje:
 -- kolumny lat/lng i CHECK pos_locations. Polityki, funkcje, granty, liczba tabel i publikacja bez zmian;
 -- zachowanie (zakres, para, uprawnienia ról) sprawdza n14_wspolrzedne.sql.
+--
+-- N16 (issue #220, T63; ADR-039): lista funkcji public dostaje zaladuj_z_kierowca i
+-- potwierdz_dostawe_odbiorcy (SECURITY DEFINER, poza sumą „reszty”), potwierdz_odbior przechodzi na
+-- SECURITY DEFINER; nowe sumy md5 zaladuj_zamowienie_b2b, przypisz_trase, potwierdz_dostawe,
+-- potwierdz_odbior, straz_zamowien_b2b i straz_zapotrzebowan_punktu (wartości sprzed N16 w komentarzach);
+-- schemat private dostaje straz_statusu_przystanku i napraw_zaladunki_bez_kierowcy, delivery_points
+-- trigger straz_n16_statusu_przystanku; 25 funkcji DEFINER, 20 z authenticated i service_role. Polityki,
+-- suma „reszty” funkcji i liczba tabel public bez zmian; zachowanie sprawdza n16_dostawa_odbiorcy.sql.
 begin;
 select plan(56);
 
@@ -583,8 +591,13 @@ select set_eq(
     ('przypisz_trase', '_source text, _order_id uuid, _driver_id uuid, _truck_id uuid, _items jsonb, _recipient_name text, _lat double precision, _lng double precision, _delivery_date date', false, '{"search_path=\"\""}'),
     ('lista_kierowcow', '', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 (T18): potwierdzenie dostawy i odbioru (INVOKER).
+    -- N16, ADR-039 pkt 5 (issue #220): potwierdz_odbior SECURITY DEFINER (do N16: false), bo straż
+    -- przystanku odrzuca zapis potwierdzenia z API.
     ('potwierdz_dostawe', '_point_id uuid, _status text, _truck_id uuid, _items jsonb, _signature_data text', false, '{"search_path=\"\""}'),
-    ('potwierdz_odbior', '_point_id uuid', false, '{"search_path=\"\""}'),
+    ('potwierdz_odbior', '_point_id uuid', true, '{"search_path=\"\""}'),
+    -- N16, ADR-039 pkt 2–3 (issue #220): „Załaduj” z kierowcą i potwierdzenie odbiorcy (DEFINER).
+    ('zaladuj_z_kierowca', '_typ text, _id uuid, _driver_id uuid', true, '{"search_path=\"\""}'),
+    ('potwierdz_dostawe_odbiorcy', '_point_id uuid', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 3 (T19): zamiana pozycji zamówienia hurtowego (DEFINER).
     ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}')$$,
   'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b; N12: dwie funkcje matrycy uprawnień; N13: archiwizuj_rekord i is_pos_leader_for_location)'
@@ -661,7 +674,10 @@ select is(
                            'zapisz_uprawnienia_widokow', 'wersja_uprawnien_widokow',
                            -- N13, ADR-034 (issue #143): nowa funkcja i is_pos_leader_for_location
                            -- (create or replace) poza sumą; ich treść sprawdza asercja N13 wyżej.
-                           'archiwizuj_rekord', 'is_pos_leader_for_location')
+                           'archiwizuj_rekord', 'is_pos_leader_for_location',
+                           -- N16, ADR-039 (issue #220): nowe funkcje poza sumą (wartość bez zmian);
+                           -- ich treść i granty sprawdza n16_dostawa_odbiorcy.sql.
+                           'zaladuj_z_kierowca', 'potwierdz_dostawe_odbiorcy')
      -- N9, ADR-027: sześcioargumentowe submit_pos_inventory_v2 poza sumą (nowa treść w N9). Wartość
      -- taka sama na origin/main z tym wyłączeniem i po migracji N9; poprzednia wartość (bez wyłączenia,
      -- do N9): bcba4e685b500a1e2aba4f3a0a3cb4fa.
@@ -705,9 +721,13 @@ select set_eq(
     -- N7, ADR-022 pkt 1: załadunek, kompletacja i przypisanie trasy w jednej transakcji (W-38).
     -- N12, ADR-030 pkt 9: notatka załadunku z numerem zamówienia (W-61/K10). Wartość przed N12 (N7):
     -- e44a7ffc9ac693d784538ac7ea37d868.
-    ('zaladuj_zamowienie_b2b', 'd14a326982d7be3184c60abfa1e8c7a7'),
+    -- N16, ADR-039 pkt 2 (issue #220): odmowa „Wybierz kierowcę przy załadunku.” po kontroli wołającego.
+    -- Wartość przed N16 (N12): d14a326982d7be3184c60abfa1e8c7a7.
+    ('zaladuj_zamowienie_b2b', 'd5ae4567cd8ceb9211cc6de0c3b232f4'),
     ('skompletuj_zapotrzebowanie', '4be133c35946b91b896fa8ab8e1fd228'),
-    ('przypisz_trase', 'fa5973ddb5aac6e749b7d8fae5c4d2d1'),
+    -- N16, ADR-039 pkt 1 (issue #220): zapis truck_id w przystanku. Wartość przed N16 (N7):
+    -- fa5973ddb5aac6e749b7d8fae5c4d2d1.
+    ('przypisz_trase', 'a349375d0f32d81f46a9d05ae7a40f7c'),
     -- N7, ADR-022 pkt 3: lista kierowców z aktualną rolą (W-38/K5).
     ('lista_kierowcow', '049e39d5f3459a418c88292c7c4a7f3d'),
     -- N7, ADR-022 (T17): kontrola _type → 22023 (W-38/K7); wartość przed N7 (N4, ADR-014 pkt 2):
@@ -723,9 +743,12 @@ select set_eq(
       and p.proname in ('potwierdz_dostawe', 'potwierdz_odbior')$$,
   $$values
     -- N7, ADR-022 pkt 1: punkt trasy, ruchy i stan zamówienia w jednej transakcji (W-39 R1).
-    ('potwierdz_dostawe', 'e543bedd2d481185c6659deb528136e2'),
+    -- N16, ADR-039 pkt 5 (issue #220): odmowa każdej roli. Wartość przed N16: e543bedd2d481185c6659deb528136e2.
+    ('potwierdz_dostawe', 'e7fae4f871599668fe07850905fd5f3b'),
     -- N7, ADR-022 pkt 1: potwierdzenie odbioru i domknięcie w jednej transakcji (W-39 R2).
-    ('potwierdz_odbior', 'ad81bc0942d11532f3b5b1ebeab55305')$$,
+    -- N16, ADR-039 pkt 5 (issue #220): tylko odbiorca, pending przez potwierdz_dostawe_odbiorcy,
+    -- SECURITY DEFINER. Wartość przed N16: ad81bc0942d11532f3b5b1ebeab55305.
+    ('potwierdz_odbior', '3fcd54e7f958749deb073eae56981e16')$$,
   'N7, ADR-022: definicje potwierdz_dostawe i potwierdz_odbior (md5)'
 );
 select is(
@@ -819,8 +842,11 @@ select set_eq(
            ('normalizuj_nazwe_zamowienia', '_nazwa text', false, '{"search_path=\"\""}'),
            ('nazwa_klienta_zamowienia', '_client_id uuid', false, '{"search_path=\"\""}'),
            ('nadaj_numer_zamowienia_b2b', '', true, '{"search_path=\"\""}'),
-           ('chron_numer_zamowienia_b2b', '', false, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10 i cztery N12 (search_path pusty)'
+           ('chron_numer_zamowienia_b2b', '', false, '{"search_path=\"\""}'),
+           -- N16, ADR-039 pkt 4 i 6 (issue #220): straż statusu przystanku i naprawa zamówień (INVOKER).
+           ('straz_statusu_przystanku', '', false, '{"search_path=\"\""}'),
+           ('napraw_zaladunki_bez_kierowcy', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12 i dwie N16 (search_path pusty)'
 );
 
 -- N12, ADR-030 pkt 3–6: treść czterech funkcji private (md5 pg_get_functiondef), granty (bez EXECUTE dla
@@ -981,12 +1007,18 @@ select set_eq(
     -- zamówienia. Wartość po N5 (migracja 20261205232732): 493d7407dd6784dae62d766bec88b276.
     -- N13, ADR-034 pkt 5 (issue #143): bez wyjątku dla warehouse. Wartość po N6:
     -- e310f1c74efdf3d2bb26e95e2abc485b.
-    ('straz_zamowien_b2b', 'ecf606ed4ea0e21193490935782d47ed'),
+    -- N16, ADR-039 pkt 4 (issue #220): bez in_route → delivered dla logistyki i bez gałęzi kierowcy.
+    -- Wartość po N13: ecf606ed4ea0e21193490935782d47ed.
+    ('straz_zamowien_b2b', '35d0218c0d930f158b9902c75d7ae5cb'),
     -- N6, ADR-019 pkt 2: potwierdzenie odbioru (kierowca pomijany, bez cofania).
     ('straz_potwierdzenia_odbioru', '6f0bbd20efcb3395743b0d9a8043e567'),
     -- N6, ADR-020 pkt 3: zapotrzebowania punktu (tylko stan, in_route → delivered powiązanego).
-    ('straz_zapotrzebowan_punktu', 'dbd1d0ae85e9fe58fb6ac157050876b9')$$,
-  'pg_proc: definicje funkcji strażników N3, N5 i N6 (ADR-010, ADR-017, ADR-019, ADR-020, md5)'
+    -- N16, ADR-039 pkt 4 (issue #220): logistyka i kierowca bez delivered. Wartość po N6:
+    -- dbd1d0ae85e9fe58fb6ac157050876b9.
+    ('straz_zapotrzebowan_punktu', 'b77ef3a17e1cea82088c96456d10e327'),
+    -- N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku.
+    ('straz_statusu_przystanku', '3511c143872c811c9d9fa647436c5198')$$,
+  'pg_proc: definicje funkcji strażników N3, N5, N6 i N16 (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, md5)'
 );
 select set_eq(
   $$select c.relname::text, t.tgname::text, md5(pg_get_triggerdef(t.oid))
@@ -1000,8 +1032,10 @@ select set_eq(
     -- N6, ADR-019 pkt 2: BEFORE UPDATE na delivery_points (obok strażnika N3).
     ('delivery_points', 'straz_potwierdzenia_odbioru', '292022af550fbcadb7a9932df40b4153'),
     -- N6, ADR-020 pkt 3: BEFORE UPDATE na pos_requests.
-    ('pos_requests', 'straz_zapotrzebowan_punktu', '86d9eb078dde7050d4b78123128994b4')$$,
-  'pg_trigger: triggery strażników N3, N5 i N6 na tabelach public (ADR-010, ADR-017, ADR-019, ADR-020, md5)'
+    ('pos_requests', 'straz_zapotrzebowan_punktu', '86d9eb078dde7050d4b78123128994b4'),
+    -- N16, ADR-039 pkt 4 (issue #220): BEFORE UPDATE na delivery_points, przed strażami N3 i N6.
+    ('delivery_points', 'straz_n16_statusu_przystanku', '08a68772074ee9b102fcf9df726236c0')$$,
+  'pg_trigger: triggery strażników N3, N5, N6 i N16 na tabelach public (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, md5)'
 );
 
 -- N6, ADR-020 pkt 1: treść private.zamowienia_odbiorcy(text) (md5 pg_get_functiondef).
@@ -1104,13 +1138,15 @@ select set_eq(
 -- service_role), więc druga liczba bez zmian (do N13: [23, 22]).
 -- N13 porządki (issue #150, W-77/K5): bez submit_pos_inventory i pięcioargumentowej
 -- submit_pos_inventory_v2 (obie DEFINER z EXECUTE dla authenticated i service_role); do #150: [24, 22].
+-- N16, ADR-039 (issue #220): 23.–25. funkcja DEFINER (zaladuj_z_kierowca, potwierdz_dostawe_odbiorcy i
+-- potwierdz_odbior) z EXECUTE tylko dla authenticated (bez service_role); do N16: [22, 20].
 select is(
   (select array[count(*)::int,
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[22, 20],
-  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034 i W-77/K5: 22 funkcje SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b i archiwizuj_rekord)'
+  array[25, 20],
+  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034, W-77/K5 i N16 ADR-039: 25 funkcji SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, archiwizuj_rekord i trzech funkcji N16)'
 );
 
 select * from finish();

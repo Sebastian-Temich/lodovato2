@@ -298,19 +298,28 @@ select is(
                     where x.grantee = 0 and x.privilege_type = 'EXECUTE'),
             has_function_privilege('authenticated', p.oid, 'EXECUTE')) order by p.proname)
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('potwierdz_dostawe', 'potwierdz_odbior')),
-  array['potwierdz_dostawe|f|{"search_path=\"\""}|f|f|t', 'potwierdz_odbior|f|{"search_path=\"\""}|f|f|t'],
-  'ADR-022 pkt 2, 4: potwierdz_dostawe i potwierdz_odbior SECURITY INVOKER, pusty search_path, bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
+  -- N16, ADR-039 pkt 5 (issue #220): potwierdz_odbior SECURITY DEFINER (zapis przez straż statusu
+  -- przystanku). Do N16: 'potwierdz_odbior|f|…'.
+  array['potwierdz_dostawe|f|{"search_path=\"\""}|f|f|t', 'potwierdz_odbior|t|{"search_path=\"\""}|f|f|t'],
+  'ADR-022 pkt 2, 4, N16 ADR-039 pkt 5: potwierdz_dostawe SECURITY INVOKER, potwierdz_odbior SECURITY DEFINER, pusty search_path, bez EXECUTE dla PUBLIC i anon, z EXECUTE dla authenticated'
 );
+
+-- N16, ADR-039 pkt 5, W-85/K5 (issue #220): potwierdz_dostawe odmawia każdemu wołającemu
+-- („Dostawę potwierdza odbiorca.”, 42501) przed jakąkolwiek walidacją i zapisem. Asercje W-39 niżej
+-- zostają, ale oczekują odmowy i danych bez zmian; oczekiwania do N16 (P0001, 22023, 'ok' i skutki
+-- dostawy kierowcy i logistyka) w komentarzach i w historii git. Dostawę kończy odbiorca:
+-- potwierdz_dostawe_odbiorcy (n16_dostawa_odbiorcy.sql) albo potwierdz_odbior na przystanku pending (niżej).
 
 -- ---------------------------------------------------------------------------------------------
 -- W-39/K2, K5: odmowy i błędy potwierdzenia dostawy (przed pozytywnymi; skutki wycofane)
 -- ---------------------------------------------------------------------------------------------
+-- N16: do N16 'blad:P0001' w obu asercjach niżej.
 select is(pg_temp.skutek('driver', pg_temp.dostawa('902', 'delivered', pg_temp.a('KIER'), '912', 4)),
-  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'B-614, W-39/K2: ruch 4 szt. ponad stan auta (2 szt.) → P0001, punkt, ruchy i zamówienie bez zmian');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'B-614, W-39/K2, N16: ruch 4 szt. ponad stan auta → odmowa 42501, punkt, ruchy i zamówienie bez zmian');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('906', 'delivered', pg_temp.a('KIER'), '916', 1), false, pg_temp.wymus_blad()),
-  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'B-614, W-41/K2: błąd ostatniego kroku (stan zamówienia) wycofuje punkt i ruch dostawy');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'B-614, W-41/K2, N16: odmowa 42501 przed zapisem, punkt i ruch dostawy bez zmian');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('903', 'delivered', pg_temp.a('KIER'), '913', 4)),
   'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
   'B-614, W-39/K5: kierowca innej dostawy (punkt logistyka) → 42501 i dane bez zmian');
@@ -341,64 +350,70 @@ select is(pg_temp.skutek('anon', pg_temp.dostawa('901', 'delivered', pg_temp.a('
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('LOG'), '911', 4)),
   'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
   'W-39 „Pola”: auto, którego wołający nie prowadzi → 42501 i dane bez zmian');
+-- N16: do N16 'blad:22023' w trzech asercjach niżej (walidacja pól przed zapisem).
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', 5)),
-  'blad:22023 | nowe wiersze: 0 | dane: bez zmian',
-  'W-39 „Pola”: ilość ponad pozycję punktu (5 z 4) → 22023 i dane bez zmian');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-39 „Pola”, N16: ilość ponad pozycję punktu (5 z 4) → odmowa 42501 i dane bez zmian');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', -1)),
-  'blad:22023 | nowe wiersze: 0 | dane: bez zmian',
-  'W-39 „Pola”: ilość ujemna → 22023 i dane bez zmian');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-39 „Pola”, N16: ilość ujemna → odmowa 42501 i dane bez zmian');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'zgubiona', pg_temp.a('KIER'), '911', 4)),
-  'blad:22023 | nowe wiersze: 0 | dane: bez zmian',
-  'W-39 „Pola”: stan spoza delivered, partial, failed → 22023 i dane bez zmian');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-39 „Pola”, N16: stan spoza delivered, partial, failed → odmowa 42501 i dane bez zmian');
 
 -- ---------------------------------------------------------------------------------------------
 -- W-39/K1: pełna dostawa kierowcy 4 szt. (zamówienie hurtowe)
+-- N16 (W-85 R5): kierowca nie potwierdza dostawy; do N16: 'ok', punkt 'delivered|true|podpis-K1|false|false',
+-- ruch delivery 4 szt. auto kierowcy → Kawiarnia, auto 0 szt., zamówienie delivered, ponowienie P0001
+-- „Dostawa już potwierdzona”.
 -- ---------------------------------------------------------------------------------------------
-select is(pg_temp.wykonaj('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', 4, 'podpis-K1')), 'ok',
-  'B-614, W-39/K1: kierowca potwierdza pełną dostawę 4 szt. przez potwierdz_dostawe');
-select is(pg_temp.punkt('901'), 'delivered|true|podpis-K1|false|false',
-  'B-614, W-39/K1: punkt delivered z datą i podpisem, recipient_confirmed bez zmian (false, bez daty)');
-select is(pg_temp.dostawy_partii('911'),
-  array['delivery|b0000000-0000-4000-8000-000000000005|b0000000-0000-4000-8000-000000000004|4|a0000000-0000-4000-8000-000000000006|Dostawa do 7e570000'],
-  'B-614, W-39/K1: jeden ruch delivery 4 szt. auto kierowcy → odbiorca, created_by = kierowca, notatka jak na ekranie');
-select is(pg_temp.stan('911', pg_temp.a('KIER')), 0, 'B-614, W-39/K1: na aucie kierowcy 0 szt. partii');
-select is(pg_temp.zam('931'), 'delivered', 'B-614, W-39/K1: powiązane zamówienie hurtowe delivered');
+select is(pg_temp.wykonaj('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', 4, 'podpis-K1')),
+  'blad:42501:Dostawę potwierdza odbiorca.',
+  'W-39/K1, N16 (W-85/K5): kierowca nie potwierdza dostawy przez potwierdz_dostawe');
+select is(pg_temp.punkt('901'), 'pending|false|-|false|false',
+  'W-39/K1, N16: punkt pending bez daty, podpisu i potwierdzenia');
+select is(pg_temp.dostawy_partii('911'), null::text[], 'W-39/K1, N16: brak ruchu delivery');
+select is(pg_temp.stan('911', pg_temp.a('KIER')), 4, 'W-39/K1, N16: na aucie kierowcy nadal 4 szt. partii');
+select is(pg_temp.zam('931'), 'in_route', 'W-39/K1, N16: powiązane zamówienie hurtowe nadal w trasie');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', 4)),
-  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'B-614, W-39 (przypadek brzegowy): ponowne potwierdzenie tej samej dostawy → P0001 bez nowych ruchów');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-39 (przypadek brzegowy), N16: ponowna próba kierowcy → 42501 bez nowych ruchów');
 select is(pg_temp.skutek('driver', pg_temp.dostawa('901', 'delivered', pg_temp.a('KIER'), '911', 4), false, null, true),
-  'blad:P0001:Dostawa już potwierdzona | nowe wiersze: 0 | dane: bez zmian',
-  'B-614, W-39: komunikat ponownego potwierdzenia bez identyfikatorów');
+  'blad:42501:Dostawę potwierdza odbiorca. | nowe wiersze: 0 | dane: bez zmian',
+  'W-39, N16: komunikat odmowy bez identyfikatorów');
 
--- Kierowca do punktu z zapotrzebowaniem: kierowca nie ma prawa do zapotrzebowań punktu (N6, W-30),
--- więc zapotrzebowanie zostaje w drodze do potwierdzenia odbioru.
-select is(pg_temp.wykonaj('driver', pg_temp.dostawa('905', 'delivered', pg_temp.a('KIER'), '915', 2)), 'ok',
-  'W-39 R3: kierowca potwierdza dostawę do punktu z zapotrzebowaniem');
+-- Kierowca do punktu z zapotrzebowaniem. N16: odmowa; do N16: 'ok' i punkt delivered, 2 szt. w punkcie.
+select is(pg_temp.wykonaj('driver', pg_temp.dostawa('905', 'delivered', pg_temp.a('KIER'), '915', 2)),
+  'blad:42501:Dostawę potwierdza odbiorca.',
+  'W-39 R3, N16: kierowca nie potwierdza dostawy do punktu z zapotrzebowaniem');
 select is(array[pg_temp.punkt('905'), pg_temp.stan('915', pg_temp.a('RYNEK'))::text, pg_temp.zap('945')],
-  array['delivered|true|-|false|false', '2', 'in_route'],
-  'W-39 R3 (N6): punkt delivered, ruch 2 szt. do odbiorcy, zapotrzebowanie in_route do odbioru przez kierownika');
+  array['pending|false|-|false|false', '0', 'in_route'],
+  'W-39 R3, N16: punkt pending, towar na aucie, zapotrzebowanie in_route do potwierdzenia przez kierownika');
 
 -- ---------------------------------------------------------------------------------------------
 -- W-39/K3: częściowa dostawa 2 z 4 i „Nie dostarczono” (logistyk w „Auto”; wyniki jak W-28/K1, K2)
+-- N16: logistyk nie zapisuje stanu dostawy przez potwierdz_dostawe (odmowa, dane bez zmian); do N16:
+-- 'ok', punkt partial, ruch 2 szt., auto 2 szt., zapotrzebowanie delivered; „Nie dostarczono” 'ok' i
+-- punkt failed; ponowne delivered P0001.
 -- ---------------------------------------------------------------------------------------------
-select is(pg_temp.wykonaj('logistics', pg_temp.dostawa('903', 'partial', pg_temp.a('LOG'), '913', 2)), 'ok',
-  'B-614, W-39/K3: logistyk potwierdza częściową dostawę 2 z 4');
-select is(pg_temp.punkt('903'), 'partial|true|-|false|false', 'W-39/K3, W-28/K1: punkt partial z datą dostawy');
-select is(pg_temp.dostawy_partii('913'),
-  array['delivery|b0000000-0000-4000-8000-000000000006|b0000000-0000-4000-8000-000000000002|2|a0000000-0000-4000-8000-000000000005|Dostawa do 7e570000'],
-  'W-39/K3, W-28/K1: jeden ruch delivery 2 szt. auto logistyka → odbiorca');
-select is(pg_temp.stan('913', pg_temp.a('LOG')), 2, 'W-39/K3, W-28/K1: na aucie logistyka zostają 2 szt.');
-select is(pg_temp.zap('943'), 'delivered', 'W-39/K3, W-28/K1: zapotrzebowanie delivered');
+select is(pg_temp.wykonaj('logistics', pg_temp.dostawa('903', 'partial', pg_temp.a('LOG'), '913', 2)),
+  'blad:42501:Dostawę potwierdza odbiorca.',
+  'W-39/K3, N16: logistyk nie potwierdza częściowej dostawy');
+select is(pg_temp.punkt('903'), 'pending|false|-|false|false', 'W-39/K3, N16: punkt pending');
+select is(pg_temp.dostawy_partii('913'), null::text[], 'W-39/K3, N16: brak ruchu delivery');
+select is(pg_temp.stan('913', pg_temp.a('LOG')), 4, 'W-39/K3, N16: na aucie logistyka nadal 4 szt.');
+select is(pg_temp.zap('943'), 'in_route', 'W-39/K3, N16: zapotrzebowanie nadal w trasie');
 
-select is(pg_temp.wykonaj('logistics', pg_temp.dostawa('904', 'failed', pg_temp.a('LOG'), '914', 0)), 'ok',
-  'B-614, W-39/K3: logistyk zapisuje „Nie dostarczono”');
-select is(pg_temp.punkt('904'), 'failed|false|-|false|false', 'W-39/K3, W-28/K2: punkt failed bez daty dostawy');
+select is(pg_temp.wykonaj('logistics', pg_temp.dostawa('904', 'failed', pg_temp.a('LOG'), '914', 0)),
+  'blad:42501:Dostawę potwierdza odbiorca.',
+  'W-39/K3, N16: logistyk nie zapisuje „Nie dostarczono” przez potwierdz_dostawe');
+select is(pg_temp.punkt('904'), 'pending|false|-|false|false', 'W-39/K3, N16: punkt pending');
 select is(pg_temp.dostawy_partii('914'), null::text[], 'W-39/K3, W-28/K2: brak ruchów delivery');
 select is(pg_temp.stan('914', pg_temp.a('LOG')), 4, 'W-39/K3, W-28/K2: stan auta bez zmian (4 szt.)');
 select is(pg_temp.zap('944'), 'in_route', 'W-39/K3, W-28/K2: zapotrzebowanie in_route');
 select is(pg_temp.skutek('logistics', pg_temp.dostawa('904', 'delivered', pg_temp.a('LOG'), '914', 4)),
-  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'B-614, W-39: dostawa „Nie dostarczono” nie przechodzi ponownie w delivered (P0001, bez ruchów)');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-39, N16: logistyk nie zapisuje delivered (42501, bez ruchów)');
 
 -- ---------------------------------------------------------------------------------------------
 -- W-39/K4, K5: potwierdzenie odbioru (odmowy i błędy przed pozytywnymi; skutki wycofane)
@@ -433,9 +448,11 @@ select is(pg_temp.skutek('anon', pg_temp.odbior('951'), false, null, true),
 select is(pg_temp.skutek('pos_leader', pg_temp.odbior('954')),
   'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
   'W-39 (przypadek brzegowy), W-29 R2: odbiór dostawy „Nie dostarczono” → P0001 jak po N6');
+-- N16, ADR-039 pkt 5: na przystanku pending potwierdz_odbior potwierdza dostawę, więc P0001 wynika tu
+-- z braku stanu na aucie (pozycja 4 szt., na aucie 2 szt.), a nie ze stanu pending jak do N16.
 select is(pg_temp.skutek('pos_leader', pg_temp.odbior('902')),
   'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'W-29 R2: odbiór dostawy jeszcze niedostarczonej (pending) → P0001');
+  'W-29 R2, N16: odbiór dostawy pending ponad stan auta → P0001 i dane bez zmian');
 select is(pg_temp.skutek('pos_leader', pg_temp.odbior('955'), false, null, true),
   'blad:P0001:Odbiór już potwierdzony | nowe wiersze: 0 | dane: bez zmian',
   'B-614, W-39/K5: ponowne potwierdzenie odbioru odrzucone (P0001), pierwsza data zostaje');
@@ -460,25 +477,27 @@ select is(array[pg_temp.punkt('952'), pg_temp.zam('972')], array['delivered|true
   'B-614, W-39/K4: potwierdzenie odbioru i zamówienie delivered razem');
 
 -- Komunikaty odmów bez identyfikatorów i danych osobowych (ADR-014).
+-- N16: do N16 komunikat 'NOT_AUTHORIZED:Brak uprawnień'.
 select is(pg_temp.skutek('driver', pg_temp.dostawa('903', 'delivered', pg_temp.a('KIER'), '913', 4), false, null, true),
-  'blad:42501:NOT_AUTHORIZED:Brak uprawnień | nowe wiersze: 0 | dane: bez zmian',
-  'ADR-014: odmowa potwierdzenia dostawy z komunikatem bez parametrów');
+  'blad:42501:Dostawę potwierdza odbiorca. | nowe wiersze: 0 | dane: bez zmian',
+  'ADR-014, N16: odmowa potwierdzenia dostawy z komunikatem bez parametrów');
 select is(pg_temp.skutek('driver', pg_temp.odbior('953'), false, null, true),
   'blad:42501:NOT_AUTHORIZED:Brak uprawnień | nowe wiersze: 0 | dane: bez zmian',
   'ADR-014: odmowa potwierdzenia odbioru z komunikatem bez parametrów');
 
 -- ---------------------------------------------------------------------------------------------
 -- Stary ekran na nowej bazie (W-41/K10): zapis krok po kroku jak po N6 (strażnik pomija potwierdzenie
--- odbioru od kierowcy), bez zmian oczekiwań.
+-- odbioru od kierowcy). N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku odrzuca zwykły UPDATE
+-- statusu i potwierdzenia (42501); do N16: 'ok | nowe wiersze: 0 | dane: zmienione' w obu asercjach.
 -- ---------------------------------------------------------------------------------------------
 select is(pg_temp.skutek('driver', $q$update public.delivery_points set status = 'delivered', delivered_at = now(),
     recipient_confirmed = true, recipient_confirmed_at = now() where id = '7e570000-0000-4000-8000-000000000906'$q$),
-  'ok | nowe wiersze: 0 | dane: zmienione',
-  'W-41/K10: stary ekran kierowcy zapisuje stan punktu wprost jak po N6');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-41/K10, N16: stary ekran kierowcy nie zapisuje stanu punktu wprost (42501)');
 select is(pg_temp.skutek('pos_leader', $q$update public.delivery_points set recipient_confirmed = true,
     recipient_confirmed_at = now() where id = '7e570000-0000-4000-8000-000000000953'$q$),
-  'ok | nowe wiersze: 0 | dane: zmienione',
-  'W-41/K10: stary ekran odbiorcy zapisuje potwierdzenie wprost jak po N6');
+  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
+  'W-41/K10, N16: stary ekran odbiorcy nie zapisuje potwierdzenia wprost (42501)');
 select is(pg_temp.punkt('906'), 'pending|false|-|false|false',
   'W-41/K10: po wycofanej próbie starego ekranu punkt nadal pending');
 
@@ -489,10 +508,11 @@ select is(
   0,
   'ADR-024 pkt 1: migracja T18 nie dodaje triggerów (trigger testowy wycofany)'
 );
+-- N16, ADR-039 pkt 3 (issue #220): trzecia funkcja potwierdz_dostawe_odbiorcy; do N16: 2.
 select is(
   (select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'potwierdz_%'),
-  2,
-  'ADR-024 pkt 1: dokładnie dwie nowe funkcje T18 (potwierdz_dostawe, potwierdz_odbior)'
+  3,
+  'ADR-024 pkt 1, N16: funkcje potwierdz_dostawe i potwierdz_odbior z T18 oraz potwierdz_dostawe_odbiorcy z N16'
 );
 select is(
   (select pg_get_function_result('public.potwierdz_dostawe(uuid, text, uuid, jsonb, text)'::regprocedure)
@@ -501,20 +521,25 @@ select is(
   'ADR-022 pkt 1: obie funkcje nie zwracają danych (void)'
 );
 
--- Odbiorca widzi dostawę po potwierdzeniu kierowcy na liście „Dostawy do potwierdzenia” (W-29 R2).
+-- Lista „Dostawy do potwierdzenia” (W-29 R2). N16: kierowca nie potwierdza, więc przystanek 905 zostaje
+-- pending i nie ma go na liście (do N16: 1). Kierownik kończy dostawę przez potwierdz_odbior na
+-- przystanku pending (ADR-039 pkt 5): ruch z auta kierowcy i zapotrzebowanie delivered w jednej operacji.
 select is(
   pg_temp.liczba_jako('pos_leader', $q$select count(*) from public.delivery_points
      where id = '7e570000-0000-4000-8000-000000000905' and location_id = 'b0000000-0000-4000-8000-000000000002'
      and status in ('delivered', 'partial') and recipient_confirmed = false and archived_at is null$q$),
-  1,
-  'W-39 R3, W-29 R2: dostawa potwierdzona funkcją jest na liście odbiorcy do potwierdzenia'
+  0,
+  'W-39 R3, W-29 R2, N16: przystanek bez potwierdzenia kierowcy nie trafia na listę „delivered bez potwierdzenia”'
 );
 select is(pg_temp.wykonaj('pos_leader', pg_temp.odbior('905')), 'ok',
-  'W-39 R3 (N6): kierownik domyka zapotrzebowanie dostawy kierowcy przy odbiorze');
-select is(pg_temp.zap('945'), 'delivered', 'W-39 R3 (N6): zapotrzebowanie delivered dopiero po odbiorze');
+  'W-39 R3, N16 (ADR-039 pkt 5): kierownik potwierdza dostawę przez potwierdz_odbior na przystanku pending');
+select is(pg_temp.zap('945'), 'delivered', 'W-39 R3: zapotrzebowanie delivered dopiero po potwierdzeniu odbiorcy');
+-- N16 (W-85 R3): odbiorca potwierdza całą dostawę (4 szt. z auta logistyka); do N16: punkt partial
+-- po częściowej dostawie logistyka, 'partial|true|-|true|true'.
 select is(pg_temp.wykonaj('pos_leader', pg_temp.odbior('903')), 'ok',
-  'W-39/K4: odbiór dostawy częściowej (partial) przechodzi, zapotrzebowanie już delivered bez błędu');
-select is(pg_temp.punkt('903'), 'partial|true|-|true|true', 'W-29 R2: dostawa częściowa potwierdzona przez odbiorcę');
+  'W-39/K4: odbiór dostawy przez kierownika punktu przechodzi');
+select is(pg_temp.punkt('903'), 'delivered|true|-|true|true',
+  'W-29 R2, N16 (W-85 R3): dostawa potwierdzona przez odbiorcę w całości');
 
 select * from finish();
 rollback;
