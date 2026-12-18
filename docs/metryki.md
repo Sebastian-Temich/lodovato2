@@ -166,3 +166,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #234 (#230 „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie) | 0 | 2 | 0 | 1 | 0 |
 | review PR #235 (#224 Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki) | 0 | 1 | 0 | 1 | 0 |
 | review PR #236 (#225 Instrukcje ról, zrzuty i dokumentacja wydania N16) | 0 | 1 | 0 | 0 | 0 |
+| QA M26 | 1 | 0 | 0 | 0 | 0 |
