@@ -32,9 +32,15 @@ import {
   useZamowieniaWTrasie,
   useZapotrzebowaniaDoZaladunku,
   useMiejscaOdbiorcow,
+  useZamowieniaDostarczone,
+  czyWOknieDostarczonych,
+  pelneDobyOd,
+  DOBY_DO_ZNACZNIKA,
   type AcceptedOrder,
   type MiejsceOdbiorcy,
+  type ZamowienieDostarczone,
 } from '@/hooks/useLogistics';
+import { STREFA_POLSKA } from '@/lib/dataLokalna';
 import { MapkaPunktu } from '@/components/driver/DeliveryMap';
 import { MapPin } from 'lucide-react';
 import { AssignDriverModal } from './AssignDriverModal';
@@ -59,6 +65,41 @@ const KOLUMNY_KOMPLETACJI = [
   { status: 'ready_for_dispatch', etykieta: 'Do załadunku', kropka: 'bg-status-indigo' },
   { status: 'in_route', etykieta: 'W trasie', kropka: 'bg-status-violet' },
 ] as const;
+
+/** Piąta kolumna (W-87): dostawy potwierdzone przez odbiorcę; zielony token sukcesu (Z7). */
+const KOLUMNA_DOSTARCZONE = { status: 'delivered', etykieta: 'Dostarczone', kropka: 'bg-status-green' } as const;
+
+/** „DD.MM GG:MM” w czasie polskim (W-87 przebieg 3). */
+function dataGodzinaPotwierdzenia(iso: string): string {
+  const czesci = new Intl.DateTimeFormat('pl-PL', {
+    timeZone: STREFA_POLSKA,
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso));
+  const cz = (typ: Intl.DateTimeFormatPartTypes) => czesci.find((c) => c.type === typ)?.value ?? '';
+  return `${cz('day')}.${cz('month')} ${cz('hour')}:${cz('minute')}`;
+}
+
+/** Nagłówek kolumny tablicy: kropka koloru, nazwa i licznik (kanban v2). */
+function NaglowekKolumny({ id, etykieta, kropka, liczba }: { id: string; etykieta: string; kropka: string; liczba: number }) {
+  return (
+    <div className="flex items-center gap-2 px-1 py-0.5">
+      <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${kropka}`} />
+      <h2 id={id} className="text-[11px] font-bold uppercase tracking-[.05em] text-brand-black">
+        {etykieta}
+      </h2>
+      <span data-testid="liczba-kolumny" className="ml-auto text-sm font-black tabular-nums">
+        {liczba}
+      </span>
+    </div>
+  );
+}
+
+/** Klasy kolumny tablicy (wspólne dla pięciu kolumn). */
+const KLASY_KOLUMNY = 'flex min-h-[200px] min-w-0 flex-col gap-2.5 rounded-xl bg-muted p-2.5';
 
 /**
  * Klucz odbiorcy zlecenia w mapie useMiejscaOdbiorcow (W-80/K6): punkt sprzedaży po `location_id`, klient
@@ -98,6 +139,8 @@ export function LogisticsPickingQueue() {
   const { data: wTrasie = [], isLoading: wTrasieLoading } = useZamowieniaWTrasie();
   // Ł3 (#171): zapotrzebowania skompletowane na auto bez trasy, w „Do załadunku”; osobne zapytanie jak wyżej.
   const { data: posDoZaladunku = [], isLoading: posDoZaladunkuLoading } = useZapotrzebowaniaDoZaladunku();
+  // W-87: piąta kolumna „Dostarczone” z osobnego zapytania (potwierdzenia odbiorców z ostatnich 7 dób).
+  const { data: dostarczoneDane = [], isLoading: dostarczoneLoading } = useZamowieniaDostarczone();
   const { data: truckId } = useLogisticsTruckId();
   const { data: freezerStock = [] } = useFreezerStockByBatch();
   const { data: ripeningInfo = {} } = useRipeningFlavors();
@@ -127,7 +170,12 @@ export function LogisticsPickingQueue() {
     ...dotychczasowe,
     ...wTrasie.filter((w) => !dotychczasowe.some((o) => o.id === w.id && o.source === w.source)),
   ];
-  const isLoading = b2bLoading || posLoading || wTrasieLoading || posDoZaladunkuLoading;
+  const isLoading = b2bLoading || posLoading || wTrasieLoading || posDoZaladunkuLoading || dostarczoneLoading;
+  // W-87 R2: okno 7 × 24 h liczone też przy renderze, gdy tablica jest otwarta dłużej niż odświeżanie.
+  // „Sukces”: od najnowszego potwierdzenia.
+  const dostarczone = dostarczoneDane
+    .filter((d) => czyWOknieDostarczonych(d.potwierdzono))
+    .sort((a, b) => new Date(b.potwierdzono).getTime() - new Date(a.potwierdzono).getTime());
   // W-80/K6 (Z5): miejsce odbiorcy zlecenia z lokalizacji, do mapki „Pokaż na mapie”.
   const { data: miejscaOdbiorcow } = useMiejscaOdbiorcow(allOrders);
   const odbiorcaZlecenia = (order: AcceptedOrder): MiejsceOdbiorcy | undefined => {
@@ -243,25 +291,18 @@ export function LogisticsPickingQueue() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      {/*
+        Pięć kolumn (W-87, W-88/K3): na telefonie jedna pod drugą (Z7), od md dwie, od xl trzy (dwa rzędy:
+        3 + 2), od 2xl pięć w rzędzie. Pięć w rzędzie przy 1280 px dawało kolumnę ok. 185 px, w której
+        „Przyjmij zamówienie” łamało słowo w środku.
+      */}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {KOLUMNY_KOMPLETACJI.map((kolumna) => {
           const zamowienia = allOrders.filter((o) => o.status === kolumna.status);
           const idNaglowka = `kolumna-${kolumna.status}`;
           return (
-            <section
-              key={kolumna.status}
-              aria-labelledby={idNaglowka}
-              className="flex min-h-[200px] min-w-0 flex-col gap-2.5 rounded-xl bg-muted p-2.5"
-            >
-              <div className="flex items-center gap-2 px-1 py-0.5">
-                <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${kolumna.kropka}`} />
-                <h2 id={idNaglowka} className="text-[11px] font-bold uppercase tracking-[.05em] text-brand-black">
-                  {kolumna.etykieta}
-                </h2>
-                <span data-testid="liczba-kolumny" className="ml-auto text-sm font-black tabular-nums">
-                  {zamowienia.length}
-                </span>
-              </div>
+            <section key={kolumna.status} aria-labelledby={idNaglowka} className={KLASY_KOLUMNY}>
+              <NaglowekKolumny id={idNaglowka} etykieta={kolumna.etykieta} kropka={kolumna.kropka} liczba={zamowienia.length} />
               {zamowienia.length === 0 ? (
                 <p className="py-4 text-center text-xs text-muted-foreground">Brak zamówień</p>
               ) : (
@@ -285,6 +326,19 @@ export function LogisticsPickingQueue() {
             </section>
           );
         })}
+        <section aria-labelledby={`kolumna-${KOLUMNA_DOSTARCZONE.status}`} className={KLASY_KOLUMNY}>
+          <NaglowekKolumny
+            id={`kolumna-${KOLUMNA_DOSTARCZONE.status}`}
+            etykieta={KOLUMNA_DOSTARCZONE.etykieta}
+            kropka={KOLUMNA_DOSTARCZONE.kropka}
+            liczba={dostarczone.length}
+          />
+          {dostarczone.length === 0 ? (
+            <p className="py-4 text-center text-xs text-muted-foreground">Brak dostarczonych z ostatnich 7 dni</p>
+          ) : (
+            dostarczone.map((dostawa) => <KartaDostarczona key={dostawa.id} dostawa={dostawa} />)
+          )}
+        </section>
       </div>
 
       {/* Okno montowane tylko przy otwarciu: lista kierowców pobiera się dopiero wtedy. */}
@@ -374,6 +428,7 @@ function OrderCard({
   const liczbaPozycji = isPOS && order.shortageItems ? order.shortageItems.length : order.items.length;
   const [mapaOtwarta, setMapaOtwarta] = useState(false);
   const idMapki = `mapka-${order.source}-${order.id}`;
+  const dobyCzekania = isInRoute && order.zaladowano ? pelneDobyOd(order.zaladowano) : null;
 
   return (
     <Card className="border-2 bg-white">
@@ -400,6 +455,13 @@ function OrderCard({
             {order.kierowca && <span className="min-w-0 truncate">Kierowca: {order.kierowca}</span>}
             <span className="tabular-nums">Pozycje: {liczbaPozycji}</span>
           </div>
+        )}
+        {/* W-87 R5: od 2 pełnych dób od załadunku bez potwierdzenia odbiorcy; liczba dni rośnie. */}
+        {isInRoute && dobyCzekania !== null && dobyCzekania >= DOBY_DO_ZNACZNIKA && (
+          <p className="flex items-center gap-1 rounded-md border border-status-amber-300 bg-status-amber-50 px-2 py-1 text-xs font-bold text-status-amber-800">
+            <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+            Czeka na potwierdzenie odbiorcy od {dobyCzekania} dni
+          </p>
         )}
       </CardHeader>
       <CardContent className="space-y-3 p-3.5 pt-0">
@@ -529,6 +591,46 @@ function OrderCard({
             )}
           </div>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Karta kolumny „Dostarczone” (W-87 przebieg 3, R4): odbiorca, numer zamówienia B2B, pozycje dostawy i
+ * „Potwierdzono DD.MM GG:MM”; bez przycisków.
+ */
+function KartaDostarczona({ dostawa }: { dostawa: ZamowienieDostarczone }) {
+  return (
+    <Card className="border-2 bg-white">
+      <CardHeader className="space-y-1 p-3.5 pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="min-w-0 truncate text-sm font-bold">{dostawa.odbiorca}</CardTitle>
+          <Badge
+            variant={dostawa.source === 'b2b' ? 'default' : 'secondary'}
+            className="shrink-0 text-[10px] px-1.5 py-0"
+          >
+            {dostawa.source === 'b2b' ? 'B2B' : 'POS'}
+          </Badge>
+        </div>
+        {dostawa.source === 'b2b' && dostawa.zamowienieId && (
+          <span className="block font-mono text-xs text-muted-foreground break-all">
+            {numerZamowienia({ id: dostawa.zamowienieId, order_number: dostawa.order_number }, 'koniec4', { przedSkrotem: '#' })}
+          </span>
+        )}
+        {/* Ciemna zieleń: token status-green na białym tle nie ma kontrastu 4,5:1 (kropka kolumny go ma). */}
+        <p className="flex items-center gap-1 text-xs font-bold text-green-800">
+          <CheckCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>Potwierdzono {dataGodzinaPotwierdzenia(dostawa.potwierdzono)}</span>
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-1 p-3.5 pt-0">
+        {dostawa.pozycje.map((pozycja) => (
+          <div key={pozycja.id} className="flex justify-between text-sm">
+            <span>{pozycja.flavor_name}</span>
+            <span className="font-bold">{pozycja.quantity} szt.</span>
+          </div>
+        ))}
       </CardContent>
     </Card>
   );
