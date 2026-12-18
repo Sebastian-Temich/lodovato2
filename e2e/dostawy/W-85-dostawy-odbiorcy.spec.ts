@@ -83,12 +83,13 @@ test.describe("W-85 Dostawa potwierdzana przez odbiorcę", () => {
     await expect.poll(async () => (await dane.wiersz<{ status: string }>("b2b_orders", zamowienie, "status")).status).toBe("in_route");
     expect(await dane.stan(partia.id, auto.id)).toBe(2);
 
-    // K7: kierowca widzi przystanek z towarem, bez potwierdzenia i bez podpisu.
+    // K7: kierowca widzi przystanek z towarem, bez potwierdzenia i bez podpisu. Przystanek B2B z
+    // zaladuj_z_kierowca nosi nazwę klienta (profiles.name), nie nazwę jego lokalizacji.
     await naInnymUrzadzeniu(browser, async (strona) => {
       await zalogujNaWidok(strona, kierowca, "logistyka.trasy");
-      await karta(strona, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
+      await karta(strona, klient.imie).getByRole("button", { name: "ROZPOCZNIJ" }).click();
       await expect(strona.getByText("Towar do wydania (2 szt)")).toBeVisible();
-      await expect(strona.getByRole("link", { name: `Nawiguj do: ${odbiorca.nazwa} (otwiera Google Maps)` })).toBeVisible();
+      await expect(strona.getByRole("link", { name: `Nawiguj do: ${klient.imie} (otwiera Google Maps)` })).toBeVisible();
       await expect(strona.getByRole("button", { name: /potwierd/i })).toHaveCount(0);
       await expect(strona.getByText(/podpis/i)).toHaveCount(0);
       await expect(strona.locator("canvas")).toHaveCount(0);
