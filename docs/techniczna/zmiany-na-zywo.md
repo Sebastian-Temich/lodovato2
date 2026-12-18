@@ -30,13 +30,17 @@ Wylogowanie i zmiana roli zamykają kanał.
 
 | Tabela | Od | Odświeża |
 |---|---|---|
-| `b2b_orders`, `b2b_reservations` | przed N13 | Zamówienia B2B, kompletacja, dostępność |
+| `b2b_orders`, `b2b_reservations` | przed N13 | Zamówienia B2B, kompletacja, dostępność; od N16 także „Dostawy” odbiorcy (`b2b_orders`) |
 | `flavors` | przed N13 | Katalog, smaki, mroźnia |
 | `pos_inventories`, `pos_inventory_items` | przed N13 | Stan i braki punktu, zapotrzebowania |
 | `production_batches`, `inventory_moves` | N13 | Stany mroźni, aut i punktów |
 | `pos_requests`, `pos_request_items` | N13 | Zapotrzebowania punktów, kompletacja |
 | `b2b_order_items` | N13 | Zamówienia B2B |
-| `delivery_points`, `delivery_items`, `transfer_orders` | N13 | Trasy, dostawy, auto |
+| `delivery_points`, `delivery_items`, `transfer_orders` | N13 | Trasy, dostawy, auto, kolumny „W trasie” i „Dostarczone”, „Dostawy” odbiorcy |
+
+N16 nie dodaje tabel do publikacji. Mapa dostała klucz `incoming-deliveries` przy `b2b_orders`, żeby
+załadunek z kierowcą i potwierdzenie odbiorcy odświeżały sekcje „W drodze” i „Historia”
+([ADR-039](../04-plan/adr/ADR-039-dostawe-potwierdza-odbiorca-n16.md)).
 | `pos_locations` | N13 | Lokalizacje, punkty, mapy |
 
 Ekrany spoza łańcucha zamówień, np. „Uprawnienia”, „Użytkownicy” i dziennik korekt, celowo nie

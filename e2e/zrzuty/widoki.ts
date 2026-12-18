@@ -57,3 +57,21 @@ export const ZRZUTY: Zrzut[] = (Object.keys(PANELE) as PanelWidokow[]).flatMap((
     })),
   ),
 );
+
+/** Widok rejestru po kluczu `panel.zakladka`; brak wpisu to błąd listy zrzutów, nie pusty zrzut. */
+function widokRejestru(klucz: string): Widok {
+  const widok = WIDOKI.find((w) => w.klucz === klucz);
+  if (!widok) throw new Error(`Brak widoku ${klucz} w src/lib/widoki.ts`);
+  return widok;
+}
+
+/**
+ * Dodatkowy zrzut okna „Załaduj na auto” w Kompletacji (N16, W-85/K1; issue #225): komputer, konto
+ * logistyka. Nazwa pliku z „_”, bo instrukcja wymaga nazw `zakladka[_opis](-telefon|-tablet)?.png`.
+ */
+export const OKNO_ZALADUNKU: Zrzut = {
+  ...KOMPUTER,
+  konto: "logistics",
+  widok: widokRejestru("logistyka.kompletacja"),
+  plik: "docs/uzytkownik/zrzuty/logistyka/kompletacja_zaladuj.png",
+};

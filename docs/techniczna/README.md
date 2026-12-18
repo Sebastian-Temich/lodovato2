@@ -1,6 +1,6 @@
 # Dokumentacja techniczna: Lodowato
 
-Stan aplikacji po zleceniach N1–N15 (2026-12-17). Dokument dla osoby, która rozwija aplikację,
+Stan aplikacji po zleceniach N1–N16 (2026-12-18). Dokument dla osoby, która rozwija aplikację,
 utrzymuje ją albo przejmuje do eksploatacji. Opisuje stan obecny; historię zmian prowadzą dokumenty
 wydań (niżej), a powody decyzji pliki ADR w `docs/04-plan/adr/`.
 
@@ -13,8 +13,8 @@ functions).
 | Rozdział | Co zawiera |
 |---|---|
 | [Architektura](architektura.md) | Warstwy, katalogi, trasy, przepływ danych, zapis zapasowy |
-| [Baza i RLS](baza-i-rls.md) | Tabele, dostęp ról do tabel, funkcje bazy, strażnicy, widoki |
-| [Role i matryca widoków](role-i-matryca.md) | Role, rejestr widoków, matryca uprawnień, „Instrukcja” poza matrycą |
+| [Baza i RLS](baza-i-rls.md) | Tabele, dostęp ról do tabel, funkcje bazy, dostawy potwierdzane przez odbiorcę, strażnicy, widoki |
+| [Role i matryca widoków](role-i-matryca.md) | Role, uprawnienia kierowcy, rejestr widoków, matryca uprawnień, „Instrukcja” poza matrycą |
 | [Funkcje brzegowe](funkcje-brzegowe.md) | `admin-users` i `update-b2b-order` |
 | [Zmiany na żywo](zmiany-na-zywo.md) | Realtime, mapa tabela → zapytania, zapas co 30 s |
 | [Mapy](mapy.md) | Leaflet, kafelki OpenStreetMap, wyszukiwanie adresu |
@@ -53,6 +53,7 @@ językiem użytkownika. Te pliki są zamknięte: nowy stan opisujesz tutaj, nie 
 | N13 | Zmiany na żywo, archiwizacja, porządki | [wydanie-N13](../cykle/M14-porzadki-e2e/wydanie/techniczna/wydanie-N13.md) | [N13](../cykle/M14-porzadki-e2e/wydanie/produktowa/N13.md) |
 | N14 | Mapy i współrzędne punktów | [wydanie-N14](../cykle/M15-n14-mapa/wydanie/techniczna/wydanie-N14.md) | [N14](../cykle/M15-n14-mapa/wydanie/produktowa/N14.md) |
 | N15 | Instrukcja w menu i dokumentacja | [wydanie-N15](../cykle/M16-n15-dokumentacja/wydanie/techniczna/wydanie-N15.md) | [N15](../cykle/M16-n15-dokumentacja/wydanie/produktowa/N15.md) |
+| N16 | Dostawę potwierdza odbiorca, kierowca z uprawnieniami logistyka, kolumna „Dostarczone” | [wydanie-N16](../wydanie/techniczna/wydanie-N16.md) | [N16](../wydanie/produktowa/N16.md) |
 
 Dokumenty wydania bieżącego zlecenia leżą w `docs/wydanie/`, a `shctl cykl new` przenosi je do
 `docs/cykle/CYKL/wydanie/`. Przy starcie cyklu trzeba poprawić odnośniki ostatniego wiersza tabeli (shctl

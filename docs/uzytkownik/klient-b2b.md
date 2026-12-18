@@ -1,7 +1,8 @@
 # Instrukcja: Klient B2B
 
 Panel klienta hurtowego służy firmie, która kupuje lody w kuwetach. Przeglądasz katalog dostępnych smaków, składasz
-zamówienie z datą dostawy, śledzisz jego etapy i potwierdzasz odbiór dostawy.
+zamówienie z datą dostawy, śledzisz jego etapy i potwierdzasz dostawę, gdy towar do ciebie dotrze. Tylko ty
+potwierdzasz dostawę: kierowca ani logistyk nie zrobią tego za ciebie.
 
 Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
@@ -16,7 +17,7 @@ paskiem z boku.
 | Pasek | [Katalog](#b2b-katalog) | Smaki do zamówienia |
 | Pasek | Koszyk | Wybrane smaki, data dostawy i złożenie zamówienia (opis w rozdziale Katalog) |
 | Pasek | [Zamówienia](#b2b-zamowienia) | Twoje zamówienia i ich etapy |
-| Więcej | [Dostawy](#b2b-dostawy) | Potwierdzenie odbioru dostaw |
+| Więcej | [Dostawy](#b2b-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
 | Więcej | Instrukcja | Ta instrukcja |
 
 Ostatni przycisk paska, „Więcej”, wysuwa listę pozostałych widoków. Liczba przy pozycji „Koszyk” pokazuje, ile kuwet
@@ -104,8 +105,10 @@ Etapy po kolei:
 - Złożone: zamówienie czeka na Logistykę.
 - Przyjęte do realizacji: Logistyka je przyjęła.
 - Spakowane: towar jest gotowy do załadunku.
-- W dostawie: towar jest na aucie kierowcy.
-- Dostarczone (albo „Dostarczone częściowo”): zamówienie przechodzi z filtra „Aktywne” do filtra „Historia”.
+- W dostawie: towar jest na aucie kierowcy, a dostawa czeka na ciebie w sekcji „W drodze” widoku „Dostawy”.
+- Dostarczone: potwierdziłeś dostawę, a zamówienie przechodzi z filtra „Aktywne” do filtra „Historia”.
+
+Status „Dostarczone częściowo” zobaczysz tylko przy starych zamówieniach, zapisanych przed tą zmianą.
 
 ### Anuluj zamówienie
 
@@ -117,30 +120,43 @@ zmienisz: anuluj je i złóż nowe.
 3. W oknie „Anulować zamówienie?” dotknij „Tak, anuluj” (albo „Nie”).
 4. Pojawi się komunikat „Zamówienie anulowane”. Zamówienie przechodzi do filtra „Historia”.
 
-**Przejścia:** gdy kierowca dostarczy towar, potwierdź odbiór w widoku [Dostawy](#b2b-dostawy). Nowe zamówienie złożysz w
-widoku [Katalog](#b2b-katalog).
+**Przejścia:** gdy kierowca wyda ci towar, potwierdź dostawę w widoku [Dostawy](#b2b-dostawy). Nowe zamówienie
+złożysz w widoku [Katalog](#b2b-katalog).
 
 ## Dostawy {#b2b-dostawy}
 
-Tu potwierdzasz, że towar od kierowcy dotarł.
+Tu widzisz zamówienia w drodze i potwierdzasz, że towar do ciebie dotarł. Dostawa pojawia się w sekcji „W drodze”
+od chwili, gdy Logistyka załaduje zamówienie na auto kierowcy.
 
 **Jak wejść:** „Więcej” na pasku, potem „Dostawy”.
 
-![Widok Dostawy na telefonie: karta Dostawa od z listą smaków i przyciskiem Potwierdź odbiór](zrzuty/b2b/dostawy-telefon.png)
+![Widok Dostawy na telefonie: sekcja W drodze z kartą Dostawa od i przyciskiem Potwierdzam dostawę, pod nią Historia](zrzuty/b2b/dostawy-telefon.png)
 
-![Widok Dostawy na tablecie: karta dostawy do potwierdzenia, pasek menu z boku](zrzuty/b2b/dostawy-tablet.png)
+![Widok Dostawy na tablecie: sekcje W drodze i Historia, pasek menu z boku](zrzuty/b2b/dostawy-tablet.png)
 
-### Potwierdź odbiór dostawy (główny przebieg)
+Widok ma dwie sekcje:
 
-1. Poczekaj, aż kierowca potwierdzi dostawę. Pojawi się karta „Dostawa od:” z nazwą auta, godziną i listą smaków.
-2. Sprawdź, czy towar się zgadza.
-3. Dotknij „Potwierdź odbiór”.
-4. Pojawi się komunikat „Odbiór potwierdzony!”, a karta zniknie.
+- „W drodze”: zamówienia załadowane na auto, jeszcze niepotwierdzone. Liczba przy nagłówku mówi, ile ich jest.
+  Karta pokazuje „Dostawa od:” z nazwą auta, numer zamówienia i pozycje. Bez dostaw: „Brak dostaw w drodze.”.
+- „Historia”: dostawy potwierdzone w ostatnich 30 dniach, z napisem „Potwierdzona” oraz dniem i godziną. Bez
+  takich dostaw: „Brak potwierdzonych dostaw z ostatnich 30 dni.”.
 
-Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą. Gdy nic nie czeka: „Brak dostaw do
-potwierdzenia”.
+### Potwierdź dostawę (główny przebieg)
 
-**Przejścia:** dostarczone zamówienie znajdziesz w widoku [Zamówienia](#b2b-zamowienia), w filtrze „Historia”.
+1. Gdy kierowca wyda ci towar, znajdź kartę zamówienia w sekcji „W drodze”.
+2. Sprawdź, czy towar zgadza się z pozycjami na karcie.
+3. Dotknij „Potwierdzam dostawę”.
+4. Otworzy się okno „Potwierdzenie dostawy” z pytaniem „Potwierdzić dostawę zamówienia” z numerem zamówienia
+   i informacją „Tej operacji nie można cofnąć.”.
+5. Dotknij „Tak, potwierdzam”. Na przycisku pojawi się „Potwierdzam…”.
+6. Pojawi się komunikat „Dostawa potwierdzona.”. Karta przechodzi do sekcji „Historia”, a towar trafia na twój
+   stan.
+
+„Anuluj” zamyka okno bez zapisu. Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą albo
+z Logistyką. Potwierdzenia nie cofniesz sam: pomyłkę zgłoś administratorowi, który poprawi stany korektą.
+
+**Przejścia:** potwierdzone zamówienie ma status „Dostarczone” w widoku [Zamówienia](#b2b-zamowienia), w filtrze
+„Historia”.
 
 ## Zmiany na żywo
 
@@ -148,7 +164,8 @@ Bez odświeżania strony, po kilku sekundach:
 
 - nowa partia z Produkcji zwiększa dostępność w katalogu;
 - przyjęcie, spakowanie i załadunek przez Logistykę zmieniają etap zamówienia;
-- dostawa potwierdzona przez kierowcę pojawia się w widoku „Dostawy”.
+- zamówienie załadowane na auto pojawia się w sekcji „W drodze” widoku „Dostawy”;
+- dostawa potwierdzona na innym urządzeniu twojego konta przechodzi do sekcji „Historia”.
 
 Koszyk nie znika przy odświeżeniu na żywo.
 
@@ -166,4 +183,6 @@ Koszyk nie znika przy odświeżeniu na żywo.
 | „Nie udało się wczytać danych.” | Katalog się nie wczytał | Odśwież stronę |
 | „Nie udało się wczytać danych klienta. Odśwież stronę.” | Dostawy się nie wczytały | Odśwież stronę |
 | „Brak przypisanej lokalizacji B2B” | Konto nie ma lokalizacji | Poproś administratora o przypisanie |
-| „Błąd potwierdzania” | Odbiór dostawy się nie zapisał | Spróbuj jeszcze raz |
+| „Nie udało się potwierdzić dostawy. Spróbuj ponownie.” | Potwierdzenie się nie zapisało, np. brak zasięgu | Spróbuj jeszcze raz; dostawa zostaje w sekcji „W drodze” |
+| „Ta dostawa jest już potwierdzona.” | Ktoś z twojego konta potwierdził ją wcześniej | Nic: dostawa jest w sekcji „Historia” |
+| „Nie masz dostępu do tej dostawy.” | Dostawa nie jest do twojej lokalizacji | Zgłoś to administratorowi |

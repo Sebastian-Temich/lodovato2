@@ -2,7 +2,7 @@
 
 [Spis treści](README.md)
 
-Lista obejmuje wszystkie 86 plików z `supabase/migrations/`, w kolejności wykonania.
+Lista obejmuje wszystkie 88 plików z `supabase/migrations/`, w kolejności wykonania.
 
 ## Zasady
 
@@ -14,7 +14,7 @@ Lista obejmuje wszystkie 86 plików z `supabase/migrations/`, w kolejności wyko
 - Cofając kilka migracji, idź od najnowszej do najstarszej.
 - Po cofnięciu popraw testy, które opisują stan bazy: `katalog.sql` i `rls_macierz.sql`.
 
-Pełne polecenia cofnięcia dla zleceń N2–N14 są w nagłówku pliku migracji albo w dokumencie wydania
+Pełne polecenia cofnięcia dla zleceń N2–N16 są w nagłówku pliku migracji albo w dokumencie wydania
 ([historia wydań](README.md)). Kolumna „Cofnięcie” podaje ich skrót. N1, N8 i N11 nie miały migracji.
 
 ## Schemat początkowy (Lovable i M1)
@@ -119,6 +119,16 @@ sprawdź, czy nowszy kod z nich nie korzysta.
 
 N15 nie dodaje migracji: „Instrukcja” działa poza matrycą
 ([ADR-037](../04-plan/adr/ADR-037-instrukcja-poza-matryca-widokow-n15.md)).
+
+## Zlecenie N16
+
+Kolejność cofania: najpierw `20261218132957`, potem `20261218120000`. Pełne kroki:
+[wydanie N16](../wydanie/techniczna/wydanie-N16.md#cofnięcie).
+
+| Plik | Zmiana | Cofnięcie |
+|---|---|---|
+| [20261218120000_n16](../../supabase/migrations/20261218120000_n16_dostawa_odbiorcy.sql) | Dostawę potwierdza odbiorca: `delivery_points.truck_id`, `zaladuj_z_kierowca`, `potwierdz_dostawe_odbiorcy`, straże stanów, odmowa w `potwierdz_dostawe` i `zaladuj_zamowienie_b2b`, naprawa załadunków bez kierowcy ([ADR-039](../04-plan/adr/ADR-039-dostawe-potwierdza-odbiorca-n16.md)) | Treści funkcji i straży z N6, N7, N12 i N13 (lista w nagłówku pliku), `drop trigger straz_n16_statusu_przystanku`; kolumna, tabela naprawy i nowe funkcje zostają do kolejnego wydania; naprawionych zamówień nie cofamy |
+| [20261218132957_n16](../../supabase/migrations/20261218132957_n16_kierowca_logistyka.sql) | Kierowca z uprawnieniami logistyka: `private.ma_uprawnienia_logistyki`, 21 polityk, nowa polityka odczytu `delivery_items`, straże, trzy RPC, matryca widoków kierowcy ([ADR-040](../04-plan/adr/ADR-040-kierowca-z-uprawnieniami-logistyka-n16.md)) | Warunki polityk z migracji źródłowych (lista w nagłówku pliku), `drop policy "Logistics view all delivery items (N16)"`, treści straży i funkcji z `20261218120000`, N3 i N7, na końcu `drop function` dwóch funkcji `private`; matrycy nie cofamy |
 
 ## Cofnięcie w praktyce
 

@@ -46,18 +46,24 @@ Skróty: **Z** zarząd (`admin`, `ceo`), **PR** `production_manager`, **MG** `wa
 rola. Wpis znaczy, że rola może wykonać operację na co najmniej części wierszy; większość ról widzi i
 zmienia tylko wiersze powiązane ze swoim punktem, zamówieniem albo trasą.
 
+Od N16 kierowca ma uprawnienia logistyka: polityki i straże panelu logistyki pytają
+`private.ma_uprawnienia_logistyki(uid)` (rola `logistics` albo `driver`), a role w `user_roles` zostają
+osobne ([ADR-040](../04-plan/adr/ADR-040-kierowca-z-uprawnieniami-logistyka-n16.md)). INSERT
+`delivery_items`, `delivery_points` i `transfer_order_items` kierowcy ma „nie” w tabeli, bo sonda macierzy
+pisze do cudzego zlecenia; do własnego zlecenia kierowca zapisuje jak logistyk.
+
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `alerts` | Z | Z, LO | Z | Z |
+| `alerts` | Z | Z, LO, KI | Z | Z |
 | `b2b_allocations` | Z, KL | Z | Z | Z |
-| `b2b_order_items` | Z, MG, LO, KL | Z | Z | Z |
+| `b2b_order_items` | Z, MG, LO, KI, KL | Z | Z | Z |
 | `b2b_orders` | Z, MG, LO, KI, KL | Z, KL | Z, LO, KI, KL | Z |
-| `b2b_reservations` | Z, LO, KL | Z, LO | Z, LO, KL | Z, LO |
+| `b2b_reservations` | Z, LO, KI, KL | Z, LO, KI | Z, LO, KI, KL | Z, LO, KI |
 | `delivery_items` | Z, MG, LO, KI, PU, KL | Z, MG, LO | brak | Z |
 | `delivery_points` | Z, MG, LO, KI, PU, KL | Z, MG, LO | LO, KI, PU, KL | Z |
 | `dry_products` | Wszystkie | Z | Z | Z |
-| `dry_stock_report_items` | Z, LO, PU | PU | brak | brak |
-| `dry_stock_reports` | Z, LO, PU | PU | brak | brak |
+| `dry_stock_report_items` | Z, LO, KI, PU | PU | brak | brak |
+| `dry_stock_reports` | Z, LO, KI, PU | PU | brak | brak |
 | `flavors` | Wszystkie | Z, PR | Z | Z |
 | `ice_classics` | Wszystkie | Z | Z | Z |
 | `inventory_moves` | Z, PR, MG, LO, KI, PU | Z, PR, MG, LO, KI, PU (tylko ruchy swojego punktu) | PR (własne ruchy produkcji) | Z |
@@ -67,19 +73,19 @@ zmienia tylko wiersze powiązane ze swoim punktem, zamówieniem albo trasą.
 | `pos_daily_reports` | Z, PU | Z, PU | PU | PU |
 | `pos_dry_optimal_levels` | Wszystkie | Z | Z | Z |
 | `pos_ice_optimal_levels` | Wszystkie | Z | Z | Z |
-| `pos_inventories` | Z, LO, PU | PU | brak | brak |
-| `pos_inventory_dry_items` | Z, LO, PU | PU | brak | brak |
-| `pos_inventory_items` | Z, LO, PU | PU | brak | brak |
+| `pos_inventories` | Z, LO, KI, PU | PU | brak | brak |
+| `pos_inventory_dry_items` | Z, LO, KI, PU | PU | brak | brak |
+| `pos_inventory_items` | Z, LO, KI, PU | PU | brak | brak |
 | `pos_locations` | Wszystkie | Z | Z | Z |
-| `pos_request_items` | Z, LO, PU | LO, PU | brak | brak |
-| `pos_request_shortage_items` | Z, LO, PU | PU | brak | brak |
-| `pos_requests` | Z, LO, PU | PU | Z, LO, PU | brak |
+| `pos_request_items` | Z, LO, KI, PU | LO, KI, PU | brak | brak |
+| `pos_request_shortage_items` | Z, LO, KI, PU | PU | brak | brak |
+| `pos_requests` | Z, LO, KI, PU | PU | Z, LO, KI, PU | brak |
 | `pos_shortage_reports` | Z, PU | Z, PU | PU | PU |
-| `pos_shortage_results` | Z, LO, PU | PU | brak | brak |
+| `pos_shortage_results` | Z, LO, KI, PU | PU | brak | brak |
 | `production_batches` | Wszystkie | Z, PR | Z, PR, MG | Z |
 | `profiles` | Wszystkie, także konto bez roli (co najmniej własny) | Z | Wszystkie (tylko nazwa) | Z |
 | `transfer_order_items` | Wszystkie | Z, MG, LO | brak | Z |
-| `transfer_orders` | Wszystkie | Z, MG, LO | Z, MG | Z |
+| `transfer_orders` | Wszystkie | Z, MG, LO, KI | Z, MG | Z |
 | `user_roles` | Wszystkie (własna rola; Z wszystkie) | Z | Z | Z |
 | `uprawnienia_widokow` | Wszystkie (własna rola; `admin` całość) | brak | brak | brak |
 | `uprawnienia_widokow_historia` | `admin` | brak | brak | brak |
@@ -100,6 +106,7 @@ czerwieni CI.
 | `public.is_pos_leader_for_location(uuid, uuid)` | Czy osoba ma rolę `pos_leader` i prowadzi ten punkt |
 | `public.is_b2b_client_for_location(uuid, uuid)` | Czy osoba jest klientem tej lokalizacji |
 | `private.has_any_role()` | Czy zalogowana osoba ma jakąkolwiek rolę |
+| `private.ma_uprawnienia_logistyki(uuid)` | Czy osoba ma uprawnienia panelu logistyki (`logistics` albo `driver`, N16) |
 | `private.zamowienia_kierowcy()` | Zamówienia z tras zalogowanego kierowcy |
 | `private.zamowienia_odbiorcy(text)` | Dostarczone zamówienia albo zapotrzebowania zalogowanego odbiorcy |
 
@@ -115,12 +122,14 @@ czerwieni CI.
 | `submit_b2b_order` | Zamówienie klienta z rezerwacją i limitem alokacji | `useB2B.ts` |
 | `get_b2b_availability` | Dostępność smaków dla klienta | `useB2B.ts` |
 | `zamien_pozycje_zamowienia_b2b` | Podmiana pozycji i rezerwacji zamówienia | Edge function `update-b2b-order` |
-| `zaladuj_zamowienie_b2b` | Załadunek zamówienia na auto | `useLogistics.ts` |
+| `zaladuj_z_kierowca` | Załadunek zamówienia B2B albo zapotrzebowania na auto wybranego kierowcy: ruch z mroźni na auto, zlecenie, przystanek z `truck_id` i stan `in_route` w jednej transakcji (N16) | `useLogistics.ts` |
+| `zaladuj_zamowienie_b2b` | Od N16 zawsze odmawia („Wybierz kierowcę przy załadunku.”); sygnatura zostaje dla starej aplikacji | nieużywana |
 | `skompletuj_zapotrzebowanie` | Załadunek zapotrzebowania punktu | `POSOrderResolver.tsx` |
-| `przypisz_trase` | Zlecenie i punkt trasy dla kierowcy | `useLogistics.ts` |
-| `lista_kierowcow` | Kierowcy z aktualną rolą i autem | `useDrivers.ts` |
-| `potwierdz_dostawe` | Wynik dostawy z ruchem z auta do odbiorcy | `useDeliveries.ts`, `useLogistics.ts` |
-| `potwierdz_odbior` | Potwierdzenie odbioru przez punkt albo klienta | `useIncomingDeliveries.ts` |
+| `przypisz_trase` | Zlecenie i punkt trasy dla kierowcy; od N16 zapisuje auto w `delivery_points.truck_id` | `useLogistics.ts` |
+| `lista_kierowcow` | Osoby z rolą `driver` albo `logistics` i autem | `useDrivers.ts` |
+| `potwierdz_dostawe_odbiorcy` | Potwierdzenie dostawy przez odbiorcę: ruch `delivery` z auta przystanku do odbiorcy, przystanek i zamówienie `delivered` (N16) | `useIncomingDeliveries.ts` |
+| `potwierdz_dostawe` | Od N16 zawsze odmawia („Dostawę potwierdza odbiorca.”); sygnatura zostaje dla starej aplikacji | nieużywana |
+| `potwierdz_odbior` | Potwierdzenie przystanku dostarczonego przed N16; tylko odbiorca, `SECURITY DEFINER` od N16 | `useIncomingDeliveries.ts` |
 | `submit_pos_inventory_v2` | Inwentaryzacja punktu i zapotrzebowanie z braków | `usePOSInventory.ts` |
 | `get_pos_live_shortages` | Bieżące braki punktu | `usePOSInventory.ts`, `useAdminPOSOverview.ts` |
 | `verify_employee_pin` | Sprawdzenie PIN-u pracownika punktu | `usePOS.ts` |
@@ -129,6 +138,25 @@ czerwieni CI.
 
 `archiwizuj_rekord` obsługuje tylko `delivery_points`, `b2b_orders`, `pos_requests` i
 `transfer_orders`. Gdy rekord nie istnieje albo jest już w żądanym stanie, zwraca błąd.
+
+### Dostawy od N16
+
+Dostawę potwierdza wyłącznie odbiorca: klient B2B lokalizacji (`is_b2b_client_for_location`) albo
+kierownik punktu (`is_pos_leader_for_location`). Przebieg i odpowiedzialność funkcji:
+
+1. Logistyk albo kierowca woła `zaladuj_z_kierowca(źródło, id, kierowca)`. Bez kierowcy, przy kierowcy bez
+   auta albo kliencie bez lokalizacji funkcja odmawia i niczego nie zapisuje.
+2. Przystanek ma `status = 'pending'` i `truck_id` auta kierowcy. Zamówienie albo zapotrzebowanie ma `in_route`.
+3. Odbiorca woła `potwierdz_dostawe_odbiorcy(przystanek)`. Funkcja blokuje przystanek, odrzuca drugie
+   potwierdzenie („Ta dostawa jest już potwierdzona.”), przenosi towar z `truck_id` (dla przystanków sprzed
+   N16: z jedynego auta kierowcy) do odbiorcy i ustawia `delivered`.
+4. Status przystanku, pola potwierdzenia i przejście zamówienia do `delivered` zmieniają wyłącznie te funkcje:
+   pilnują tego straże z tabeli niżej.
+
+Migracja N16 jednorazowo naprawia zamówienia B2B `in_route` bez przystanku (załadunek bez kierowcy sprzed
+N16): zapisuje ich towar na aucie w `private.zaladunki_bez_kierowcy` i przywraca stan `ready_for_dispatch`.
+Ponowne „Załaduj” przenosi ten towar ze starego auta na auto wybranego kierowcy, bez drugiego wydania z mroźni.
+Powody: [ADR-039](../04-plan/adr/ADR-039-dostawe-potwierdza-odbiorca-n16.md).
 
 ## Zasady funkcji
 
@@ -154,13 +182,14 @@ w ten sposób” sprawdzają triggery.
 | `block_negative_stock` | `inventory_moves` | Stan partii w miejscu wydania nie schodzi poniżej zera |
 | `trg_validate_production_move` | `inventory_moves` | Produkcja trafia tylko do mroźni centralnej |
 | `nadaj_numer_partii` | `production_batches` | Numer partii nadaje baza |
-| `straz_zamowien_b2b` | `b2b_orders` | Logistyka, kierowca i klient zmieniają tylko dozwolone stany |
+| `straz_zamowien_b2b` | `b2b_orders` | Logistyka, kierowca i klient zmieniają tylko dozwolone stany; od N16 nikt poza funkcjami potwierdzenia nie ustawia `delivered` |
 | `nadaj_numer_zamowienia_b2b`, `chron_numer_zamowienia_b2b` | `b2b_orders` | Numer zamówienia nadaje baza i nikt go nie zmienia |
 | `trg_deactivate_reservations` | `b2b_orders` | Zakończone zamówienie zwalnia rezerwacje |
 | `straz_rezerwacji_klienta` | `b2b_reservations` | Klient nie zmienia treści rezerwacji |
 | `straz_odbiorcy_dostawy` | `delivery_points` | Odbiorca zmienia tylko pola potwierdzenia |
 | `straz_potwierdzenia_odbioru` | `delivery_points` | Kierowca nie potwierdza za odbiorcę, odbiorca nie cofa potwierdzenia |
-| `straz_zapotrzebowan_punktu` | `pos_requests` | Punkt domyka tylko dostarczone zapotrzebowanie |
+| `straz_n16_statusu_przystanku` | `delivery_points` | Status, `delivered_at` i potwierdzenie przystanku zmieniają tylko funkcje bazy (N16) |
+| `straz_zapotrzebowan_punktu` | `pos_requests` | Punkt domyka tylko dostarczone zapotrzebowanie; logistyka i kierowca nie ustawiają `delivered` (N16) |
 | `guard_archive_*` | Tabele z archiwum | Pola archiwum zmienia tylko zarząd |
 
 ## Widoki bazy

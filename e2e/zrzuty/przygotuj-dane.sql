@@ -6,8 +6,10 @@
 -- zmieniałyby się z każdym przebiegiem. Skrypt:
 --   1. przesuwa wszystkie daty w schemacie public tak, żeby chwila seeda wypadła w CHWILA;
 --   2. nadaje numery zamówień B2B od nowa z przesuniętej daty złożenia (wzór z migracji N12);
---   3. nadaje punktom seeda miejsca na mapie (seed ich nie ma, więc mapy byłyby puste).
--- Można go uruchomić ponownie: drugi raz przesunięcie wynosi zero.
+--   3. nadaje punktom seeda miejsca na mapie (seed ich nie ma, więc mapy byłyby puste);
+--   4. cofa załadunek przystanku DP1 (zamówienie O4) o 3 dni, żeby kolumna „W trasie” pokazała znacznik
+--      „Czeka na potwierdzenie odbiorcy od 3 dni” (N16, W-87; issue #225). Data dostawy zostaje dzisiejsza.
+-- Można go uruchomić ponownie: drugi raz przesunięcie wynosi zero (krok 4 ustawia stałą chwilę).
 
 begin;
 
@@ -86,5 +88,11 @@ from (values
   ('b0000000-0000-4000-8000-000000000007'::uuid, 50.0680, 19.9480)   -- Punkt Testowy Dworzec
 ) as m(id, lat, lng)
 where m.id = l.id;
+
+-- Znacznik czekania (W-87): od 2 pełnych dób od załadunku, czyli od created_at otwartego przystanku.
+-- Stała chwila (CHWILA − 3 dni − 3 godziny), więc ponowne uruchomienie daje ten sam wynik.
+update public.delivery_points
+set created_at = timestamptz '2026-12-15 12:00:00+01' - interval '3 days 3 hours'
+where id = '92000000-0000-4000-8000-000000000001';
 
 commit;

@@ -17,7 +17,9 @@
 - `katalog.sql`: lista polityk, funkcji, ich ustawień i grantów. Każda zmiana obiektu bazy wymaga
   świadomej zmiany tego pliku.
 - `rls_*`, `rpc_*`: własność wierszy i zachowanie funkcji.
-- `n7_*`–`n14_*`, `l2_*`: reguły dodane w kolejnych zleceniach.
+- `n7_*`–`n16_*`, `l2_*`: reguły dodane w kolejnych zleceniach. N16: `n16_dostawa_odbiorcy.sql`
+  (potwierdzenie tylko przez odbiorcę, załadunek z kierowcą, straże, naprawa) i
+  `n16_kierowca_logistyka.sql` (kierowca z uprawnieniami logistyka, matryca widoków).
 
 ### Integracyjne
 
@@ -103,7 +105,7 @@ zadanie N15 (T59, #206, PR #211); workflow jest na `main`.
 | Projekt Playwright | `zrzuty` (`e2e/zrzuty/`, Chromium), włączany zmienną `ZRZUTY=1`, poza `pnpm test:e2e` |
 | Dane | Lokalny Supabase z seedem, atrapa OpenStreetMap, stała data |
 | Artefakt | `zrzuty-dokumentacji` |
-| Miejsce w repo | `docs/uzytkownik/zrzuty/<panel>/<zakladka>.png`, warianty `-telefon` i `-tablet` |
+| Miejsce w repo | `docs/uzytkownik/zrzuty/<panel>/<zakladka>.png`, warianty `-telefon` i `-tablet`; zrzut okna w widoku: `<zakladka>_<opis>.png` (od N16 `logistyka/kompletacja_zaladuj.png`, `OKNO_ZALADUNKU` w `e2e/zrzuty/widoki.ts`) |
 
 Odświeżenie po zmianie wyglądu: uruchom workflow, pobierz artefakt, zamień pliki w
 `docs/uzytkownik/zrzuty/` i otwórz PR. Adresy e-mail, loginy, telefony i PIN-y są na zrzutach zakryte;

@@ -1,14 +1,15 @@
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { pobierz } from "../fikstury/dane-admin";
-import { KONTA, zaloguj } from "../fikstury/konta";
+import { KONTA, zaloguj, type Konto } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 import { MASKI, wymagana } from "./maski";
-import { CHWILA, ZRZUTY } from "./widoki";
+import { CHWILA, OKNO_ZALADUNKU, ZRZUTY } from "./widoki";
 
 // Zrzuty ekranu do dokumentacji użytkowej i „Instrukcji” (issue #206, T59; W-83, ADR-038 pkt 5, 6).
 // Uruchamia je tylko workflow .github/workflows/zrzuty.yml (ZRZUTY=1, projekt `zrzuty`) na lokalnym
-// Supabase z seedem i datami z e2e/zrzuty/przygotuj-dane.sql. Spec niczego nie zapisuje w bazie.
+// Supabase z seedem i datami z e2e/zrzuty/przygotuj-dane.sql. Spec niczego nie zapisuje w bazie:
+// okno „Załaduj na auto” (N16, issue #225) tylko się otwiera, bez wyboru kierowcy i bez zatwierdzenia.
 
 /** Katalog artefaktu `zrzuty-dokumentacji`; w środku ścieżki jak w repo (docs/uzytkownik/zrzuty/…). */
 const KATALOG_ARTEFAKTU = "zrzuty-dokumentacji";
@@ -62,6 +63,37 @@ test.beforeAll(async () => {
   ).toBe(CHWILA.toISOString());
 });
 
+/**
+ * Logowanie na prawdziwym zegarze, potem stała data i przeładowanie na adresie widoku (ADR-026 pkt 3);
+ * na końcu widok wczytany, bez komunikatu błędu.
+ */
+async function przygotujWidok(page: Page, konto: Konto, klucz: string, zakladka: string): Promise<void> {
+  await zaloguj(page, konto);
+  await otworzWidok(page, klucz as KluczWidoku);
+  await page.clock.setFixedTime(CHWILA);
+  // Kursor po kliknięciu menu podświetlałby na zrzucie przypadkową pozycję.
+  await page.mouse.move(0, 0);
+  await page.reload();
+  await expect(page.locator("header").getByText(konto.etykieta, { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${konto.panel}\\?widok=${zakladka}$`));
+  await czekajNaWidok(page);
+  await expect(page.getByText(/Coś poszło nie tak|Nie udało się/)).toHaveCount(0);
+}
+
+/** Zrzut z maskami danych kont; maski wymagane dla widoku muszą trafić (maski.ts). */
+async function zrobZrzut(page: Page, konto: Konto, klucz: string, plik: string, testInfo: TestInfo): Promise<void> {
+  for (const maska of MASKI.filter((m) => wymagana(m, klucz))) {
+    expect(await maska.lokator(page, konto).count(), `maska „${maska.nazwa}” na ${klucz}`).toBeGreaterThan(0);
+  }
+
+  await page.screenshot({
+    path: path.join(testInfo.project.outputDir, KATALOG_ARTEFAKTU, plik),
+    mask: MASKI.map((m) => m.lokator(page, konto)),
+    maskColor: "#a3a3a3",
+    animations: "disabled",
+  });
+}
+
 for (const { widok, konto: nazwaKonta, okno, plik } of ZRZUTY) {
   test.describe(() => {
     test.use({ viewport: okno });
@@ -70,29 +102,38 @@ for (const { widok, konto: nazwaKonta, okno, plik } of ZRZUTY) {
       const konto = KONTA[nazwaKonta];
       const obce = await zamknijSiec(page);
 
-      // Logowanie na prawdziwym zegarze, potem stała data i przeładowanie na adresie widoku (ADR-026 pkt 3).
-      await zaloguj(page, konto);
-      await otworzWidok(page, widok.klucz as KluczWidoku);
-      await page.clock.setFixedTime(CHWILA);
-      // Kursor po kliknięciu menu podświetlałby na zrzucie przypadkową pozycję.
-      await page.mouse.move(0, 0);
-      await page.reload();
-      await expect(page.locator("header").getByText(konto.etykieta, { exact: true })).toBeVisible();
-      await expect(page).toHaveURL(new RegExp(`${konto.panel}\\?widok=${widok.zakladka}$`));
-      await czekajNaWidok(page);
-      await expect(page.getByText(/Coś poszło nie tak|Nie udało się/)).toHaveCount(0);
-
-      for (const maska of MASKI.filter((m) => wymagana(m, widok.klucz))) {
-        expect(await maska.lokator(page, konto).count(), `maska „${maska.nazwa}” na ${widok.klucz}`).toBeGreaterThan(0);
-      }
-
-      await page.screenshot({
-        path: path.join(testInfo.project.outputDir, KATALOG_ARTEFAKTU, plik),
-        mask: MASKI.map((m) => m.lokator(page, konto)),
-        maskColor: "#a3a3a3",
-        animations: "disabled",
-      });
+      await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
+      await zrobZrzut(page, konto, widok.klucz, plik, testInfo);
       expect(obce, "połączenia poza runner").toEqual([]);
     });
   });
 }
+
+// Okno „Załaduj na auto” zamówienia B2B (N16, W-85/K1; issue #225): zamówienie seeda O3 w kolumnie
+// „Do spakowania”, okno bez wybranego kierowcy. Bez kliknięcia „Załaduj”, więc bez zapisu w bazie.
+test.describe(() => {
+  const { widok, konto: nazwaKonta, okno, plik } = OKNO_ZALADUNKU;
+  test.use({ viewport: okno });
+
+  test(`zrzut ${plik}`, async ({ page }, testInfo) => {
+    const konto = KONTA[nazwaKonta];
+    const obce = await zamknijSiec(page);
+
+    await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
+    await page
+      .getByRole("region", { name: "Do spakowania" })
+      .getByRole("button", { name: "Załaduj", exact: true })
+      .first()
+      .click();
+    // Świeża partia otworzyłaby najpierw okno dojrzewania, a „Załaduj mimo to” zapisuje alert: tu go nie ma.
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    const oknoZaladunku = page.getByRole("dialog", { name: "Załaduj na auto" });
+    await expect(oknoZaladunku.getByRole("combobox", { name: "Kierowca" })).toBeVisible();
+    await expect(oknoZaladunku.getByText("Wczytywanie kierowców…")).toHaveCount(0);
+    await czekajNaWidok(page);
+    await page.mouse.move(0, 0);
+
+    await zrobZrzut(page, konto, widok.klucz, plik, testInfo);
+    expect(obce, "połączenia poza runner").toEqual([]);
+  });
+});

@@ -12,10 +12,10 @@ przykładowych (imiona i nazwy są testowe). Adresy e-mail i nazwa zalogowanego 
 | ADMINISTRATOR | Zarządza kontami, katalogiem i ustawieniami | [Administrator](administrator.md) |
 | PRODUKCJA | Wytwarza lody i rejestruje partie | [Produkcja](produkcja.md) |
 | MAGAZYN | Pilnuje mroźni centralnej | [Magazyn](magazyn.md) |
-| LOGISTYKA | Przyjmuje, pakuje i ładuje zamówienia, przydziela trasy | [Logistyka](logistyka.md) |
-| KIEROWCA | Rozwozi towar i potwierdza dostawy | [Kierowca](kierowca.md) |
-| PUNKT SPRZEDAŻY | Kierownik lodziarni: inwentaryzacja i odbiór dostaw | [Punkt sprzedaży](punkt-sprzedazy.md) |
-| KLIENT B2B | Klient hurtowy: zamówienia i odbiór dostaw | [Klient B2B](klient-b2b.md) |
+| LOGISTYKA | Przyjmuje, pakuje i ładuje zamówienia na auto wybranego kierowcy | [Logistyka](logistyka.md) |
+| KIEROWCA | Rozwozi towar; w panelu Logistyki ma te same uprawnienia co logistyk | [Kierowca](kierowca.md) |
+| PUNKT SPRZEDAŻY | Kierownik lodziarni: inwentaryzacja i potwierdzanie dostaw | [Punkt sprzedaży](punkt-sprzedazy.md) |
+| KLIENT B2B | Klient hurtowy: zamówienia i potwierdzanie dostaw | [Klient B2B](klient-b2b.md) |
 
 Dalej w tym pliku: [Logowanie](#logowanie), [Menu i nawigacja](#menu-i-nawigacja),
 [Główny przebieg: od partii do punktu](#główny-przebieg-od-partii-do-punktu),
@@ -107,12 +107,13 @@ Tak towar przechodzi przez aplikację. Każdy krok opisuje instrukcja roli w cz�
 2. **Klient B2B** zamawia w „Katalogu” smaki z datą dostawy („ZŁÓŻ ZAMÓWIENIE”).
 3. **Punkt sprzedaży** robi poranną inwentaryzację („Zapisz inwentaryzację”). Z braków powstaje
    zapotrzebowanie dla Logistyki.
-4. **Logistyka** w „Kompletacji” przyjmuje oba zamówienia („Przyjmij zamówienie”), pakuje je
-   („Spakowane”, „Skompletuj”), ładuje na auto („Załaduj na auto”, „Załaduj na pojazd”) i przydziela
-   kierowcy („Przypisz”).
-5. **Kierowca** w „Trasach” obsługuje kolejne punkty („ROZPOCZNIJ”) i potwierdza dostawy z podpisem
-   („POTWIERDŹ DOSTAWĘ”).
-6. **Punkt sprzedaży** i **Klient B2B** potwierdzają odbiór w „Dostawach” („Potwierdź odbiór”).
+4. **Logistyka** (albo **Kierowca**) w „Kompletacji” przyjmuje oba zamówienia („Przyjmij zamówienie”) i
+   pakuje je („Spakowane”, „Skompletuj”). Zamówienie hurtowe ładuje na auto w oknie „Załaduj na auto” z
+   wyborem kierowcy („Załaduj”), a zapotrzebowanie punktu „Załaduj na pojazd” i „Przypisz”.
+5. **Kierowca** w „Trasach” dojeżdża do kolejnych punktów („Nawiguj”, „ROZPOCZNIJ”) i wydaje towar. Nie
+   potwierdza dostawy.
+6. **Punkt sprzedaży** i **Klient B2B** potwierdzają dostawę w „Dostawach”, w sekcji „W drodze”
+   („Potwierdzam dostawę”, potem „Tak, potwierdzam”). Dopiero wtedy towar trafia na ich stan.
 7. **Magazyn** widzi spadek stanu mroźni, a **Prezes** widzi wszystkie zmiany w liczbach: Pulpit,
    Mroźnia, Stan globalny, Stan POS.
 
@@ -126,9 +127,8 @@ bez przeładowania strony i bez klikania.
 | Produkcja rejestruje partię | Magazyn (Stan magazynu), Logistyka (Stan mroźni), Prezes (Mroźnia, Stan globalny, Pulpit), katalog klienta hurtowego |
 | Klient hurtowy składa zamówienie | Logistyka (Kompletacja), Prezes (Zamówienia B2B, Pulpit), dostępność w katalogu |
 | Kierownik punktu zapisuje inwentaryzację z brakiem | Logistyka (Kompletacja), Prezes (Zamówienia POS, Stan POS) |
-| Logistyka przyjmuje, pakuje, ładuje i przydziela trasę | Klient hurtowy (etapy zamówienia), Kierowca (punkty trasy), Kompletacja (kolumna „W trasie”), Magazyn (stan mroźni) |
-| Kierowca potwierdza dostawę | Punkt i klient hurtowy (Dostawy), Kompletacja (kafelek znika z „W trasie”) |
-| Punkt albo klient potwierdza odbiór | Stan punktu, Stan POS i liczby Prezesa |
+| Logistyka albo kierowca przyjmuje, pakuje i ładuje zamówienie na auto | Klient hurtowy (etapy zamówienia), punkt i klient hurtowy (Dostawy, sekcja „W drodze”), Kierowca (punkty trasy), Kompletacja (kolumna „W trasie”), Magazyn (stan mroźni) |
+| Punkt albo klient potwierdza dostawę | Stan punktu, Kompletacja (kafelek przechodzi z „W trasie” do „Dostarczone”), Trasy (punkt obsłużony), Stan POS i liczby Prezesa |
 
 Dobrze wiedzieć:
 
