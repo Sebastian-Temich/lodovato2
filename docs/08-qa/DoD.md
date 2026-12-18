@@ -9,15 +9,15 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] Raport QA powstał dla każdego kamienia milowego
-  - M25: `raport-M25.md` (PR #233); M26 po zamknięciu jego zadań.
+- [x] Raport QA powstał dla każdego kamienia milowego
+  - M25: `raport-M25.md` (PR #233); M26: `raport-M26.md` (PR #237).
 
 ## Funkcjonalność
 
 - [x] Testy E2E przechodzą (chromium + webkit)
 - [x] Integracja i zgodność z wymaganiami są sprawdzone
-- [ ] Błędy z QA są issue i zostały zamknięte
-  - M25: brak błędów 🔴 i 🟡; pole zaznacza QA ostatniego kamienia (M26).
+- [x] Błędy z QA są issue i zostały zamknięte
+  - M25 i M26: brak błędów 🔴 i 🟡, więc brak issue `typ:qa`.
 
 ## Checklisty jakości
 
