@@ -10,17 +10,19 @@ akceptacja_wlasciciela: false
 ## Dokumentacja
 
 - [ ] Raport QA powstał dla każdego kamienia milowego
+  - M25: `raport-M25.md` (PR #233); M26 po zamknięciu jego zadań.
 
 ## Funkcjonalność
 
-- [ ] Testy E2E przechodzą (chromium + webkit)
-- [ ] Integracja i zgodność z wymaganiami są sprawdzone
+- [x] Testy E2E przechodzą (chromium + webkit)
+- [x] Integracja i zgodność z wymaganiami są sprawdzone
 - [ ] Błędy z QA są issue i zostały zamknięte
+  - M25: brak błędów 🔴 i 🟡; pole zaznacza QA ostatniego kamienia (M26).
 
 ## Checklisty jakości
 
-- [ ] Nie ma otwartych zgłoszeń krytycznych ani istotnych
-- [ ] Bezpieczeństwo i sekrety są sprawdzone
+- [x] Nie ma otwartych zgłoszeń krytycznych ani istotnych
+- [x] Bezpieczeństwo i sekrety są sprawdzone
 
 ## Checkpoint
 
