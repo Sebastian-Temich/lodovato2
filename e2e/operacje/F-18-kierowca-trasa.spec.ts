@@ -50,6 +50,7 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     page,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca");
     const smak = await dane.smak("Trasa K2");
     const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });

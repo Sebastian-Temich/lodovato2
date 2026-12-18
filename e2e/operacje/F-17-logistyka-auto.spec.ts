@@ -67,6 +67,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     page,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     const odbiorca = await dane.lokalizacja("pos", "Punkt K1");
     const tworca = await dane.konto("pos_leader", "Lider punktu");
     const zapotrzebowanie = await dane.zapotrzebowanie(odbiorca, tworca.id, "in_route", []);
@@ -98,6 +99,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     page,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     // B-406 naprawiony w N5 (issue #55, ADR-016/ADR-017): logistics zapisuje in_route → delivered.
     const klient = await dane.konto("b2b_client", "Klient K1");
     const odbiorca = await dane.lokalizacja("b2b_virtual", "Klient B2B K1", klient.id);
@@ -120,6 +122,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
     page,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     // B-405 (N6, W-28/K1): stan partial zapisuje się.
     const odbiorca = await dane.lokalizacja("pos", "Punkt K2");
     const tworca = await dane.konto("pos_leader", "Lider punktu");
@@ -146,6 +149,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
   });
 
   test("F-17/K3: „Nie dostarczono”: punkt failed, brak ruchów, stan auta bez zmian", async ({ page, dane }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     // B-405 (N6, W-28/K2): stan failed zapisuje się.
     const odbiorca = await dane.lokalizacja("pos", "Punkt K3");
     const d = await przygotujDostawe(dane, odbiorca);
@@ -165,6 +169,7 @@ test.describe("F-17 Logistyka: auto i dostawy", () => {
   });
 
   test("F-17/K4: bez podpisu „Dostarczono w całości” i tak zapisuje dostawę", async ({ page, dane }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     const odbiorca = await dane.lokalizacja("pos", "Punkt K4");
     const d = await przygotujDostawe(dane, odbiorca);
     await otworzDostawe(page, d);

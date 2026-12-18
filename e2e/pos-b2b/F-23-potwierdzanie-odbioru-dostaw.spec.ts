@@ -104,6 +104,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     page,
     browser,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     const kierownik = await dostawaKierowcyDoPunktu();
 
     await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
@@ -128,6 +129,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     page,
     browser,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     // B-502 (N6, W-29/K1): kierowca nie potwierdza odbioru za odbiorcę; dostawa jest na liście punktu.
     const kierownik = await dostawaKierowcyDoPunktu();
 

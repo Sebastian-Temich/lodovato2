@@ -259,6 +259,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
     browser,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     test.skip(oknoPolnocy(), "W-76 R5: ±15 min wokół północy czasu polskiego");
     test.setTimeout(LIMIT_TESTU);
     const startTestu = Date.now();
