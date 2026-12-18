@@ -46,7 +46,8 @@ zmieniamy. Dwie migracje N16:
   kierowcy w panelu logistyki.
 
 Historia „Dostarczone” (7 dni) i „Dostawy” odbiorcy (30 dni) to filtry zapytań po
-`recipient_confirmed_at`; nic nie jest usuwane (W-87 R3). Zmiany na żywo: `delivery_points` i
+`recipient_confirmed_at`; czas załadunku dla znacznika „Czeka na potwierdzenie odbiorcy od N dni”
+(W-87 R5, Z6) to `delivery_points.created_at` (przystanek tworzą „Załaduj” i `przypisz_trase`); nic nie jest usuwane (W-87 R3). Zmiany na żywo: `delivery_points` i
 `b2b_orders` w publikacji i mapie `src/lib/naZywo.ts` (ADR-033; zadanie sprawdza, czy już są).
 
 ### Integracje
@@ -98,13 +99,14 @@ Zarys zadań (szczegóły w `06-zadania`):
 | ID | Tytuł | Kamień | Kryteria | Zależy | db | Pliki (własne) |
 |---|---|---|---|---|---|---|
 | T63 | Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie, straże, naprawa | M25 | W-85/K1 (pgTAP), K3–K6 (pgTAP); `shctl db reset` od zera, zgodność wstecz | — | tak | `supabase/migrations/<ts>_n16_dostawa_odbiorcy.sql`, `supabase/tests/n16_dostawa_odbiorcy.sql`, `supabase/tests/katalog.sql`, celowe zmiany oczekiwań w `supabase/tests/n7_dostawy.sql`, `rls_dostawy_odbior.sql`, `rls_logistyka_b2b.sql`, `n7_wydanie_trasy.sql`, `n7_zamowienie_b2b.sql`, `src/integrations/supabase/types.ts` |
-| T64 | Ekrany dostawy: okno „Załaduj”, „Dostawy” odbiorcy, przystanek bez potwierdzenia | M25 | W-85/K1 (komponent), K2, K3–K4 (e2e), K6 (komponent), K7, K8; podpięcie: `/b2b?widok=dostawy`, `/pos?widok=dostawy`, tablica | T63, T65 | nie | `src/components/logistics/LogisticsPickingQueue.tsx` (okno), `LogisticsVehicle.tsx`, `src/components/driver/DeliveryDetail.tsx` (+ test), `src/hooks/useLogistics.ts` (wywołanie załadunku), `useDeliveries.ts`, `useIncomingDeliveries.ts`, `src/components/b2b/IncomingDeliveries.tsx`, `src/components/pos/IncomingDeliveries.tsx`, `src/lib/naZywo.ts`, `e2e/lancuch/lancuch.spec.ts`, `e2e/pos-b2b/F-23-*.spec.ts`, `e2e/operacje/F-17-*.spec.ts`, `F-18-*.spec.ts`, `W-72-*.spec.ts`, `e2e/dostawy/` (nowy) |
-| T65 | Przyciski bez uciętego tekstu i nazwy produktów na tablicy | M25 | W-88/K1, K2, K4 | — | nie | `src/components/ui/button.tsx`, `src/components/production/PanelRejestracji.tsx`, `LogisticsPickingQueue.tsx` (nazwa produktu, etykiety), `e2e/wyglad/W-88-*.spec.ts` (nowy) |
+| T64 | Ekrany dostawy: okno „Załaduj”, „Dostawy” odbiorcy, przystanek bez potwierdzenia | M25 | W-85/K1 (komponent), K2, K3–K4 (e2e), K6 (komponent), K7, K8; podpięcie: `/b2b?widok=dostawy`, `/pos?widok=dostawy`, tablica | T63, T65 | nie | `src/components/logistics/LogisticsPickingQueue.tsx` (okno), `LogisticsVehicle.tsx`, `src/components/driver/DeliveryDetail.tsx` (+ test), `src/hooks/useLogistics.ts` (wywołanie załadunku), `useDeliveries.ts`, `useIncomingDeliveries.ts`, `src/components/b2b/IncomingDeliveries.tsx`, `src/components/pos/IncomingDeliveries.tsx`, `src/components/b2b/IncomingDeliveries.test.tsx` i `src/components/pos/IncomingDeliveries.test.tsx` (nowe, W-85/K6, K8), `src/components/logistics/LogisticsPickingQueue.test.tsx` (okno „Załaduj”, W-85/K1), `src/lib/naZywo.ts`, `e2e/lancuch/lancuch.spec.ts`, `e2e/pos-b2b/F-23-*.spec.ts`, `e2e/operacje/F-17-*.spec.ts`, `F-18-*.spec.ts`, `W-72-*.spec.ts`, `e2e/dostawy/` (nowy) |
+| T65 | Przyciski bez uciętego tekstu i nazwy produktów na tablicy | M25 | W-88/K1, K2, K4 | — | nie | `src/components/ui/button.tsx`, `src/components/production/PanelRejestracji.tsx`, `LogisticsPickingQueue.tsx` (nazwa produktu, etykiety), `src/components/logistics/NazwyBrakow.test.tsx` (nowy, test komponentu karty punktu, W-88/K4), `e2e/wyglad/W-88-*.spec.ts` (nowy) |
 | T66 | Kierowca z uprawnieniami logistyka: migracja, matryca, „Trasy” wszystkich | M26 | W-86/K1–K6; `shctl db reset` od zera, zgodność wstecz | T63, T64 | tak | `supabase/migrations/<ts>_n16_kierowca_logistyka.sql`, `supabase/tests/n16_kierowca_logistyka.sql`, `supabase/tests/rls_macierz.sql`, `supabase/tests/katalog.sql`, `n12_uprawnienia_widokow.sql`, `rls_logistyka_b2b.sql`, `rpc_role.sql` (celowe zmiany oczekiwań), `src/components/logistics/LogisticsDriverRoute.tsx`, `src/hooks/useLogistics.ts` (zapytanie tras), `e2e/operacje/W-86-*.spec.ts` (nowy) |
-| T67 | Kolumna „Dostarczone” i znacznik czekania na tablicy | M26 | W-87/K1–K4, W-88/K3 | T64, T65, T66 | nie | `LogisticsPickingQueue.tsx` (kolumna, znacznik) i jego testy (`LogisticsPickingQueue.test.tsx`, `KompletacjaKolumny.test.tsx`), `src/hooks/useLogistics.ts` (dane tablicy), `e2e/operacje/W-87-*.spec.ts` (nowy) |
+| T67 | Kolumna „Dostarczone” i znacznik czekania na tablicy | M26 | W-87/K1–K4, W-88/K3 | T64, T65, T66 | nie | `LogisticsPickingQueue.tsx` (kolumna, znacznik) i jego testy (`LogisticsPickingQueue.test.tsx`, `KompletacjaKolumny.test.tsx`), `src/hooks/useLogistics.ts` (dane tablicy), `tests/integracja/dostarczone-historia.test.ts` (nowy, W-87/K2: dane po 8 dniach w bazie), `e2e/operacje/W-87-*.spec.ts` (nowy) |
 | T68 | Instrukcje ról, zrzuty i dokumentacja wydania N16 | M26 | wszystkie (granice); test pokrycia instrukcji, zrzuty z workflow `zrzuty` | T63–T67 | nie | `docs/uzytkownik/*.md`, `docs/uzytkownik/zrzuty/`, `e2e/zrzuty/` (nowe kroki, jeśli widok się zmienił), `docs/techniczna/` (uprawnienia, dostawy, N16 w tabeli), `docs/wydanie/techniczna/wydanie-N16.md`, `docs/wydanie/produktowa/N16.md`, `README.md` |
 
-Pliki wspólne: `LogisticsPickingQueue.tsx` zmieniają T65, T64 i T67 w tej kolejności (zależności);
+Pliki wspólne: `LogisticsPickingQueue.tsx` zmieniają T65, T64 i T67 w tej kolejności (zależności),
+`LogisticsPickingQueue.test.tsx` T64, potem T67;
 `src/hooks/useLogistics.ts` zmieniają T64, T66 i T67 kolejno; `supabase/tests/katalog.sql` i
 `rls_logistyka_b2b.sql` T63, potem T66; obie migracje zmieniają straż zamówień B2B, więc T66 zależy od T63; `docs/uzytkownik/` i
 `docs/techniczna/` tylko T68. Typy `src/integrations/supabase/types.ts` regeneruje T63 (T66 nie dodaje
@@ -150,7 +152,8 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
 - Na co: kamienie M25 i M26 zlecenia N16 (zadania T63–T68 i ewentualne QA kamieni); M26 startuje po
   odbiorze M25 przez właściciela.
 - Zakres: W-85–W-88 w granicach ADR-039 i ADR-040. Zmiany wyłącznie w plikach z kolumny „Pliki
-  (własne)” zarysu zadań; istniejące testy (pgTAP, Vitest, e2e) tylko tam, gdzie zmienia się przebieg
+  (własne)” zarysu zadań oraz w nowych plikach testów kryteriów swojego zadania (Vitest obok
+  komponentu, `tests/`, `supabase/tests/`, `e2e/`), z nazwą w raporcie; istniejące testy (pgTAP, Vitest, e2e) tylko tam, gdzie zmienia się przebieg
   dostawy, uprawnienia kierowcy albo wygląd przycisku, z opisem celowych zmian oczekiwań w raporcie;
   dwie nowe migracje N16; `supabase/seed.sql` tylko o zamówienie „W trasie” bez przystanku dla testu
   naprawy (T63), jeśli fikstury testu tego nie robią; zrzuty PNG w `docs/uzytkownik/zrzuty/`;

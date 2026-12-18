@@ -72,7 +72,10 @@ EXECUTE` tylko `authenticated`, `REVOKE` od `public` i `anon`, jak w ADR-013):
    - zwraca `jsonb` z `id`, statusem i czasem potwierdzenia.
 4. **Straże.** `create or replace` z tą samą logiką poza zmianami:
    - `private.straz_zamowien_b2b`: bez przejścia `in_route → delivered` dla `logistics` i `driver`;
-     gałąź klienta i zarządu (korekta, W-85 Z3) bez zmian;
+     gałąź klienta i zarządu bez zmian. Zmiana statusu przez administratora albo prezesa to korekta
+     danych (W-85 Z3), nie potwierdzenie za odbiorcę (W-85 R5): nie przenosi towaru, przystanek
+     zostaje `pending` bez `recipient_confirmed`, więc odbiorca dalej widzi go „W drodze”, a stany
+     koryguje zarząd jak dziś (korekta stanów); ekranu takiej korekty N16 nie dodaje;
    - straż zapotrzebowań punktu: logistyk (i kierowca, ADR-040) nie ustawia `delivered`;
    - nowa straż `private.straz_statusu_przystanku` (BEFORE UPDATE `delivery_points`): zmiana
      `status` na `delivered`/`partial`, `delivered_at` albo `recipient_confirmed` przy

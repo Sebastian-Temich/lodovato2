@@ -47,8 +47,10 @@ Migracja `<ts>_n16_kierowca_logistyka.sql` (po migracji ADR-039):
    `private.ma_uprawnienia_logistyki(auth.uid())` (logistyk i kierowca czytają pozycje wszystkich tras).
 4. **Funkcje.** `create or replace` z tą samą sygnaturą i treścią poza kontrolą roli:
    `skompletuj_zapotrzebowanie`, `przypisz_trase`, `lista_kierowcow` (logistyk, kierowca, magazyn,
-   administrator) i `zaladuj_z_kierowca` (ADR-039). Kontrola „auto wołającego” zostaje: kierowca
-   ładuje i przypisuje trasę ze swojego auta, jak logistyk ze swojego.
+   administrator). `zaladuj_z_kierowca` wpuszcza kierowcę już od migracji ADR-039 (T63) i tu się nie
+   zmienia. Kontrola „auto wołającego” zostaje tylko tam, gdzie towar wychodzi z auta wołającego:
+   `przypisz_trase` i ścieżka `pos` w `zaladuj_z_kierowca` (kierowca przypisuje trasę ze swojego
+   auta, jak logistyk ze swojego); ścieżka `b2b` wydaje z mroźni wprost do auta wybranego kierowcy.
 5. **Matryca (W-86 Z5).** Migracja jednorazowo ustawia `dozwolony = true` dla każdej pary (widok
    panelu `logistyka`, `driver`) i dopisuje wpis w `uprawnienia_widokow_historia` (autor: migracja);
    pary innych ról bez zmian. Dalej administrator wyłącza widoki kierowcy na ekranie „Uprawnienia”
