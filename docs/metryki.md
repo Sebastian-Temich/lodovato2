@@ -159,3 +159,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #227 (#220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień) | 0 | 3 | 1 | 0 | 0 |
 | review PR #231 (#223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca) | 1 | 2 | 0 | 0 | 0 |
 | review PR #232 (#222 Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu) | 0 | 1 | 0 | 2 | 0 |
+| QA M25 | 0 | 0 | 1 | 0 | 0 |
