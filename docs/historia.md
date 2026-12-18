@@ -8,11 +8,12 @@ zadań `scripts/sync-status.sh`.
 2026-12-18, N16 „Dostawę potwierdza odbiorca, kierowca z uprawnieniami logistyka” (cykl
 `M17-n16-dostawy-logistyka`, kamienie M25–M26): T63–T68 i T66.1 (#220–#225, #230; PR #226, #227, #231,
 #232, #234–#236), QA M25 PASS (PR #233), QA M26 PASS (PR #237), oba kamienie odebrane („odbieram”).
-Właściciel wybrał tablicę 3 + 2 kolumny (wariant A). Trwa etap wydania (PR z `stage/wydanie`).
+Właściciel wybrał tablicę 3 + 2 kolumny (wariant A). Wydanie PR #238 (review PASS w iteracji 1,
+„odbieram”); cykl etapów zamknięty.
 
 - Stan: brak otwartych zadań i eskalacji; produkcja dalej w Lovable, stara baza w chmurze bez zmian
   (bez publikacji w Lovable bez decyzji właściciela); migracje N16 tylko lokalnie i w CI.
-- Następny krok: review i odbiór wydania, potem produkcja razem z właścicielem, w tym staging
+- Następny krok: produkcja razem z właścicielem, w tym staging
   (`docs/wydanie/techniczna/wydanie-N16.md`, „Uruchomienie i wdrożenie”, „Cofnięcie”).
 - Odłożone do akceptacji klienta: kilku pracowników POS poza liderem; dodawanie widoków do ról.
 - Worker T66.1 nie ruszył przez wylogowany Claude Code w panelu (`/login` u właściciela).
@@ -363,6 +364,7 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-18 `08-qa`: done
 - 2026-12-18 `wydanie`: in-progress
 - 2026-12-18 `wydanie`: review
+- 2026-12-18 `wydanie`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

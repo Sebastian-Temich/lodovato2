@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
@@ -29,8 +29,8 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel odebrał projekt
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor) (PR #238, review Claude 2026-12-18)
+- [x] Właściciel odebrał projekt (2026-12-18, decyzje.md)
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 2 zaliczony
 <!-- /tylko-tryb -->
