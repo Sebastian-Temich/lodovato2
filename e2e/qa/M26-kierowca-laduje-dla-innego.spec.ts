@@ -76,8 +76,9 @@ test.describe("QA M26: kierowca ładuje dla innego kierowcy, odbiorca potwierdza
       await kontekstKlienta.close();
     }
 
-    // U kierowcy A karta przechodzi do „Dostarczone” bez przeładowania; towar u klienta.
-    const dostarczone = kafel(page, "Dostarczone", odbiorca.nazwa);
+    // U kierowcy A karta przechodzi do „Dostarczone” bez przeładowania; towar u klienta. Przystanek z
+    // zaladuj_z_kierowca nosi nazwę klienta (profiles.name), jak karta „W trasie”, nie nazwę lokalizacji.
+    const dostarczone = kafel(page, "Dostarczone", klient.imie);
     await expect(dostarczone).toHaveCount(1, { timeout: CZAS_ODSWIEZENIA });
     await expect(dostarczone.getByText(numer, { exact: true })).toBeVisible();
     await expect(dostarczone.getByText(/^Potwierdzono \d{2}\.\d{2} \d{2}:\d{2}$/)).toBeVisible();
