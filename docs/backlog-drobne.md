@@ -371,3 +371,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-18 | review PR #226 | `LogisticsPickingQueue.tsx`: błąd zapytania `useDryProducts` wygląda jak ładowanie („…” bez końca); pokazać np. „Nazwa niedostępna”. | otwarta |
 | 2026-12-18 | review PR #226 | `e2e/wyglad/W-88-przyciski.spec.ts`: ponowne logowanie po utracie sesji w webkit tylko na stdout; możliwy błąd odtwarzania sesji Supabase w Safari do diagnozy. | otwarta |
 | 2026-12-18 | review PR #226 | `e2e/wyglad/W-88-przyciski.spec.ts`: K1 mierzy tylko szerokość; przyciski z `h-7`/`h-8` mogą przy dwóch liniach wystawać w pionie (dodać `scrollHeight > clientHeight`). | otwarta |
+| 2026-12-18 | T-220 | Komunikat N6 „Brak uprawnień do cofnięcia potwierdzenia odbioru” jest po N16 nieosiągalny dla `authenticated` (straż N16 odrzuca wcześniej); straż N6 zostaje bez zmian (zgodność wstecz), do uproszczenia w osobnym zadaniu. | otwarta |
+| 2026-12-18 | T-220 | Supabase CLI ostrzega o przestarzałej sekcji `[inbucket]` w `supabase/config.toml` (bez wpływu na testy). | otwarta |
+| 2026-12-18 | review PR #227 | Migracja `*_n16_dostawa_odbiorcy.sql`: `zaladuj_z_kierowca(b2b)` zgłasza własny „Brak wystarczającego stanu w mroźni” zamiast komunikatu `check_negative_stock` z ADR-039 pkt 2; ujednolicić albo dopisać do ADR. | otwarta |
+| 2026-12-18 | review PR #227 | Naprawa zamówień bez kierowcy: gdy towaru z `private.zaladunki_bez_kierowcy` nie ma już na zapisanym aucie, zamówienia nie da się załadować; potrzebna ścieżka przez korektę zarządu albo opis w instrukcji. | otwarta |

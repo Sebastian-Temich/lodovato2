@@ -4,11 +4,11 @@ tryb: M
 cykl: "M17-n16-dostawy-logistyka"
 etap_opis: "Realizacja, kamień M25 Dostawa B2B i przyciski"
 postep_etapy: "4/6"
-postep_zadania: "1/7"
+postep_zadania: "2/7"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #220"
-ostatnia_synchronizacja: 2026-12-18T13:24:31Z
+nastepny_krok: "Start #222, #223"
+ostatnia_synchronizacja: 2026-12-18T13:25:30Z
 ---
 
 # lodovato
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-18T13:24:31Z
 
 - **Etap:** Realizacja, kamień M25 Dostawa B2B i przyciski
 - **Cykl:** M17-n16-dostawy-logistyka (od 2026-12-17); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 1/7 w bieżącym zleceniu (łącznie 81)
-- **Co się dzieje:** #220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień (review, iteracja 2, od 6 h 48 min)
-- **Następny krok:** Dokończenie #220
-- **Szacowany czas:** ok. 3 h 46 min pracy agentów (6 zadań, średnio 1 h 53 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 2/7 w bieżącym zleceniu (łącznie 81)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #222, #223
+- **Szacowany czas:** ok. 3 h 54 min pracy agentów (5 zadań, średnio 1 h 57 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,26 +30,26 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (2)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | M25 Dostawa B2B i przyciski | review | 2 | #227 | pass | 6 h 48 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #222 Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | M25 Dostawa B2B i przyciski | #220 ✓, #221 ✓ |
+| #223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | M26 Wspólny panel logistyki i kolumna Dostarczone | #220 ✓ |
 
-### Zaplanowane (5)
+### Zaplanowane (3)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #222 Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | M25 Dostawa B2B i przyciski | #220 |
-| #223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | M26 Wspólny panel logistyki i kolumna Dostarczone | #220 |
 | #224 Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | M26 Wspólny panel logistyki i kolumna Dostarczone | #222, #230 |
-| #225 Instrukcje ról, zrzuty i dokumentacja wydania N16 | M26 Wspólny panel logistyki i kolumna Dostarczone | #220, #222, #223, #224, #230 |
+| #225 Instrukcje ról, zrzuty i dokumentacja wydania N16 | M26 Wspólny panel logistyki i kolumna Dostarczone | #222, #223, #224, #230 |
 | #230 „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie | M26 Wspólny panel logistyki i kolumna Dostarczone | #222, #223 |
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (2)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | M25 Dostawa B2B i przyciski | #227 |
 | #221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | M25 Dostawa B2B i przyciski | #226 |
 
 Wcześniejsze zlecenia (74 zadań): [Historia](historia.md).
