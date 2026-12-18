@@ -4,17 +4,13 @@ import { DeliveryList } from '@/components/driver/DeliveryList';
 import { DeliveryDetail } from '@/components/driver/DeliveryDetail';
 import { DriverReturnForm } from '@/components/driver/DriverReturnForm';
 import { DeliveryMap } from '@/components/driver/DeliveryMap';
-import { useDriverDeliveries, useConfirmDelivery } from '@/hooks/useDeliveries';
-import { DeliveryItem } from '@/types/driver';
+import { useDriverDeliveries } from '@/hooks/useDeliveries';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MapPin, RotateCcw } from 'lucide-react';
 
 export function LogisticsDriverRoute() {
   const { data: deliveryPoints = [], isLoading } = useDriverDeliveries();
-  const confirmDelivery = useConfirmDelivery();
-  const { toast } = useToast();
   const [activePointId, setActivePointId] = useState<string | null>(null);
   const [view, setView] = useState<'route' | 'returns'>('route');
   const isMobile = useIsMobile();
@@ -27,34 +23,6 @@ export function LogisticsDriverRoute() {
 
   const handleBack = () => {
     setActivePointId(null);
-  };
-
-  const handleConfirmDelivery = (pointId: string, items: DeliveryItem[], signatureData: string | null) => {
-    const point = deliveryPoints.find((p) => p.id === pointId);
-    confirmDelivery.mutate(
-      {
-        pointId,
-        items,
-        signatureData,
-        targetLocationId: point?.locationId ?? null,
-      },
-      {
-        onSuccess: () => {
-          toast({
-            title: 'Dostawa potwierdzona!',
-            description: `${point?.name} - towar wydany`,
-          });
-          setActivePointId(null);
-        },
-        onError: (err) => {
-          toast({
-            title: 'Błąd',
-            description: (err as Error).message,
-            variant: 'destructive',
-          });
-        },
-      }
-    );
   };
 
   // W-80: mapa trasy dnia z miejscem punktu z lokalizacji (bez wyszukiwania adresów); telefon: mapa nad
@@ -121,12 +89,8 @@ export function LogisticsDriverRoute() {
       {view === 'returns' && !activePoint ? (
         <DriverReturnForm />
       ) : activePoint ? (
-        <DeliveryDetail
-          point={activePoint}
-          onBack={handleBack}
-          onConfirm={handleConfirmDelivery}
-          isConfirming={confirmDelivery.isPending}
-        />
+        // W-85/K7 (ADR-039 pkt 7): przystanek bez potwierdzenia dostawy; potwierdza odbiorca.
+        <DeliveryDetail point={activePoint} onBack={handleBack} />
       ) : (
         <div className="md:grid md:grid-cols-2 md:gap-6 space-y-4 md:space-y-0">
           {isMobile ? (

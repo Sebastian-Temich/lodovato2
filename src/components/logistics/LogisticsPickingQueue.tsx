@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Loader2, CheckCircle, Truck, Check, Clock, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { useDriversWithTrucks } from '@/hooks/useDrivers';
 import { toast } from 'sonner';
 import {
   useAcceptedOrders,
@@ -105,6 +112,8 @@ export function LogisticsPickingQueue() {
   const assignToDriver = useAssignToDriver();
 
   const [assignOrder, setAssignOrder] = useState<AcceptedOrder | null>(null);
+  // W-85/K1: zamówienie B2B w oknie „Załaduj” z wyborem kierowcy.
+  const [zaladunek, setZaladunek] = useState<AcceptedOrder | null>(null);
   const [resolveOrder, setResolveOrder] = useState<AcceptedOrder | null>(null);
   const [ripeningConfirm, setRipeningConfirm] = useState<{ order: AcceptedOrder; flavors: string[] } | null>(null);
   const [logisticsUserId, setLogisticsUserId] = useState<string | null>(null);
@@ -144,13 +153,13 @@ export function LogisticsPickingQueue() {
     }
   };
 
-  const handleDispatchB2B = async (order: AcceptedOrder) => {
-    if (!truckId) {
-      toast.error('Brak przypisanego pojazdu');
-      return;
-    }
-
-    // Weryfikacja dostępności przed kompletacją (B2B = only FULL batches)
+  /**
+   * „Załaduj” zamówienie B2B (W-85 R7, K1): po sprawdzeniu stanu mroźni otwiera okno z wyborem kierowcy;
+   * towar z mroźni trafia od razu na auto wybranego kierowcy (zaladuj_z_kierowca), więc logistyk nie
+   * potrzebuje własnego auta.
+   */
+  const handleDispatchB2B = (order: AcceptedOrder) => {
+    // Weryfikacja dostępności przed załadunkiem (B2B = only FULL batches)
     for (const item of order.items) {
       const available = freezerStock
         .filter(b => b.flavor_id === item.flavor_id && b.batch_type !== 'leftover')
@@ -161,33 +170,12 @@ export function LogisticsPickingQueue() {
         return;
       }
     }
+    setZaladunek(order);
+  };
 
-    const dispatchItems: { batchId: string; quantity: number; flavorName: string; batchType?: string }[] = [];
-
-    for (const item of order.items) {
-      let remaining = item.quantity;
-      const batches = freezerStock.filter(b => b.flavor_id === item.flavor_id && b.batch_type !== 'leftover');
-
-      for (const batch of batches) {
-        if (remaining <= 0) break;
-        const take = Math.min(remaining, batch.current_qty);
-        dispatchItems.push({ batchId: batch.batch_id, quantity: take, flavorName: item.flavor_name, batchType: batch.batch_type });
-        remaining -= take;
-      }
-    }
-
-    try {
-      await dispatch.mutateAsync({
-        orderId: order.id,
-        orderNumber: order.order_number,
-        truckLocationId: truckId,
-        items: dispatchItems,
-      });
-      toast.success('Towar załadowany na auto');
-      setAssignOrder(order);
-    } catch {
-      toast.error('Błąd przy załadunku');
-    }
+  const handleZaladuj = async (order: AcceptedOrder, driverId: string) => {
+    await dispatch.mutateAsync({ orderId: order.id, driverId });
+    toast.success('Towar załadowany na auto kierowcy');
   };
 
   const handleDispatch = (order: AcceptedOrder) => {
@@ -299,6 +287,16 @@ export function LogisticsPickingQueue() {
         })}
       </div>
 
+      {/* Okno montowane tylko przy otwarciu: lista kierowców pobiera się dopiero wtedy. */}
+      {zaladunek && (
+        <OknoZaladunku
+          order={zaladunek}
+          onClose={() => setZaladunek(null)}
+          onZaladuj={handleZaladuj}
+        />
+      )}
+
+      {/* Zapotrzebowanie punktu: przydział kierowcy po kompletacji (przypisz_trase z autem kierowcy, N16). */}
       <AssignDriverModal
         order={assignOrder}
         onClose={() => setAssignOrder(null)}
@@ -533,6 +531,133 @@ function OrderCard({
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Komunikat błędu bazy bez technicznego przedrostka („NOT_AUTHORIZED:…”). */
+function komunikatBledu(err: unknown): string {
+  const tekst = (err as { message?: unknown } | null)?.message;
+  return typeof tekst === 'string' && tekst ? tekst.replace(/^NOT_AUTHORIZED:/, '') : 'Spróbuj ponownie.';
+}
+
+/**
+ * Okno „Załaduj” zamówienia B2B (W-85 R7, K1; ADR-039 pkt 2, 7; styl AssignDriverModal): pozycje
+ * zamówienia i wybór kierowcy z listy kierowców z autem (lista_kierowcow). Bez wyboru zatwierdzenie jest
+ * zablokowane z „Wybierz kierowcę.”; w trakcie zapisu przyciski są zablokowane, a błąd bazy zostaje w oknie.
+ */
+function OknoZaladunku({
+  order,
+  onClose,
+  onZaladuj,
+}: {
+  order: AcceptedOrder;
+  onClose: () => void;
+  onZaladuj: (order: AcceptedOrder, driverId: string) => Promise<void>;
+}) {
+  const { data: kierowcy = [], isLoading: kierowcyLaduja } = useDriversWithTrucks();
+  const [kierowca, setKierowca] = useState('');
+  const [brakKierowcy, setBrakKierowcy] = useState(false);
+  const [blad, setBlad] = useState<string | null>(null);
+  const [trwa, setTrwa] = useState(false);
+  // Ref, bo drugie kliknięcie może przyjść przed renderem z `trwa`.
+  const trwaRef = useRef(false);
+
+  const zatwierdz = async () => {
+    if (trwaRef.current) return;
+    if (!kierowca) {
+      setBrakKierowcy(true);
+      return;
+    }
+    trwaRef.current = true;
+    setTrwa(true);
+    setBlad(null);
+    try {
+      await onZaladuj(order, kierowca);
+      onClose();
+    } catch (err) {
+      setBlad(`Nie udało się załadować: ${komunikatBledu(err)}`);
+    } finally {
+      trwaRef.current = false;
+      setTrwa(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(otwarte) => !otwarte && !trwaRef.current && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Załaduj na auto</DialogTitle>
+          <DialogDescription>Wybierz kierowcę, który dowiezie zamówienie. Towar trafi na jego auto.</DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <p className="text-sm font-medium">
+            Klient: <span className="font-bold">{order.client_name}</span>
+            {' · '}
+            <span className="font-mono">{numerZamowienia(order, 'koniec4', { przedSkrotem: '#' })}</span>
+          </p>
+
+          <ul className="space-y-1">
+            {order.items.map((item) => (
+              <li key={item.id} className="flex justify-between rounded border px-3 py-1.5 text-sm">
+                <span>{item.flavor_name}</span>
+                <span className="font-bold">{item.quantity} szt.</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="space-y-1">
+            <label id="zaladunek-kierowca" className="block text-sm font-medium">
+              Kierowca
+            </label>
+            <Select
+              value={kierowca}
+              onValueChange={(wartosc) => {
+                setKierowca(wartosc);
+                setBrakKierowcy(false);
+              }}
+              disabled={trwa}
+            >
+              <SelectTrigger
+                aria-labelledby="zaladunek-kierowca"
+                aria-invalid={brakKierowcy}
+                aria-describedby={brakKierowcy ? 'zaladunek-kierowca-blad' : undefined}
+              >
+                <SelectValue placeholder={kierowcyLaduja ? 'Wczytywanie kierowców…' : 'Wybierz kierowcę...'} />
+              </SelectTrigger>
+              <SelectContent>
+                {kierowcy.map((k) => (
+                  <SelectItem key={`${k.userId}-${k.truckId}`} value={k.userId}>
+                    {k.name} — {k.truckName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {brakKierowcy && (
+              <p id="zaladunek-kierowca-blad" role="alert" className="text-sm font-medium text-destructive">
+                Wybierz kierowcę.
+              </p>
+            )}
+          </div>
+
+          {blad && (
+            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {blad}
+            </p>
+          )}
+        </div>
+
+        <DialogFooter className="flex-col gap-2 sm:flex-row">
+          <Button variant="outline" onClick={onClose} disabled={trwa}>
+            Anuluj
+          </Button>
+          <Button onClick={() => void zatwierdz()} disabled={trwa} aria-busy={trwa} className="gap-1">
+            {trwa ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Truck aria-hidden="true" className="h-4 w-4" />}
+            Załaduj
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

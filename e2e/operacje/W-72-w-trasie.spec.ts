@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { atrapaMap, expect, karta, test, type KontoTestowe } from "../fikstury/dane-operacje";
+import { atrapaMap, expect, test, type KontoTestowe } from "../fikstury/dane-operacje";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok } from "../wspolne/menu";
 
@@ -8,9 +8,9 @@ import { otworzWidok } from "../wspolne/menu";
 // kluczem service_role (fikstura dane-operacje), konta testu z unikalnym znacznikiem.
 // - K1: zamówienie B2B załadowane (in_route) jest w „W trasie”.
 // - K2: zapotrzebowanie punktu na trasie kierowcy (punkt trasy pending) jest w „W trasie” z kierowcą.
-// - K3: kierowca potwierdza dostawę na swoim urządzeniu (drugi kontekst przeglądarki, potwierdz_dostawe),
-//   a kafelek znika z otwartej Kompletacji bez przeładowania (odświeżanie zapytania co 30 s, jak
-//   dzisiejsza lista dostaw; zmiany na żywo W-71 to T48).
+// - K3: odbiorca (klient B2B) potwierdza dostawę na swoim urządzeniu (drugi kontekst przeglądarki,
+//   potwierdz_dostawe_odbiorcy; od N16 kierowca nie potwierdza, issue #222, W-85), a kafelek znika z
+//   otwartej Kompletacji bez przeładowania (zmiany na żywo, ADR-033).
 
 /** Odświeżanie kolumny co 30 s (useZamowieniaWTrasie) z zapasem na zapytanie i render. */
 const CZAS_ODSWIEZENIA = 45_000;
@@ -68,12 +68,11 @@ test.describe("W-72 Kompletacja: kolumna „W trasie”", () => {
     await expect(kafel.getByRole("button")).toHaveCount(0);
   });
 
-  test("W-72/K3: po potwierdzeniu dostawy przez kierowcę kafelek znika z „W trasie” bez przeładowania", async ({
+  test("W-72/K3 W-85/K2: po potwierdzeniu dostawy przez odbiorcę kafelek znika z „W trasie” bez przeładowania", async ({
     page,
     browser,
     dane,
   }) => {
-    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     test.setTimeout(120_000);
     const logistyk = await dane.konto("logistics", "Logistyk K3");
     const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca K3");
@@ -95,21 +94,26 @@ test.describe("W-72 Kompletacja: kolumna „W trasie”", () => {
       (window as unknown as { __w72BezPrzeladowania?: boolean }).__w72BezPrzeladowania = true;
     });
 
-    // Kierowca na swoim urządzeniu: Trasy, punkt dostawy, potwierdzenie (potwierdz_dostawe).
-    const kontekstKierowcy = await browser.newContext();
+    // N16 (issue #222, W-85 R5, ADR-039 pkt 3): kierowca nie ma przycisku potwierdzenia; dostawę potwierdza
+    // klient na swoim urządzeniu: Dostawy, „Potwierdzam dostawę”, „Tak, potwierdzam”
+    // (potwierdz_dostawe_odbiorcy: towar z auta kierowcy do klienta, zamówienie delivered).
+    const kontekstKlienta = await browser.newContext();
     try {
-      const strona = await kontekstKierowcy.newPage();
-      await atrapaMap(strona);
+      const strona = await kontekstKlienta.newPage();
       await strona.goto("/login");
-      await zaloguj(strona, kierowca);
-      await otworzWidok(strona, "logistyka.trasy");
-      await karta(strona, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
-      await expect(strona.getByText("Towar do wydania (2 szt)")).toBeVisible();
-      await strona.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" }).click();
-      await expect(strona.getByText("Dostawa potwierdzona!", { exact: true })).toBeVisible();
+      await zaloguj(strona, klient);
+      await otworzWidok(strona, "b2b.dostawy");
+      const dostawa = strona.getByRole("region", { name: "W drodze" }).locator("[data-dostawa]");
+      await expect(dostawa).toHaveCount(1);
+      await expect(dostawa.getByText(smak.nazwa, { exact: true })).toBeVisible();
+      await dostawa.getByRole("button", { name: "Potwierdzam dostawę" }).click();
+      await strona.getByRole("alertdialog", { name: "Potwierdzenie dostawy" }).getByRole("button", { name: "Tak, potwierdzam" }).click();
+      await expect(strona.getByText("Dostawa potwierdzona.", { exact: true })).toBeVisible();
     } finally {
-      await kontekstKierowcy.close();
+      await kontekstKlienta.close();
     }
+    expect(await dane.stan(partia.id, odbiorca.id)).toBe(2);
+    expect(await dane.stan(partia.id, auto.id)).toBe(0);
     await expect
       .poll(async () => (await dane.wiersz<{ status: string }>("b2b_orders", zamowienie, "status")).status)
       .toBe("delivered");

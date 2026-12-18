@@ -23,9 +23,10 @@ async function otworzTrasy(page: Page, konto: KontoTestowe, opcje: { chwila?: Da
   await otworzWidok(page, "logistyka.trasy");
 }
 
-// F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, potwierdzenie dostawy i zwrot z auta
-// (docs/00-analiza/funkcje/F-18.md, „Zachowanie do zachowania” K1–K4). Wejście: /logistics › Moja Trasa,
-// konto kierowcy testu z własnym autem. Mapa jest atrapą: testy sprawdzają listę punktów.
+// F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, przystanek i zwrot z auta
+// (docs/00-analiza/funkcje/F-18.md, „Zachowanie do zachowania” K1–K4; od N16 przystanek bez potwierdzenia
+// dostawy, W-85/K7). Wejście: /logistics › Trasy, konto kierowcy testu z własnym autem. Mapa jest
+// atrapą: testy sprawdzają listę punktów.
 
 test.describe("F-18 Kierowca: Moja Trasa", () => {
   test("F-18/K1: kierowca z dwoma punktami na dziś widzi oba z przyciskiem „ROZPOCZNIJ”", async ({ page, dane }) => {
@@ -46,11 +47,13 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
     await expect(page.getByRole("button", { name: "ROZPOCZNIJ" })).toHaveCount(2);
   });
 
-  test("F-18/K2: zmniejszenie pozycji z 4 do 3 i potwierdzenie: ruch delivery 3 szt., punkt delivered", async ({
+  // F-18/K2 (zmniejszenie ilości i „POTWIERDŹ DOSTAWĘ” kierowcy) zastąpione w N16 (issue #222, T64; karta
+  // W-85 „było → ma być”, R5, R6; ADR-039 pkt 7): kierowca nie potwierdza dostawy i nie zbiera podpisu,
+  // dostawę potwierdza odbiorca (e2e/dostawy/W-85-dostawy-odbiorcy.spec.ts).
+  test("F-18/K2 W-85/K7: przystanek kierowcy w „Trasach” ma towar i „Nawiguj”, bez potwierdzenia, zmiany ilości i podpisu; punkt zostaje pending", async ({
     page,
     dane,
   }) => {
-    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca");
     const smak = await dane.smak("Trasa K2");
     const partia = await dane.partia(smak, { ilosc: 4, wiekGodzin: 72 });
@@ -61,18 +64,17 @@ test.describe("F-18 Kierowca: Moja Trasa", () => {
 
     await karta(page, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
     await expect(page.getByText("Towar do wydania (4 szt)")).toBeVisible();
-    await karta(page, smak.nazwa).locator("button:has(svg.lucide-minus)").click();
-    await expect(page.getByText("Towar do wydania (3 szt)")).toBeVisible();
-    await page.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" }).click();
+    await expect(karta(page, smak.nazwa).getByText("4 szt.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: `Nawiguj do: ${odbiorca.nazwa} (otwiera Google Maps)` })).toBeVisible();
 
-    await expect(page.getByText("Dostawa potwierdzona!", { exact: true })).toBeVisible();
-    await expect
-      .poll(async () => (await dane.wiersz<{ status: string }>("delivery_points", punkt, "status")).status)
-      .toBe("delivered");
-    const dostawy = (await dane.ruchy(partia.id)).filter((r) => r.type === "delivery");
-    expect(dostawy).toHaveLength(1);
-    expect(dostawy[0]).toMatchObject({ from_location: auto.id, to_location: odbiorca.id, quantity: 3 });
-    expect(await dane.stan(partia.id, auto.id)).toBe(1);
+    await expect(page.getByRole("button", { name: /potwierd/i })).toHaveCount(0);
+    await expect(page.locator("button:has(svg.lucide-minus), button:has(svg.lucide-plus)")).toHaveCount(0);
+    await expect(page.getByText(/podpis/i)).toHaveCount(0);
+    await expect(page.locator("canvas")).toHaveCount(0);
+
+    expect((await dane.wiersz<{ status: string }>("delivery_points", punkt, "status")).status).toBe("pending");
+    expect((await dane.ruchy(partia.id)).filter((r) => r.type === "delivery")).toHaveLength(0);
+    expect(await dane.stan(partia.id, auto.id)).toBe(4);
   });
 
   test("F-18/K3: zwrot 2 szt. z auta daje ruch return 2 szt. auto → Mroźnia Centralna", async ({ page, dane }) => {

@@ -10,7 +10,6 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from "rea
 const baza = vi.hoisted(() => ({
   toast: vi.fn(),
   invoke: vi.fn(),
-  potwierdzDostawe: vi.fn(),
   zmienStatusB2B: vi.fn(),
   usunAlokacje: vi.fn(),
   odblokujPartie: vi.fn(),
@@ -68,12 +67,10 @@ vi.mock("@/components/ui/select", () => {
 });
 
 // a. Logistyka/Kierowca › Auto
-vi.mock("@/components/driver/SignatureCanvas", () => ({ SignatureCanvas: () => null }));
 vi.mock("@/hooks/useLogistics", () => ({
   useLogisticsTruckId: () => ({ data: "auto-1" }),
   useLogisticsTruckStock: () => ({ data: [], isLoading: false }),
   useLogisticsDeliveries: () => ({ data: baza.dostawy, isLoading: false }),
-  useConfirmLogisticsDelivery: () => ({ mutateAsync: baza.potwierdzDostawe, isPending: false }),
 }));
 // b. Administrator › Zamówienia B2B
 vi.mock("@/hooks/useAdminB2BOrders", () => ({
@@ -167,7 +164,6 @@ const DOSTAWA_OCZEKUJACA = {
 
 beforeEach(() => {
   baza.toast.mockReset();
-  baza.potwierdzDostawe.mockReset().mockResolvedValue(undefined);
   baza.zmienStatusB2B.mockReset().mockResolvedValue(undefined);
   baza.usunAlokacje.mockReset().mockResolvedValue(undefined);
   baza.odblokujPartie.mockReset().mockResolvedValue(undefined);
@@ -187,39 +183,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("a. Auto: „Nie dostarczono” (#181)", () => {
-  function otworzDostawe() {
+// a. Auto: „Nie dostarczono” (#181) usunięte w N16 (issue #222, T64; karta W-85 „było → ma być”, R5, R6,
+// K7; ADR-039 pkt 7): kierowca i logistyk nie oznaczają dostawy jako dostarczonej, częściowej ani nieudanej.
+describe("a. Auto: przystanek bez „Nie dostarczono” i innych potwierdzeń (#181 → W-85/K7)", () => {
+  test("przystanek „Auto” nie ma „Dostarczono w całości”, „Częściowa dostawa” ani „Nie dostarczono”; brak okna i zapisu", () => {
     renderuj(<LogisticsVehicle />);
     fireEvent.click(screen.getByRole("button", { name: /Punkt Rynek/ }));
-  }
 
-  test("kliknięcie pokazuje okno z opisem skutku, a dostawa nie jest zapisana przed potwierdzeniem", () => {
-    otworzDostawe();
-    fireEvent.click(screen.getByRole("button", { name: "Nie dostarczono" }));
-
-    expect(within(okno()).getByRole("heading", { name: "Oznaczyć dostawę jako niedostarczoną?" })).toBeInTheDocument();
-    expect(okno()).toHaveTextContent("Towar zostanie na aucie.");
-    expect(baza.potwierdzDostawe).not.toHaveBeenCalled();
-  });
-
-  test("„Anuluj” zamyka okno bez zapisu", () => {
-    otworzDostawe();
-    fireEvent.click(screen.getByRole("button", { name: "Nie dostarczono" }));
-    fireEvent.click(within(okno()).getByRole("button", { name: "Anuluj" }));
-
+    expect(screen.getByRole("button", { name: "← Powrót" })).toBeInTheDocument();
+    for (const nazwa of ["Dostarczono w całości", "Częściowa dostawa", "Nie dostarczono"]) {
+      expect(screen.queryByRole("button", { name: nazwa })).not.toBeInTheDocument();
+    }
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(baza.potwierdzDostawe).not.toHaveBeenCalled();
-  });
-
-  test("potwierdzenie zapisuje dostawę jako failed raz", async () => {
-    otworzDostawe();
-    fireEvent.click(screen.getByRole("button", { name: "Nie dostarczono" }));
-    await act(async () => {
-      fireEvent.click(within(okno()).getByRole("button", { name: "Nie dostarczono" }));
-    });
-
-    expect(baza.potwierdzDostawe).toHaveBeenCalledTimes(1);
-    expect(baza.potwierdzDostawe.mock.calls[0][0]).toMatchObject({ pointId: "punkt-1", status: "failed" });
   });
 });
 

@@ -3,7 +3,8 @@
 // tabelami w pamięci) i sprawdza, którą operacją bazy idzie zapotrzebowanie: „Skompletuj” → wybór
 // 2 kuwet smaku → „Załaduj na pojazd” woła skompletuj_zapotrzebowanie, a przypisanie kierowcy
 // przypisz_trase ze źródłem 'pos'; zaladuj_zamowienie_b2b (operacja zamówień hurtowych) nie pada.
-// Dla kontrastu zamówienie hurtowe „Załaduj” idzie przez zaladuj_zamowienie_b2b z numerem zamówienia.
+// Dla kontrastu zamówienie hurtowe „Załaduj” idzie od N16 (issue #222, W-85/K1) przez okno wyboru
+// kierowcy i zaladuj_z_kierowca.
 // Skutki tych operacji w bazie: supabase/tests/l2_wydanie_zapotrzebowan.sql (pgTAP).
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -74,6 +75,26 @@ vi.mock("@/hooks/useRipeningFlavors", () => ({ useRipeningFlavors: () => ({ data
 vi.mock("@/hooks/usePOSSummary", () => ({ usePOSLocationSummary: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useDryStorage", () => ({ useDryProducts: () => ({ data: [] }) }));
 vi.mock("@/components/pos/POSContainersSummary", () => ({ POSContainersSummary: () => null }));
+// Okno „Załaduj” zamówienia hurtowego (N16, W-85/K1): lista kierowców z atrapy, Radix Select jako natywny
+// <select> (jsdom nie obsługuje wskaźnika Radix).
+vi.mock("@/hooks/useDrivers", () => ({
+  useDriversWithTrucks: () => ({
+    data: [{ userId: "kierowca-1", name: "Kierowca 1", truckId: "auto-k1", truckName: "Auto 1" }],
+    isLoading: false,
+  }),
+}));
+vi.mock("@/components/ui/select", () => ({
+  Select: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: ReactNode }) => (
+    <select aria-label="Kierowca" value={value} onChange={(e) => onValueChange(e.target.value)}>
+      <option value="">—</option>
+      {children}
+    </select>
+  ),
+  SelectTrigger: () => null,
+  SelectValue: () => null,
+  SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
+  SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
+}));
 // Okno przypisania kierowcy: atrapa z jednym przyciskiem, który przekazuje zamówienie z okna kompletacji
 // do onAssign (wybór kierowcy z listy sprawdza e2e/lancuch/lancuch.spec.ts).
 vi.mock("@/components/logistics/AssignDriverModal", () => ({
@@ -218,7 +239,7 @@ describe("Ł2: zapotrzebowanie punktu w Kompletacji idzie operacjami zapotrzebow
     expect(baza.zapisy).toEqual([]);
   });
 
-  test("Ł2 (kontrast): zamówienie hurtowe „Załaduj” idzie przez zaladuj_zamowienie_b2b, bez okna kompletacji punktu", async () => {
+  test("Ł2 (kontrast): zamówienie hurtowe „Załaduj” z wybranym kierowcą idzie przez zaladuj_z_kierowca (N16), bez okna kompletacji punktu", async () => {
     const klient = nowyKlient();
     render(
       <QueryClientProvider client={klient}>
@@ -227,18 +248,16 @@ describe("Ł2: zapotrzebowanie punktu w Kompletacji idzie operacjami zapotrzebow
     );
 
     const kafel = await kafelek("Do spakowania", "Kawiarnia");
-    // Ekran sprawdza stan mroźni i auto logistyka z osobnych zapytań: przed ich wczytaniem „Załaduj”
-    // kończy się komunikatem bez wywołania bazy, więc test klika raz, gdy żadne zapytanie już nie trwa.
+    // Ekran sprawdza stan mroźni z osobnego zapytania: przed jego wczytaniem „Załaduj” kończy się
+    // komunikatem bez okna, więc test klika raz, gdy żadne zapytanie już nie trwa.
     await waitFor(() => expect(klient.isFetching()).toBe(0));
     fireEvent.click(within(kafel).getByRole("button", { name: "Załaduj" }));
+    const okno = await screen.findByRole("dialog", { name: "Załaduj na auto" });
+    fireEvent.change(within(okno).getByRole("combobox", { name: "Kierowca" }), { target: { value: "kierowca-1" } });
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
 
-    await waitFor(() => expect(nazwyRpc()).toContain("zaladuj_zamowienie_b2b"));
-    expect(baza.rpc).toEqual([
-      [
-        "zaladuj_zamowienie_b2b",
-        { _order_id: "b2b-1", _truck_id: "auto-logistyka", _items: [{ batch_id: "partia-x", quantity: 2, batch_type: "full" }] },
-      ],
-    ]);
+    await waitFor(() => expect(nazwyRpc()).toContain("zaladuj_z_kierowca"));
+    expect(baza.rpc).toEqual([["zaladuj_z_kierowca", { _typ: "b2b", _id: "b2b-1", _driver_id: "kierowca-1" }]]);
     expect(screen.queryByRole("dialog", { name: /^Kompletacja:/ })).toBeNull();
   });
 });
