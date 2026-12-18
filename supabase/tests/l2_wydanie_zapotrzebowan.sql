@@ -109,8 +109,10 @@ select is(
   pg_temp.wykonaj('logistics', $q$select public.zaladuj_zamowienie_b2b('7e570000-0000-4000-8000-000000168021'::uuid,
     'b0000000-0000-4000-8000-000000000006'::uuid,
     '[{"batch_id": "7e570000-0000-4000-8000-000000168011", "quantity": 2, "batch_type": "full"}]'::jsonb)::text$q$),
-  'blad:42501:NOT_AUTHORIZED:Brak uprawnień',
-  'Ł2: zaladuj_zamowienie_b2b z identyfikatorem zapotrzebowania punktu → 42501 (operacja tylko dla b2b_orders)'
+  -- N16, ADR-039 pkt 2 (issue #220): stare zaladuj_zamowienie_b2b odmawia każdemu wywołaniu po kontroli
+  -- wołającego. Oczekiwanie do N16: 'blad:42501:NOT_AUTHORIZED:Brak uprawnień'.
+  'blad:P0001:Wybierz kierowcę przy załadunku.',
+  'Ł2, N16 (ADR-039 pkt 2): zaladuj_zamowienie_b2b z identyfikatorem zapotrzebowania punktu odmawia bez zapisu'
 );
 select is(pg_temp.ruchy(), null::text[], 'Ł2: po odmowie zaladuj_zamowienie_b2b brak ruchu partii (cała operacja wycofana)');
 select is(pg_temp.zap(), 'accepted', 'Ł2: po odmowie zaladuj_zamowienie_b2b zapotrzebowanie nadal przyjęte');
@@ -178,27 +180,33 @@ select is(
   'Ł2/K3: brak ruchu z notatką „Załadunek B2B” (numer zamówienia hurtowego)');
 
 -- ---------------------------------------------------------------------------------------------
--- Kryterium 2: kierowca dostarcza, punkt potwierdza odbiór
+-- Kryterium 2: punkt potwierdza dostawę (N16, ADR-039: kierowca nie potwierdza)
 -- ---------------------------------------------------------------------------------------------
+-- N16, ADR-039 pkt 5 (issue #220): potwierdz_dostawe odmawia kierowcy, towar zostaje na aucie, a dostawę
+-- kończy odbiorca. Oczekiwania do N16: kierowca 'ok:', punkt 2, auto 0, zapotrzebowanie in_route.
 select is(
   pg_temp.wykonaj('driver', format($q$select public.potwierdz_dostawe(%L::uuid, 'delivered',
     'b0000000-0000-4000-8000-000000000005'::uuid,
     '[{"batch_id": "7e570000-0000-4000-8000-000000168011", "quantity": 2}]'::jsonb, 'podpis-l2t')::text$q$,
     (select wartosc from wynik where klucz = 'punkt'))),
-  'ok:',
-  'Ł2/K2: kierowca potwierdza dostawę 2 kuwet do punktu');
-select is(pg_temp.stan('b0000000-0000-4000-8000-000000000002'), 2,
-  'Ł2/K2: stan punktu (current_stock) rośnie o 2 kuwety smaku X');
-select is(pg_temp.stan('b0000000-0000-4000-8000-000000000005'), 0, 'Ł2/K2: auto kierowcy po dostawie bez kuwet smaku X');
+  'blad:42501:Dostawę potwierdza odbiorca.',
+  'Ł2/K2, N16 (W-85 R5): kierowca nie potwierdza dostawy do punktu');
+select is(pg_temp.stan('b0000000-0000-4000-8000-000000000002'), 0,
+  'Ł2/K2, N16: po odmowie kierowcy stan punktu bez zmian');
+select is(pg_temp.stan('b0000000-0000-4000-8000-000000000005'), 2, 'Ł2/K2, N16: po odmowie kierowcy 2 kuwety nadal na aucie');
 select is(pg_temp.zap(), 'in_route',
-  'Ł2/K2 (W-30, ADR-020): po potwierdzeniu kierowcy zapotrzebowanie czeka na odbiór punktu (kierowca nie domyka zapotrzebowań)');
+  'Ł2/K2: zapotrzebowanie w drodze do potwierdzenia przez punkt');
 
+-- Stara aplikacja punktu woła potwierdz_odbior; na przystanku pending to potwierdzenie dostawy (ADR-039 pkt 5).
 select is(
   pg_temp.wykonaj('pos_leader', format($q$select public.potwierdz_odbior(%L::uuid)::text$q$,
     (select wartosc from wynik where klucz = 'punkt'))),
   'ok:',
-  'Ł2/K2: kierownik punktu potwierdza odbiór dostawy');
-select is(pg_temp.zap(), 'delivered', 'Ł2/K2: zapotrzebowanie dostarczone po odbiorze w punkcie');
+  'Ł2/K2: kierownik punktu potwierdza dostawę');
+select is(array[pg_temp.zap(), pg_temp.stan('b0000000-0000-4000-8000-000000000002')::text,
+                pg_temp.stan('b0000000-0000-4000-8000-000000000005')::text],
+  array['delivered', '2', '0'],
+  'Ł2/K2, N16 (W-85/K4): zapotrzebowanie dostarczone, punkt +2 kuwety, auto kierowcy bez kuwet smaku X');
 
 select is(pg_temp.odcisk_b2b(), (select wartosc from wynik where klucz = 'odcisk_b2b'),
   'Ł2/K3: cały przebieg zapotrzebowania nie zmienia b2b_orders ani b2b_order_items');

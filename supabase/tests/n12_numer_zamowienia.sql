@@ -171,22 +171,27 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------------------------
--- K10: załadunek zapisuje notatkę ruchu z numerem zamówienia (logistyka, auto b0…06).
+-- K10: załadunek zapisuje notatkę ruchu z numerem zamówienia (logistyka).
+-- N16, ADR-039 pkt 2 (issue #220): „Załaduj” tylko z kierowcą przez zaladuj_z_kierowca (kierowca …06,
+-- Auto Testowe 1), pozycje z zamówienia, partie z mroźni od najstarszej; stare zaladuj_zamowienie_b2b
+-- odmawia. Do N16: zaladuj_zamowienie_b2b na auto logistyka b0…06 i ruch partii 210.
 -- ---------------------------------------------------------------------------------------------
+insert into public.b2b_order_items (order_id, flavor_id, quantity, price)
+select '12a00000-0000-4000-8000-000000000301', f.id, 2, 0 from public.flavors f where f.slug = 'smietanka';
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
 set local role authenticated;
 select lives_ok(
-  $$select public.zaladuj_zamowienie_b2b('12a00000-0000-4000-8000-000000000301'::uuid,
-      'b0000000-0000-4000-8000-000000000006'::uuid,
-      '[{"batch_id": "12a00000-0000-4000-8000-000000000210", "quantity": 2, "batch_type": "full"}]'::jsonb)$$,
-  'W-61/K10: logistyka ładuje zamówienie 20261208_kawiarniatychy'
+  $$select public.zaladuj_z_kierowca('b2b', '12a00000-0000-4000-8000-000000000301'::uuid,
+      'a0000000-0000-4000-8000-000000000006'::uuid)$$,
+  'W-61/K10: logistyka ładuje zamówienie 20261208_kawiarniatychy (N16: z kierowcą)'
 );
 reset role;
 select is(
-  (select array_agg(format('%s|%s|%s', m.type, m.quantity, m.notes))
-     from public.inventory_moves m where m.batch_id = '12a00000-0000-4000-8000-000000000210' and m.type <> 'production'),
-  array['dispatch|2|Załadunek B2B 20261208_kawiarniatychy'],
-  'W-61/K10: ruch dispatch z notatką „Załadunek B2B 20261208_kawiarniatychy”'
+  (select format('%s|%s|%s', m.type, sum(m.quantity), m.notes)
+     from public.inventory_moves m where m.notes like 'Załadunek B2B 20261208_kawiarniatychy%'
+     group by m.type, m.notes),
+  'dispatch|2|Załadunek B2B 20261208_kawiarniatychy',
+  'W-61/K10: ruch dispatch 2 szt. z notatką „Załadunek B2B 20261208_kawiarniatychy”'
 );
 select is(pg_temp.numer('301'), '20261208_kawiarniatychy', 'W-61/K7: zmiana statusu przy załadunku nie zmienia numeru');
 

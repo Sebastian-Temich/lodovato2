@@ -275,19 +275,22 @@ $$;
 
 -- ---- W-28: stany punktu trasy (B-405) ----
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwane) values
-  ('B-405, W-28/K3: driver jako kierowca punktu zapisuje status partial', 'proba', 'driver',
-   $q$update public.delivery_points set status = 'partial', delivered_at = now() where id = '{DP2}'$q$, null, false, '^ok:1$'),
-  ('B-405, W-28/K3: driver, status partial zapisany', 'po', 'driver',
+  -- N16, ADR-039 pkt 4 (issue #220): delivered i partial ustawia tylko potwierdzenie odbiorcy (straż
+  -- statusu przystanku, 42501); failed zostaje dla kierowcy. Do N16: '^ok:1$' i 'partial' (B-405).
+  ('N16 (ADR-039 pkt 4), W-28/K3: driver jako kierowca punktu nie zapisuje statusu partial (42501)', 'proba', 'driver',
+   $q$update public.delivery_points set status = 'partial', delivered_at = now() where id = '{DP2}'$q$, null, false,
+   '^blad:42501:Dostawę potwierdza odbiorca\.$'),
+  ('N16 (ADR-039 pkt 4), W-28/K3: driver, status partial odrzucony, punkt pending', 'po', 'driver',
    $q$update public.delivery_points set status = 'partial', delivered_at = now() where id = '{DP2}'$q$,
-   $q$select status from public.delivery_points where id = '{DP2}'$q$, false, 'partial'),
+   $q$select status from public.delivery_points where id = '{DP2}'$q$, false, 'pending'),
   ('B-405, W-28/K3: driver jako kierowca punktu zapisuje status failed (bez daty dostawy)', 'proba', 'driver',
    $q$update public.delivery_points set status = 'failed', delivered_at = null where id = '{DP2}'$q$, null, false, '^ok:1$'),
   ('B-405, W-28/K3: driver, status failed zapisany', 'po', 'driver',
    $q$update public.delivery_points set status = 'failed', delivered_at = null where id = '{DP2}'$q$,
    $q$select status from public.delivery_points where id = '{DP2}'$q$, false, 'failed'),
-  ('B-405, W-28/K3: logistics jako kierowca punktu zapisuje status partial', 'po', 'logistics',
+  ('N16 (ADR-039 pkt 4), W-28/K3: logistics jako kierowca punktu nie zapisuje statusu partial, punkt pending', 'po', 'logistics',
    $q$update public.delivery_points set status = 'partial', delivered_at = now() where id = '{DP3}'$q$,
-   $q$select status from public.delivery_points where id = '{DP3}'$q$, false, 'partial'),
+   $q$select status from public.delivery_points where id = '{DP3}'$q$, false, 'pending'),
   ('B-405, W-28/K3: logistics jako kierowca punktu zapisuje status failed', 'po', 'logistics',
    $q$update public.delivery_points set status = 'failed', delivered_at = null where id = '{DP3}'$q$,
    $q$select status from public.delivery_points where id = '{DP3}'$q$, false, 'failed'),
@@ -303,38 +306,42 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
 -- ---- W-29: kierowca nie potwierdza za odbiorcę (B-502), odbiorca nie cofa ----
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwane, kto_odczyt) values
   -- K5: stara wersja ekranu kierowcy (wysyła recipient_confirmed=true i datę).
-  ('B-502, W-29/K5: driver zapisuje delivered z recipient_confirmed=true bez błędu', 'proba', 'driver',
+  -- N16, ADR-039 pkt 4, W-85 R5 (issue #220): kierowca i logistyk nie zapisują delivered ani partial
+  -- (straż statusu przystanku, 42501), więc punkt zostaje pending i nie trafia na listę do potwierdzenia.
+  -- Do N16: '^ok:1$', 'delivered|true|false|-', 'partial|true|false|-' i '1' na liście (B-502).
+  ('N16 (ADR-039 pkt 4), W-29/K5: driver nie zapisuje delivered z recipient_confirmed=true (42501)', 'proba', 'driver',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP2}'$q$,
-   null, false, '^ok:1$', null),
-  ('B-502, W-29/K5: driver, delivered zapisane z datą, potwierdzenie odbioru bez zmian (false, bez daty)', 'po', 'driver',
+   null, false, '^blad:42501:Dostawę potwierdza odbiorca\.$', null),
+  ('N16 (ADR-039 pkt 4), W-29/K5: driver, delivered odrzucone, punkt pending bez potwierdzenia', 'po', 'driver',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP2}'$q$,
    $q$select concat_ws('|', status, (delivered_at is not null)::text, recipient_confirmed::text, coalesce(recipient_confirmed_at::text, '-')) from public.delivery_points where id = '{DP2}'$q$,
-   false, 'delivered|true|false|-', null),
-  ('B-502, W-29/K5: driver, partial z recipient_confirmed=true: partial zapisane, potwierdzenie bez zmian', 'po', 'driver',
+   false, 'pending|false|false|-', null),
+  ('N16 (ADR-039 pkt 4), W-29/K5: driver, partial z recipient_confirmed=true odrzucone, punkt pending', 'po', 'driver',
    $q$update public.delivery_points set status = 'partial', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP2}'$q$,
    $q$select concat_ws('|', status, (delivered_at is not null)::text, recipient_confirmed::text, coalesce(recipient_confirmed_at::text, '-')) from public.delivery_points where id = '{DP2}'$q$,
-   false, 'partial|true|false|-', null),
-  ('B-502, W-29/K5: po zapisie driver dostawa jest na liście „Dostawy do potwierdzenia” pos_leader', 'po', 'driver',
+   false, 'pending|false|false|-', null),
+  ('N16 (ADR-039 pkt 4), W-29/K5: po odmowie driver dostawy nie ma na liście „Dostawy do potwierdzenia” pos_leader', 'po', 'driver',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP2}'$q$,
-   pg_temp.na_liscie('DP2', 'RYNEK'), false, '1', 'pos_leader'),
-  ('B-502, W-29/K5: logistics jako kierowca zapisuje delivered z recipient_confirmed=true bez błędu', 'proba', 'logistics',
+   pg_temp.na_liscie('DP2', 'RYNEK'), false, '0', 'pos_leader'),
+  ('N16 (ADR-039 pkt 4), W-29/K5: logistics jako kierowca nie zapisuje delivered z recipient_confirmed=true (42501)', 'proba', 'logistics',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP3}'$q$,
-   null, false, '^ok:1$', null),
-  ('B-502, W-29/K5: logistics, delivered zapisane, potwierdzenie odbioru bez zmian', 'po', 'logistics',
+   null, false, '^blad:42501:Dostawę potwierdza odbiorca\.$', null),
+  ('N16 (ADR-039 pkt 4), W-29/K5: logistics, delivered odrzucone, punkt pending bez potwierdzenia', 'po', 'logistics',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP3}'$q$,
    $q$select concat_ws('|', status, (delivered_at is not null)::text, recipient_confirmed::text, coalesce(recipient_confirmed_at::text, '-')) from public.delivery_points where id = '{DP3}'$q$,
-   false, 'delivered|true|false|-', null),
-  ('B-502, W-29/K5: logistics, partial z recipient_confirmed=true: partial zapisane, potwierdzenie bez zmian', 'po', 'logistics',
+   false, 'pending|false|false|-', null),
+  ('N16 (ADR-039 pkt 4), W-29/K5: logistics, partial z recipient_confirmed=true odrzucone, punkt pending', 'po', 'logistics',
    $q$update public.delivery_points set status = 'partial', delivered_at = now(), recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP3}'$q$,
    $q$select concat_ws('|', status, (delivered_at is not null)::text, recipient_confirmed::text, coalesce(recipient_confirmed_at::text, '-')) from public.delivery_points where id = '{DP3}'$q$,
-   false, 'partial|true|false|-', null),
+   false, 'pending|false|false|-', null),
   -- K3: dostawa z „Auto” (nowy ekran: bez potwierdzenia; stara wersja: z potwierdzeniem) na liście odbiorcy.
-  ('B-502, W-29/K3: logistics „Dostarczono w całości” (nowy ekran) → dostawa na liście b2b_client', 'po', 'logistics',
+  -- N16: zwykły UPDATE odrzucony, więc dostawy nie ma na liście (do N16: '1').
+  ('N16 (ADR-039 pkt 4), W-29/K3: logistics „Dostarczono w całości” wprost odrzucone → dostawy nie ma na liście b2b_client', 'po', 'logistics',
    $q$update public.delivery_points set status = 'delivered', delivered_at = now(), signature_data = null where id = '{DP3}'$q$,
-   pg_temp.na_liscie('DP3', 'KAWIARNIA'), false, '1', 'b2b_client'),
-  ('B-502, W-29/K3: logistics „Częściowa dostawa” (stara wersja z potwierdzeniem) → dostawa na liście b2b_client', 'po', 'logistics',
+   pg_temp.na_liscie('DP3', 'KAWIARNIA'), false, '0', 'b2b_client'),
+  ('N16 (ADR-039 pkt 4), W-29/K3: logistics „Częściowa dostawa” wprost odrzucona → dostawy nie ma na liście b2b_client', 'po', 'logistics',
    $q$update public.delivery_points set status = 'partial', delivered_at = now(), signature_data = null, recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP3}'$q$,
-   pg_temp.na_liscie('DP3', 'KAWIARNIA'), false, '1', 'b2b_client'),
+   pg_temp.na_liscie('DP3', 'KAWIARNIA'), false, '0', 'b2b_client'),
   ('B-502, W-29/K3: logistics „Nie dostarczono” → dostawy nie ma na liście b2b_client', 'po', 'logistics',
    $q$update public.delivery_points set status = 'failed', delivered_at = null, recipient_confirmed = false, recipient_confirmed_at = null where id = '{DP3}'$q$,
    pg_temp.na_liscie('DP3', 'KAWIARNIA'), false, '0', 'b2b_client'),
@@ -347,16 +354,19 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
    null, false, '^ok:0$', null);
 
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwane) values
-  -- K4 pozytywne: odbiorca potwierdza false → true.
-  ('B-502, W-29/K4: pos_leader potwierdza odbiór dostawy do swojego punktu (false → true)', 'po', 'pos_leader',
+  -- K4: odbiorca potwierdza false → true.
+  -- N16, ADR-039 pkt 4 (issue #220): recipient_confirmed zmienia tylko funkcja bazy (potwierdz_odbior,
+  -- potwierdz_dostawe_odbiorcy; n7_dostawy.sql, n16_dostawa_odbiorcy.sql); zwykły UPDATE odbiorcy odrzuca
+  -- straż i wiersz zostaje bez potwierdzenia. Do N16: 'true|true', 'true|true', 'true' (B-502).
+  ('N16 (ADR-039 pkt 4), W-29/K4: pos_leader nie potwierdza odbioru zwykłym UPDATE (wiersz bez zmian)', 'po', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP7}'$q$,
-   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP7}'$q$, false, 'true|true'),
-  ('B-502, W-29/K4: b2b_client potwierdza odbiór dostawy do punktu b2b_virtual (false → true)', 'po', 'b2b_client',
+   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP7}'$q$, false, 'false|false'),
+  ('N16 (ADR-039 pkt 4), W-29/K4: b2b_client nie potwierdza odbioru punktu b2b_virtual zwykłym UPDATE', 'po', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP8}'$q$,
-   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP8}'$q$, false, 'true|true'),
-  ('B-502, W-29/K4: b2b_client potwierdza odbiór dostawy do punktu starego typu b2b (false → true)', 'po', 'b2b_client',
+   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP8}'$q$, false, 'false|false'),
+  ('N16 (ADR-039 pkt 4), W-29/K4: b2b_client nie potwierdza odbioru punktu starego typu b2b zwykłym UPDATE', 'po', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP_B2B}'$q$,
-   $q$select recipient_confirmed::text from public.delivery_points where id = '{DP_B2B}'$q$, false, 'true'),
+   $q$select recipient_confirmed::text from public.delivery_points where id = '{DP_B2B}'$q$, false, 'false'),
   ('B-502, W-29/K4: pos_leader nie potwierdza dostawy do cudzej lokalizacji (0 wierszy jak dziś)', 'proba', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() where id = '{DP8}'$q$, null, false, '^ok:0$'),
   -- K4: powtórne potwierdzenie true → true bez błędu, pierwsza data zostaje.
@@ -366,15 +376,18 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = now() + interval '1 hour' where id = '{DP6}'$q$,
    $q$select pg_temp.dost('{DP6}')$q$, false, pg_temp.dost('92000000-0000-4000-8000-000000000006')),
   -- K4 negatywne: cofnięcie potwierdzenia (true → false) przez odbiorców, konto bez roli i magazyn.
+  -- N16 (issue #220): straż statusu przystanku (trigger straz_n16_…) działa przed strażą N6, więc
+  -- komunikat odmowy to „Dostawę potwierdza odbiorca.”; do N16: „Brak uprawnień do cofnięcia
+  -- potwierdzenia odbioru” (cztery asercje niżej).
   ('B-502, W-29/K4: pos_leader nie cofa potwierdzenia odbioru (42501)', 'proba', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = false, recipient_confirmed_at = null where id = '{DP6}'$q$, null, false,
-   '^blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru$'),
+   '^blad:42501:Dostawę potwierdza odbiorca\.$'),
   ('B-502, W-29/K4: pos_leader, cofnięcie potwierdzenia, wiersz bez zmian', 'po', 'pos_leader',
    $q$update public.delivery_points set recipient_confirmed = false, recipient_confirmed_at = null where id = '{DP6}'$q$,
    $q$select pg_temp.dost('{DP6}')$q$, false, pg_temp.dost('92000000-0000-4000-8000-000000000006')),
   ('B-502, W-29/K4: b2b_client nie cofa potwierdzenia odbioru (42501)', 'proba', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP5}'$q$, null, false,
-   '^blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru$'),
+   '^blad:42501:Dostawę potwierdza odbiorca\.$'),
   ('B-502, W-29/K4: b2b_client, cofnięcie potwierdzenia, wiersz bez zmian', 'po', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP5}'$q$,
    $q$select pg_temp.dost('{DP5}')$q$, false, pg_temp.dost('92000000-0000-4000-8000-000000000005')),
@@ -387,20 +400,22 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
    $q$select pg_temp.dost('{DP6}')$q$, true, pg_temp.dost('92000000-0000-4000-8000-000000000006')),
   ('W-29/K4: b2b_client z rolą usuniętą nie cofa potwierdzenia (42501)', 'proba', 'b2b_client',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP5}'$q$, null, true,
-   '^blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru$'),
+   '^blad:42501:Dostawę potwierdza odbiorca\.$'),
   ('W-29/K4: warehouse (lider punktu fikstury) nie cofa potwierdzenia (42501)', 'proba', 'warehouse',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP_MAG}'$q$, null, false,
-   '^blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru$'),
+   '^blad:42501:Dostawę potwierdza odbiorca\.$'),
   ('W-29/K4: warehouse, cofnięcie potwierdzenia, wiersz bez zmian', 'po', 'warehouse',
    $q$update public.delivery_points set recipient_confirmed = false where id = '{DP_MAG}'$q$,
    $q$select pg_temp.dost('{DP_MAG}')$q$, false, pg_temp.dost('7e570000-0000-4000-8000-000000000613')),
-  -- K4: zarząd cofa jak dziś (punkt, którego jest liderem; strażnik przepuszcza zarząd).
-  ('W-29/K4: admin cofa potwierdzenie odbioru (true → false)', 'po', 'admin',
+  -- K4: zarząd (punkt, którego jest liderem). N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku
+  -- nie ma wyjątku dla zarządu, więc cofnięcie potwierdzenia zwykłym UPDATE jest odrzucone i wiersz
+  -- zostaje potwierdzony. Do N16: 'false|-' (zarząd cofał jak dziś).
+  ('N16 (ADR-039 pkt 4), W-29/K4: admin nie cofa potwierdzenia odbioru zwykłym UPDATE (potwierdzenie zostaje)', 'po', 'admin',
    $q$update public.delivery_points set recipient_confirmed = false, recipient_confirmed_at = null where id = '{DP_ADM}'$q$,
-   $q$select recipient_confirmed::text || '|' || coalesce(recipient_confirmed_at::text, '-') from public.delivery_points where id = '{DP_ADM}'$q$, false, 'false|-'),
-  ('W-29/K4: ceo cofa potwierdzenie odbioru (true → false)', 'po', 'ceo',
+   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP_ADM}'$q$, false, 'true|true'),
+  ('N16 (ADR-039 pkt 4), W-29/K4: ceo nie cofa potwierdzenia odbioru zwykłym UPDATE (potwierdzenie zostaje)', 'po', 'ceo',
    $q$update public.delivery_points set recipient_confirmed = false, recipient_confirmed_at = null where id = '{DP_CEO}'$q$,
-   $q$select recipient_confirmed::text || '|' || coalesce(recipient_confirmed_at::text, '-') from public.delivery_points where id = '{DP_CEO}'$q$, false, 'false|-'),
+   $q$select recipient_confirmed::text || '|' || (recipient_confirmed_at is not null)::text from public.delivery_points where id = '{DP_CEO}'$q$, false, 'true|true'),
   ('W-29/K5: admin zapisuje potwierdzenie z nową datą jak dziś (strażnik nie zmienia wartości)', 'po', 'admin',
    $q$update public.delivery_points set recipient_confirmed = true, recipient_confirmed_at = '2026-01-01 12:00:00+00' where id = '{DP_ADM}'$q$,
    $q$select recipient_confirmed::text || '|' || recipient_confirmed_at::text from public.delivery_points where id = '{DP_ADM}'$q$, false,
@@ -550,9 +565,11 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('W-30/K5: ceo zmienia uwagi zapotrzebowania jak dziś', 'po', 'ceo',
    $q$update public.pos_requests set notes = 'rls-n6' where id = '{R5}'$q$,
    $q$select notes from public.pos_requests where id = '{R5}'$q$, false, 'rls-n6'),
-  ('W-30/K5: logistics zmienia zapotrzebowanie in_route → delivered jak dziś', 'po', 'logistics',
+  -- N16, ADR-039 pkt 4 (issue #220): logistyk nie ustawia delivered (dostawę potwierdza odbiorca);
+  -- do N16: 'delivered'. Pozostałe zmiany stanu logistyka bez zmian (przypadek niżej).
+  ('N16 (ADR-039 pkt 4), W-30/K5: logistics nie zmienia zapotrzebowania in_route → delivered (stan bez zmian)', 'po', 'logistics',
    $q$update public.pos_requests set status = 'delivered' where id = '{R4}'$q$,
-   $q$select status from public.pos_requests where id = '{R4}'$q$, false, 'delivered'),
+   $q$select status from public.pos_requests where id = '{R4}'$q$, false, 'in_route'),
   ('W-30/K5: logistics zmienia stan zapotrzebowania dowolnie jak dziś (in_route → submitted)', 'po', 'logistics',
    $q$update public.pos_requests set status = 'submitted' where id = '{R5}'$q$,
    $q$select status from public.pos_requests where id = '{R5}'$q$, false, 'submitted'),
@@ -568,12 +585,13 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('W-30/K5: admin zmienia zamówienie in_route → delivered jak po N5', 'po', 'admin',
    $q$update public.b2b_orders set status = 'delivered' where id = '{O8}'$q$,
    $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'delivered'),
-  ('W-30/K5: logistics zmienia zamówienie in_route → delivered jak po N5', 'po', 'logistics',
+  -- N16, ADR-039 pkt 4 (issue #220): logistyk i kierowca nie zamykają zamówienia; do N16: 'delivered'.
+  ('N16 (ADR-039 pkt 4), W-30/K5: logistics nie zmienia zamówienia in_route → delivered (stan bez zmian)', 'po', 'logistics',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = '{O8}'$q$,
-   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'delivered'),
-  ('W-30/K5: driver zmienia zamówienie z własnego punktu trasy in_route → delivered jak po N5', 'po', 'driver',
+   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'in_route'),
+  ('N16 (ADR-039 pkt 4), W-30/K5: driver nie zmienia zamówienia z własnego punktu trasy in_route → delivered', 'po', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = '{O8}'$q$,
-   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'delivered'),
+   $q$select status from public.b2b_orders where id = '{O8}'$q$, false, 'in_route'),
   -- N13 (ADR-034 pkt 5, W-78/K3): magazyn nie zmienia zamówień (do N13: delivered jak po N5).
   ('W-30/K5, W-78/K3: warehouse nie zmienia zamówienia (stan bez zmian)', 'po', 'warehouse',
    $q$update public.b2b_orders set status = 'delivered' where id = '{O8}'$q$,
@@ -631,22 +649,26 @@ select is(
 );
 
 -- Komunikaty odmów strażników bez identyfikatorów i danych osobowych (ADR-019 pkt 2, ADR-020).
+-- N16, ADR-039 pkt 4 (issue #220): zmianę potwierdzenia odbioru odrzuca wcześniej straż statusu
+-- przystanku („Dostawę potwierdza odbiorca.”), więc komunikat N6 „Brak uprawnień do cofnięcia
+-- potwierdzenia odbioru” nie pojawia się w przypadkach; filtr obejmuje też komunikat N16. Do N16: filtr
+-- '^blad:42501:Brak%' i komunikat cofnięcia zamiast komunikatu N16.
 select is(
   (select count(*)::int from przypadki
-   where rodzaj = 'proba' and oczekiwane like '^blad:42501:Brak%'
+   where rodzaj = 'proba' and (oczekiwane like '^blad:42501:Brak%' or oczekiwane like '^blad:42501:Dostawę%')
      and pg_temp.proba(kto, zapytanie, false, bez_roli) ~ '[0-9a-f]{8}-|@'),
   0,
-  'ADR-019, ADR-020: komunikaty odmów strażników bez identyfikatorów i adresów e-mail'
+  'ADR-019, ADR-020, ADR-039: komunikaty odmów strażników bez identyfikatorów i adresów e-mail'
 );
 select is(
   (select array_agg(distinct pg_temp.proba(kto, zapytanie, false, bez_roli) order by pg_temp.proba(kto, zapytanie, false, bez_roli))
-   from przypadki where rodzaj = 'proba' and oczekiwane like '^blad:42501:Brak%'),
-  array['blad:42501:Brak uprawnień do cofnięcia potwierdzenia odbioru',
-        'blad:42501:Brak uprawnień do tej zmiany stanu zamówienia',
+   from przypadki where rodzaj = 'proba' and (oczekiwane like '^blad:42501:Brak%' or oczekiwane like '^blad:42501:Dostawę%')),
+  array['blad:42501:Brak uprawnień do tej zmiany stanu zamówienia',
         'blad:42501:Brak uprawnień do tej zmiany stanu zapotrzebowania',
         'blad:42501:Brak uprawnień do zmiany zamówienia (dozwolona tylko zmiana stanu)',
-        'blad:42501:Brak uprawnień do zmiany zapotrzebowania (dozwolona tylko zmiana stanu)'],
-  'ADR-019, ADR-020: odmowy N6 mają dokładnie pięć komunikatów strażników'
+        'blad:42501:Brak uprawnień do zmiany zapotrzebowania (dozwolona tylko zmiana stanu)',
+        'blad:42501:Dostawę potwierdza odbiorca.'],
+  'ADR-019, ADR-020, ADR-039: odmowy N6 i N16 mają dokładnie pięć komunikatów strażników'
 );
 
 -- Indeks pod private.zamowienia_odbiorcy (review iteracji 1, sh-kat-baza pkt 7–8; plany w raporcie T-61).

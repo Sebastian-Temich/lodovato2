@@ -296,6 +296,7 @@ export type Database = {
           signature_data: string | null
           status: string
           transfer_order_id: string | null
+          truck_id: string | null
         }
         Insert: {
           address: string
@@ -316,6 +317,7 @@ export type Database = {
           signature_data?: string | null
           status?: string
           transfer_order_id?: string | null
+          truck_id?: string | null
         }
         Update: {
           address?: string
@@ -336,6 +338,7 @@ export type Database = {
           signature_data?: string | null
           status?: string
           transfer_order_id?: string | null
+          truck_id?: string | null
         }
         Relationships: [
           {
@@ -348,6 +351,20 @@ export type Database = {
           {
             foreignKeyName: "delivery_points_location_id_fkey"
             columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "pos_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_points_truck_id_fkey"
+            columns: ["truck_id"]
+            isOneToOne: false
+            referencedRelation: "pos_location_summary"
+            referencedColumns: ["location_id"]
+          },
+          {
+            foreignKeyName: "delivery_points_truck_id_fkey"
+            columns: ["truck_id"]
             isOneToOne: false
             referencedRelation: "pos_locations"
             referencedColumns: ["id"]
@@ -1764,6 +1781,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      potwierdz_dostawe_odbiorcy: { Args: { _point_id: string }; Returns: Json }
       potwierdz_odbior: { Args: { _point_id: string }; Returns: undefined }
       przypisz_trase: {
         Args: {
@@ -1861,6 +1879,10 @@ export type Database = {
           _truck_id: string
         }
         Returns: string
+      }
+      zaladuj_z_kierowca: {
+        Args: { _driver_id: string; _id: string; _typ: string }
+        Returns: Json
       }
       zaladuj_zamowienie_b2b: {
         Args: { _items: Json; _order_id: string; _truck_id: string }

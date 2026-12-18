@@ -282,14 +282,17 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('B-402, W-23/K1: logistics zapisuje ready_for_dispatch → in_route („Załaduj na auto”), rezerwacje zwolnione', 'po', 'logistics',
    $q$update public.b2b_orders set status = 'in_route', updated_at = now() where id = 'A1'$q$,
    $q$select pg_temp.stan_rez('A1')$q$, false, 'in_route|0'),
-  ('B-406, W-23/K1: logistics zapisuje in_route → delivered (dostawa z „Auto”)', 'po', 'logistics',
+  -- N16, ADR-039 pkt 4 (issue #220): in_route → delivered tylko przez potwierdzenie odbiorcy, więc
+  -- zwykły UPDATE logistyka odmawia straż i zamówienie zostaje w trasie. Oczekiwania do N16: 'delivered'
+  -- i 'delivered|1' (B-406).
+  ('N16 (ADR-039 pkt 4), W-23/K1: logistics nie zapisuje in_route → delivered (dostawę potwierdza odbiorca)', 'po', 'logistics',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E7'$q$,
-   $q$select status from public.b2b_orders where id = 'E7'$q$, false, 'delivered'),
+   $q$select status from public.b2b_orders where id = 'E7'$q$, false, 'in_route'),
   -- R8 („jak dziś”): trigger zwalnia rezerwacje przy wejściu w in_route (przypadki wyżej), a przy
-  -- in_route → delivered ich nie zmienia; logistyk dostaje ten sam wynik co admin.
-  ('B-406, W-23/K1 (R8): logistics zapisuje in_route → delivered, rezerwacje jak dziś (trigger ich nie zmienia)', 'po', 'logistics',
+  -- in_route → delivered ich nie zmienia (przypadek admina niżej).
+  ('N16 (ADR-039 pkt 4), W-23/K1 (R8): logistics nie zapisuje in_route → delivered, stan i rezerwacje bez zmian', 'po', 'logistics',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = '7e570000-0000-4000-8000-0000000000a3'$q$,
-   $q$select pg_temp.stan_rez('7e570000-0000-4000-8000-0000000000a3')$q$, false, 'delivered|1'),
+   $q$select pg_temp.stan_rez('7e570000-0000-4000-8000-0000000000a3')$q$, false, 'in_route|1'),
   ('W-23/K1 (R8): admin zapisuje in_route → delivered, rezerwacje jak u logistyka', 'po', 'admin',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = '7e570000-0000-4000-8000-0000000000a3'$q$,
    $q$select pg_temp.stan_rez('7e570000-0000-4000-8000-0000000000a3')$q$, false, 'delivered|1'),
@@ -300,9 +303,10 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
    $q$update public.b2b_orders set status = 'accepted', updated_at = now() where id = 'E1'$q$,
    $q$select pg_temp.wiersz('E1')$q$, true, pg_temp.wiersz('e0000000-0000-4000-8000-000000000001')),
   -- K4: kierowca.
-  ('B-406, W-23/K4: driver zapisuje in_route → delivered zamówienia z własnego punktu trasy', 'po', 'driver',
+  -- N16, ADR-039 pkt 4, W-85 R5 (issue #220): kierowca nie zamyka zamówienia; do N16: 'delivered' (B-406).
+  ('N16 (ADR-039 pkt 4), W-23/K4: driver nie zapisuje in_route → delivered zamówienia z własnego punktu trasy', 'po', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E4'$q$,
-   $q$select status from public.b2b_orders where id = 'E4'$q$, false, 'delivered'),
+   $q$select status from public.b2b_orders where id = 'E4'$q$, false, 'in_route'),
   ('W-23/K4: driver nie zmienia zamówienia niepowiązanego z jego punktem (0 wierszy)', 'proba', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E7'$q$, null, false, '^ok:0$'),
   ('W-23/K4: driver, zamówienie niepowiązane, wiersz bez zmian', 'po', 'driver',

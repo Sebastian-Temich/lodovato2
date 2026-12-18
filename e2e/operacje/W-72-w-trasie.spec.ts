@@ -73,6 +73,7 @@ test.describe("W-72 Kompletacja: kolumna „W trasie”", () => {
     browser,
     dane,
   }) => {
+    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     test.setTimeout(120_000);
     const logistyk = await dane.konto("logistics", "Logistyk K3");
     const { konto: kierowca, auto } = await dane.kontoZAutem("driver", "Kierowca K3");

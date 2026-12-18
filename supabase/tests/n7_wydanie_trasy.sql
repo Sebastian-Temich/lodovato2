@@ -361,47 +361,51 @@ select is(pg_temp.skutek('anon', pg_temp.wydanie('7e570000-0000-4000-8000-000000
 
 -- ---------------------------------------------------------------------------------------------
 -- W-38/K1: załadunek zamówienia hurtowego (zaladuj_zamowienie_b2b)
+-- N16, ADR-039 pkt 2 (issue #220): stare zaladuj_zamowienie_b2b po kontroli wołającego (rola logistyki
+-- albo zarządu, jak w N7) odmawia każdemu wywołaniu „Wybierz kierowcę przy załadunku.” (P0001) i nic nie
+-- zapisuje; „Załaduj” z kierowcą sprawdza n16_dostawa_odbiorcy.sql. Oczekiwania do N16 (ładunek 862 ok z
+-- ruchem dispatch i in_route, stan docelowy in_route bez błędu, brak zamówienia i obce auto 42501,
+-- komunikaty „N7: wymuszony błąd ostatniego kroku” i „Stan nie pozwala na zmianę”) w historii git.
 -- ---------------------------------------------------------------------------------------------
 select is(
   pg_temp.wykonaj('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000862',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 2, "batch_type": "full"}]')),
-  'ok:',
-  'W-38/K1 B-613: logistyka ładuje zamówienie hurtowe przez zaladuj_zamowienie_b2b'
+  'blad:P0001:Wybierz kierowcę przy załadunku.',
+  'W-38/K1, N16 (ADR-039 pkt 2): zaladuj_zamowienie_b2b odmawia logistyce (załadunek tylko z kierowcą)'
 );
 select is(
   (select array_agg(format('%s|%s|%s|%s|%s|%s', m.type, m.from_location, m.to_location, m.quantity, m.created_by, m.notes))
      from public.inventory_moves m where m.batch_id = '7e570000-0000-4000-8000-000000000821' and m.type <> 'production'),
-  array['dispatch|4e26573c-b007-4136-aea4-c2ba110dcda2|b0000000-0000-4000-8000-000000000006|2|a0000000-0000-4000-8000-000000000005|Załadunek B2B '
-        || (select o.order_number from public.b2b_orders o where o.id = '7e570000-0000-4000-8000-000000000862')],
-  'W-38/K1 B-613: ruch dispatch mroźnia → auto logistyka 2 szt. z notatką jak na ekranie'
+  null::text[],
+  'W-38/K1, N16: po odmowie brak ruchu dispatch'
 );
-select is((select status from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000862'), 'in_route',
-  'W-38/K1 B-613: zamówienie po załadunku w stanie in_route');
+select is((select status from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000862'), 'accepted',
+  'W-38/K1, N16: po odmowie zamówienie nadal przyjęte (bez zamówienia w trasie bez przystanku)');
 select is(pg_temp.skutek('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000861',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 2}, {"batch_id": "7e570000-0000-4000-8000-000000000822", "quantity": 3}]')),
   'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
-  'W-38/K1 B-613: brak stanu drugiej pozycji → brak ruchów, stan zamówienia bez zmian');
+  'W-38/K1, N16: odmowa przed pozycjami → brak ruchów, stan zamówienia bez zmian');
 select is(pg_temp.skutek('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000868',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]'),
     _przygotuj => pg_temp.wymus_blad(), _komunikat => true),
-  'blad:P0001:N7: wymuszony błąd ostatniego kroku | nowe wiersze: 0 | dane: bez zmian',
-  'W-38 R1 B-613: błąd zmiany stanu (ostatni krok) wycofuje ruchy załadunku');
+  'blad:P0001:Wybierz kierowcę przy załadunku. | nowe wiersze: 0 | dane: bez zmian',
+  'W-38 R1, N16: odmowa przed zmianą stanu, bez ruchów załadunku');
 select is(pg_temp.skutek('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000867',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]')),
-  'ok | nowe wiersze: 1 | dane: zmienione',
-  'W-38 R3: zamówienie już w stanie docelowym in_route → załadunek bez błędu');
+  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
+  'W-38 R3, N16: zamówienie w trasie → odmowa, bez ruchu');
 select is(pg_temp.skutek('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000864',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]'), _komunikat => true),
-  'blad:P0001:Stan nie pozwala na zmianę | nowe wiersze: 0 | dane: bez zmian',
-  'W-38 R3 B-613: 0 zmienionych wierszy stanu (zamówienie dostarczone) → błąd i wycofanie ruchów');
+  'blad:P0001:Wybierz kierowcę przy załadunku. | nowe wiersze: 0 | dane: bez zmian',
+  'W-38 R3, N16: zamówienie dostarczone → odmowa, bez ruchów');
 select is(pg_temp.skutek('logistics', pg_temp.zaladunek('7e570000-0000-4000-8000-0000000008ff',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]')),
-  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
-  'W-38 R3 B-613: 0 zmienionych wierszy stanu (brak zamówienia) → 42501 i wycofanie ruchów');
+  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
+  'W-38 R3, N16: brak zamówienia → odmowa, bez ruchów');
 select is(pg_temp.skutek('logistics', $q$select public.zaladuj_zamowienie_b2b('7e570000-0000-4000-8000-000000000861'::uuid,
     'b0000000-0000-4000-8000-000000000005'::uuid, '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]'::jsonb)$q$),
-  'blad:42501 | nowe wiersze: 0 | dane: bez zmian',
-  'W-38: załadunek na auto, którego wołający nie prowadzi → 42501, bez wierszy');
+  'blad:P0001 | nowe wiersze: 0 | dane: bez zmian',
+  'W-38, N16: załadunek na auto, którego wołający nie prowadzi → odmowa, bez wierszy');
 select is(pg_temp.skutek('warehouse', pg_temp.zaladunek('7e570000-0000-4000-8000-000000000861',
     '[{"batch_id": "7e570000-0000-4000-8000-000000000821", "quantity": 1}]')),
   'blad:42501 | nowe wiersze: 0 | dane: bez zmian', 'W-38 B-613: magazyn nie ładuje zamówienia (42501, bez wierszy)');
