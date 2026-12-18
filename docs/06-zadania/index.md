@@ -79,6 +79,12 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #212 merged | pass |
 | #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #213 merged | pass |
 | #209 | Dokumentacja wydania N15 | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #214 merged | pass |
+| #220 | Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | todo | 0 | M25 Dostawa B2B i przyciski | - | - |
+| #221 | Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | todo | 0 | M25 Dostawa B2B i przyciski | - | - |
+| #222 | Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | todo | 0 | M25 Dostawa B2B i przyciski | - | - |
+| #223 | Kierowca z uprawnieniami logistyka: migracja polityk i funkcji, matryca, „Trasy” wszystkich kierowców | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
+| #224 | Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
+| #225 | Instrukcje ról, zrzuty i dokumentacja wydania N16 | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -162,4 +168,10 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T61 | #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | #205 |
 | T60 | #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | #206 |
 | T62 | #209 | Dokumentacja wydania N15 | #205, #206, #208, #207 |
+| T63 | #220 | Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | - |
+| T65 | #221 | Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | - |
+| T64 | #222 | Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | #220, #221 |
+| T66 | #223 | Kierowca z uprawnieniami logistyka: migracja polityk i funkcji, matryca, „Trasy” wszystkich kierowców | #220, #222 |
+| T67 | #224 | Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | #222, #221, #223 |
+| T68 | #225 | Instrukcje ról, zrzuty i dokumentacja wydania N16 | #220, #222, #221, #223, #224 |
 <!-- shctl:mapa:end -->
