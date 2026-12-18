@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Loader2, CheckCircle, Truck, Check, Clock, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +33,7 @@ import { MapPin } from 'lucide-react';
 import { AssignDriverModal } from './AssignDriverModal';
 import { POSOrderResolver } from './POSOrderResolver';
 import { useRipeningFlavors } from '@/hooks/useRipeningFlavors';
+import { useDryProducts } from '@/hooks/useDryStorage';
 import { supabase } from '@/integrations/supabase/client';
 import { POSContainersSummary } from '@/components/pos/POSContainersSummary';
 import { usePOSLocationSummary } from '@/hooks/usePOSSummary';
@@ -67,6 +68,22 @@ const CLASSIC_LABELS: Record<string, string> = {
   strawberry: 'Truskawka',
 };
 
+/**
+ * Nazwy aktywnych produktów suchych po identyfikatorze (W-88/K4, R3; wzór ShortageView.tsx) albo `null`,
+ * dopóki katalog się wczytuje.
+ */
+type NazwyProduktowSuchych = Map<string, string> | null;
+
+/** Napis braku na karcie punktu: nazwa zamiast identyfikatora (W-88 R3). */
+function nazwaBraku(item: { shortage_type: string; reference_key: string }, nazwySuchych: NazwyProduktowSuchych): string {
+  if (item.shortage_type === 'classic') return CLASSIC_LABELS[item.reference_key] || item.reference_key;
+  // Kategoria: reference_key to nazwa kategorii (np. „Owocowe”).
+  if (item.shortage_type !== 'dry') return item.reference_key;
+  // Produkt suchy: reference_key to identyfikator dry_products; brak w katalogu aktywnych = usunięty.
+  if (!nazwySuchych) return '…';
+  return nazwySuchych.get(item.reference_key) ?? 'Produkt usunięty';
+}
+
 export function LogisticsPickingQueue() {
   const { data: b2bOrders = [], isLoading: b2bLoading } = useAcceptedOrders();
   const { data: posOrders = [], isLoading: posLoading } = usePOSOrders();
@@ -77,6 +94,12 @@ export function LogisticsPickingQueue() {
   const { data: truckId } = useLogisticsTruckId();
   const { data: freezerStock = [] } = useFreezerStockByBatch();
   const { data: ripeningInfo = {} } = useRipeningFlavors();
+  // W-88/K4: nazwy produktów suchych do braków punktu (wzór ShortageView.tsx, ten sam klucz zapytania).
+  const { data: produktySuche } = useDryProducts();
+  const nazwySuchych = useMemo<NazwyProduktowSuchych>(
+    () => (produktySuche ? new Map(produktySuche.map((p) => [p.id, p.name])) : null),
+    [produktySuche],
+  );
   const updateStatus = useUpdateOrderStatus();
   const dispatch = useDispatchToVehicle();
   const assignToDriver = useAssignToDriver();
@@ -260,6 +283,7 @@ export function LogisticsPickingQueue() {
                     order={order}
                     odbiorca={odbiorcaZlecenia(order)}
                     ripeningInfo={ripeningInfo}
+                    nazwySuchych={nazwySuchych}
                     onAccept={handleAccept}
                     onMarkReady={handleMarkReady}
                     onDispatch={handleDispatch}
@@ -321,6 +345,7 @@ function OrderCard({
   order,
   odbiorca,
   ripeningInfo = {},
+  nazwySuchych,
   onAccept,
   onMarkReady,
   onDispatch,
@@ -333,6 +358,8 @@ function OrderCard({
   /** Odbiorca z miejscem na mapie (W-80/K6); bez miejsca brak „Pokaż na mapie” (Z5). */
   odbiorca?: MiejsceOdbiorcy;
   ripeningInfo?: Record<string, { hasRipening: boolean }>;
+  /** Nazwy produktów suchych do braków punktu (W-88/K4); `null` w trakcie wczytywania. */
+  nazwySuchych: NazwyProduktowSuchych;
   onAccept: (order: AcceptedOrder) => void;
   onMarkReady: (order: AcceptedOrder) => void;
   onDispatch: (order: AcceptedOrder) => void;
@@ -387,9 +414,7 @@ function OrderCard({
         <div className="space-y-1">
           {isPOS && order.shortageItems ? (
             order.shortageItems.map(item => {
-              const label = item.shortage_type === 'classic'
-                ? CLASSIC_LABELS[item.reference_key] || item.reference_key
-                : item.reference_key;
+              const label = nazwaBraku(item, nazwySuchych);
               return (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span className="flex items-center gap-1">

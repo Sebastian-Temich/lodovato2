@@ -4,8 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+// W-88 (#221, Z8, Z9): napis przycisku nigdy nie jest ucięty. Zamiast `whitespace-nowrap` dłuższy napis
+// zawija się do drugiej linii, wyśrodkowany (`text-center`), z `leading-tight`: dwie linie (ok. 35 px)
+// mieszczą się w każdej wysokości przycisku (h-9 do h-14), więc wysokości z designu v2 zostają.
+// `break-words` łamie tylko pojedyncze słowo szersze niż przycisk. Wielkie litery zostają (Z9).
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-bold uppercase tracking-wider ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-normal break-words text-center rounded-md text-sm leading-tight font-bold uppercase tracking-wider ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
