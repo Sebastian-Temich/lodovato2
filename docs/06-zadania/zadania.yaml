@@ -1,0 +1,367 @@
+# Plan: rewizja 02b42ba (docs/04-plan/plan.md, ADR-039, ADR-040; PR #218), rozpisano 2026-12-18T07:30Z (UTC)
+#
+# Cykl N16 (dostawy i wspólny panel logistyki), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 02db64a), karty docs/00-intake/funkcje/W-85.md, W-86.md (pełne), W-87.md, W-88.md
+# (skrócone). Scenariusze odbioru O-1..O-8 w planie. Akceptacja planu: docs/decyzje.md, 2026-12-18
+# (zakres autoryzacji: pliki z kolumny „Pliki (własne)” zarysu zadań i nowe pliki testów kryteriów
+# zadania; „Trasy” wszystkich kierowców z filtrem; stare „Załaduj” i potwierdzenie kierowcy odmawiają).
+#
+# Konwencje:
+# - ID dalej od T62 (cykl M16-n15-dokumentacja); kamienie M25..M26 (N15 skończyło na M24).
+# - Szkielet T1 (#7) zamknięty w cyklu M1: zadania bez zależności od T1 (jak w N7..N15).
+# - Pole pliki to pliki zadania z „Zakresu autoryzacji” planu; raport docs/07-realizacja/T-NR.md
+#   (NR = numer issue) jest poza listą. Nowe pliki testów kryteriów zadania są dozwolone (nazwa w
+#   raporcie). Inny plik albo zmiana oczekiwań istniejącego testu poza miejscami z kryteriów: eskalacja.
+# - Pary plików wspólnych rozwiązane zależnością (plan, „Pliki wspólne”):
+#   src/components/logistics/LogisticsPickingQueue.tsx: T65, potem T64, potem T67;
+#   LogisticsPickingQueue.test.tsx: T64, potem T67;
+#   src/hooks/useLogistics.ts: T64, potem T66, potem T67;
+#   supabase/tests/katalog.sql i rls_logistyka_b2b.sql: T63, potem T66 (obie migracje zmieniają straż
+#   zamówień B2B); src/integrations/supabase/types.ts: T63 (T66 tylko, jeśli typy się zmienią, po T63);
+#   e2e/lancuch/lancuch.spec.ts: tylko T64; docs/uzytkownik/, docs/techniczna/, README.md, docs/wydanie/:
+#   tylko T68 (po wszystkich).
+# - Migracje: T63 i T66 (db_migracja: true), każda pojedynczo; T66 po T63.
+# - Typ: feature (T63..T67), docs (T68); stack [react, supabase].
+# - Design: kanban, listy dostaw, okna i przyciski designu v2
+#   (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/: ui_kits, components,
+#   guidelines) i istniejące komponenty; brakujące ramki rozstrzygają założenia kart (Z1, Z7, Z8, Z9).
+# - Kryteria do potwierdzenia: brak (wszystkie kryteria sprawdzalne testem albo komendą w CI; odbiór
+#   M25 i M26 przez właściciela jest zadaniem właściciela w planie).
+#   Repo publiczne: w testach, raportach, dokumentacji i na zrzutach bez haseł, PIN-ów, e-maili kont i
+#   loginów z seeda.
+# - Doświadczenie N2..N15: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić joba e2e, opisać w
+#   raporcie); e2e, integracja i zrzuty tylko w CI; lokalna baza przez shctl db.
+zadania:
+  - id: T63
+    tytul: "Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień"
+    cel: >-
+      Baza przyjmuje nowy przebieg dostawy: logistyk (i kierowca) ładuje zamówienie B2B albo
+      zapotrzebowanie punktu z wyborem kierowcy, a dostawę potwierdza wyłącznie odbiorca jedną funkcją,
+      która przenosi towar z auta do odbiorcy (W-85). Karta: docs/00-intake/funkcje/W-85.md, kryteria
+      W-85/K1 (część bazy), K3, K4, K5, K6 (część bazy). Decyzja: ADR-039 pkt 1–6 i 8 (kolumna
+      delivery_points.truck_id; zaladuj_z_kierowca i potwierdz_dostawe_odbiorcy jako SECURITY DEFINER z
+      kontrolą wołającego, search_path ''; create or replace przypisz_trase, zaladuj_zamowienie_b2b
+      (odmowa), potwierdz_dostawe (odmowa), potwierdz_odbior (tylko odbiorca); straże zamówień B2B,
+      zapotrzebowań i nowa straż statusu przystanku; jednorazowa naprawa zamówień in_route bez
+      przystanku z tabelą private.zaladunki_bez_kierowcy). Kierowca może wołać zaladuj_z_kierowca już
+      w tej migracji (ADR-040 pkt 4). Komunikaty dokładnie z karty i ADR. Jedna migracja
+      supabase/migrations/<ts>_n16_dostawa_odbiorcy.sql. Poza zakresem: ekrany (T64), pozostałe
+      uprawnienia kierowcy (T66).
+    kryteria:
+      - >-
+        W-85/K1 (baza): Given zamówienie B2B spakowane, when logistyk woła zaladuj_z_kierowca bez
+        kierowcy albo z kontem bez roli kierowcy lub auta, then odmowa z komunikatem z ADR-039 pkt 2;
+        z kierowcą zamówienie ma status in_route, a przystanek pending ma driver_id, truck_id,
+        delivery_date dnia polskiego i pozycje dostawy; zaladuj_zamowienie_b2b odmawia; zamówienie
+        naprawione (in_route bez przystanku na danych testu) wraca do ready_for_dispatch, a po
+        załadunku towar przechodzi z auta zapisanego w private.zaladunki_bez_kierowcy, bez drugiego
+        wydania z mroźni (pgTAP supabase/tests/n16_dostawa_odbiorcy.sql)
+      - >-
+        W-85/K3 i W-85/K4: Given przystanek pending do klienta B2B i do punktu sprzedaży, when
+        odbiorca (klient B2B lokalizacji, kierownik punktu z rolą pos_leader) woła
+        potwierdz_dostawe_odbiorcy, then przystanek delivered z recipient_confirmed i czasem,
+        zamówienie B2B albo zapotrzebowanie delivered, stan auta (current_stock) maleje, a stan
+        lokalizacji odbiorcy rośnie o pozycje dostawy (pgTAP)
+      - >-
+        W-85/K5: Given przystanek pending, when wołają kierowca, logistyk, administrator, prezes,
+        produkcja, magazyn i konto innego odbiorcy, then każda z trzech funkcji
+        (potwierdz_dostawe_odbiorcy, potwierdz_dostawe, potwierdz_odbior) kończy się odmową i nic się nie
+        zmienia; zwykły UPDATE statusu przystanku, recipient_confirmed i statusu zamówienia na
+        delivered przez kierowcę i logistyka kończy się odmową straży (pgTAP, test negatywny na rolę
+        i funkcję)
+      - >-
+        W-85/K6 (baza): Given przystanek już potwierdzony, when odbiorca woła potwierdzenie drugi raz,
+        then błąd „Ta dostawa jest już potwierdzona.”, a liczba ruchów inventory_moves przystanku się
+        nie zmienia (pgTAP)
+      - >-
+        Migracje: shctl db reset od zera przechodzi, shctl db test zielony, job CI baza zielony (db
+        lint, db advisors); zgodność wstecz: stare sygnatury funkcji zostają, kolumna opcjonalna; celowe
+        zmiany oczekiwań w katalog.sql, n7_dostawy.sql, rls_dostawy_odbior.sql, rls_logistyka_b2b.sql,
+        n7_wydanie_trasy.sql, n7_zamowienie_b2b.sql z linią i powodem w raporcie; typy
+        src/integrations/supabase/types.ts zawierają nowe funkcje i kolumnę (pnpm typecheck)
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n16_dostawa_odbiorcy.sql
+      - supabase/tests/katalog.sql
+      - supabase/tests/n7_dostawy.sql
+      - supabase/tests/rls_dostawy_odbior.sql
+      - supabase/tests/rls_logistyka_b2b.sql
+      - supabase/tests/n7_wydanie_trasy.sql
+      - supabase/tests/n7_zamowienie_b2b.sql
+      - supabase/seed.sql
+      - src/integrations/supabase/types.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
+    zaleznosci: []
+    milestone: M25 Dostawa B2B i przyciski
+    typ: feature
+    kategoria: baza
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T64
+    tytul: "Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu"
+    cel: >-
+      Logistyk wybiera kierowcę przy „Załaduj”, klient B2B i punkt sprzedaży widzą dostawę „W drodze” w
+      „Dostawach” i potwierdzają ją przyciskiem „Potwierdzam dostawę”, a kierowca i logistyk nie mają
+      już przycisku potwierdzenia ani podpisu w „Trasach” i „Auto” (W-85). Karta:
+      docs/00-intake/funkcje/W-85.md, kryteria W-85/K1 (ekran), K2, K3 i K4 (e2e), K6 (ekran), K7, K8;
+      stany ekranu z karty (pusto, ładowanie, sukces „Dostawa potwierdzona.”, błędy, okno Z1). Decyzja:
+      ADR-039 pkt 7 (okno z lista_kierowcow, wywołanie zaladuj_z_kierowca i potwierdz_dostawe_odbiorcy,
+      sekcje „W drodze” i „Historia” 30 dni po recipient_confirmed_at, usunięcie przycisku, podpisu i
+      zapasu zapisu wprost w useDeliveries.ts, delivery_points i b2b_orders w src/lib/naZywo.ts).
+      Design: kanban i okna v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/, components/overlays/),
+      listy dostaw v2 w src/components/b2b/IncomingDeliveries.tsx i src/components/pos/IncomingDeliveries.tsx,
+      okno wyboru kierowcy w stylu src/components/logistics/AssignDriverModal.tsx; okno potwierdzenia wg
+      Z1 karty. Istniejące e2e starego przebiegu (łańcuch, F-17, F-18, F-23, W-72) przechodzą na nowy
+      przebieg (zmiana oczekiwań w zakresie autoryzacji, z powodem w raporcie). Czeka na T63 (funkcje
+      bazy) i T65 (LogisticsPickingQueue.tsx). Poza zakresem: kolumna „Dostarczone” (T67), uprawnienia
+      kierowcy (T66), wygląd przycisków (T65).
+    kryteria:
+      - >-
+        Podpięcie: „Dostawy” są osiągalne z menu klienta B2B (/b2b?widok=dostawy) i punktu sprzedaży
+        (/pos?widok=dostawy), a okno „Załaduj” z karty na tablicy /logistics?widok=kompletacja (e2e
+        e2e/dostawy/W-85-*.spec.ts chromium i webkit wchodzi przez e2e/wspolne/menu.ts otworzWidok)
+      - >-
+        W-85/K1 (ekran): Given zamówienie B2B spakowane, when logistyk klika „Załaduj” i nie wybiera
+        kierowcy, then zatwierdzenie jest zablokowane z „Wybierz kierowcę.”, a po wyborze karta
+        przechodzi do „W trasie” (test komponentu LogisticsPickingQueue.test.tsx)
+      - >-
+        W-85/K2, K3, K4: Given zamówienie B2B i zapotrzebowanie punktu załadowane z kierowcą, when klient
+        B2B i kierownik punktu otwierają „Dostawy”, then widzą je „W drodze” z „Potwierdzam dostawę”, a
+        po „Tak, potwierdzam” komunikat „Dostawa potwierdzona.” i pozycję w „Historii”; łańcuch
+        e2e/lancuch/lancuch.spec.ts przechodzi przebiegiem załaduj z kierowcą → odbiorca potwierdza (e2e
+        chromium i webkit; łańcuch tylko chromium)
+      - >-
+        W-85/K6 i W-85/K8: Given dostawa już potwierdzona, when odbiorca potwierdza drugi raz, then
+        komunikat „Ta dostawa jest już potwierdzona.”; Given dostawy potwierdzone 31 i 5 dni temu, when
+        odbiorca otwiera „Dostawy”, then w „Historii” jest tylko ta sprzed 5 dni (testy komponentu
+        src/components/b2b/IncomingDeliveries.test.tsx i src/components/pos/IncomingDeliveries.test.tsx)
+      - >-
+        W-85/K7: Given widoki „Trasy” i „Auto”, when kierowca albo logistyk otwiera przystanek, then nie
+        ma przycisku potwierdzenia dostawy ani pola podpisu (test komponentu DeliveryDetail.test.tsx i
+        e2e F-18 albo e2e/dostawy/)
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą; job e2e zielony
+    pliki:
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/components/logistics/LogisticsPickingQueue.test.tsx
+      - src/components/logistics/LogisticsVehicle.tsx
+      - src/components/driver/DeliveryDetail.tsx
+      - src/components/driver/DeliveryDetail.test.tsx
+      - src/hooks/useLogistics.ts
+      - src/hooks/useDeliveries.ts
+      - src/hooks/useIncomingDeliveries.ts
+      - src/components/b2b/IncomingDeliveries.tsx
+      - src/components/b2b/IncomingDeliveries.test.tsx
+      - src/components/pos/IncomingDeliveries.tsx
+      - src/components/pos/IncomingDeliveries.test.tsx
+      - src/lib/naZywo.ts
+      - e2e/lancuch/lancuch.spec.ts
+      - e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts
+      - e2e/pos-b2b/F-23-potwierdzanie-odbioru-dostaw.spec.ts
+      - e2e/operacje/F-17-logistyka-auto.spec.ts
+      - e2e/operacje/F-18-kierowca-trasa.spec.ts
+      - e2e/operacje/W-72-w-trasie.spec.ts
+      - e2e/fikstury/
+      - e2e/dostawy/
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e e2e/dostawy e2e/lancuch e2e/pos-b2b/F-23-odbior-dostaw-b2b.spec.ts e2e/operacje/F-18-kierowca-trasa.spec.ts
+    zaleznosci: [T63, T65]
+    milestone: M25 Dostawa B2B i przyciski
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T65
+    tytul: "Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki"
+    cel: >-
+      Każdy przycisk w aplikacji pokazuje cały napis na telefonie, tablecie i komputerze, a karta punktu
+      na tablicy logistyki pokazuje nazwę produktu suchego zamiast identyfikatora (W-88). Karta:
+      docs/00-intake/funkcje/W-88.md, kryteria W-88/K1, K2, K4 (K3 po piątej kolumnie: T67). Przyczyna:
+      whitespace-nowrap w src/components/ui/button.tsx; zawijanie do drugiej linii (Z8), wielkie litery
+      zostają (Z9), krótsza etykieta tylko tam, gdzie dwie linie psują układ (R2); nazwa produktu wg
+      wzorca src/components/pos/ShortageView.tsx, „Produkt usunięty” dla usuniętego
+      (LogisticsPickingQueue.tsx:388-397). Design: przyciski v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/components/, guidelines).
+      Istniejące testy, które zależą od klas przycisku albo etykiety, dostają zmianę oczekiwań z
+      powodem w raporcie. Poza zakresem: okno „Załaduj” (T64), kolumna „Dostarczone” (T67).
+    kryteria:
+      - >-
+        W-88/K1: Given każdy widok z src/lib/widoki.ts każdej z 8 ról na danych syntetycznych, when
+        otwarty w 390, 900 i 1280 px, then żaden przycisk nie ma scrollWidth większego niż clientWidth
+        (e2e e2e/wyglad/W-88-przyciski.spec.ts chromium i webkit, wejście przez e2e/wspolne/menu.ts
+        otworzWidok)
+      - >-
+        W-88/K2: Given panel produkcji na 390 px, when użytkownik otwiera rejestrację partii, then
+        „Zapisz i dodaj kolejną” i „Zapisz i zamknij” są czytelne w całości (e2e w tym samym pliku)
+      - >-
+        W-88/K4: Given zapotrzebowanie punktu z brakiem produktu suchego, when logistyk otwiera tablicę,
+        then karta pokazuje nazwę produktu, a dla usuniętego „Produkt usunięty”, nigdy identyfikator
+        (test komponentu src/components/logistics/NazwyBrakow.test.tsx)
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą; job e2e zielony
+    pliki:
+      - src/components/ui/button.tsx
+      - src/components/production/PanelRejestracji.tsx
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/components/logistics/NazwyBrakow.test.tsx
+      - e2e/wyglad/
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e e2e/wyglad
+    zaleznosci: []
+    milestone: M25 Dostawa B2B i przyciski
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T66
+    tytul: "Kierowca z uprawnieniami logistyka: migracja polityk i funkcji, matryca, „Trasy” wszystkich kierowców"
+    cel: >-
+      Kierowca widzi i wykonuje w panelu logistyki wszystko, co logistyk (przyjęcie, pakowanie,
+      załadunek, kompletacja, trasy, zwroty, mroźnia), a „Trasy” pokazują trasy wszystkich kierowców z
+      filtrem „Kierowca” u logistyka i kierowcy (W-86). Karta: docs/00-intake/funkcje/W-86.md, kryteria
+      W-86/K1–K6. Decyzja: ADR-040 pkt 1–7 (private.ma_uprawnienia_logistyki, polityki i straże z punktu
+      2 „Kontekstu” ADR, SELECT delivery_items dla obu ról, create or replace skompletuj_zapotrzebowanie,
+      przypisz_trase, lista_kierowcow z tą samą sygnaturą, jednorazowo dozwolony = true dla par
+      (widok logistyki, driver) z wpisem w historii, zapytanie tras bez filtra driver_id). Role zostają
+      osobne (R5). Jedna migracja supabase/migrations/<ts>_n16_kierowca_logistyka.sql. Design: bez
+      zmian (ten sam panel); filtr „Kierowca” jako Select v2 nad listą tras. Czeka na T63 (straże) i T64
+      (useLogistics.ts). Poza zakresem: kolumna „Dostarczone” (T67), połączenie ról.
+    kryteria:
+      - >-
+        W-86/K1 i podpięcie: Given kierowca i logistyk z domyślną matrycą, when otwierają /logistics,
+        then lista pozycji menu jest identyczna (test rejestru tests/jednostkowe/ i e2e
+        e2e/operacje/W-86-kierowca.spec.ts chromium i webkit przez otworzWidok)
+      - >-
+        W-86/K2: Given kierowca na tablicy, when przyjmuje zamówienie B2B, oznacza je jako spakowane i
+        ładuje z wyborem kierowcy, then zamówienie przechodzi przez „Do spakowania”, „Do załadunku” do
+        „W trasie” (e2e W-86-kierowca.spec.ts i pgTAP czynności dla roli driver)
+      - >-
+        W-86/K3 i W-86/K4: Given migracja N16, when liczona jest matryca, then kierowca ma wszystkie pary
+        panelu logistyki, a pary innych ról się nie zmieniają (pgTAP); Given administrator wyłącza
+        kierowcy „Kompletację”, then kierowca jej nie widzi, a logistyk widzi (pgTAP matrycy i test
+        komponentu albo e2e)
+      - >-
+        W-86/K5: Given dwóch kierowców z trasami i towar w mroźni, when kierowca A czyta trasy, punkty i
+        pozycje dostaw kierowcy B, przyjmuje zwrot, wydaje z mroźni, kompletuje i przypisuje trasę, then
+        każda operacja się udaje, a ta sama dla production, warehouse (poza lista_kierowcow),
+        b2b_client i pos_leader kończy się odmową (pgTAP supabase/tests/n16_kierowca_logistyka.sql,
+        test pozytywny i negatywny na każdą tabelę i funkcję z ADR-040 pkt 2–4)
+      - >-
+        W-86/K6: Given kierowca A i trasy kierowców A i B dnia, when A otwiera „Trasy”, then widzi obie,
+        a filtr „Kierowca” zawęża listę (test komponentu LogisticsDriverRoute albo e2e)
+      - >-
+        Migracje: shctl db reset od zera przechodzi, shctl db test i job baza zielone; zgodność wstecz
+        (tylko rozszerzenia uprawnień); celowe zmiany oczekiwań w rls_macierz.sql, katalog.sql,
+        n12_uprawnienia_widokow.sql, rls_logistyka_b2b.sql, rpc_role.sql z linią i powodem w raporcie
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n16_kierowca_logistyka.sql
+      - supabase/tests/rls_macierz.sql
+      - supabase/tests/katalog.sql
+      - supabase/tests/n12_uprawnienia_widokow.sql
+      - supabase/tests/rls_logistyka_b2b.sql
+      - supabase/tests/rpc_role.sql
+      - src/components/logistics/LogisticsDriverRoute.tsx
+      - src/hooks/useLogistics.ts
+      - src/integrations/supabase/types.ts
+      - tests/jednostkowe/
+      - e2e/operacje/W-86-kierowca.spec.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm lint:prog && pnpm typecheck && pnpm test && pnpm test:e2e e2e/operacje/W-86-kierowca.spec.ts
+    zaleznosci: [T63, T64]
+    milestone: M26 Wspólny panel logistyki i kolumna Dostarczone
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T67
+    tytul: "Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki"
+    cel: >-
+      Tablica logistyki ma piątą kolumnę „Dostarczone” z dostawami potwierdzonymi przez odbiorcę w
+      ostatnich 7 dniach, a karta „W trasie” bez potwierdzenia od 2 dni ma znacznik „Czeka na
+      potwierdzenie odbiorcy od N dni” (W-87). Karta: docs/00-intake/funkcje/W-87.md, kryteria
+      W-87/K1–K4, oraz W-88/K3 (pięć kolumn). Dane: filtr po delivery_points.recipient_confirmed_at
+      (7 × 24 h, Z6) i czas załadunku delivery_points.created_at (pełne doby); nic nie jest usuwane
+      (R3); karta bez przycisków (R4); zmiany na żywo przez istniejący hook i mapę src/lib/naZywo.ts
+      (ADR-033, wpisy z T64). Design: kanban v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/: kolumna z kropką,
+      nazwą i licznikiem), kolor zielony token sukcesu, na telefonie kolumny jedna pod drugą (Z7).
+      Czeka na T64, T65 i T66 (pliki wspólne tablicy). Poza zakresem: zmiany bazy, „Dostawy” odbiorcy.
+    kryteria:
+      - >-
+        Podpięcie i W-87/K1: Given zamówienie B2B potwierdzone przez odbiorcę 1 dzień temu, when logistyk
+        otwiera /logistics?widok=kompletacja, then karta jest w kolumnie „Dostarczone” (piątej, po „W
+        trasie”) z „Potwierdzono DD.MM GG:MM” (test komponentu KompletacjaKolumny.test.tsx i e2e
+        e2e/operacje/W-87-dostarczone.spec.ts chromium i webkit przez otworzWidok)
+      - >-
+        W-87/K2: Given dostawa potwierdzona 8 dni temu, when logistyk otwiera tablicę, then karty nie ma,
+        a zamówienie dalej istnieje w bazie ze statusem delivered (test komponentu i test integracyjny
+        tests/integracja/dostarczone-historia.test.ts)
+      - >-
+        W-87/K3: Given tablica otwarta u logistyka, when odbiorca potwierdza dostawę, then karta
+        przechodzi do „Dostarczone” bez odświeżania strony (test hooka zmian na żywo albo e2e z dwoma
+        kontekstami)
+      - >-
+        W-87/K4: Given karta „W trasie” załadowana 3 dni temu bez potwierdzenia, then ma znacznik „Czeka
+        na potwierdzenie odbiorcy od 3 dni”, a załadowana dziś go nie ma (test komponentu
+        LogisticsPickingQueue.test.tsx)
+      - >-
+        W-88/K3: Given tablica w 1280 px z pięcioma kolumnami, when widoczna jest karta „Do przyjęcia”,
+        then „Przyjmij zamówienie” jest czytelne w całości (e2e W-87-dostarczone.spec.ts)
+      - pnpm lint:prog, pnpm typecheck, pnpm test i pnpm build przechodzą; joby e2e i integracja zielone
+    pliki:
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/components/logistics/LogisticsPickingQueue.test.tsx
+      - src/components/logistics/KompletacjaKolumny.test.tsx
+      - src/hooks/useLogistics.ts
+      - tests/integracja/dostarczone-historia.test.ts
+      - e2e/operacje/W-87-dostarczone.spec.ts
+    testy: pnpm lint:prog && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e e2e/operacje/W-87-dostarczone.spec.ts
+    zaleznosci: [T64, T65, T66]
+    milestone: M26 Wspólny panel logistyki i kolumna Dostarczone
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T68
+    tytul: "Instrukcje ról, zrzuty i dokumentacja wydania N16"
+    cel: >-
+      Instrukcje logistyka, kierowcy, klienta B2B, punktu sprzedaży i administratora opisują nowy
+      przebieg dostawy (załaduj z kierowcą, potwierdzenie przez odbiorcę), wspólny panel kierowcy i
+      kolumnę „Dostarczone”; zrzuty są odświeżone z CI, a dokumentacja techniczna i wydania N16 opisują
+      zmiany, migracje, uprawnienia i cofnięcie (W-85–W-88, granice N16). Decyzje: ADR-038 (jedna treść
+      w docs/uzytkownik/, zrzuty z workflow zrzuty.yml, artefakt zrzuty-dokumentacji, maski danych kont),
+      ADR-039, ADR-040. Plan wydania wzoruje się na docs/cykle/M16-n15-dokumentacja/wydanie/ (sekcja
+      „Cofnięcie” z kolejnymi krokami, także dla testów z N16). Poza zakresem: zmiany kodu aplikacji i
+      bazy, produkcja i Lovable.
+    kryteria:
+      - >-
+        Instrukcje: rozdziały widoków „Kompletacja”, „Trasy”, „Auto” w docs/uzytkownik/logistyka.md i
+        kierowca.md oraz „Dostawy” w klient-b2b i punkt sprzedaży opisują przebieg z kart W-85–W-87;
+        test tests/jednostkowe/instrukcja-pokrycie.test.ts zielony
+      - >-
+        Zrzuty: workflow zrzuty na PR daje artefakt zrzuty-dokumentacji z nowymi widokami (okno
+        „Załaduj”, „Dostawy” z „W drodze”, kolumna „Dostarczone”), skopiowany do
+        docs/uzytkownik/zrzuty/; maski na danych kont (przegląd artefaktu opisany w raporcie)
+      - >-
+        Dokumentacja: docs/wydanie/techniczna/wydanie-N16.md (migracje, funkcje, uprawnienia, testy,
+        cofnięcie krok po kroku) i docs/wydanie/produktowa/N16.md; docs/techniczna/ z wierszem N16 i
+        opisem dostaw i uprawnień kierowcy; odnośniki działają (test pokrycia)
+      - >-
+        Granice (O-8): git diff od początku cyklu zmienia tylko pliki z zakresu autoryzacji planu, bez
+        nowych zależności, zmian istniejących migracji i portów (opis w raporcie)
+    pliki:
+      - docs/uzytkownik/
+      - e2e/zrzuty/
+      - docs/techniczna/
+      - docs/wydanie/techniczna/wydanie-N16.md
+      - docs/wydanie/produktowa/N16.md
+      - README.md
+    testy: pnpm test tests/jednostkowe/instrukcja-pokrycie.test.ts && pnpm build
+    zaleznosci: [T63, T64, T65, T66, T67]
+    milestone: M26 Wspólny panel logistyki i kolumna Dostarczone
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
