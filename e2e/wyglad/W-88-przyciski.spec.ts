@@ -35,11 +35,18 @@ async function czekajNaWidok(page: Page): Promise<void> {
   await expect(page.getByText(/^Ładowanie/).filter({ visible: true })).toHaveCount(0);
 }
 
-/** Dwie klatki animacji: układ i render Reacta po zmianie rozmiaru okna są gotowe. */
+/**
+ * Dwie klatki animacji (układ i render Reacta po zmianie rozmiaru okna), potem koniec przejść CSS
+ * uruchomionych zmianą szerokości: np. `transition-all` zakładek animuje czcionkę 14 → 12 px przez 150 ms,
+ * a pomiar w trakcie widział wartość pośrednią (13,93 px, run 50292683738). Tylko przejścia (CSSTransition),
+ * bo animacje nieskończone (szkielety, kółka) nigdy się nie kończą; limit 2 s na wypadek przerwanego przejścia.
+ */
 async function poPrzeliczeniu(page: Page): Promise<void> {
-  await page.evaluate(
-    () => new Promise<void>((gotowe) => requestAnimationFrame(() => requestAnimationFrame(() => gotowe()))),
-  );
+  await page.evaluate(async () => {
+    await new Promise<void>((gotowe) => requestAnimationFrame(() => requestAnimationFrame(() => gotowe())));
+    const przejscia = document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished);
+    await Promise.race([Promise.allSettled(przejscia), new Promise((gotowe) => setTimeout(gotowe, 2_000))]);
+  });
 }
 
 /**
