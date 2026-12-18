@@ -78,6 +78,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #206 Automat zrzutów ekranu w CI (projekt Playwright zrzuty, workflow) i pierwsze zrzuty | M | 49min | 1 | 1 | 0 | PR #211 |
 | #208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia | M | 56min | 1 | 1 | 0 | PR #213 |
 | #209 Dokumentacja wydania N15 | M | 12min | 1 | 1 | 0 | PR #214 |
+| #221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | M | 6h 45min | 1 | 1 | 0 | PR #226 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -151,3 +152,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #213 (#208 Dokumentacja użytkowa ról ze zrzutami i test pokrycia) | 0 | 5 | 1 | 0 | 0 |
 | QA M23 | 0 | 0 | 0 | 0 | 0 |
 | QA M24 | 0 | 0 | 0 | 0 | 0 |
+| review PR #226 (#221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki) | 0 | 1 | 2 | 1 | 0 |
