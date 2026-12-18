@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { zaloguj } from "../fikstury/konta";
 import { atrapaMap, expect, karta, test } from "../fikstury/dane-operacje";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
+import { wybierzKierowceTras } from "../wspolne/trasy";
 
 // W-65 (issue #123, T37; scenariusz O-8): Logistyk i kierowca wchodzą od logowania na /logistics i
 // pracują w układzie biurowym v2.
@@ -122,6 +123,8 @@ test.describe("W-65 Logistyka v2 (telefon 390×844)", () => {
     await pasek.locator('[data-widok="logistyka.trasy"]').click();
     await expect(page).toHaveURL(/[?&]widok=trasy(&|$)/);
     await expect(page.getByRole("heading", { level: 1, name: "Trasy" })).toBeVisible();
+    // N16 (W-86/K6, ADR-040 pkt 6): trasy wszystkich kierowców; filtr „Kierowca” zawęża do konta testu.
+    await wybierzKierowceTras(page, kierowca.imie);
     await expect(page.getByText("Punkty Dostawy (1 pozostało)")).toBeVisible();
     await karta(page, odbiorca.nazwa).getByRole("button", { name: "ROZPOCZNIJ" }).click();
 

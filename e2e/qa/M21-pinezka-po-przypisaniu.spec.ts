@@ -1,6 +1,7 @@
 import { atrapaMap, expect, test } from "../fikstury/dane-operacje";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok } from "../wspolne/menu";
+import { wybierzKierowceTras } from "../wspolne/trasy";
 
 // QA M21 (cykl N14): przepływ W-79 → W-80. Trasa kierowcy powstaje, gdy lokalizacja odbiorcy nie ma
 // jeszcze miejsca na mapie; administrator ustawia pinezkę później (zapis pos_locations.lat/lng jak w
@@ -33,6 +34,8 @@ test.describe("QA M21: pinezka dodana po przypisaniu trasy", () => {
     await page.goto("/login");
     await zaloguj(page, kierowca);
     await otworzWidok(page, "logistyka.trasy");
+    // N16 (W-86/K6, ADR-040 pkt 6): trasy wszystkich kierowców; numeracja pinezek dotyczy trasy konta testu.
+    await wybierzKierowceTras(page, kierowca.imie);
 
     const mapa = page.getByRole("region", { name: "Mapa trasy dnia" });
     const nawiguj = page.getByRole("link", { name: `Nawiguj do: ${punkt.nazwa} (otwiera Google Maps)` });

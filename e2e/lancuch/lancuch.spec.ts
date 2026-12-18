@@ -5,6 +5,7 @@ import { atrapaMap, karta, type KontoTestowe } from "../fikstury/dane-operacje";
 import { BRAK_PUNKTU, ILOSCI, MROZNIA_ID, expect, test, type ScenaLancucha } from "../fikstury/dane-lancuch";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
+import { wybierzKierowceTras } from "../wspolne/trasy";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // W-76 (issue #151, T49): jeden test prowadzi towar od partii w produkcji przez mroźnię, zamówienie B2B,
@@ -306,6 +307,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         kompletacja = await kartaWidoku(pLogistyka, "logistyka.kompletacja");
         mrozniaLogistyki = await kartaWidoku(pLogistyka, "logistyka.mroznia");
         trasaKierowcy = await kartaWidoku(pKierowca, "logistyka.trasy");
+        // N16 (W-86/K6, ADR-040 pkt 6): „Trasy” wszystkich kierowców; filtr zawęża do kierowcy scenariusza.
+        await wybierzKierowceTras(trasaKierowcy, s.kierowca.imie);
         punkt = await kartaWidoku(pPunkt, "pos.inwentaryzacja");
         katalog = await kartaWidoku(pKlient, "b2b.katalog");
         zamowieniaKlienta = await kartaWidoku(pKlient, "b2b.zamowienia");
