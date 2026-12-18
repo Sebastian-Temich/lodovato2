@@ -258,14 +258,18 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, bez_roli, oczekiwane) value
    'ok:' || (select count(*) from public.b2b_orders where client_id = 'a0000000-0000-4000-8000-000000000008')),
   ('W-22/K3, W-23/K4 (kierowca, ADR-016 pkt 2): driver widzi zamówienia powiązane z własnymi punktami trasy (e…04, e…05, e…08)', 'odczyt', 'driver',
    $q$select 1 from public.b2b_orders where id in ('E4', 'E5', 'E8')$q$, false, 'ok:3'),
-  ('W-22/K3, W-23/K4 (kierowca, ADR-016 pkt 2): driver nie widzi innych zamówień (pusty wynik)', 'odczyt', 'driver',
-   $q$select 1 from public.b2b_orders where id not in ('E4', 'E5', 'E8')$q$, false, 'ok:0'),
-  ('W-22/K3: driver nie widzi zamówienia z punktu innego kierowcy (e…07)', 'odczyt', 'driver',
-   $q$select 1 from public.b2b_orders where id = 'E7'$q$, false, 'ok:0'),
+  -- N16 (issue #223, ADR-040 pkt 2, W-86/K5): kierowca ma uprawnienia logistyka, więc widzi wszystkie
+  -- zamówienia i pozycje jak logistics. Oczekiwania do N16: 'ok:0' w trzech przypadkach niżej.
+  ('N16 (ADR-040 pkt 2), W-86/K5: driver widzi pozostałe zamówienia jak logistics', 'odczyt', 'driver',
+   $q$select 1 from public.b2b_orders where id not in ('E4', 'E5', 'E8')$q$, false,
+   'ok:' || (select count(*) from public.b2b_orders where id not in ('e0000000-0000-4000-8000-000000000004',
+     'e0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000008'))),
+  ('N16 (ADR-040 pkt 2), W-86/K5: driver widzi zamówienie z punktu innego kierowcy (e…07)', 'odczyt', 'driver',
+   $q$select 1 from public.b2b_orders where id = 'E7'$q$, false, 'ok:1'),
   ('W-22/K3: driver z rolą usuniętą nie widzi zamówień z własnych punktów', 'odczyt', 'driver',
    $q$select 1 from public.b2b_orders$q$, true, 'ok:0'),
-  ('W-22/K3: driver nie widzi pozycji zamówień (bez polityki)', 'odczyt', 'driver',
-   $q$select 1 from public.b2b_order_items$q$, false, 'ok:0');
+  ('N16 (ADR-040 pkt 2), W-86/K5: driver widzi pozycje zamówień jak logistics', 'odczyt', 'driver',
+   $q$select 1 from public.b2b_order_items$q$, false, 'ok:' || (select count(*) from public.b2b_order_items));
 
 -- ---- W-23: zmiana stanu przez logistykę i kierowcę ----
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwane) values
@@ -307,8 +311,11 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('N16 (ADR-039 pkt 4), W-23/K4: driver nie zapisuje in_route → delivered zamówienia z własnego punktu trasy', 'po', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E4'$q$,
    $q$select status from public.b2b_orders where id = 'E4'$q$, false, 'in_route'),
-  ('W-23/K4: driver nie zmienia zamówienia niepowiązanego z jego punktem (0 wierszy)', 'proba', 'driver',
-   $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E7'$q$, null, false, '^ok:0$'),
+  -- N16 (issue #223, ADR-040 pkt 2–3): kierowca ma politykę UPDATE logistyki, więc jak logistyk dochodzi
+  -- do straży, która odmawia in_route → delivered (do N16: '^ok:0$', 0 wierszy bez polityki).
+  ('N16 (ADR-040 pkt 3), W-23/K4: driver nie zmienia zamówienia niepowiązanego z jego punktem (straż 42501)', 'proba', 'driver',
+   $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E7'$q$, null, false,
+   '^blad:42501:Brak uprawnień do tej zmiany stanu zamówienia$'),
   ('W-23/K4: driver, zamówienie niepowiązane, wiersz bez zmian', 'po', 'driver',
    $q$update public.b2b_orders set status = 'delivered', updated_at = now() where id = 'E7'$q$,
    $q$select pg_temp.wiersz('E7')$q$, false, pg_temp.wiersz('e0000000-0000-4000-8000-000000000007')),
@@ -494,7 +501,14 @@ cross join (values
   (5, 'b2b_client', 'b2b_client', false),
   (6, 'konto bez roli', 'bez_roli', false)
 ) as k(lp, opis, kto, bez_roli)
+-- N16 (issue #223, ADR-040 pkt 2): kierowca zakłada zlecenie jak logistyk (przypadek niżej); punkt, pozycje
+-- zlecenia i pozycje dostawy do zlecenia 91…01 logistyka …05 zostają odmową (polityki N5: własne zlecenie).
+where not (z.tabela = 'transfer_orders' and k.kto = 'driver')
 order by z.lp, k.lp;
+insert into przypadki (opis, rodzaj, kto, zapytanie, oczekiwane)
+select 'N16 (ADR-040 pkt 2), W-86/K5: transfer_orders INSERT jako driver jak logistics (do N16: 42501)', 'proba', 'driver',
+       z.zapytanie, '^ok:1$'
+from zapisy_trasy z where z.tabela = 'transfer_orders';
 insert into przypadki (opis, rodzaj, kto, zapytanie, oczekiwane)
 select format('W-24/K4: %s INSERT jako %s jak dziś', z.tabela, k), 'proba', k, z.zapytanie, '^ok:1$'
 from zapisy_trasy z cross join unnest(array['warehouse', 'admin', 'ceo']) k
@@ -551,7 +565,11 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
 insert into przypadki (opis, rodzaj, kto, zapytanie, oczekiwane)
 select 'W-25/K3: ' || k || ' nie wstawia alertu warning (42501)', 'proba', k,
        $q$insert into public.alerts (type, location, message) values ('warning', 'Fikstura N5', 'rls-n5')$q$, '^blad:42501:'
-from unnest(array['driver', 'warehouse', 'production_manager', 'pos_leader', 'b2b_client', 'bez_roli']) k;
+from unnest(array['warehouse', 'production_manager', 'pos_leader', 'b2b_client', 'bez_roli']) k;
+-- N16 (issue #223, ADR-040 pkt 2): kierowca wstawia alert dojrzewania jak logistyk (do N16: 42501).
+insert into przypadki (opis, rodzaj, kto, zapytanie, oczekiwane) values
+  ('N16 (ADR-040 pkt 2), W-25/K3: driver wstawia alert warning jak logistics', 'proba', 'driver',
+   $q$insert into public.alerts (type, location, message) values ('warning', 'Fikstura N5', 'rls-n5')$q$, '^ok:1$');
 insert into przypadki (opis, rodzaj, kto, zapytanie, oczekiwane)
 select 'W-25/K3: ' || k || ' wstawia alert jak dziś', 'proba', k,
        $q$insert into public.alerts (type, location, message) values ('info', 'Fikstura N5', 'rls-n5')$q$, '^ok:1$'

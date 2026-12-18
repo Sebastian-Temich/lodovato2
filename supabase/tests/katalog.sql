@@ -119,8 +119,15 @@
 -- schemat private dostaje straz_statusu_przystanku i napraw_zaladunki_bez_kierowcy, delivery_points
 -- trigger straz_n16_statusu_przystanku; 25 funkcji DEFINER, 20 z authenticated i service_role. Polityki,
 -- suma „reszty” funkcji i liczba tabel public bez zmian; zachowanie sprawdza n16_dostawa_odbiorcy.sql.
+--
+-- N16 (issue #223, T66; ADR-040 pkt 1–5): 12 polityk z warunkiem roli logistics i nowa polityka SELECT
+-- delivery_items w tabeli polityki_n16 (poza sumą „reszty”, osobna asercja md5; lista polityk dostaje
+-- „Logistics view all delivery items (N16)”); nowa suma 9 polityk N5; nowe sumy skompletuj_zapotrzebowanie,
+-- przypisz_trase, lista_kierowcow i trzech straży (wartości sprzed #223 w komentarzach); schemat private
+-- dostaje ma_uprawnienia_logistyki (DEFINER) i n16_wlacz_widoki_kierowcy (INVOKER). Funkcje public (lista,
+-- SECURITY DEFINER, granty) i suma „reszty” funkcji bez zmian; zachowanie: n16_kierowca_logistyka.sql.
 begin;
-select plan(56);
+select plan(57);
 
 -- N14, ADR-035 pkt 1: kolumny współrzędnych pos_locations (nazwa, typ, NULL, wartość domyślna).
 select is(
@@ -211,6 +218,8 @@ select set_eq(
     ('delivery_items', 'Admin/Warehouse can manage delivery items', 'INSERT', '{authenticated}'),
     ('delivery_items', 'Admins can delete delivery items', 'DELETE', '{authenticated}'),
     ('delivery_items', 'Logistics create delivery items (N5)', 'INSERT', '{authenticated}'),
+    -- N16, ADR-040 pkt 3 (issue #223): pozycje wszystkich tras dla logistyka i kierowcy.
+    ('delivery_items', 'Logistics view all delivery items (N16)', 'SELECT', '{authenticated}'),
     ('delivery_items', 'POS/B2B can read delivery items', 'SELECT', '{authenticated}'),
     ('delivery_items', 'Read delivery items', 'SELECT', '{authenticated}'),
     ('delivery_points', 'Admins can delete deliveries', 'DELETE', '{authenticated}'),
@@ -409,6 +418,25 @@ create temp table polityki_n13 (tablename text, policyname text);
 insert into polityki_n13 values
   ('profiles', 'Users read own profile, operational roles read all (N13)');
 
+-- N16, ADR-040 pkt 2–3 (issue #223, T66): 12 polityk sprzed N5 z warunkiem roli logistics zmienionych
+-- `alter policy` (nazwa, operacja i rola bez zmian) i nowa polityka SELECT pozycji dostaw. Żadna nie jest
+-- wspólna z N2–N4, N6, N12 i N13; 9 polityk N5 zmienionych w N16 liczy asercja N5 (nowa suma).
+create temp table polityki_n16 (tablename text, policyname text);
+insert into polityki_n16 values
+  ('b2b_reservations', 'Admins manage reservations'),
+  ('delivery_items', 'Logistics view all delivery items (N16)'),
+  ('dry_stock_report_items', 'Admin/CEO/Logistics can view all dry report items'),
+  ('dry_stock_reports', 'Admin/CEO/Logistics can view all dry reports'),
+  ('pos_inventories', 'Admin/Logistics can view all inventories'),
+  ('pos_inventory_dry_items', 'Admin/Logistics can view all dry inventory items'),
+  ('pos_inventory_items', 'Admin/Logistics can view all inventory items'),
+  ('pos_request_items', 'Admin/CEO/Logistics can view all request items'),
+  ('pos_request_items', 'Logistics can create request items'),
+  ('pos_request_shortage_items', 'Admin/Logistics can view all request shortage items'),
+  ('pos_requests', 'Admin/CEO/Logistics can update requests'),
+  ('pos_requests', 'Admin/CEO/Logistics can view all requests'),
+  ('pos_shortage_results', 'Admin/Logistics can view all shortage results');
+
 -- Treść polityk: suma md5 z USING i WITH CHECK polityk w kolejności (tabela, nazwa), bez polityk N2–N6.
 -- Wartość taka sama na origin/main (przed migracją N6) i po niej: pozostałe polityki bez zmian.
 -- (Do N2 suma bez polityk N2: 5dc5b8fe1e3b08844426953e74fc5e99; do N3 suma bez N2 i N3:
@@ -430,9 +458,28 @@ select is(
      and not exists (select 1 from polityki_n6 n where n.tablename = p.tablename and n.policyname = p.policyname)
      -- N12, ADR-031: nowe polityki poza sumą (wartość bez zmian względem stanu sprzed N12).
      and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)
-     and not exists (select 1 from polityki_n13 n where n.tablename = p.tablename and n.policyname = p.policyname)),
-  '7fcff42e910e1bca9794ba159d8fbb89',
+     and not exists (select 1 from polityki_n13 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     -- N16, ADR-040 (issue #223): polityki zmienione i nowa poza sumą (wartość bez zmian względem stanu sprzed N16).
+     and not exists (select 1 from polityki_n16 n where n.tablename = p.tablename and n.policyname = p.policyname)),
+  -- N16 (issue #223): zbiór traci 12 polityk zmienionych w N16 (liczone osobno wyżej); ta sama wartość
+  -- na bazie bez migracji #223 (sprawdzone lokalnie). Wartość przed #223: 7fcff42e910e1bca9794ba159d8fbb89.
+  'bcc7edfd19334b73de17a35975b6ee5e',
   'pg_policies: treść USING i WITH CHECK polityk public spoza N2–N6, N12 i N13 bez zmian (md5; N13 bez polityki UPDATE magazynu i bez „Operational roles can view profiles”)'
+);
+
+-- N16, ADR-040 pkt 2–3 (issue #223): 13 polityk z rolą {authenticated} (12 zmienionych i nowa SELECT
+-- delivery_items), warunek przez private.ma_uprawnienia_logistyki; osobna suma md5 z tabeli, nazwy,
+-- operacji, ról, USING i WITH CHECK. Zachowanie ról: n16_kierowca_logistyka.sql i rls_macierz.sql.
+select is(
+  (select array[count(*)::text,
+     count(*) filter (where p.roles = '{authenticated}')::text,
+     count(*) filter (where coalesce(p.qual, '') || coalesce(p.with_check, '') like '%ma_uprawnienia_logistyki%')::text,
+     md5(string_agg(format('%s|%s|%s|%s|%s|%s', p.tablename, p.policyname, p.cmd, p.roles::text,
+       coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
+   from pg_policies p join polityki_n16 n on n.tablename = p.tablename and n.policyname = p.policyname
+   where p.schemaname = 'public'),
+  array['13', '13', '13', '9d716ef6d4273176424a5fc5a2d257d1'],
+  'N16, ADR-040: 13 polityk panelu logistyki z ma_uprawnienia_logistyki (md5 operacji, ról, USING i WITH CHECK)'
 );
 
 -- N13 porządki (issue #150, W-77 grupa 5): scalona polityka SELECT profiles z rolą {authenticated} (md5
@@ -482,7 +529,10 @@ select is(
        coalesce(p.qual, '-'), coalesce(p.with_check, '-')), E'\n' order by p.tablename, p.policyname))]
    from pg_policies p join polityki_n5 n on n.tablename = p.tablename and n.policyname = p.policyname
    where p.schemaname = 'public'),
-  array['11', '11', '5c9fe8611046ef5f70a28084b76bc3a5'],
+  -- N16, ADR-040 pkt 2 (issue #223): 9 polityk „Logistics … (N5)” z warunkiem
+  -- private.ma_uprawnienia_logistyki zamiast has_role(…, 'logistics'). Wartość przed N16:
+  -- 5c9fe8611046ef5f70a28084b76bc3a5.
+  array['11', '11', 'c098972d2f2cf916060db57be14c1a9b'],
   'N5, ADR-016/ADR-017: 11 polityk N5 z rolą {authenticated} (md5 operacji, ról, USING i WITH CHECK)'
 );
 
@@ -724,12 +774,18 @@ select set_eq(
     -- N16, ADR-039 pkt 2 (issue #220): odmowa „Wybierz kierowcę przy załadunku.” po kontroli wołającego.
     -- Wartość przed N16 (N12): d14a326982d7be3184c60abfa1e8c7a7.
     ('zaladuj_zamowienie_b2b', 'd5ae4567cd8ceb9211cc6de0c3b232f4'),
-    ('skompletuj_zapotrzebowanie', '4be133c35946b91b896fa8ab8e1fd228'),
+    -- N16, ADR-040 pkt 4 (issue #223): kontrola roli przez private.ma_uprawnienia_logistyki (kierowca jak
+    -- logistyk). Wartość przed #223 (N7): 4be133c35946b91b896fa8ab8e1fd228.
+    ('skompletuj_zapotrzebowanie', 'a9fbbe73b07bc8b9a1c804a725171868'),
     -- N16, ADR-039 pkt 1 (issue #220): zapis truck_id w przystanku. Wartość przed N16 (N7):
     -- fa5973ddb5aac6e749b7d8fae5c4d2d1.
-    ('przypisz_trase', 'a349375d0f32d81f46a9d05ae7a40f7c'),
+    -- N16, ADR-040 pkt 4 (issue #223): kontrola roli przez private.ma_uprawnienia_logistyki. Wartość po
+    -- #220, przed #223: a349375d0f32d81f46a9d05ae7a40f7c.
+    ('przypisz_trase', 'ff07284e81ae0fff940ffaced6634812'),
     -- N7, ADR-022 pkt 3: lista kierowców z aktualną rolą (W-38/K5).
-    ('lista_kierowcow', '049e39d5f3459a418c88292c7c4a7f3d'),
+    -- N16, ADR-040 pkt 4 (issue #223): kontrola roli przez private.ma_uprawnienia_logistyki (kierowca może
+    -- przypisać trasę). Wartość przed #223 (N7): 049e39d5f3459a418c88292c7c4a7f3d.
+    ('lista_kierowcow', '34fdf2ffdb568572fa53cbdf41f7e2aa'),
     -- N7, ADR-022 (T17): kontrola _type → 22023 (W-38/K7); wartość przed N7 (N4, ADR-014 pkt 2):
     -- b7507d60cf1b01a6e3d3b30b1a267945.
     ('safe_dispatch_move', '53f957e0799d7bb47d95adb506b0428c')$$,
@@ -845,8 +901,12 @@ select set_eq(
            ('chron_numer_zamowienia_b2b', '', false, '{"search_path=\"\""}'),
            -- N16, ADR-039 pkt 4 i 6 (issue #220): straż statusu przystanku i naprawa zamówień (INVOKER).
            ('straz_statusu_przystanku', '', false, '{"search_path=\"\""}'),
-           ('napraw_zaladunki_bez_kierowcy', '', false, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12 i dwie N16 (search_path pusty)'
+           ('napraw_zaladunki_bez_kierowcy', '', false, '{"search_path=\"\""}'),
+           -- N16, ADR-040 pkt 1 i 5 (issue #223): uprawnienia logistyki (DEFINER, EXECUTE tylko authenticated)
+           -- i jednorazowe włączenie par widoków kierowcy (INVOKER, bez EXECUTE dla ról API).
+           ('ma_uprawnienia_logistyki', '_uid uuid', true, '{"search_path=\"\""}'),
+           ('n16_wlacz_widoki_kierowcy', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12 i cztery N16 (search_path pusty)'
 );
 
 -- N12, ADR-030 pkt 3–6: treść czterech funkcji private (md5 pg_get_functiondef), granty (bez EXECUTE dla
@@ -1002,20 +1062,27 @@ select set_eq(
     from pg_proc p where p.pronamespace = 'private'::regnamespace and p.proname like 'straz_%'$$,
   $$values
     ('straz_odbiorcy_dostawy', '89e3b4a700b0b7ac31ff7b17acb8cfc6'),
-    ('straz_rezerwacji_klienta', '027a74be83e6e3c97d912db7afbe97ec'),
+    -- N16, ADR-040 pkt 3 (issue #223): kierowca omija straż jak logistyk (ma_uprawnienia_logistyki).
+    -- Wartość przed #223: 027a74be83e6e3c97d912db7afbe97ec.
+    ('straz_rezerwacji_klienta', '093d2d887974586bd43c11767b3d52ae'),
     -- N5, ADR-017, zmieniony w N6 (ADR-020 pkt 4): przejście klienta in_route → delivered powiązanego
     -- zamówienia. Wartość po N5 (migracja 20261205232732): 493d7407dd6784dae62d766bec88b276.
     -- N13, ADR-034 pkt 5 (issue #143): bez wyjątku dla warehouse. Wartość po N6:
     -- e310f1c74efdf3d2bb26e95e2abc485b.
     -- N16, ADR-039 pkt 4 (issue #220): bez in_route → delivered dla logistyki i bez gałęzi kierowcy.
     -- Wartość po N13: ecf606ed4ea0e21193490935782d47ed.
-    ('straz_zamowien_b2b', '35d0218c0d930f158b9902c75d7ae5cb'),
+    -- N16, ADR-040 pkt 3 (issue #223): gałąź logistyki przez ma_uprawnienia_logistyki (kierowca jak
+    -- logistyk, przejścia bez zmian). Wartość po #220: 35d0218c0d930f158b9902c75d7ae5cb.
+    ('straz_zamowien_b2b', '96574d59d652fb25843dea3d1e92f6cb'),
     -- N6, ADR-019 pkt 2: potwierdzenie odbioru (kierowca pomijany, bez cofania).
     ('straz_potwierdzenia_odbioru', '6f0bbd20efcb3395743b0d9a8043e567'),
     -- N6, ADR-020 pkt 3: zapotrzebowania punktu (tylko stan, in_route → delivered powiązanego).
     -- N16, ADR-039 pkt 4 (issue #220): logistyka i kierowca bez delivered. Wartość po N6:
     -- dbd1d0ae85e9fe58fb6ac157050876b9.
-    ('straz_zapotrzebowan_punktu', 'b77ef3a17e1cea82088c96456d10e327'),
+    -- N16, ADR-040 pkt 3 (issue #223): jeden warunek ma_uprawnienia_logistyki zamiast ról logistics i
+    -- driver; kierowca jak logistyk pomija dalsze kontrole po odmowie delivered (do #223 tylko logistyk).
+    -- Wartość po #220: b77ef3a17e1cea82088c96456d10e327.
+    ('straz_zapotrzebowan_punktu', '6e8dec8abfc327296d1046fd6fbb25d3'),
     -- N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku.
     ('straz_statusu_przystanku', '3511c143872c811c9d9fa647436c5198')$$,
   'pg_proc: definicje funkcji strażników N3, N5, N6 i N16 (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, md5)'

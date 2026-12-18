@@ -610,8 +610,11 @@ select is(
 );
 select is(pg_temp.lista('production_manager'), 'blad:42501:NOT_AUTHORIZED:Brak uprawnień',
   'W-38/K5: produkcja nie czyta listy kierowców (42501)');
-select is(pg_temp.lista('driver'), 'blad:42501:NOT_AUTHORIZED:Brak uprawnień',
-  'W-38/K5: kierowca nie czyta listy kierowców (42501)');
+-- N16 (issue #223, ADR-040 pkt 4, W-86/K5): kierowca przypisuje trasę jak logistyk, więc czyta listę
+-- kierowców (do N16: 42501).
+select is(pg_temp.lista('driver'),
+  'ok:a0000000-0000-4000-8000-000000000006/b0000000-0000-4000-8000-000000000005,a0000000-0000-4000-8000-000000000005/b0000000-0000-4000-8000-000000000006',
+  'W-86/K5 (N16): kierowca czyta listę kierowców jak logistyk');
 select is(pg_temp.lista('bez_roli'), 'blad:42501:NOT_AUTHORIZED:Brak uprawnień',
   'W-38/K5: konto bez roli nie czyta listy kierowców (42501)');
 select is(pg_temp.lista('anon'), 'blad:42501:permission denied for function lista_kierowcow',

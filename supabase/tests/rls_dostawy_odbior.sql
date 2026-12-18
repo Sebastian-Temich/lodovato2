@@ -573,8 +573,10 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, bez_roli, oczekiwan
   ('W-30/K5: logistics zmienia stan zapotrzebowania dowolnie jak dziś (in_route → submitted)', 'po', 'logistics',
    $q$update public.pos_requests set status = 'submitted' where id = '{R5}'$q$,
    $q$select status from public.pos_requests where id = '{R5}'$q$, false, 'submitted'),
-  ('W-30/K5: driver nie zmienia zapotrzebowań jak dziś (0 wierszy)', 'proba', 'driver',
-   $q$update public.pos_requests set status = 'delivered' where id = '{R5}'$q$, null, false, '^ok:0$'),
+  -- N16 (issue #223, ADR-040 pkt 2–3): kierowca ma politykę UPDATE zapotrzebowań logistyki, więc jak
+  -- logistyk dochodzi do straży, która odmawia delivered (do N16: 0 wierszy bez polityki).
+  ('N16 (ADR-040 pkt 3), W-30/K5: driver nie ustawia delivered zapotrzebowania (straż 42501)', 'proba', 'driver',
+   $q$update public.pos_requests set status = 'delivered' where id = '{R5}'$q$, null, false, '^blad:42501:Dostawę potwierdza odbiorca\.$'),
   ('W-30/K5: warehouse nie zmienia zapotrzebowań jak dziś (0 wierszy)', 'proba', 'warehouse',
    $q$update public.pos_requests set status = 'delivered' where id = '{R5}'$q$, null, false, '^ok:0$'),
   ('W-30/K5: konto bez roli nie zmienia zapotrzebowań (0 wierszy)', 'proba', 'bez_roli',

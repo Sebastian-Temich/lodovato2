@@ -15,9 +15,10 @@ select has_table('public', 'user_roles', 'tabela public.user_roles istnieje');
 select ok(
   exists (
     select 1 from pg_policies
-    where schemaname = 'public' and tablename = 'pos_requests' and qual ilike '%logistics%'
+    where schemaname = 'public' and tablename = 'pos_requests' and qual ilike '%ma_uprawnienia_logistyki%'
   ),
-  'polityka public.pos_requests z rolą logistics (20260305230827) wczytana po resecie od zera'
+  -- N16 (issue #223, ADR-040 pkt 2): warunek roli logistics zastąpiła funkcja ma_uprawnienia_logistyki.
+  'polityka public.pos_requests panelu logistyki (20260305230827, warunek z N16) wczytana po resecie od zera'
 );
 
 select is(

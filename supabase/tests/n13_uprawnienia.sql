@@ -449,14 +449,17 @@ insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane) values
   ('W-78/K3: warehouse widzi zamówienia B2B jak dziś (SELECT zostaje)', 'wartosc', 'warehouse',
    $q$select count(*)::text from public.b2b_orders$q$, null, '^ok:' || (select count(*) from public.b2b_orders) || '$');
 -- Zmiana uwag złożonego zamówienia O1 dla każdej tożsamości: zarząd zapisuje; logistyka i klient
--- dochodzą do strażnika (42501); pozostali bez polityki UPDATE dla O1 (0 wierszy).
+-- dochodzą do strażnika (42501); pozostali bez polityki UPDATE dla O1 (0 wierszy). N16 (issue #223,
+-- ADR-040 pkt 2): kierowca ma politykę UPDATE logistyki, więc jak logistyk dochodzi do strażnika (do N16:
+-- 0 wierszy); zamówienie bez zmian w obu przypadkach.
 insert into przypadki (opis, rodzaj, kto, zapytanie, odczyt, oczekiwane)
 select format('W-78/K3: %s UPDATE uwag zamówienia B2B → %s', r.kto, r.opis), 'proba', r.kto,
        $q$update public.b2b_orders set notes = 'rls-n13' where id = 'O1'$q$, null, r.wynik
 from (values (1, 'admin', 'zapis (jak dziś)', '^ok:1$'), (2, 'ceo', 'zapis (jak dziś)', '^ok:1$'),
              (3, 'production_manager', '0 wierszy', '^ok:0$'), (4, 'warehouse', '0 wierszy', '^ok:0$'),
              (5, 'logistics', 'strażnik 42501', '^blad:42501:Brak uprawnień do zmiany zamówienia'),
-             (6, 'driver', '0 wierszy', '^ok:0$'), (7, 'pos_leader', '0 wierszy', '^ok:0$'),
+             (6, 'driver', 'strażnik 42501 (N16)', '^blad:42501:Brak uprawnień do zmiany zamówienia'),
+             (7, 'pos_leader', '0 wierszy', '^ok:0$'),
              (8, 'b2b_client', 'strażnik 42501', '^blad:42501:Brak uprawnień do zmiany zamówienia'),
              (9, 'bez_roli', '0 wierszy', '^ok:0$')) as r(lp, kto, opis, wynik)
 order by r.lp;
