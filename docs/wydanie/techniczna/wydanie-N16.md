@@ -74,8 +74,8 @@ N16 nie dodaje tabel do publikacji Realtime. `src/lib/naZywo.ts` dostał klucz `
 | `docs/uzytkownik/kierowca.md` | Uprawnienia logistyka; „Kompletacja” z załadunkiem; „Trasy” z filtrem; „Wydaj towar odbiorcy” zamiast potwierdzania; usunięte dostawy częściowe, nieudane i podpis |
 | `docs/uzytkownik/klient-b2b.md`, `punkt-sprzedazy.md` | „Dostawy”: „W drodze”, „Potwierdzam dostawę”, okno Z1, „Historia” 30 dni, komunikaty W-85 |
 | `docs/uzytkownik/administrator.md`, `prezes.md`, `README.md` | Stan „Dost.” tylko dla starych dostaw, korekta po pomyłce, uprawnienia kierowcy, główny przebieg |
-| `e2e/zrzuty/` | Zrzut okna „Załaduj na auto” (`OKNO_ZALADUNKU` w `widoki.ts`, test w `zrzuty.spec.ts`, bez zapisu w bazie); `przygotuj-dane.sql` cofa załadunek przystanku DP1 o 3 dni, żeby karta „W trasie” miała znacznik czekania |
-| `docs/uzytkownik/zrzuty/` | 61 zrzutów odświeżonych z artefaktu i nowy `logistyka/kompletacja_zaladuj.png` |
+| `e2e/zrzuty/` | Dwa dodatkowe zrzuty Kompletacji (`widoki.ts`, testy w `zrzuty.spec.ts`, bez zapisu w bazie): okno „Załaduj na auto” (`OKNO_ZALADUNKU`) i cała tablica w oknie 1600 px z 5 kolumnami (`TABLICA_KOMPLETACJI`, zrzut całej strony); `przygotuj-dane.sql` cofa załadunek przystanku DP1 o 3 dni, żeby karta „W trasie” miała znacznik czekania |
+| `docs/uzytkownik/zrzuty/` | Komplet z artefaktu `zrzuty-dokumentacji`: 25 zrzutów zmienionych przez N16 (Kompletacja, Trasy, Dostawy, widoki punktu), nowe `logistyka/kompletacja_zaladuj.png` i `logistyka/kompletacja_kolumny.png` |
 
 Wynik i przegląd masek: raport `docs/07-realizacja/T-225.md`, sekcja „Co zrobiono”.
 
@@ -189,7 +189,7 @@ Lokalnie na gałęzi T68:
 | `pnpm lint:prog` | 134 błędy, próg 143 | 140 |
 | `pnpm typecheck` | zielone | zielone |
 | `pnpm test` | 80 plików, 1027 testów | 76 plików, 1018 testów |
-| `pnpm build` | zielony (wynik w `T-225.md`) | zielony |
+| `pnpm build` | zielony | zielony |
 
 ## Migracje
 
@@ -273,8 +273,8 @@ zadań to squash-merge, więc `git revert SHA` bez `-m`.
 Kolejność kroków 3–5 jest ważna: T67 i T66.1 zmieniają pliki T64 (`LogisticsPickingQueue.tsx`,
 `useLogistics.ts`, `LogisticsDriverRoute.tsx`). Każdy rewert zgłasza konflikt na raporcie
 `docs/07-realizacja/T-NR.md`, bo `shctl task close` dopisał w nim numer PR: raport zostawiamy (`git add`,
-potem `git revert --continue`). Wynik próby rewertów: raport `T-225.md`, sekcja „Testy”. Migracji
-cofających i testów po cofnięciu nie uruchamiano.
+potem `git revert --continue`). Kolejność ustalono z list plików commitów (`git show --name-status`);
+próbnych rewertów, migracji cofających i testów po cofnięciu nie uruchamiano.
 
 Potem w tym samym PR poprawia się instrukcje ról (`docs/uzytkownik/`: logistyka, kierowca, klient-b2b,
 punkt-sprzedazy, administrator, prezes, `README.md`), zrzuty (workflow „Zrzuty”), `docs/techniczna/`

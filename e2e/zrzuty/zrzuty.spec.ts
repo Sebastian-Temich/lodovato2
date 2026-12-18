@@ -4,7 +4,7 @@ import { pobierz } from "../fikstury/dane-admin";
 import { KONTA, zaloguj, type Konto } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 import { MASKI, wymagana } from "./maski";
-import { CHWILA, OKNO_ZALADUNKU, ZRZUTY } from "./widoki";
+import { CHWILA, OKNO_ZALADUNKU, TABLICA_KOMPLETACJI, ZRZUTY } from "./widoki";
 
 // Zrzuty ekranu do dokumentacji użytkowej i „Instrukcji” (issue #206, T59; W-83, ADR-038 pkt 5, 6).
 // Uruchamia je tylko workflow .github/workflows/zrzuty.yml (ZRZUTY=1, projekt `zrzuty`) na lokalnym
@@ -81,7 +81,14 @@ async function przygotujWidok(page: Page, konto: Konto, klucz: string, zakladka:
 }
 
 /** Zrzut z maskami danych kont; maski wymagane dla widoku muszą trafić (maski.ts). */
-async function zrobZrzut(page: Page, konto: Konto, klucz: string, plik: string, testInfo: TestInfo): Promise<void> {
+async function zrobZrzut(
+  page: Page,
+  konto: Konto,
+  klucz: string,
+  plik: string,
+  testInfo: TestInfo,
+  calaStrona = false,
+): Promise<void> {
   for (const maska of MASKI.filter((m) => wymagana(m, klucz))) {
     expect(await maska.lokator(page, konto).count(), `maska „${maska.nazwa}” na ${klucz}`).toBeGreaterThan(0);
   }
@@ -91,6 +98,7 @@ async function zrobZrzut(page: Page, konto: Konto, klucz: string, plik: string, 
     mask: MASKI.map((m) => m.lokator(page, konto)),
     maskColor: "#a3a3a3",
     animations: "disabled",
+    fullPage: calaStrona,
   });
 }
 
@@ -134,6 +142,28 @@ test.describe(() => {
     await page.mouse.move(0, 0);
 
     await zrobZrzut(page, konto, widok.klucz, plik, testInfo);
+    expect(obce, "połączenia poza runner").toEqual([]);
+  });
+});
+
+// Tablica Kompletacji z 5 kolumnami w jednym rzędzie (N16, W-87/K1, K3; issue #225): „W trasie” ze
+// znacznikiem czekania (przystanek DP1 cofnięty w przygotuj-dane.sql) i „Dostarczone” z seeda.
+test.describe(() => {
+  const { widok, konto: nazwaKonta, okno, plik } = TABLICA_KOMPLETACJI;
+  test.use({ viewport: okno });
+
+  test(`zrzut ${plik}`, async ({ page }, testInfo) => {
+    const konto = KONTA[nazwaKonta];
+    const obce = await zamknijSiec(page);
+
+    await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
+    // Pięć kolumn w jednym rzędzie: „Dostarczone” na tej samej wysokości co „Do przyjęcia”.
+    await expect(page.getByRole("region", { name: "Dostarczone" })).toBeInViewport();
+    await expect(page.getByRole("region", { name: "Dostarczone" }).getByText(/^Potwierdzono/).first()).toBeVisible();
+    await expect(page.getByText(/Czeka na potwierdzenie odbiorcy od \d+ dni/).first()).toBeVisible();
+
+    // Cała strona: kolumna „Do przyjęcia” jest dłuższa niż okno, a znacznik może być niżej.
+    await zrobZrzut(page, konto, widok.klucz, plik, testInfo, true);
     expect(obce, "połączenia poza runner").toEqual([]);
   });
 });

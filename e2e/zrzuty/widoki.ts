@@ -75,3 +75,15 @@ export const OKNO_ZALADUNKU: Zrzut = {
   widok: widokRejestru("logistyka.kompletacja"),
   plik: "docs/uzytkownik/zrzuty/logistyka/kompletacja_zaladuj.png",
 };
+
+/**
+ * Dodatkowy zrzut całej tablicy Kompletacji (N16, W-87; issue #225): okno od 1536 px ma 5 kolumn w
+ * jednym rzędzie, więc widać „W trasie” ze znacznikiem czekania i „Dostarczone”. Konto logistyka.
+ */
+export const TABLICA_KOMPLETACJI: Zrzut = {
+  koncowka: "",
+  okno: { width: 1600, height: 1000 },
+  konto: "logistics",
+  widok: widokRejestru("logistyka.kompletacja"),
+  plik: "docs/uzytkownik/zrzuty/logistyka/kompletacja_kolumny.png",
+};

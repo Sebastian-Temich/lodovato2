@@ -137,6 +137,8 @@ ostatnich 7 dni, najnowsze na górze. Kafelek ma odbiorcę, oznaczenie „B2B”
 „Potwierdzono” z dniem i godziną oraz pozycje. Nie ma na nim przycisków. Bez potwierdzeń z ostatnich 7 dni kolumna
 pokazuje „Brak dostarczonych z ostatnich 7 dni”.
 
+![Tablica Kompletacja na szerokim ekranie: pięć kolumn w jednym rzędzie, w kolumnie W trasie kafelek z napisem Czeka na potwierdzenie odbiorcy od 3 dni, w kolumnie Dostarczone kafelki z napisem Potwierdzono](zrzuty/logistyka/kompletacja_kolumny.png)
+
 ### Zobacz odbiorcę na mapie
 
 1. Na kafelku zamówienia kliknij „Pokaż na mapie”. Rozwinie się mapka z pinezką, adresem i przyciskiem „Nawiguj”.
