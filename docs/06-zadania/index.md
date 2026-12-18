@@ -79,7 +79,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #207 | Dokumentacja techniczna stanu aplikacji po N1–N15 | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #212 merged | pass |
 | #208 | Dokumentacja użytkowa ról ze zrzutami i test pokrycia | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #213 merged | pass |
 | #209 | Dokumentacja wydania N15 | done | 1 | M24 Dokumentacja użytkowa, techniczna i wydanie | #214 merged | pass |
-| #220 | Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | in-progress | 1 | M25 Dostawa B2B i przyciski | #227 open | pass |
+| #220 | Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | in-progress | 2 | M25 Dostawa B2B i przyciski | #227 open | pass |
 | #221 | Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | in-progress | 1 | M25 Dostawa B2B i przyciski | #226 open | pending |
 | #222 | Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | todo | 0 | M25 Dostawa B2B i przyciski | - | - |
 | #223 | Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | todo | 0 | M26 Wspólny panel logistyki i kolumna Dostarczone | - | - |
