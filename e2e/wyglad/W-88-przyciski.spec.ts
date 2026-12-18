@@ -57,7 +57,16 @@ async function przyciskiZaWaskie(page: Page): Promise<string[]> {
       .filter((el) => el.scrollWidth > el.clientWidth)
       .map((el) => {
         const napis = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
-        return `„${napis.slice(0, 60)}” (${el.scrollWidth} > ${el.clientWidth})`;
+        // Diagnostyka do logu CI: czcionka, odstęp i szerokości dzieci (przyczyna bez uruchamiania przeglądarki).
+        const styl = getComputedStyle(el);
+        const dzieci = Array.from(el.childNodes)
+          .map((wezel) => {
+            const zakres = document.createRange();
+            zakres.selectNodeContents(wezel);
+            return Math.round(zakres.getBoundingClientRect().width);
+          })
+          .join("+");
+        return `„${napis.slice(0, 60)}” (${el.scrollWidth} > ${el.clientWidth}; czcionka ${styl.fontSize}, odstęp ${styl.paddingLeft}, treść ${dzieci})`;
       }),
   );
 }
