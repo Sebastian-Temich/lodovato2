@@ -11,9 +11,10 @@
 -- Tożsamości (seed): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05 (Auto
 -- Testowe 2, b0…06), driver …06 (Auto Testowe 1, b0…05), pos_leader …07 (Rynek b0…02), b2b_client …08
 -- (Kawiarnia b0…04, b2b_virtual), bez_roli …09; fikstury: klient_obcy 16…990 (własny punkt b2b 16…980),
--- kierowca_bez_auta 16…991 (rola driver, bez auta).
+-- kierowca_bez_auta 16…991 (rola driver, bez auta), klient bez punktu 16…992 (rola b2b_client, bez
+-- lokalizacji; zamówienie O5 935).
 begin;
-select plan(52);
+select plan(53);
 
 -- ---------------------------------------------------------------------------------------------
 -- Fikstury (tylko w tej transakcji). Prefiks UUID 16160000-…-0000000009NN, smak z prefiksem n16-.
@@ -23,10 +24,13 @@ values
   ('00000000-0000-0000-0000-000000000000', '16160000-0000-4000-8000-000000000990', 'authenticated', 'authenticated',
    'n16-klient-obcy@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fikstura N16 klient"}', now(), now()),
   ('00000000-0000-0000-0000-000000000000', '16160000-0000-4000-8000-000000000991', 'authenticated', 'authenticated',
-   'n16-kierowca-bez-auta@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fikstura N16 kierowca"}', now(), now());
+   'n16-kierowca-bez-auta@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fikstura N16 kierowca"}', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '16160000-0000-4000-8000-000000000992', 'authenticated', 'authenticated',
+   'n16-klient-bez-punktu@example.test', '{"provider":"email","providers":["email"]}', '{"name":"Fikstura N16 klient bez punktu"}', now(), now());
 insert into public.user_roles (user_id, role) values
   ('16160000-0000-4000-8000-000000000990', 'b2b_client'),
-  ('16160000-0000-4000-8000-000000000991', 'driver');
+  ('16160000-0000-4000-8000-000000000991', 'driver'),
+  ('16160000-0000-4000-8000-000000000992', 'b2b_client');
 insert into public.pos_locations (id, name, address, type, leader_id) values
   ('16160000-0000-4000-8000-000000000980', 'Fikstura N16 klient obcy', 'ul. Obca 1', 'b2b', '16160000-0000-4000-8000-000000000990');
 
@@ -55,8 +59,10 @@ insert into public.b2b_orders (id, client_id, status, notes) values
   ('16160000-0000-4000-8000-000000000931', 'a0000000-0000-4000-8000-000000000008', 'ready_for_dispatch', 'N16'),
   ('16160000-0000-4000-8000-000000000932', 'a0000000-0000-4000-8000-000000000008', 'in_route', 'N16 bez przystanku'),
   ('16160000-0000-4000-8000-000000000933', 'a0000000-0000-4000-8000-000000000008', 'accepted', 'N16'),
-  ('16160000-0000-4000-8000-000000000934', 'a0000000-0000-4000-8000-000000000008', 'in_route', 'N16');
+  ('16160000-0000-4000-8000-000000000934', 'a0000000-0000-4000-8000-000000000008', 'in_route', 'N16'),
+  ('16160000-0000-4000-8000-000000000935', '16160000-0000-4000-8000-000000000992', 'ready_for_dispatch', 'N16 klient bez punktu');
 insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values
+  ('16160000-0000-4000-8000-000000000935', '16160000-0000-4000-8000-000000000900', 1, 0),
   ('16160000-0000-4000-8000-000000000931', '16160000-0000-4000-8000-000000000900', 3, 0),
   ('16160000-0000-4000-8000-000000000932', '16160000-0000-4000-8000-000000000900', 2, 0),
   ('16160000-0000-4000-8000-000000000933', '16160000-0000-4000-8000-000000000900', 1, 0);
@@ -343,6 +349,9 @@ select is(pg_temp.skutek('logistics', pg_temp.zaladuj('b2b', '931', 'production_
 select is(pg_temp.skutek('logistics', pg_temp.zaladuj('b2b', '931', 'kierowca_bez_auta'), true),
   'blad:P0001:Kierowca nie ma przypisanego auta. | nowe wiersze: 0 | dane: bez zmian',
   'W-85/K1, ADR-039 pkt 2: kierowca bez auta → „Kierowca nie ma przypisanego auta.”, nic nie zapisane');
+select is(pg_temp.skutek('logistics', pg_temp.zaladuj('b2b', '935', 'driver'), true),
+  'blad:P0001:Klient nie ma lokalizacji dostawy. | nowe wiersze: 0 | dane: bez zmian',
+  'W-85 R9: klient B2B bez lokalizacji b2b/b2b_virtual → „Klient nie ma lokalizacji dostawy.”, bez przystanku nie do potwierdzenia, nic nie zapisane');
 select is(pg_temp.odmowy(array['production_manager', 'warehouse', 'pos_leader', 'b2b_client', 'ceo', 'bez_roli'],
                          pg_temp.zaladuj('b2b', '931', 'driver')),
   pg_temp.oczekiwane(array['production_manager', 'warehouse', 'pos_leader', 'b2b_client', 'ceo', 'bez_roli']),

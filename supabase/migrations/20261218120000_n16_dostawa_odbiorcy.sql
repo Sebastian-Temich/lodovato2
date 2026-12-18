@@ -358,6 +358,11 @@ begin
     where l.leader_id = _klient and l.type in ('b2b', 'b2b_virtual')
     order by l.created_at, l.id
     limit 1;
+    -- Bez lokalizacji klienta przystanek nie miałby odbiorcy i nikt by go nie potwierdził (W-85 R9):
+    -- odmowa przed zapisem.
+    if _cel is null then
+      raise exception 'Klient nie ma lokalizacji dostawy.' using errcode = 'P0001';
+    end if;
     select coalesce(p.name, (select l.name from public.pos_locations l where l.id = _cel), 'Klient B2B')
       into _nazwa
     from (select 1) x
