@@ -1,8 +1,9 @@
 # Instrukcja: Punkt sprzedaży
 
 Panel punktu sprzedaży służy kierownikowi lodziarni. Rano robisz inwentaryzację: aplikacja sama wylicza braki i
-wysyła zapotrzebowanie do Logistyki. W ciągu dnia potwierdzasz odbiór dostaw od kierowcy, sprawdzasz stan punktu i
-raportujesz produkty suche. Pracujesz tylko w punkcie, do którego przypisał cię administrator.
+wysyła zapotrzebowanie do Logistyki. W ciągu dnia potwierdzasz dostawy, które przywiózł kierowca, sprawdzasz stan
+punktu i raportujesz produkty suche. Dostawę do punktu potwierdzasz tylko ty: kierowca ani logistyk nie zrobią tego
+za ciebie. Pracujesz tylko w punkcie, do którego przypisał cię administrator.
 
 Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
@@ -16,7 +17,7 @@ paskiem z boku. Na górze widzisz nazwę punktu, „Stan:” w sztukach i liczb�
 | Pasek | [Start](#pos-start) | Zadania na dziś i podsumowanie kuwet |
 | Pasek | [Stan](#pos-stan) | Stan punktu: witryna i szafa według smaku |
 | Pasek | [Inwentaryzacja](#pos-inwentaryzacja) | Poranny spis stanu, z którego powstaje zapotrzebowanie |
-| Pasek | [Dostawy](#pos-dostawy) | Potwierdzenie odbioru dostaw |
+| Pasek | [Dostawy](#pos-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
 | Więcej | [Zgłoś brak](#pos-braki) | Lista braków z ostatniej inwentaryzacji |
 | Więcej | [Magazyn suchy](#pos-magazyn_suchy) | Raport produktów suchych |
 | Więcej | [Historia](#pos-historia) | Inwentaryzacje, zapotrzebowania i dostawy |
@@ -39,7 +40,7 @@ Trzy zadania na dziś i podsumowanie kuwet w punkcie.
 ### Zrób zadania dnia
 
 1. Sprawdź zadanie „Inwentaryzacja”: „Poranna — jeszcze nie zrobiona” albo „Zrobione o” z godziną.
-2. Sprawdź zadanie „Dostawy”: liczba „do potwierdzenia” albo „Wszystko przyjęte”.
+2. Sprawdź zadanie „Dostawy”: liczba dostaw w drodze „do potwierdzenia” albo „Wszystko przyjęte”.
 3. Sprawdź zadanie „Braki”: liczba smaków z niskim stanem.
 4. Dotknij zadania, żeby otworzyć jego widok.
 
@@ -120,26 +121,37 @@ nim stało:
 
 ## Dostawy {#pos-dostawy}
 
-Tu potwierdzasz, że towar od kierowcy dotarł do punktu.
+Tu widzisz dostawy w drodze do punktu i potwierdzasz, że towar dotarł. Dostawa pojawia się w sekcji „W drodze”
+od chwili, gdy Logistyka załaduje zapotrzebowanie punktu na auto i przypisze kierowcę.
 
 **Jak wejść:** „Dostawy” na pasku albo zadanie „Dostawy” w widoku „Start”.
 
-![Widok Dostawy na telefonie: karta dostawy z listą smaków i przyciskiem Potwierdź odbiór](zrzuty/pos/dostawy-telefon.png)
+![Widok Dostawy na telefonie: sekcja W drodze z kartą dostawy i przyciskiem Potwierdzam dostawę, pod nią Historia](zrzuty/pos/dostawy-telefon.png)
 
-![Widok Dostawy na tablecie: dostawa do potwierdzenia, pasek menu z boku](zrzuty/pos/dostawy-tablet.png)
+![Widok Dostawy na tablecie: sekcje W drodze i Historia, pasek menu z boku](zrzuty/pos/dostawy-tablet.png)
 
-### Potwierdź odbiór dostawy (główny przebieg)
+Widok ma dwie sekcje:
 
-1. Poczekaj, aż kierowca potwierdzi dostawę: przy pozycji „Dostawy” pojawi się liczba.
-2. W części „Dostawy do potwierdzenia” znajdź kartę dostawy z listą smaków i ilości.
-3. Sprawdź, czy towar się zgadza.
-4. Dotknij „Potwierdź odbiór”.
-5. Pojawi się komunikat „Odbiór potwierdzony!”, a karta zniknie.
+- „W drodze”: dostawy załadowane na auto, jeszcze niepotwierdzone. Liczba przy nagłówku i przy pozycji „Dostawy” w
+  menu mówi, ile ich jest. Karta pokazuje „Dostawa od:” z nazwą auta i pozycje. Bez dostaw: „Brak dostaw w drodze.”.
+- „Historia”: dostawy potwierdzone w ostatnich 30 dniach, z napisem „Potwierdzona” oraz dniem i godziną. Bez
+  takich dostaw: „Brak potwierdzonych dostaw z ostatnich 30 dni.”.
 
-Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą albo z Logistyką. Gdy nic nie czeka: „Brak
-dostaw do potwierdzenia”.
+### Potwierdź dostawę (główny przebieg)
 
-**Przejścia:** dostarczony towar jest w widoku [Stan](#pos-stan), a potwierdzona dostawa w widoku
+1. Gdy kierowca wyda towar w punkcie, znajdź kartę dostawy w sekcji „W drodze”.
+2. Sprawdź, czy towar zgadza się z pozycjami na karcie.
+3. Dotknij „Potwierdzam dostawę”.
+4. Otworzy się okno „Potwierdzenie dostawy” z pytaniem „Potwierdzić dostawę zamówienia” i informacją „Tej operacji
+   nie można cofnąć.”.
+5. Dotknij „Tak, potwierdzam”. Na przycisku pojawi się „Potwierdzam…”.
+6. Pojawi się komunikat „Dostawa potwierdzona.”. Karta przechodzi do sekcji „Historia”, a towar trafia na stan
+   punktu.
+
+„Anuluj” zamyka okno bez zapisu. Gdy ilości się nie zgadzają, nie potwierdzaj: najpierw wyjaśnij to z kierowcą albo
+z Logistyką. Potwierdzenia nie cofniesz sam: pomyłkę zgłoś administratorowi, który poprawi stany korektą.
+
+**Przejścia:** dostarczony towar jest w widoku [Stan](#pos-stan), a potwierdzona dostawa także w widoku
 [Historia](#pos-historia).
 
 ## Zgłoś brak {#pos-braki}
@@ -199,8 +211,8 @@ Wcześniejsze inwentaryzacje, zapotrzebowania i dostawy twojego punktu.
 2. Znajdź dzisiejszą kartę i odczytaj status, np. „Złożone”, „Przyjęte”, „W trasie”, „Dostarczone”.
 3. Dotknij karty, żeby zobaczyć szczegóły.
 
-W zakładce „Dostawy” status „Oczekuje” znaczy, że odbiór czeka na twoje potwierdzenie, a „Potwierdzona”, że już go
-potwierdzono.
+W zakładce „Dostawy” status „Oczekuje” znaczy, że dostawa czeka na twoje potwierdzenie, a „Potwierdzona”, że już ją
+potwierdzono. Status „Zaplanowana” ma dostawa w drodze, a „Dostarczona” dostawa potwierdzona.
 
 **Przejścia:** dostawę ze statusem „Oczekuje” potwierdzisz w widoku [Dostawy](#pos-dostawy). Nowy spis zrobisz w widoku
 [Inwentaryzacja](#pos-inwentaryzacja).
@@ -209,8 +221,8 @@ potwierdzono.
 
 Bez odświeżania strony, po kilku sekundach:
 
-- dostawa potwierdzona przez kierowcę pojawia się w widokach „Dostawy” i „Start”;
-- stan punktu rośnie o dostarczony towar;
+- dostawa załadowana na auto pojawia się w sekcji „W drodze” widoku „Dostawy” i w zadaniu „Dostawy” widoku „Start”;
+- po potwierdzeniu dostawy stan punktu rośnie o dostarczony towar;
 - zmiany statusu zapotrzebowania (przyjęcie i załadunek przez Logistykę) widać w widoku „Historia”;
 - zmiana pojemności punktu przez administratora zmienia „Zajętość”.
 
@@ -222,7 +234,9 @@ Wpisane dane inwentaryzacji nie znikają przy odświeżeniu na żywo.
 |---|---|---|
 | „Pusta inwentaryzacja” | Nie dodano żadnego smaku | Dodaj smak z listy „+ Dodaj smak” |
 | „Pozycja pusta” | Smak ma same zera | Uzupełnij wartość albo usuń smak krzyżykiem |
-| „Błąd potwierdzania” | Odbiór dostawy się nie zapisał | Spróbuj jeszcze raz |
+| „Nie udało się potwierdzić dostawy. Spróbuj ponownie.” | Potwierdzenie się nie zapisało, np. brak zasięgu | Spróbuj jeszcze raz; dostawa zostaje w sekcji „W drodze” |
+| „Ta dostawa jest już potwierdzona.” | Ktoś inny z punktu potwierdził ją wcześniej | Nic: dostawa jest w sekcji „Historia” |
+| „Nie masz dostępu do tej dostawy.” | Dostawa nie jest do twojego punktu | Zgłoś to administratorowi |
 | „Pojemność nieustawiona — skontaktuj się z administratorem (menu „Konfig. POS”).” | Punkt nie ma ustawionej pojemności | Poproś administratora o ustawienie pojemności |
 | „Brak przypisanej lokalizacji” | Konto nie jest przypisane do punktu | Poproś administratora o przypisanie |
 | „Błąd” z opisem | Inny błąd zapisu | Spróbuj jeszcze raz; gdy się powtarza, zgłoś administratorowi |

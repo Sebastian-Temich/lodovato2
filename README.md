@@ -74,7 +74,7 @@ Testy i sprawdzenia:
 
 ## Środowiska
 
-Stan po zleceniach N1–N15 (ADR-002). Droga na produkcję i lista kontrolna:
+Stan po zleceniach N1–N16 (ADR-002). Droga na produkcję i lista kontrolna:
 [Wdrożenie i przekazanie](docs/techniczna/wdrozenie-i-przekazanie.md).
 
 | Środowisko | Stan | Opis |
@@ -83,7 +83,7 @@ Stan po zleceniach N1–N15 (ADR-002). Droga na produkcję i lista kontrolna:
 | CI | jest | GitHub Actions na lokalnym Supabase w runnerze, bez chmury i bez GitHub Secrets. `ci.yml`: lint, typy, testy, build, audit, `integracja` (`functions serve`), `e2e` (Playwright) i `baza` (reset od zera, pgTAP) przy zmianie `supabase/` lub zależności. PR z samą dokumentacją nie uruchamia testów, a push na `main` tylko job `zakres`; pełny przebieg daje „Run workflow”. `zrzuty.yml`: zrzuty ekranu do dokumentacji. Szczegóły: [Testy i CI](docs/techniczna/testy-i-ci.md) |
 | PREVIEW | brak | Brak podglądu dla PR. Podgląd edytora Lovable po synchronizacji widzi tylko właściciel |
 | STAGING | brak | Powstanie razem z produkcją (decyzja właściciela 2026-12-14); `staging_url` pusty, brak `STAGING_DB_URL` |
-| PROD | Lovable | Aplikacja publikowana z Lovable, ze starą bazą Supabase Cloud, bez dostępu agentów. Stara baza nie ma migracji z tego repo od M1, więc zmiany N1–N14 w bazie działają tylko w LOCAL i CI; „Instrukcja” (N15) nie potrzebuje bazy. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Nowa baza i hosting to osobne zlecenie (ADR-002) |
+| PROD | Lovable | Aplikacja publikowana z Lovable, ze starą bazą Supabase Cloud, bez dostępu agentów. Stara baza nie ma migracji z tego repo od M1, więc zmiany N1–N16 w bazie działają tylko w LOCAL i CI; „Instrukcja” (N15) nie potrzebuje bazy. Od N16 „Załaduj” zamówienia hurtowego i potwierdzenie dostawy przez odbiorcę nie mają zapisu zapasowego: publikacja tej wersji wymaga migracji N16 w bazie docelowej (`docs/wydanie/techniczna/wydanie-N16.md`). Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Nowa baza i hosting to osobne zlecenie (ADR-002) |
 
 Agenci nie publikują w Lovable, nie zmieniają ustawień projektu Lovable i nie łączą się z bazą w
 chmurze. Synchronizacja Lovable z GitHubem zostaje włączona.

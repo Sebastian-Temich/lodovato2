@@ -95,7 +95,7 @@ Ukrycie widoku w menu nie jest zabezpieczeniem danych. Dostęp do danych wyznacz
 - **Odświeżanie**: zmiana w bazie unieważnia powiązane zapytania ([Zmiany na żywo](zmiany-na-zywo.md)).
 - **Zapis prosty**: `insert` albo `update` wprost na tabeli, pod kontrolą RLS i triggerów.
 - **Zapis wieloetapowy**: jedno wywołanie funkcji bazy (RPC), całość w jednej transakcji, np. wydanie z
-  mroźni albo potwierdzenie dostawy ([ADR-022](../04-plan/adr/ADR-022-operacje-wieloetapowe-w-funkcjach-bazy-n7.md)).
+  mroźni, załadunek z kierowcą albo potwierdzenie dostawy przez odbiorcę ([ADR-022](../04-plan/adr/ADR-022-operacje-wieloetapowe-w-funkcjach-bazy-n7.md)).
 
 ### Zapis zapasowy na starej bazie
 
@@ -104,14 +104,23 @@ ma) i zapisuje krok po kroku starym sposobem. Każdy inny błąd kończy operacj
 Po przejściu na nową bazę ten kod jest zbędny i można go usunąć osobnym zadaniem
 ([ADR-024](../04-plan/adr/ADR-024-migracje-i-zapis-zapasowy-n7-zgodne-wstecz.md)).
 
+Operacje N16 nie mają zapisu zapasowego: „Załaduj” zamówienia B2B woła tylko `zaladuj_z_kierowca`, a
+potwierdzenie odbiorcy tylko `potwierdz_dostawe_odbiorcy` (albo `potwierdz_odbior` dla przystanku sprzed
+N16). Na bazie bez migracji N16 te dwie operacje kończą się błędem, dlatego wydanie N16 wymaga migracji w
+bazie docelowej ([ADR-039](../04-plan/adr/ADR-039-dostawe-potwierdza-odbiorca-n16.md)).
+
 ## Główny łańcuch pracy
 
 1. Produkcja rejestruje partię: ruch `production` do mroźni centralnej, numer partii nadaje baza.
 2. Klient B2B składa zamówienie, a punkt wysyła inwentaryzację, z której powstaje zapotrzebowanie.
-3. Logistyka kompletuje i ładuje towar na auto: ruch z mroźni na lokalizację auta.
-4. Logistyka przypisuje trasę kierowcy: zlecenie (`transfer_orders`) i punkt trasy (`delivery_points`).
-5. Kierowca potwierdza dostawę: ruch `delivery` z auta do odbiorcy.
-6. Odbiorca potwierdza odbiór, co domyka zamówienie albo zapotrzebowanie.
+3. Logistyk albo kierowca (od N16 te same uprawnienia) kompletuje zamówienie i ładuje je na auto wybranego
+   kierowcy: `zaladuj_z_kierowca` w jednej transakcji zapisuje ruch z mroźni na auto, zlecenie
+   (`transfer_orders`) i przystanek (`delivery_points` z `truck_id`). Zapotrzebowanie punktu idzie przez
+   `skompletuj_zapotrzebowanie` i `przypisz_trase`.
+4. Kierowca wydaje towar. Nie zapisuje dostawy.
+5. Odbiorca (klient B2B albo kierownik punktu) potwierdza dostawę przez `potwierdz_dostawe_odbiorcy`: ruch
+   `delivery` z auta do odbiorcy, przystanek i zamówienie albo zapotrzebowanie `delivered`
+   ([ADR-039](../04-plan/adr/ADR-039-dostawe-potwierdza-odbiorca-n16.md)).
 
 Stan magazynu to suma ruchów w `inventory_moves`, nie osobna kolumna z ilością. Ruch, który zszedłby
 poniżej zera, odrzuca trigger.

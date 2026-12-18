@@ -124,7 +124,13 @@ Na górze są liczniki „Łącznie tras”, „Dostarczonych”, „Potwierdzon
 
 1. Wybierz zakładkę „Wszystkie”, „POS” albo „B2B”.
 2. Na karcie odczytaj kierowcę i odbiorcę.
-3. Odczytaj stan: „W drodze”, „Dost.” (kierowca dostarczył) albo „Potw.” (odbiorca potwierdził).
+3. Odczytaj stan: „W drodze” (towar na aucie, czeka na potwierdzenie odbiorcy) albo „Potw.” (odbiorca potwierdził
+   dostawę).
+
+Dostawę potwierdza wyłącznie odbiorca: klient hurtowy albo kierownik punktu w swoim widoku „Dostawy”. Administrator,
+logistyk ani kierowca nie potwierdzą jej za niego. Stan „Dost.” (dostarczona, niepotwierdzona) mają tylko stare
+dostawy, zapisane przed tą zmianą. Pomyłkowego potwierdzenia nie da się cofnąć w aplikacji: popraw stany w widoku
+[Korekty](#admin-korekty).
 
 Możesz archiwizować i przywracać punkty tras każdego kierowcy.
 
@@ -541,6 +547,10 @@ tego panelu. „Instrukcji” nie ma w tabeli: widzi ją zawsze każda rola.
 Zmiana dotrze do innych osób w ciągu minuty albo po powrocie do karty przeglądarki. „Historia zmian” pokazuje, kto i
 kiedy włączył albo wyłączył widok.
 
+Kierowca ma te same uprawnienia do danych co logistyk. Przy wdrożeniu tej zmiany system jednorazowo włączył
+kierowcy wszystkie widoki panelu Logistyki i zapisał to w „Historii zmian” jako zmianę systemu, bez osoby. Część
+widoków możesz kierowcy potem wyłączyć, ale to zmienia tylko menu, nie dostęp do danych.
+
 **Przejścia:** rolę konkretnej osoby zmienisz w widoku [Użytkownicy](#admin-uzytkownicy).
 
 ## Archiwizacja
@@ -580,7 +590,8 @@ otwarciu widoku wraca twoja instrukcja.
 Administrator nie wykonuje kroków łańcucha dostaw, ale go przygotowuje:
 
 - zakłada konta i nadaje role;
-- przypisuje kierowników do punktów i kierowców do aut;
+- przypisuje kierowników do punktów i kierowców do aut (kierowca bez auta nie dostanie towaru w oknie „Załaduj na
+  auto”);
 - ustawia pojemność i stany optymalne punktów oraz limity klientów hurtowych.
 
 Na żywo odświeżają się „Pulpit”, „Zamówienia B2B”, „Zamówienia POS”, „Trasy”, „Mroźnia”, „Stan POS”, „Stan globalny”,

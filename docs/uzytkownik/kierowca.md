@@ -1,8 +1,10 @@
 # Instrukcja: Kierowca
 
-Kierowca rozwozi towar do punktów sprzedaży i klientów hurtowych. W aplikacji widzisz swoją trasę na dziś,
-potwierdzasz dostawy z podpisem odbiorcy i zwracasz niesprzedany towar do mroźni. Używasz panelu Logistyki, ale
-widzisz w nim tylko swoje auto i swoje punkty dostaw. Zamówienia przyjmuje, pakuje i ładuje Logistyka.
+Kierowca rozwozi towar do punktów sprzedaży i klientów hurtowych. Używasz panelu Logistyki i masz w nim te same
+uprawnienia co logistyk: przyjmujesz, pakujesz i ładujesz zamówienia, widzisz trasy wszystkich kierowców i
+zwracasz niesprzedany towar do mroźni. Dostawy nie potwierdzasz: robi to odbiorca (klient hurtowy albo kierownik
+punktu) w swoim widoku „Dostawy”, po tym jak wydasz mu towar. Opis wszystkich czynności logistyka jest w
+instrukcji [Logistyka](logistyka.md), a tu są skróty dla pracy z telefonu.
 
 Zrzuty pokazują telefon. Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
@@ -14,12 +16,14 @@ Po zalogowaniu otwiera się widok „Pulpit”. Na dole ekranu jest pasek z pię
 | Gdzie | Widok | Do czego |
 |---|---|---|
 | Pasek | [Pulpit](#logistyka-pulpit) | Ile dostaw zostało i ile sztuk wieziesz |
-| Pasek | [Kompletacja](#logistyka-kompletacja) | Podgląd twoich zamówień hurtowych w drodze |
-| Pasek | [Auto](#logistyka-auto) | Stan na pace, dostawy częściowe i nieudane |
-| Pasek | [Trasy](#logistyka-trasy) | Punkty dostaw, mapa, „Nawiguj”, potwierdzenie dostawy, zwroty |
+| Pasek | [Kompletacja](#logistyka-kompletacja) | Tablica zamówień: przyjęcie, pakowanie, załadunek z kierowcą, dostarczone |
+| Pasek | [Auto](#logistyka-auto) | Twoje auto: stan na pace i twoje dostawy na dziś |
+| Pasek | [Trasy](#logistyka-trasy) | Trasy wszystkich kierowców z filtrem „Kierowca”, mapa, „Nawiguj”, zwroty |
 | Więcej | [Zwroty i puste](#logistyka-zwroty) | Zwrot towaru z auta albo strata na aucie |
 | Więcej | [Stan mroźni](#logistyka-mroznia) | Stan mroźni centralnej (tylko podgląd) |
 | Więcej | Instrukcja | Ta instrukcja |
+
+Administrator może wyłączyć ci część widoków. Wtedy nie ma ich w menu.
 
 ### Otwórz widok spoza paska
 
@@ -38,7 +42,7 @@ Szybki podgląd dnia: ile punktów zostało i ile towaru wieziesz.
 
 ### Sprawdź swój dzień
 
-1. Odczytaj kafelek „Dostawy dziś”: to punkty, które zostały do obsłużenia.
+1. Odczytaj kafelek „Dostawy dziś”: to twoje punkty, które zostały do obsłużenia.
 2. Odczytaj kafelek „Na aucie”: to liczba sztuk, które wieziesz.
 3. Dotknij jednego z tych kafelków, żeby otworzyć widok „Auto”.
 
@@ -49,98 +53,108 @@ pasku.
 
 ## Kompletacja {#logistyka-kompletacja}
 
-Tu Logistyka obsługuje zamówienia. Ty widzisz najwyżej swoje zamówienia hurtowe w kolumnie „W trasie”, bez
-przycisków. Niczego tu nie klikasz.
+Tablica wszystkich zamówień, taka sama jak u logistyka. Na telefonie kolumny „Do przyjęcia”, „Do spakowania”,
+„Do załadunku”, „W trasie” i „Dostarczone” są jedna pod drugą.
 
 **Jak wejść:** „Kompletacja” na pasku.
 
-![Kompletacja na telefonie kierowcy: kolumny zamówień jedna pod drugą, bez przycisków](zrzuty/logistyka/kompletacja-telefon.png)
+![Kompletacja na telefonie kierowcy: kolumny zamówień jedna pod drugą z przyciskami Przyjmij zamówienie, Spakowane i Załaduj](zrzuty/logistyka/kompletacja-telefon.png)
 
-### Sprawdź zamówienia, które wieziesz
+### Załaduj zamówienie hurtowe na auto
 
-1. Przewiń ekran do kolumny „W trasie” (na telefonie kolumny są jedna pod drugą).
-2. Odczytaj numer zamówienia, klienta i liczbę pozycji.
+1. Na kafelku w kolumnie „Do spakowania” dotknij „Załaduj” albo w kolumnie „Do załadunku” dotknij „Załaduj na
+   auto”.
+2. Jeśli pojawi się okno „Towar w fazie dojrzewania”, dotknij „Załaduj mimo to” albo „Anuluj”.
+3. W oknie „Załaduj na auto” z listy „Kierowca” wybierz siebie albo innego kierowcę.
+4. Dotknij „Załaduj”. Pojawi się komunikat „Towar załadowany na auto kierowcy”, a kafelek przejdzie do kolumny
+   „W trasie”.
 
-Pusta kolumna pokazuje „Brak zamówień”. Zapotrzebowań punktów tu nie widzisz: są na twojej trasie.
+Bez wybranego kierowcy zobaczysz „Wybierz kierowcę.” i nic się nie zapisze. Przyjęcie, pakowanie i kompletację
+zapotrzebowań punktów robisz tak samo jak logistyk: opis jest w instrukcji [Logistyka](logistyka.md).
 
-**Przejścia:** dostawę obsługujesz w widoku [Trasy](#logistyka-trasy), a nie tutaj.
+### Sprawdź, co czeka na odbiorcę
+
+1. Przewiń ekran do kolumny „W trasie”.
+2. Odczytaj numer zamówienia, „Kierowca:” i liczbę pozycji.
+3. Kafelek z napisem „Czeka na potwierdzenie odbiorcy od” z liczbą dni czeka co najmniej dwie pełne doby od
+   załadunku. Przypomnij odbiorcy, żeby potwierdził dostawę, jeśli towar do niego dotarł.
+
+Kolumna „Dostarczone” pokazuje zamówienia potwierdzone przez odbiorcę w ostatnich 7 dniach, z napisem
+„Potwierdzono” i godziną. Bez takich zamówień: „Brak dostarczonych z ostatnich 7 dni”. Pusta kolumna innego etapu
+pokazuje „Brak zamówień”.
+
+**Przejścia:** załadowane zamówienie jest przystankiem w widoku [Trasy](#logistyka-trasy).
 
 ## Auto {#logistyka-auto}
 
-Co wieziesz i dokąd. Tylko tu zapiszesz dostawę jako częściową (z wpisanymi ilościami) albo nieudaną. W widoku „Trasy”
-każda potwierdzona dostawa jest zapisana jako dostarczona, także z mniejszą ilością.
+Co wieziesz i dokąd: tylko twoje auto i twoje punkty na dziś.
 
 **Jak wejść:** „Auto” na pasku albo kafelek „Dostawy dziś” lub „Na aucie” na Pulpicie.
 
 ![Widok Auto na telefonie: tabela Stan na pace i mapa dwóch dostaw na dziś](zrzuty/logistyka/auto-telefon.png)
 
 „Stan na pace” pokazuje produkty i ilości na twoim aucie („Puste auto”, gdy nic nie wieziesz). „Dostawy na dziś” to
-te same punkty co w widoku „Trasy”, z tą samą mapą.
+twoje punkty z widoku „Trasy”, z tą samą mapą.
 
-### Zapisz dostawę częściową
+### Sprawdź punkt przed wyjazdem
 
 1. Na liście „Dostawy na dziś” dotknij punktu.
-2. Jeśli możesz, zbierz podpis w polu „Podpis Klienta”.
-3. Dotknij „Częściowa dostawa” i przy każdym smaku wpisz dostarczoną ilość.
-4. Dotknij „Potwierdź”. Pojawi się komunikat „Częściowa dostawa zapisana”.
+2. Odczytaj nazwę, adres i pozycje do wydania.
+3. Dotknij „Nawiguj”, żeby otworzyć trasę w Google Maps.
+4. Dotknij „← Powrót”, żeby wrócić do listy.
 
-### Zapisz nieudaną dostawę
+W tym widoku nie ma przycisku potwierdzenia, dostawy częściowej, nieudanej ani pola podpisu. Napisy „Dostarczono
+częściowo” i „Nie dostarczono” zobaczysz tylko przy starych dostawach, zapisanych przed tą zmianą.
 
-1. Na liście „Dostawy na dziś” dotknij punktu, potem „Nie dostarczono”.
-2. Otworzy się okno „Oznaczyć dostawę jako niedostarczoną?”. Dotknij „Nie dostarczono” (albo „Anuluj”).
-3. Pojawi się komunikat „Dostawa odrzucona”. Towar zostaje na aucie.
-
-Całą dostawę też możesz tu potwierdzić przyciskiem „Dostarczono w całości”. „← Powrót” wraca do listy bez zapisu.
-
-**Przejścia:** towar, który został na aucie, oddasz w widoku [Zwroty i puste](#logistyka-zwroty). Zwykłą dostawę
-najwygodniej potwierdzić w widoku [Trasy](#logistyka-trasy).
+**Przejścia:** towar, który został na aucie, oddasz w widoku [Zwroty i puste](#logistyka-zwroty).
 
 ## Trasy {#logistyka-trasy}
 
-Najważniejszy widok kierowcy: punkty dostaw na dziś, mapa, nawigacja i potwierdzanie dostaw.
+Najważniejszy widok kierowcy: trasy wszystkich kierowców na dziś, mapa i nawigacja. Filtr „Kierowca” pokazuje
+przystanki jednej osoby, np. twoje.
 
 **Jak wejść:** „Trasy” na pasku.
 
-![Widok Trasy na telefonie: przełącznik Trasa i Zwroty, mapa trasy nad listą, Na pace](zrzuty/logistyka/trasy-telefon.png)
+![Widok Trasy na telefonie: przełącznik Trasa i Zwroty, mapa tras nad listą, Na pace i filtr Kierowca](zrzuty/logistyka/trasy-telefon.png)
 
 Na górze jest przełącznik „Trasa” i „Zwroty”. Na telefonie mapa jest nad listą „Punkty Dostawy”, która pokazuje w
-nawiasie, ile punktów zostało. Obsłużone punkty są przekreślone z godziną „Dostarczono o”. Gdy nie masz trasy:
-„Brak dostaw na dziś”.
+nawiasie, ile punktów zostało. Obsłużone punkty są przekreślone z godziną „Dostarczono o”. Gdy nikt nie ma dziś
+trasy: „Brak dostaw na dziś”.
+
+### Pokaż tylko swoje przystanki
+
+1. Dotknij listy „Kierowca”. Domyślnie jest wybrane „Wszyscy kierowcy”.
+2. Wybierz swoje imię i nazwisko. Lista i mapa pokażą tylko twoje przystanki.
+3. Wybierz „Wszyscy kierowcy”, żeby wrócić do wszystkich tras.
 
 ### Dojedź do punktu
 
 1. Na liście „Punkty Dostawy” przy punkcie dotknij „Nawiguj”. Otworzy się aplikacja Google Maps z trasą.
-2. Po dojechaniu wróć do aplikacji LODOWATO i potwierdź dostawę.
+2. Po dojechaniu wróć do aplikacji LODOWATO.
 
 Możesz też zacząć od mapy: pinezki mają numery 1, 2, 3… w kolejności listy, a obsłużone są wyszarzone.
 
 1. Dotknij pinezki. Zobaczysz nazwę i adres punktu, „Do dostawy” albo „Dostarczone” i towar do wydania.
-2. Dotknij „Nawiguj” (trasa do punktu) albo „Szczegóły” (otwiera dostawę).
+2. Dotknij „Nawiguj” (trasa do punktu) albo „Szczegóły” (otwiera przystanek).
 
 Punkt bez pinezki ma na liście napis „Brak lokalizacji na mapie”, a „Nawiguj” prowadzi wtedy po adresie. Gdy pinezka
 stoi w złym miejscu, powiedz o tym administratorowi: poprawioną zobaczysz od razu. Jeśli mapa jest szara bez ulic
 (słaby internet), lista i „Nawiguj” działają dalej.
 
-### Dostarcz towar i potwierdź dostawę (główny przebieg)
+### Wydaj towar odbiorcy (główny przebieg)
 
 1. Na liście „Punkty Dostawy” przy punkcie dotknij „ROZPOCZNIJ” (albo „Szczegóły” na mapie).
 2. Jeśli w dostawie jest świeża partia, pojawi się okno „Produkt w fazie dojrzewania”. Dotknij „Potwierdzam —
    kontynuuj” (albo „Anuluj”, żeby wrócić do listy).
-3. Zobaczysz nazwę i adres odbiorcy oraz „Towar do wydania” z liczbą sztuk. Sprawdź, czy wydajesz całość.
-4. Poproś odbiorcę o podpis w polu „Podpis Odbiorcy” („Wyczyść” kasuje podpis).
-5. Dotknij „POTWIERDŹ DOSTAWĘ”.
-6. Pojawi się komunikat „Dostawa potwierdzona!” i wrócisz do listy. Liczba pozostałych punktów maleje.
+3. Zobaczysz nazwę odbiorcy, numer zamówienia, adres i „Towar do wydania” z liczbą sztuk i partiami.
+4. Wydaj towar.
+5. Poproś odbiorcę, żeby w aplikacji otworzył „Dostawy” i w sekcji „W drodze” dotknął „Potwierdzam dostawę”.
+6. Strzałką w lewym górnym rogu wróć do listy.
 
-Po potwierdzeniu punkt albo klient hurtowy widzi dostawę u siebie i potwierdza jej odbiór.
-
-Gdy wydajesz mniej, niż jest na liście, wybierz właściwy widok:
-
-- Widok „Auto”, przycisk „Częściowa dostawa”: punkt jest zapisany jako dostarczony częściowo, z ilościami, które
-  wpiszesz. Tak zapisuj dostawę, w której czegoś brakuje.
-- Widok „Trasy”, przycisk minus przy pozycji: zapisuje się mniejsza ilość, ale punkt jest oznaczony jako dostarczony,
-  a nie częściowo.
-
-W obu przypadkach niewydany towar zostaje na aucie.
+Przystanek nie ma przycisku potwierdzenia ani pola podpisu. Po potwierdzeniu przez odbiorcę punkt na liście jest
+przekreślony, a towar schodzi z twojego auta. Jeśli odbiorca nie może potwierdzić od razu, punkt zostaje na liście,
+a logistyk widzi na tablicy, ile dni czeka. Gdy towar nie dotarł do odbiorcy, zgłoś to logistykowi albo
+administratorowi.
 
 ### Zwróć towar z auta do mroźni
 
@@ -152,7 +166,7 @@ W obu przypadkach niewydany towar zostaje na aucie.
 
 Gdy na aucie nic nie ma: „Brak towaru na aucie do zwrotu”.
 
-**Przejścia:** dostawę częściową albo nieudaną zapisz w widoku [Auto](#logistyka-auto). Stratę towaru na aucie zgłoś w widoku
+**Przejścia:** stan swojego auta sprawdzisz w widoku [Auto](#logistyka-auto). Stratę towaru na aucie zgłoś w widoku
 [Zwroty i puste](#logistyka-zwroty).
 
 ## Zwroty i puste {#logistyka-zwroty}
@@ -191,18 +205,21 @@ Podgląd mroźni centralnej według smaku. Niczego tu nie zmieniasz.
 
 ## Zmiany na żywo
 
-Gdy Logistyka przypisze ci zamówienie, nowy punkt pojawia się na liście „Punkty Dostawy” po kilku sekundach, bez
-odświeżania strony. Tak samo rośnie „Na pace” po załadunku, a pinezka ustawiona albo przesunięta przez
-administratora zmienia się na mapie.
+Bez odświeżania strony, po kilku sekundach:
+
+- załadunek na twoje auto dodaje punkt na listach „Punkty Dostawy” i „Dostawy na dziś” oraz zwiększa „Na pace”;
+- dostawa potwierdzona przez odbiorcę przekreśla punkt na liście i przenosi kafelek do kolumny „Dostarczone”;
+- pinezka ustawiona albo przesunięta przez administratora zmienia się na mapie.
 
 ## Typowe błędy i komunikaty
 
 | Komunikat | Co znaczy | Co zrobić |
 |---|---|---|
-| „Brak dostaw na dziś” | Nie masz dziś trasy | Zapytaj Logistykę |
-| „Błąd” przy potwierdzeniu | Zapis dostawy się nie udał, np. brak zasięgu | Spróbuj jeszcze raz, gdy wróci internet |
-| „Tryb offline — dane mogą być nieaktualne” | Telefon stracił internet | Poczekaj na „Połączenie przywrócone” i dopiero potwierdzaj |
-| „Błąd przy potwierdzeniu” | Zapis dostawy w widoku „Auto” się nie udał | Spróbuj jeszcze raz |
+| „Brak dostaw na dziś” | Nikt nie ma dziś trasy albo wybrany kierowca nie ma przystanków | Wybierz „Wszyscy kierowcy” albo zapytaj logistyka |
+| „Wybierz kierowcę.” | W oknie „Załaduj na auto” nie wybrano kierowcy | Wybierz kierowcę z listy „Kierowca” |
+| „Nie udało się załadować:” z powodem | Załadunek się nie udał, towar został w mroźni | Przeczytaj powód i spróbuj jeszcze raz albo zgłoś go administratorowi |
+| „Tryb offline — dane mogą być nieaktualne” | Telefon stracił internet | Poczekaj na „Połączenie przywrócone” i dopiero zapisuj |
+| „Czeka na potwierdzenie odbiorcy od” z liczbą dni | Odbiorca od co najmniej dwóch dób nie potwierdził dostawy | Przypomnij odbiorcy; gdy towar nie dotarł, powiedz logistykowi |
 | „Brak lokalizacji na mapie” | Punkt nie ma pinezki | Użyj „Nawiguj” (poprowadzi po adresie) i zgłoś punkt administratorowi |
 | „Żaden punkt trasy nie ma lokalizacji na mapie. Nawigacja działa po adresie.” | Żaden punkt dnia nie ma pinezki | Nawiguj z listy „Punkty Dostawy” |
 | „Nieprawidłowa ilość” albo „Podaj powód straty” | Formularz zwrotu lub straty jest niepełny | Popraw ilość albo dopisz powód |

@@ -22,6 +22,15 @@ Niektóre role potrzebują też przypisania do lokalizacji (`pos_locations.leade
 punktu, klient do swojego miejsca dostaw, kierowca i logistyk do auta. Bez niego część ekranów jest
 pusta.
 
+### Kierowca z uprawnieniami logistyka (N16)
+
+Rola `driver` zostaje osobną rolą, ale w bazie ma te same uprawnienia co `logistics`: polityki, straże i
+RPC panelu logistyki pytają `private.ma_uprawnienia_logistyki(uid)`. Kierowca widzi więc tablicę
+„Kompletacja” ze wszystkimi czynnościami i „Trasy” wszystkich kierowców (filtr „Kierowca”). Widok „Auto”
+dalej pokazuje tylko auto zalogowanej osoby. Ani logistyk, ani kierowca nie potwierdza dostawy: robi to
+odbiorca ([Baza i RLS](baza-i-rls.md)). Powody:
+[ADR-040](../04-plan/adr/ADR-040-kierowca-z-uprawnieniami-logistyka-n16.md).
+
 ## Rejestr widoków
 
 `src/lib/widoki.ts` to jedyna lista widoków. Korzystają z niej menu, trasy i ekran „Uprawnienia”.
@@ -39,7 +48,9 @@ Klucz widoku ma postać `panel.zakladka`, np. `logistyka.trasy`.
 | Każdy | `instrukcja` | Każda rola panelu, poza matrycą |
 
 `admin` widzi zawsze wszystko, więc nie ma go w matrycy. Matryca obejmuje 43 widoki i 74 pary widok i
-rola.
+rola. Migracja N16 (`20261218132957_n16_kierowca_logistyka.sql`) jednorazowo włączyła każdą parę widoku
+panelu `logistyka` z rolą `driver` i zapisała to w `uprawnienia_widokow_historia` bez autora (`kto` =
+NULL); liczba par się nie zmieniła.
 
 ## Matryca uprawnień
 

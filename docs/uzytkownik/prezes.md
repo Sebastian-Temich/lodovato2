@@ -44,9 +44,10 @@ nie odświeżaj ich: zmiany pojawią się same w ciągu kilku sekund.
    liczba.
 3. Kierownik punktu zapisuje inwentaryzację z brakami: w widoku „Zamówienia POS” jest nowy wiersz, a w widoku „Stan
    POS” liczba braków.
-4. Logistyka przyjmuje, pakuje, ładuje i przydziela trasę: zmieniają się etapy na Pulpicie, a „Mroźnia PEŁNE” maleje.
-5. Kierowca dostarcza, a punkt potwierdza odbiór: w widoku „Stan POS” rośnie zajętość, a w widoku „Stan globalny”
-   kolumna punktu.
+4. Logistyka albo kierowca przyjmuje, pakuje i ładuje zamówienie na auto wybranego kierowcy: zmieniają się etapy
+   na Pulpicie, a „Mroźnia PEŁNE” maleje.
+5. Kierowca wydaje towar, a odbiorca (punkt albo klient hurtowy) potwierdza dostawę w swoim widoku „Dostawy”: w
+   widoku „Stan POS” rośnie zajętość, a w widoku „Stan globalny” kolumna punktu.
 
 Wydania, załadunki i dostawy tylko przesuwają towar między lokalizacjami, więc nie zmieniają „SUMY” w widoku „Stan
 globalny”.
@@ -131,9 +132,12 @@ Zapotrzebowania punktów. Powstają same po inwentaryzacji z brakami.
 
 1. Wybierz zakładkę „Wszystkie”, „POS” albo „B2B”.
 2. Znajdź kartę z odbiorcą i kierowcą.
-3. Odczytaj stan: „W drodze”, „Dost.” (kierowca dostarczył) albo „Potw.” (odbiorca potwierdził).
+3. Odczytaj stan: „W drodze” (towar na aucie, czeka na potwierdzenie odbiorcy) albo „Potw.” (odbiorca potwierdził
+   dostawę).
 
-**Przejścia:** po dostawie stan rośnie w widoku [Stan POS](#admin-stan_pos).
+Dostawę potwierdza wyłącznie odbiorca. Stan „Dost.” mają tylko stare dostawy, zapisane przed tą zmianą.
+
+**Przejścia:** po potwierdzeniu dostawy stan rośnie w widoku [Stan POS](#admin-stan_pos).
 
 ## Mroźnia {#admin-mroznia}
 

@@ -16,6 +16,11 @@
 matryca widoków, zmiany na żywo i współrzędne działają w pełni dopiero na nowej bazie. Z tego powodu
 aplikacja ma [zapis zapasowy](architektura.md).
 
+Wyjątek od N16: „Załaduj” zamówienia hurtowego i potwierdzenie dostawy przez odbiorcę nie mają zapisu
+zapasowego. Aplikacja z N16 opublikowana na starej bazie nie załaduje zamówienia hurtowego ani nie
+potwierdzi dostawy. Publikacja tej wersji wymaga najpierw migracji w bazie docelowej
+([wydanie N16](../wydanie/techniczna/wydanie-N16.md)).
+
 ## Kto co może
 
 - Produkcję wdraża wyłącznie właściciel, ze swojego urządzenia.
