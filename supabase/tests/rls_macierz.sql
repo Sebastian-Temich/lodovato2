@@ -59,6 +59,14 @@
 -- R2). Komórki admin i ceo × delivery_points UPDATE bez zmian (archiwizacja przez RPC, ADR-034 pkt 1;
 -- testy w n13_uprawnienia.sql).
 --
+-- N16, ADR-040 pkt 2 (issue #223, T66; W-86/K5): kierowca ma uprawnienia logistyka. 18 komórek driver z
+-- „nie” na „tak”: INSERT alerts; SELECT b2b_order_items; SELECT, INSERT, UPDATE i DELETE b2b_reservations;
+-- SELECT dry_stock_reports, dry_stock_report_items, pos_inventories, pos_inventory_items,
+-- pos_inventory_dry_items, pos_shortage_results, pos_request_shortage_items; SELECT i INSERT
+-- pos_request_items; SELECT i UPDATE pos_requests; INSERT transfer_orders. INSERT delivery_points,
+-- delivery_items i transfer_order_items zostają „nie”: sondy piszą do zlecenia 91…01 logistyka …05, a
+-- polityki N5 wymagają zlecenia wołającego. Komórki innych tożsamości bez zmian.
+--
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
@@ -237,7 +245,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   -- alerts
   ('alerts', 'SELECT', $q$select 1 from public.alerts$q$, '{admin,ceo}'),
   -- N5 (W-25): sonda z typem warning (alert dojrzewania logistyki).
-  ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('warning', 'rls-proba', 'Test')$q$, '{admin,ceo,logistics}'),
+  ('alerts', 'INSERT', $q$insert into public.alerts (type, message, location) values ('warning', 'rls-proba', 'Test')$q$, '{admin,ceo,logistics,driver}'),
   ('alerts', 'UPDATE', $q$update public.alerts set is_resolved = is_resolved$q$, '{admin,ceo}'),
   ('alerts', 'DELETE', $q$delete from public.alerts where message = 'rls-fiksura'$q$, '{admin,ceo}'),
   -- b2b_allocations
@@ -246,7 +254,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_allocations', 'UPDATE', $q$update public.b2b_allocations set max_quantity = max_quantity$q$, '{admin,ceo}'),
   ('b2b_allocations', 'DELETE', $q$delete from public.b2b_allocations where id = '7e570000-0000-4000-8000-000000000002'$q$, '{admin,ceo}'),
   -- b2b_order_items
-  ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,logistics,b2b_client}'),
+  ('b2b_order_items', 'SELECT', $q$select 1 from public.b2b_order_items$q$, '{admin,ceo,warehouse,logistics,driver,b2b_client}'),
   ('b2b_order_items', 'INSERT', $q$insert into public.b2b_order_items (order_id, flavor_id, quantity, price) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1, 0)$q$, '{admin,ceo}'),
   ('b2b_order_items', 'UPDATE', $q$update public.b2b_order_items set quantity = quantity$q$, '{admin,ceo}'),
   ('b2b_order_items', 'DELETE', $q$delete from public.b2b_order_items where id = '7e570000-0000-4000-8000-000000000003'$q$, '{admin,ceo}'),
@@ -258,10 +266,10 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('b2b_orders', 'UPDATE', $q$update public.b2b_orders set status = status where id = '7e570000-0000-4000-8000-000000000038'$q$, '{admin,ceo,logistics,driver,b2b_client}'),
   ('b2b_orders', 'DELETE', $q$delete from public.b2b_orders where id = '7e570000-0000-4000-8000-000000000004'$q$, '{admin,ceo}'),
   -- b2b_reservations
-  ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,b2b_client}'),
-  ('b2b_reservations', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,logistics}'),
-  ('b2b_reservations', 'UPDATE', $q$update public.b2b_reservations set quantity = quantity$q$, '{admin,ceo,logistics,b2b_client}'),
-  ('b2b_reservations', 'DELETE', $q$delete from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000005'$q$, '{admin,ceo,logistics}'),
+  ('b2b_reservations', 'SELECT', $q$select 1 from public.b2b_reservations$q$, '{admin,ceo,logistics,driver,b2b_client}'),
+  ('b2b_reservations', 'INSERT', $q$insert into public.b2b_reservations (order_id, flavor_id, quantity) values ('e0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,logistics,driver}'),
+  ('b2b_reservations', 'UPDATE', $q$update public.b2b_reservations set quantity = quantity$q$, '{admin,ceo,logistics,driver,b2b_client}'),
+  ('b2b_reservations', 'DELETE', $q$delete from public.b2b_reservations where id = '7e570000-0000-4000-8000-000000000005'$q$, '{admin,ceo,logistics,driver}'),
   -- delivery_items
   ('delivery_items', 'SELECT', $q$select 1 from public.delivery_items$q$, '{admin,ceo,warehouse,logistics,driver,pos_leader,b2b_client}'),
   ('delivery_items', 'INSERT', $q$insert into public.delivery_items (delivery_point_id, flavor_id, quantity) values ('92000000-0000-4000-8000-000000000002', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{admin,ceo,warehouse,logistics}'),
@@ -280,12 +288,12 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('dry_products', 'UPDATE', $q$update public.dry_products set name = name$q$, '{admin,ceo}'),
   ('dry_products', 'DELETE', $q$delete from public.dry_products where id = '7e570000-0000-4000-8000-000000000008'$q$, '{admin,ceo}'),
   -- dry_stock_report_items
-  ('dry_stock_report_items', 'SELECT', $q$select 1 from public.dry_stock_report_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('dry_stock_report_items', 'SELECT', $q$select 1 from public.dry_stock_report_items$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('dry_stock_report_items', 'INSERT', $q$insert into public.dry_stock_report_items (report_id, product_id, current_qty, optimal_qty) values ('c1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 1, 1)$q$, '{pos_leader}'),
   ('dry_stock_report_items', 'UPDATE', $q$update public.dry_stock_report_items set current_qty = current_qty$q$, '{}'),
   ('dry_stock_report_items', 'DELETE', $q$delete from public.dry_stock_report_items where id = '7e570000-0000-4000-8000-000000000009'$q$, '{}'),
   -- dry_stock_reports
-  ('dry_stock_reports', 'SELECT', $q$select 1 from public.dry_stock_reports$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('dry_stock_reports', 'SELECT', $q$select 1 from public.dry_stock_reports$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('dry_stock_reports', 'INSERT', $q$insert into public.dry_stock_reports (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
   ('dry_stock_reports', 'UPDATE', $q$update public.dry_stock_reports set created_at = created_at$q$, '{}'),
   ('dry_stock_reports', 'DELETE', $q$delete from public.dry_stock_reports where id = '7e570000-0000-4000-8000-000000000010'$q$, '{}'),
@@ -346,17 +354,17 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_ice_optimal_levels', 'UPDATE', $q$update public.pos_ice_optimal_levels set optimal_qty = optimal_qty$q$, '{admin,ceo}'),
   ('pos_ice_optimal_levels', 'DELETE', $q$delete from public.pos_ice_optimal_levels where id = '7e570000-0000-4000-8000-000000000019'$q$, '{admin,ceo}'),
   -- pos_inventories
-  ('pos_inventories', 'SELECT', $q$select 1 from public.pos_inventories$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventories', 'SELECT', $q$select 1 from public.pos_inventories$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_inventories', 'INSERT', $q$insert into public.pos_inventories (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
   ('pos_inventories', 'UPDATE', $q$update public.pos_inventories set empty_containers_qty = empty_containers_qty$q$, '{}'),
   ('pos_inventories', 'DELETE', $q$delete from public.pos_inventories where id = '7e570000-0000-4000-8000-000000000020'$q$, '{}'),
   -- pos_inventory_dry_items
-  ('pos_inventory_dry_items', 'SELECT', $q$select 1 from public.pos_inventory_dry_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventory_dry_items', 'SELECT', $q$select 1 from public.pos_inventory_dry_items$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_inventory_dry_items', 'INSERT', $q$insert into public.pos_inventory_dry_items (inventory_id, dry_product_id, quantity) values ('f1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', 1)$q$, '{pos_leader}'),
   ('pos_inventory_dry_items', 'UPDATE', $q$update public.pos_inventory_dry_items set quantity = quantity$q$, '{}'),
   ('pos_inventory_dry_items', 'DELETE', $q$delete from public.pos_inventory_dry_items where id = '7e570000-0000-4000-8000-000000000021'$q$, '{}'),
   -- pos_inventory_items
-  ('pos_inventory_items', 'SELECT', $q$select 1 from public.pos_inventory_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_inventory_items', 'SELECT', $q$select 1 from public.pos_inventory_items$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_inventory_items', 'INSERT', $q$insert into public.pos_inventory_items (inventory_id, flavor_id) values ('f1000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000011')$q$, '{pos_leader}'),
   ('pos_inventory_items', 'UPDATE', $q$update public.pos_inventory_items set quantity = quantity$q$, '{}'),
   ('pos_inventory_items', 'DELETE', $q$delete from public.pos_inventory_items where id = '7e570000-0000-4000-8000-000000000022'$q$, '{}'),
@@ -367,19 +375,19 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_locations', 'UPDATE', $q$update public.pos_locations set name = name$q$, '{admin,ceo}'),
   ('pos_locations', 'DELETE', $q$delete from public.pos_locations where id = '7e570000-0000-4000-8000-000000000023'$q$, '{admin,ceo}'),
   -- pos_request_items
-  ('pos_request_items', 'SELECT', $q$select 1 from public.pos_request_items$q$, '{admin,ceo,logistics,pos_leader}'),
-  ('pos_request_items', 'INSERT', $q$insert into public.pos_request_items (request_id, flavor_id, quantity) values ('f0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{logistics,pos_leader}'),
+  ('pos_request_items', 'SELECT', $q$select 1 from public.pos_request_items$q$, '{admin,ceo,logistics,driver,pos_leader}'),
+  ('pos_request_items', 'INSERT', $q$insert into public.pos_request_items (request_id, flavor_id, quantity) values ('f0000000-0000-4000-8000-000000000001', '7e570000-0000-4000-8000-000000000035', 1)$q$, '{logistics,driver,pos_leader}'),
   ('pos_request_items', 'UPDATE', $q$update public.pos_request_items set quantity = quantity$q$, '{}'),
   ('pos_request_items', 'DELETE', $q$delete from public.pos_request_items where id = '7e570000-0000-4000-8000-000000000024'$q$, '{}'),
   -- pos_request_shortage_items
-  ('pos_request_shortage_items', 'SELECT', $q$select 1 from public.pos_request_shortage_items$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_request_shortage_items', 'SELECT', $q$select 1 from public.pos_request_shortage_items$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_request_shortage_items', 'INSERT', $q$insert into public.pos_request_shortage_items (request_id, shortage_type, reference_key, quantity) values ('f0000000-0000-4000-8000-000000000001', 'dry', 'rls-proba', 1)$q$, '{pos_leader}'),
   ('pos_request_shortage_items', 'UPDATE', $q$update public.pos_request_shortage_items set quantity = quantity$q$, '{}'),
   ('pos_request_shortage_items', 'DELETE', $q$delete from public.pos_request_shortage_items where id = '7e570000-0000-4000-8000-000000000025'$q$, '{}'),
   -- pos_requests
-  ('pos_requests', 'SELECT', $q$select 1 from public.pos_requests$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_requests', 'SELECT', $q$select 1 from public.pos_requests$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_requests', 'INSERT', $q$insert into public.pos_requests (location_id, created_by) values ('b0000000-0000-4000-8000-000000000002', auth.uid())$q$, '{pos_leader}'),
-  ('pos_requests', 'UPDATE', $q$update public.pos_requests set status = status where id = '7e570000-0000-4000-8000-000000000037'$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_requests', 'UPDATE', $q$update public.pos_requests set status = status where id = '7e570000-0000-4000-8000-000000000037'$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_requests', 'DELETE', $q$delete from public.pos_requests where id = '7e570000-0000-4000-8000-000000000026'$q$, '{}'),
   -- pos_shortage_reports
   ('pos_shortage_reports', 'SELECT', $q$select 1 from public.pos_shortage_reports$q$, '{admin,ceo,pos_leader}'),
@@ -388,7 +396,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('pos_shortage_reports', 'UPDATE', $q$update public.pos_shortage_reports set actual_quantity = actual_quantity$q$, '{pos_leader}'),
   ('pos_shortage_reports', 'DELETE', $q$delete from public.pos_shortage_reports where id = '7e570000-0000-4000-8000-000000000027'$q$, '{pos_leader}'),
   -- pos_shortage_results
-  ('pos_shortage_results', 'SELECT', $q$select 1 from public.pos_shortage_results$q$, '{admin,ceo,logistics,pos_leader}'),
+  ('pos_shortage_results', 'SELECT', $q$select 1 from public.pos_shortage_results$q$, '{admin,ceo,logistics,driver,pos_leader}'),
   ('pos_shortage_results', 'INSERT', $q$insert into public.pos_shortage_results (inventory_id, shortage_type, reference_key) values ('f1000000-0000-4000-8000-000000000001', 'dry', 'rls-proba')$q$, '{pos_leader}'),
   ('pos_shortage_results', 'UPDATE', $q$update public.pos_shortage_results set shortage_qty = shortage_qty$q$, '{}'),
   ('pos_shortage_results', 'DELETE', $q$delete from public.pos_shortage_results where id = '7e570000-0000-4000-8000-000000000028'$q$, '{}'),
@@ -415,7 +423,7 @@ insert into macierz (tabela, operacja, zapytanie, dostep) values
   ('transfer_orders', 'SELECT', $q$select 1 from public.transfer_orders$q$,
     '{admin,ceo,production_manager,warehouse,logistics,driver,pos_leader,b2b_client}'),
   -- N5 (W-24): sonda z created_by = auth.uid().
-  ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name, created_by) values ('pos', 'Próba RLS', auth.uid())$q$, '{admin,ceo,warehouse,logistics}'),
+  ('transfer_orders', 'INSERT', $q$insert into public.transfer_orders (recipient_type, recipient_name, created_by) values ('pos', 'Próba RLS', auth.uid())$q$, '{admin,ceo,warehouse,logistics,driver}'),
   ('transfer_orders', 'UPDATE', $q$update public.transfer_orders set recipient_name = recipient_name$q$, '{admin,ceo,warehouse}'),
   ('transfer_orders', 'DELETE', $q$delete from public.transfer_orders where id = '7e570000-0000-4000-8000-000000000033'$q$, '{admin,ceo}'),
   -- user_roles (każda rola widzi własną; konto bez roli nie ma wiersza)

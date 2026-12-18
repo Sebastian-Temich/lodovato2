@@ -429,8 +429,9 @@ select is(
 );
 select is(
   pg_temp.dostep('driver', $q$select 1 from public.delivery_points where driver_id <> auth.uid()$q$, true),
-  'nie',
-  'kierowca nie widzi dostaw innego kierowcy'
+  -- N16 (issue #223, ADR-040 pkt 2, W-86/K5): kierowca czyta trasy wszystkich kierowców (do N16: 'nie').
+  'tak',
+  'kierowca widzi dostawy innego kierowcy (N16, W-86/K5)'
 );
 select is(
   pg_temp.dostep('bez_roli', $q$insert into public.user_roles (user_id, role) values (auth.uid(), 'admin')$q$),

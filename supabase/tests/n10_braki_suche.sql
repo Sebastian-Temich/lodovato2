@@ -132,8 +132,9 @@ select is(
 -- Role bez odczytu raportów: pusty wynik.
 select is(pg_temp.jako('a0000000-0000-4000-8000-000000000008', $q$select count(*)::text from public.braki_suche_najnowsze$q$),
   'ok:0', 'W-53/K5: b2b_client nie widzi braków (0 wierszy)');
-select is(pg_temp.jako('a0000000-0000-4000-8000-000000000006', $q$select count(*)::text from public.braki_suche_najnowsze$q$),
-  'ok:0', 'W-53/K5: driver nie widzi braków (0 wierszy)');
+-- N16 (issue #223, ADR-040 pkt 2, W-86 R1): kierowca czyta raporty braków jak logistyk (do N16: 0 wierszy).
+select is(pg_temp.jako('a0000000-0000-4000-8000-000000000006', pg_temp.caly_widok()), pg_temp.caly_widok_wlasciciela(),
+  'W-86 R1 (N16): driver widzi braki wszystkich punktów jak logistics');
 select is(pg_temp.jako('a0000000-0000-4000-8000-000000000009', $q$select count(*)::text from public.braki_suche_najnowsze$q$),
   'ok:0', 'W-53/K5: konto bez roli nie widzi braków (0 wierszy)');
 select ok(pg_temp.jako('anon', $q$select count(*)::text from public.braki_suche_najnowsze$q$) like 'blad:42501:%',

@@ -267,7 +267,8 @@ insert into proby (tabela, kto, operacja, zapytanie, oczekiwane, opis) values
   ('delivery_points', 'b2b_client', 'UPDATE', $q$update public.delivery_points set location_id = '7e570000-0000-4000-8000-000000000062' where id = '92000000-0000-4000-8000-000000000001'$q$, 'nie', 'klient B2B nie przepisuje swojej dostawy na lokalizację innego klienta'),
   -- delivery_points: kierowca (przepisanie na innego kierowcę: rls_luki.sql)
   ('delivery_points', 'driver', 'SELECT', $q$select 1 from public.delivery_points where id = '92000000-0000-4000-8000-000000000001'$q$, 'tak', 'kierowca widzi swoją dostawę'),
-  ('delivery_points', 'driver', 'SELECT', $q$select 1 from public.delivery_points where id = '92000000-0000-4000-8000-000000000003'$q$, 'nie', 'kierowca nie widzi dostawy innego kierowcy'),
+  -- N16 (issue #223, ADR-040 pkt 2, W-86/K5): kierowca czyta trasy wszystkich kierowców jak logistyk (do N16: 'nie').
+  ('delivery_points', 'driver', 'SELECT', $q$select 1 from public.delivery_points where id = '92000000-0000-4000-8000-000000000003'$q$, 'tak', 'kierowca widzi dostawę innego kierowcy (N16, W-86/K5)'),
   ('delivery_points', 'logistics_kierowca_b', 'SELECT', $q$select 1 from public.delivery_points where id = '92000000-0000-4000-8000-000000000003'$q$, 'tak', 'kierowca B (logistyk) widzi swoją dostawę'),
   ('delivery_points', 'driver', 'UPDATE', $q$update public.delivery_points set status = 'delivered' where id = '92000000-0000-4000-8000-000000000003'$q$, 'nie', 'kierowca nie zmienia dostawy innego kierowcy'),
   -- delivery_items
@@ -277,7 +278,8 @@ insert into proby (tabela, kto, operacja, zapytanie, oczekiwane, opis) values
   ('delivery_items', 'b2b_client', 'SELECT', $q$select 1 from public.delivery_items where id = '7e570000-0000-4000-8000-00000000008a'$q$, 'tak', 'klient B2B widzi pozycję dostawy do swojej lokalizacji'),
   ('delivery_items', 'b2b_client', 'SELECT', $q$select 1 from public.delivery_items where id = '7e570000-0000-4000-8000-00000000007d'$q$, 'nie', 'klient B2B nie widzi pozycji cudzej dostawy'),
   ('delivery_items', 'driver', 'SELECT', $q$select 1 from public.delivery_items where id = '7e570000-0000-4000-8000-000000000089'$q$, 'tak', 'kierowca widzi pozycję swojej dostawy'),
-  ('delivery_items', 'driver', 'SELECT', $q$select 1 from public.delivery_items where id = '7e570000-0000-4000-8000-00000000007d'$q$, 'nie', 'kierowca nie widzi pozycji dostawy innego kierowcy'),
+  -- N16 (issue #223, ADR-040 pkt 3, W-86/K5): pozycje wszystkich tras dla panelu logistyki (do N16: 'nie').
+  ('delivery_items', 'driver', 'SELECT', $q$select 1 from public.delivery_items where id = '7e570000-0000-4000-8000-00000000007d'$q$, 'tak', 'kierowca widzi pozycję dostawy innego kierowcy (N16, W-86/K5)'),
   -- b2b_orders
   ('b2b_orders', 'b2b_client', 'SELECT', $q$select 1 from public.b2b_orders where id = 'e0000000-0000-4000-8000-000000000001'$q$, 'tak', 'klient B2B widzi swoje zamówienie'),
   ('b2b_orders', 'b2b_client', 'SELECT', $q$select 1 from public.b2b_orders where id = '7e570000-0000-4000-8000-00000000007e'$q$, 'nie', 'klient B2B nie widzi zamówienia innego klienta B2B'),
