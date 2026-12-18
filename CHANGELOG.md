@@ -81,3 +81,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #221: Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki (PR #226)
 - #220: Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień (PR #227)
 - #223: Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca (PR #231)
+- #222: Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu (PR #232)

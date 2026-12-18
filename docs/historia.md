@@ -350,10 +350,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (77)
+## Wszystkie zadania zrobione (78)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #222 Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu | M17-n16-dostawy-logistyka | M25 Dostawa B2B i przyciski | #232 | 2026-12-18 |
 | #223 Kierowca z uprawnieniami logistyka: migracja polityk, straży i funkcji oraz matryca | M17-n16-dostawy-logistyka | M26 Wspólny panel logistyki i kolumna Dostarczone | #231 | 2026-12-18 |
 | #220 Migracja dostawy przez odbiorcę: „Załaduj” z kierowcą, potwierdzenie odbiorcy, straże, naprawa zamówień | M17-n16-dostawy-logistyka | M25 Dostawa B2B i przyciski | #227 | 2026-12-18 |
 | #221 Przyciski bez uciętego tekstu i nazwy produktów suchych na tablicy logistyki | M17-n16-dostawy-logistyka | M25 Dostawa B2B i przyciski | #226 | 2026-12-18 |
