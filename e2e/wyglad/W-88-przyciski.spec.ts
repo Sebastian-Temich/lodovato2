@@ -72,8 +72,31 @@ function widokiRoli(konto: Konto): [PanelWidokow, KluczWidoku[]][] {
   return [...panele.entries()];
 }
 
+/** Zgłasza problem od razu na stdout (widoczny w logu CI także przy przerwanym jobie) i zapisuje go. */
+function zglos(lista: string[], wpis: string): void {
+  console.log(`W-88/K1 ✘ ${wpis}`);
+  lista.push(wpis);
+}
+
+/** Pierwsza linia komunikatu błędu. */
+function krotko(blad: unknown): string {
+  return (blad instanceof Error ? blad.message : String(blad)).split("\n")[0];
+}
+
+/** Mierzy bieżący ekran w trzech szerokościach; okno wraca do pierwszej szerokości. */
+async function zmierz(page: Page, miejsce: string, zaWaskie: string[]): Promise<void> {
+  for (const szerokosc of SZEROKOSCI) {
+    await page.setViewportSize({ width: szerokosc, height: WYSOKOSC_OKNA });
+    await poPrzeliczeniu(page);
+    for (const opis of await przyciskiZaWaskie(page)) zglos(zaWaskie, `${miejsce} @${szerokosc}px: ${opis}`);
+  }
+  await page.setViewportSize({ width: SZEROKOSCI[0], height: WYSOKOSC_OKNA });
+}
+
 test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej roli (390, 900, 1280 px)", () => {
   test.use({ viewport: { width: SZEROKOSCI[0], height: WYSOKOSC_OKNA } });
+  // Pomiar jest deterministyczny, a test zbiera wszystkie problemy panelu; powtórka podwaja tylko czas joba.
+  test.describe.configure({ retries: 0 });
 
   for (const konto of KONTA_ROL) {
     for (const [panel, klucze] of widokiRoli(konto)) {
@@ -86,15 +109,28 @@ test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej r
         if (PANELE[panel].trasa !== konto.panel) await page.goto(PANELE[panel].trasa);
 
         const zaWaskie: string[] = [];
-        for (const klucz of klucze) {
-          await page.setViewportSize({ width: SZEROKOSCI[0], height: WYSOKOSC_OKNA });
-          await otworzWidok(page, klucz);
+        // Panel punktu bez przypisanego punktu (administrator, prezes na danych z seeda) nie ma menu ani
+        // widoków, tylko ekran „Brak przypisanej lokalizacji” (POSDashboard.tsx): mierzony jest ten ekran.
+        const bezPunktu = page.getByText("Brak przypisanej lokalizacji", { exact: true });
+        await expect(page.locator("[data-uklad]").or(bezPunktu).first()).toBeVisible({ timeout: 15_000 });
+        if (await bezPunktu.isVisible()) {
           await czekajNaWidok(page);
-          for (const szerokosc of SZEROKOSCI) {
-            await page.setViewportSize({ width: szerokosc, height: WYSOKOSC_OKNA });
-            await poPrzeliczeniu(page);
-            for (const opis of await przyciskiZaWaskie(page)) zaWaskie.push(`${klucz} @${szerokosc}px: ${opis}`);
+          await zmierz(page, `${PANELE[panel].trasa} (brak przypisanej lokalizacji)`, zaWaskie);
+          expect(zaWaskie, "przyciski z treścią szerszą niż przycisk").toEqual([]);
+          return;
+        }
+
+        for (const klucz of klucze) {
+          try {
+            await otworzWidok(page, klucz);
+            await czekajNaWidok(page);
+          } catch (blad) {
+            // Widok nie otworzył się albo nie wczytał: zgłoszenie i dalej, żeby jeden przebieg pokazał wszystko.
+            zglos(zaWaskie, `${klucz}: nie otwarto widoku: ${krotko(blad)}`);
+            await page.keyboard.press("Escape");
+            continue;
           }
+          await zmierz(page, klucz, zaWaskie);
         }
         expect(zaWaskie, "przyciski z treścią szerszą niż przycisk").toEqual([]);
       });
