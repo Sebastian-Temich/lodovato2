@@ -30,6 +30,8 @@ vi.mock("@/hooks/useLogistics", () => ({
 }));
 vi.mock("@/hooks/useRipeningFlavors", () => ({ useRipeningFlavors: () => ({ data: {} }) }));
 vi.mock("@/hooks/usePOSSummary", () => ({ usePOSLocationSummary: () => ({ data: undefined }) }));
+// #221 (W-88/K4): kafelek czyta nazwy produktów suchych; tu bez QueryClient, więc atrapa hooka.
+vi.mock("@/hooks/useDryStorage", () => ({ useDryProducts: () => ({ data: [] }) }));
 vi.mock("@/components/pos/POSContainersSummary", () => ({ POSContainersSummary: () => null }));
 vi.mock("@/components/logistics/AssignDriverModal", () => ({ AssignDriverModal: () => null }));
 vi.mock("@/components/logistics/POSOrderResolver", () => ({ POSOrderResolver: () => null }));

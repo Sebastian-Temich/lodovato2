@@ -37,9 +37,10 @@ export function AdminAdjustment() {
       <CardContent className="p-3 md:p-6 pt-2">
         <Tabs defaultValue="quick">
           <TabsList className="grid grid-cols-3 w-full max-w-2xl">
-            <TabsTrigger value="quick"><Wrench className="w-3.5 h-3.5 mr-1.5" />Szybka korekta</TabsTrigger>
-            <TabsTrigger value="bulk"><ClipboardList className="w-3.5 h-3.5 mr-1.5" />Inwentaryzacja</TabsTrigger>
-            <TabsTrigger value="history"><History className="w-3.5 h-3.5 mr-1.5" />Historia</TabsTrigger>
+            {/* W-88 (#221): ikony ozdobne zakładek tylko od 640 px; na telefonie miejsce na cały napis. */}
+            <TabsTrigger value="quick"><Wrench className="hidden sm:block w-3.5 h-3.5 mr-1.5 shrink-0" aria-hidden="true" />Szybka korekta</TabsTrigger>
+            <TabsTrigger value="bulk"><ClipboardList className="hidden sm:block w-3.5 h-3.5 mr-1.5 shrink-0" aria-hidden="true" />Inwentaryzacja</TabsTrigger>
+            <TabsTrigger value="history"><History className="hidden sm:block w-3.5 h-3.5 mr-1.5 shrink-0" aria-hidden="true" />Historia</TabsTrigger>
           </TabsList>
           <TabsContent value="quick" className="mt-4"><QuickAdjust /></TabsContent>
           <TabsContent value="bulk" className="mt-4"><BulkAdjust /></TabsContent>

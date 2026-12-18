@@ -12,7 +12,8 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
+      // W-88 (#221): min-h zamiast stałej h-10, żeby zakładka z napisem w dwóch liniach mieściła się w liście.
+      "inline-flex min-h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
       className,
     )}
     {...props}
@@ -27,7 +28,11 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      // W-88 (#221): jak w Button, dłuższy napis zawija się do drugiej linii zamiast wychodzić poza zakładkę.
+      // Pojedynczego słowa zawijanie nie dzieli, a treść wyśrodkowana wystaje niezależnie od odstępu: na telefonie
+      // (poniżej 640 px) mniejsza czcionka, żeby najdłuższe słowa („Inwentaryzacja” z ikoną, „Zapotrzebowania”)
+      // mieściły się w zakładce listy z trzema kolumnami przy 390 px; od 640 px rozmiar z designu.
+      "inline-flex items-center justify-center whitespace-normal break-words text-center leading-tight rounded-sm px-3 py-1.5 text-xs sm:text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       className,
     )}
     {...props}
