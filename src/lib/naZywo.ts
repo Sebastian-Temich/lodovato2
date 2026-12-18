@@ -103,10 +103,17 @@ const DOSTAWY: KluczZapytania[] = [
 /** Kolumna „W trasie” w Kompletacji (useZamowieniaWTrasie): znika po archiwizacji i dostawie (review T44). */
 const W_TRASIE: KluczZapytania = ["logistics-w-trasie"];
 
+/**
+ * „Dostawy” odbiorcy (W-85, ADR-039 pkt 7): „W drodze” i „Historia” (przedrostek `incoming-deliveries`).
+ * Załadunek z kierowcą i potwierdzenie odbiorcy zmieniają przystanek (delivery_points, klucz w DOSTAWY) i
+ * zamówienie B2B, więc obie tabele odświeżają listę odbiorcy.
+ */
+const DOSTAWY_ODBIORCY: KluczZapytania = ["incoming-deliveries"];
+
 export const KLUCZE_NA_ZYWO = {
   // Publikacja przed N13 (20260421093620, 20260421095417).
   b2b_reservations: ZAMOWIENIA_B2B,
-  b2b_orders: [...ZAMOWIENIA_B2B, W_TRASIE],
+  b2b_orders: [...ZAMOWIENIA_B2B, W_TRASIE, DOSTAWY_ODBIORCY],
   flavors: [
     ["b2b-products"],
     ["b2b-availability"],
@@ -125,6 +132,7 @@ export const KLUCZE_NA_ZYWO = {
   pos_requests: [...ZAPOTRZEBOWANIA, W_TRASIE],
   pos_request_items: ZAPOTRZEBOWANIA,
   b2b_order_items: ZAMOWIENIA_B2B,
+  // DOSTAWY ma już klucz „Dostaw” odbiorcy (incoming-deliveries).
   delivery_points: [...DOSTAWY, W_TRASIE],
   delivery_items: DOSTAWY,
   transfer_orders: [...DOSTAWY, W_TRASIE],

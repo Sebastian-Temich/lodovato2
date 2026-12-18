@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { geocodeAddress } from '@/lib/geocode';
 import { dzisWarszawa } from '@/lib/dataLokalna';
-import { czyBrakKolumnyNumeru, numerZamowienia, zapytanieZNumerem } from '@/lib/numerZamowienia';
+import { czyBrakKolumnyNumeru, zapytanieZNumerem } from '@/lib/numerZamowienia';
 import { miejsceZKolumn, type Miejsce } from '@/components/mapa/stale';
 import { miejscaLokalizacji, miejscePunktuTrasy } from '@/hooks/useDeliveries';
 
@@ -417,69 +417,30 @@ export function useZamowieniaWTrasie() {
         })),
       ];
     },
-    // Odświeżanie jak dzisiejsza lista dostaw (useLogisticsDeliveries): dostawę potwierdza kierowca na
-    // swoim urządzeniu (W-72/K3). Zmiany na żywo: W-71 (T48).
+    // Odświeżanie jak dzisiejsza lista dostaw (useLogisticsDeliveries): dostawę potwierdza odbiorca na
+    // swoim urządzeniu (W-72/K3, od N16 W-85). Zmiany na żywo: W-71 (T48).
     refetchInterval: 30_000,
   });
 }
 
-// ── Dispatch order items to vehicle (mroźnia → truck) ──
+// ── „Załaduj” zamówienie B2B z wyborem kierowcy (mroźnia → auto kierowcy) ──
+/**
+ * W-85 R7, K1 (ADR-039 pkt 2): `zaladuj_z_kierowca('b2b', …)` w jednej transakcji bazy wydaje pozycje
+ * zamówienia z mroźni wprost na auto wybranego kierowcy (partie od najstarszej produkcji), zakłada zlecenie
+ * i przystanek z autem kierowcy, a zamówienie przechodzi do `in_route`. Bez kierowcy baza odmawia
+ * („Wybierz kierowcę.”); ekran blokuje zatwierdzenie wcześniej. Bez zapisu zapasowego: stare
+ * `zaladuj_zamowienie_b2b` odmawia od N16, a załadunek bez przystanku zostawiał zamówienie bez odbiorcy.
+ */
 export function useDispatchToVehicle() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({
-      orderId,
-      orderNumber,
-      truckLocationId,
-      items,
-    }: {
-      orderId: string;
-      /** Numer zamówienia B2B do notatki załadunku (N12, ADR-030 pkt 9); bez niego dzisiejsza postać. */
-      orderNumber?: string | null;
-      truckLocationId: string;
-      items: { batchId: string; quantity: number; flavorName: string; batchType?: string }[];
-    }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
-
-      // N7 (W-38 R1, K1, B-613, ADR-022): załadunek zamówienia hurtowego w jednej transakcji bazy (ruchy
-      // pozycji i stan in_route). Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak dziś.
-      const { error: rpcErr } = await supabase.rpc('zaladuj_zamowienie_b2b', {
-        _order_id: orderId,
-        _truck_id: truckLocationId,
-        _items: items.map((item) => ({
-          batch_id: item.batchId,
-          quantity: item.quantity,
-          batch_type: item.batchType || 'full',
-        })),
+    mutationFn: async ({ orderId, driverId }: { orderId: string; driverId: string }) => {
+      const { error } = await supabase.rpc('zaladuj_z_kierowca', {
+        _typ: 'b2b',
+        _id: orderId,
+        _driver_id: driverId,
       });
-      if (!rpcErr) return;
-      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
-
-      // BUG-017: Use safe_dispatch_move RPC for atomic stock check
-      // BUG-019: Use 'dispatch' type instead of 'transfer'
-      // BUG-020: Pass batch_type from item data
-      for (const item of items) {
-        const { error: moveErr } = await supabase.rpc('safe_dispatch_move', {
-          _batch_id: item.batchId,
-          _from_location: MROZNIA_ID,
-          _to_location: truckLocationId,
-          _quantity: item.quantity,
-          _type: 'dispatch',
-          _batch_type: item.batchType || 'full',
-          // N12 (ADR-030 pkt 9): B2B z numerem zamówienia, bez numeru (stara baza) jak dziś.
-          _notes: `Załadunek B2B ${numerZamowienia({ id: orderId, order_number: orderNumber }, 'poczatek8', { przedSkrotem: '#' })}`,
-          _created_by: user.id,
-        });
-        if (moveErr) throw moveErr;
-      }
-
-      // Status zamówienia B2B (zapis zapasowy bez funkcji bazy).
-      const { error: statusErr } = await supabase
-        .from('b2b_orders')
-        .update({ status: 'in_route', updated_at: new Date().toISOString() })
-        .eq('id', orderId);
-      if (statusErr) throw statusErr;
+      if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['logistics-accepted-orders'] });
@@ -487,6 +448,10 @@ export function useDispatchToVehicle() {
       qc.invalidateQueries({ queryKey: ['current_stock'] });
       qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
       qc.invalidateQueries({ queryKey: ['freezer_summary'] });
+      qc.invalidateQueries({ queryKey: ['freezer-stock-by-batch'] });
+      qc.invalidateQueries({ queryKey: ['driver-deliveries'] });
+      qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
+      qc.invalidateQueries({ queryKey: ['incoming-deliveries'] });
     },
   });
 }
@@ -598,123 +563,8 @@ export function useLogisticsDeliveries() {
   });
 }
 
-// ── Confirm delivery ──
-export function useConfirmLogisticsDelivery() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({
-      pointId,
-      status,
-      truckLocationId,
-      targetLocationId,
-      items,
-      signatureData,
-    }: {
-      pointId: string;
-      status: 'delivered' | 'partial' | 'failed';
-      truckLocationId: string;
-      targetLocationId: string | null;
-      items: { batchId: string; quantity: number }[];
-      signatureData: string | null;
-    }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
-
-      // N7 (W-39 R1, K1–K3, B-614, ADR-022): stan punktu, podpis, ruchy auto → odbiorca i stan zamówienia
-      // w jednej transakcji bazy. Stara baza bez funkcji (PGRST202, ADR-024 pkt 2): zapis jak po N6.
-      const { error: rpcErr } = await supabase.rpc('potwierdz_dostawe', {
-        _point_id: pointId,
-        _status: status,
-        _truck_id: truckLocationId,
-        _items: status === 'failed'
-          ? []
-          : items.filter(i => i.quantity > 0 && i.batchId).map(i => ({ batch_id: i.batchId, quantity: i.quantity })),
-        _signature_data: signatureData,
-      });
-      if (!rpcErr) return;
-      if (!czyBrakFunkcjiBazy(rpcErr)) throw rpcErr;
-
-      const nowIso = new Date().toISOString();
-      const isDelivered = status === 'delivered' || status === 'partial';
-
-      // Update delivery point. Odbiór potwierdza odbiorca, nie kierowca (N6, W-29).
-      const { error: upErr } = await supabase
-        .from('delivery_points')
-        .update({
-          status,
-          delivered_at: status !== 'failed' ? nowIso : null,
-          signature_data: signatureData,
-        })
-        .eq('id', pointId);
-      if (upErr) throw upErr;
-
-      // BUG-016: Create moves truck → destination directly (not to NULL)
-      // BUG-019: Use 'delivery' type
-      if (status !== 'failed' && items.length > 0 && targetLocationId) {
-        const moves = items
-          .filter(i => i.quantity > 0 && i.batchId)
-          .map(i => ({
-            batch_id: i.batchId,
-            from_location: truckLocationId,
-            to_location: targetLocationId,
-            quantity: i.quantity,
-            type: 'delivery' as const,
-            created_by: user.id,
-            notes: `Dostawa do ${pointId.slice(0, 8)}`,
-          }));
-        if (moves.length > 0) {
-          const { error } = await supabase.from('inventory_moves').insert(moves);
-          if (error) throw error;
-        }
-      }
-
-      // Auto-finalize linked B2B order / POS request status (N6, W-32: każdy błąd przerywa)
-      if (isDelivered) {
-        const { data: dp, error: dpErr } = await supabase
-          .from('delivery_points')
-          .select('transfer_order_id')
-          .eq('id', pointId)
-          .single();
-        if (dpErr) throw dpErr;
-
-        if (dp?.transfer_order_id) {
-          const { data: to, error: toErr } = await supabase
-            .from('transfer_orders')
-            .select('recipient_type, recipient_id, order_id')
-            .eq('id', dp.transfer_order_id)
-            .single();
-          if (toErr) throw toErr;
-
-          if (to?.order_id) {
-            if (to.recipient_type === 'b2b') {
-              const { error: orderErr } = await supabase
-                .from('b2b_orders')
-                .update({ status: 'delivered', updated_at: nowIso })
-                .eq('id', to.order_id);
-              if (orderErr) throw orderErr;
-            } else if (to.recipient_type === 'pos') {
-              const { error: requestErr } = await supabase
-                .from('pos_requests')
-                .update({ status: 'delivered' })
-                .eq('id', to.order_id);
-              if (requestErr) throw requestErr;
-            }
-          }
-        }
-      }
-    },
-    // N6, W-32: odświeżenie także po błędzie (część kroków mogła się zapisać).
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['logistics-deliveries'] });
-      qc.invalidateQueries({ queryKey: ['logistics-w-trasie'] });
-      qc.invalidateQueries({ queryKey: ['logistics-truck-stock'] });
-      qc.invalidateQueries({ queryKey: ['current_stock'] });
-      qc.invalidateQueries({ queryKey: ['b2b-orders'] });
-      qc.invalidateQueries({ queryKey: ['pos-requests'] });
-      qc.invalidateQueries({ queryKey: ['incoming-deliveries'] });
-    },
-  });
-}
+// Potwierdzenie dostawy przez logistyka usunięte w N16 (W-85 R5, K7; ADR-039 pkt 7): dostawę potwierdza
+// odbiorca w „Dostawach” (usePotwierdzDostawe w useIncomingDeliveries.ts).
 
 // ── Return from truck ──
 export function useLogisticsReturn() {

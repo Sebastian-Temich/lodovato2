@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
-import { atrapaMap, karta, podpisz, type KontoTestowe } from "../fikstury/dane-operacje";
+import { atrapaMap, karta, type KontoTestowe } from "../fikstury/dane-operacje";
 import { BRAK_PUNKTU, ILOSCI, MROZNIA_ID, expect, test, type ScenaLancucha } from "../fikstury/dane-lancuch";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
@@ -259,7 +259,6 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
     browser,
     dane,
   }) => {
-    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
     test.skip(oknoPolnocy(), "W-76 R5: ±15 min wokół północy czasu polskiego");
     test.setTimeout(LIMIT_TESTU);
     const startTestu = Date.now();
@@ -435,8 +434,10 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
       await krok("K4: logistyk przyjmuje, kompletuje, ładuje i przydziela trasę", async () => {
         const naLiscie = zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`);
         const przypisanie = kompletacja.getByRole("dialog", { name: "Przypisz do kierowcy" });
+        const zaladunek = kompletacja.getByRole("dialog", { name: "Załaduj na auto" });
 
-        // Zamówienie hurtowe: przyjęcie, spakowanie, załadunek świeżej partii „mimo to”, trasa kierowcy.
+        // Zamówienie hurtowe: przyjęcie, spakowanie, załadunek świeżej partii „mimo to” z wyborem kierowcy
+        // w oknie „Załaduj” (N16, W-85/K1: zaladuj_z_kierowca, przystanek od razu na trasie kierowcy).
         await kafelKompletacji(kompletacja, "Do przyjęcia", s.klient.imie).getByRole("button", { name: "Przyjmij zamówienie" }).click();
         await expect(naLiscie.getByRole("list", { name: "Etap 2 z 5" })).toBeVisible({ timeout: NA_ZYWO });
         await kafelKompletacji(kompletacja, "Do spakowania", s.klient.imie).getByRole("button", { name: "Spakowane" }).click();
@@ -445,11 +446,13 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         const dojrzewanie = kompletacja.getByRole("alertdialog", { name: "Towar w fazie dojrzewania" });
         await expect(dojrzewanie).toBeVisible();
         await dojrzewanie.getByRole("button", { name: "Załaduj mimo to" }).click();
-        await expect(przypisanie).toBeVisible();
-        await przypisanie.getByRole("combobox").click();
+        await expect(zaladunek).toBeVisible();
+        await zaladunek.getByRole("button", { name: "Załaduj", exact: true }).click();
+        await expect(zaladunek.getByRole("alert")).toHaveText("Wybierz kierowcę.");
+        await zaladunek.getByRole("combobox", { name: "Kierowca" }).click();
         await kompletacja.getByRole("option", { name: s.kierowca.imie }).click();
-        await przypisanie.getByRole("button", { name: "Przypisz" }).click();
-        await expect(przypisanie).toBeHidden();
+        await zaladunek.getByRole("button", { name: "Załaduj", exact: true }).click();
+        await expect(zaladunek).toBeHidden();
         await expect(naLiscie.getByRole("list", { name: "Etap 4 z 5" })).toBeVisible({ timeout: NA_ZYWO });
 
         // Zapotrzebowanie punktu: przyjęcie, kompletacja kuwet smaku z kategorii, trasa kierowcy.
@@ -484,9 +487,18 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
       const dostawyKlienta = katalog;
       let stanPunktu!: Page;
       let lokalizacje!: Page;
-      await krok("K5: kierowca potwierdza obie dostawy z podpisem", async () => {
+      // N16 (issue #222, T64; W-85, ADR-039): kierowca dowozi bez potwierdzenia i podpisu, dostawy
+      // potwierdzają odbiorcy („Potwierdzam dostawę”, „Tak, potwierdzam”); towar przechodzi z auta do
+      // odbiorcy dopiero przy potwierdzeniu.
+      await krok("K5: kierowca dowozi bez potwierdzenia, odbiorcy potwierdzają dostawy", async () => {
         await przelaczWidok(dostawyKlienta, "b2b.dostawy");
-        await expect(dostawyKlienta.getByText("Brak dostaw do potwierdzenia")).toBeVisible();
+        // #179 pkt 4: „Dostawa od:” to nadawca, czyli auto kierowcy (było: nazwa klienta).
+        const dostawaKlienta = dostawyKlienta
+          .getByRole("region", { name: "W drodze" })
+          .locator("[data-dostawa]")
+          .filter({ hasText: `Dostawa od: ${s.autoKierowcy.nazwa}` });
+        await expect(dostawaKlienta.getByText(numer, { exact: true })).toBeVisible();
+        await expect(dostawaKlienta.getByRole("button", { name: "Potwierdzam dostawę" })).toBeVisible();
         stanPunktu = await kartaWidoku(panele[4], "pos.stan");
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(String(ILOSCI.szafaPunktu));
         // Ł1 (#167): lista Lokalizacji prezesa otwarta przed dostawą; stan punktu z inwentaryzacji.
@@ -494,8 +506,9 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${ILOSCI.szafaPunktu} szt`);
         await expect(punkt.locator('[data-zadanie="dostawy"]')).toBeVisible();
 
-        // Punkt: partia dojrzała, bez ostrzeżenia. Klient: partia świeża (R5), kierowca potwierdza
-        // ostrzeżenie „Produkt w fazie dojrzewania” (DeliveryDetail).
+        // Kierowca: przystanek z towarem, bez potwierdzenia i bez podpisu (W-85/K7). Punkt: partia dojrzała,
+        // bez ostrzeżenia. Klient: partia świeża (R5), kierowca potwierdza ostrzeżenie „Produkt w fazie
+        // dojrzewania” (DeliveryDetail).
         for (const [nazwa, ilosc, swieza] of [
           [s.punkt.nazwa, BRAK_PUNKTU, false],
           [s.klient.imie, ILOSCI.zamowienie, true],
@@ -509,38 +522,39 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           }
           await expect(trasaKierowcy.getByRole("heading", { level: 2, name: nazwa, exact: true })).toBeVisible();
           await expect(trasaKierowcy.getByText(`Towar do wydania (${ilosc} szt)`)).toBeVisible();
-          await podpisz(trasaKierowcy);
-          await trasaKierowcy.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" }).click();
-          await expect(trasaKierowcy.getByText(/^Punkty Dostawy \(/)).toBeVisible();
+          await expect(trasaKierowcy.getByRole("button", { name: /potwierdź dostawę|POTWIERDŹ/ })).toHaveCount(0);
+          await expect(trasaKierowcy.locator("canvas")).toHaveCount(0);
+          await trasaKierowcy.locator("button:has(svg.lucide-arrow-left)").click();
+          await expect(trasaKierowcy.getByText("Punkty Dostawy (2 pozostało)")).toBeVisible();
         }
-        await expect(trasaKierowcy.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible();
-        // Ł2 (#168), W-30: kierowca nie domyka zapotrzebowania; czeka ono na odbiór w punkcie.
+        // Ł2 (#168), W-30: zapotrzebowanie czeka na potwierdzenie w punkcie; stan punktu bez dostawy.
         expect((await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["in_route"]);
+        await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(String(ILOSCI.szafaPunktu));
 
-        // Dostawy do odbioru u punktu (Start) i klienta, stan punktu rośnie o dostarczoną ilość.
+        // Dostawa w drodze do punktu (Start, W-85/K4).
         await expect(punkt.locator('[data-zadanie="dostawy"]').getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
           timeout: NA_ZYWO,
         });
-        // #179 pkt 4: „Dostawa od:” to nadawca, czyli auto kierowcy (było: nazwa klienta).
-        const dostawaKlienta = dostawyKlienta.locator("div.border-2").filter({ hasText: `Dostawa od: ${s.autoKierowcy.nazwa}` });
-        await expect(dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" })).toBeVisible({ timeout: NA_ZYWO });
+
+        // Potwierdzenie: kierownik (Dostawy) i klient; okno Z1 „Tak, potwierdzam”.
+        await przelaczWidok(punkt, "pos.dostawy");
+        await punkt.getByRole("region", { name: "W drodze" }).locator("[data-dostawa]").getByRole("button", { name: "Potwierdzam dostawę" }).click();
+        await punkt.getByRole("alertdialog", { name: "Potwierdzenie dostawy" }).getByRole("button", { name: "Tak, potwierdzam" }).click();
+        await expect(punkt.getByText("Dostawa potwierdzona.", { exact: true })).toBeVisible();
+        // Ł2 (#168): zapotrzebowanie dostarczone po potwierdzeniu w punkcie.
+        await expect.poll(async () => (await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["delivered"]);
+        // Stan punktu rośnie o dostarczoną ilość na żywo.
         const poDostawie = String(ILOSCI.szafaPunktu + BRAK_PUNKTU);
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(poDostawie, { timeout: NA_ZYWO });
         // Ł1 (#167): kolumna stanu na liście Lokalizacji = inwentaryzacja + dostawa (ruch po inwentaryzacji).
         await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${poDostawie} szt`, { timeout: NA_ZYWO });
 
-        // Odbiór: kierownik (Dostawy) i klient.
-        await przelaczWidok(punkt, "pos.dostawy");
-        await punkt
-          .locator("div.border-2")
-          .filter({ has: punkt.getByText(s.punkt.nazwa, { exact: true }) })
-          .getByRole("button", { name: "Potwierdź odbiór" })
-          .click();
-        await expect(toast(punkt, "Odbiór potwierdzony!")).toBeVisible();
-        // Ł2 (#168): zapotrzebowanie dostarczone po odbiorze w punkcie.
-        await expect.poll(async () => (await dane.zapotrzebowaniaPunktu(s.punkt.id)).map((z) => z.status)).toEqual(["delivered"]);
-        await dostawaKlienta.getByRole("button", { name: "Potwierdź odbiór" }).click();
-        await expect(toast(dostawyKlienta, "Odbiór potwierdzony!")).toBeVisible();
+        await dostawaKlienta.getByRole("button", { name: "Potwierdzam dostawę" }).click();
+        await dostawyKlienta.getByRole("alertdialog", { name: "Potwierdzenie dostawy" }).getByRole("button", { name: "Tak, potwierdzam" }).click();
+        await expect(dostawyKlienta.getByText("Dostawa potwierdzona.", { exact: true })).toBeVisible();
+        await expect(dostawyKlienta.getByRole("region", { name: "Historia" }).getByText(numer, { exact: true })).toBeVisible();
+        // Kierowca: oba przystanki dostarczone, trasa pusta na żywo.
+        await expect(trasaKierowcy.getByText("Punkty Dostawy (0 pozostało)")).toBeVisible({ timeout: NA_ZYWO });
         // Zamówienie dostarczone schodzi z filtra „Aktywne” (domyślny, B2BOrderList) na żywo; pasek
         // „Etap 5 z 5” jest w „Historii” (przełączenie filtra na tej samej karcie, bez nawigacji).
         await expect(zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`)).toHaveCount(0, { timeout: NA_ZYWO });

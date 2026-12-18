@@ -3,7 +3,6 @@ import { zaloguj } from "../fikstury/konta";
 import {
   SEED,
   dodajDostawe,
-  dodajRuch,
   dodajZapotrzebowanie,
   nowaScena,
   odczytajDostawe,
@@ -14,14 +13,17 @@ import {
   type Punkt,
   type Scena,
 } from "../fikstury/dane-pos-b2b";
-import { kierowcaPotwierdzaDostawe, komunikat, otworzWidokPos } from "./nawigacja";
+import { komunikat, otworzWidokPos } from "./nawigacja";
 
 // F-23 (docs/00-analiza/funkcje/F-23.md), kryteria K1–K3 z „Zachowania do zachowania”; issue #14.
-// Odbiorca: kierownik punktu (/pos › DOSTAWY). Część klienta hurtowego (/b2b › Dostawy) od #116
-// (T32) w F-23-odbior-dostaw-b2b.spec.ts, bez zmian oczekiwań.
-// N6 (issue #61, ADR-019–ADR-021, karty W-29–W-31): dostawa czeka na potwierdzenie odbiorcy, a
-// potwierdzenie domyka powiązane zapotrzebowanie albo zamówienie. Oznaczenia test.fail() z B-502–B-505
-// zdjęte; test „F-23/K1” stanu faktycznego (lista pusta po dostawie kierowcy) zastąpiony nowym przebiegiem.
+// Odbiorca: kierownik punktu (/pos › Dostawy). Część klienta hurtowego (/b2b › Dostawy) od #116
+// (T32) w F-23-odbior-dostaw-b2b.spec.ts.
+// N6 (issue #61, ADR-019–ADR-021, karty W-29–W-31): potwierdzenie odbiorcy domyka powiązane
+// zapotrzebowanie albo zamówienie.
+// N16 (issue #222, T64; W-85, ADR-039): kierowca nie potwierdza dostawy. Dostawa po „Załaduj” z kierowcą
+// jest w sekcji „W drodze” u odbiorcy, a „Potwierdzam dostawę” i „Tak, potwierdzam” przenoszą towar z auta
+// do punktu i domykają zapotrzebowanie (potwierdz_dostawe_odbiorcy). Dostawa oznaczona przez kierowcę jako
+// dostarczona przed N16 też jest w „W drodze” i domyka ją potwierdz_odbior (ADR-039 pkt 5).
 
 let scena: Scena;
 
@@ -33,43 +35,31 @@ test.afterEach(async () => {
   await sprzatnij(scena);
 });
 
-/** Punkt z zapotrzebowaniem w trasie i dostawą kierowcy z seeda na dziś (status pending). */
-async function dostawaKierowcyDoPunktu(): Promise<
-  KontoFikstury & { punkt: Punkt; dostawaId: string; zapotrzebowanieId: string }
-> {
+type DostawaPunktu = KontoFikstury & { punkt: Punkt; dostawaId: string; zapotrzebowanieId: string };
+
+/** Punkt z zapotrzebowaniem w trasie i dostawą „w trasie” (status pending, towar na Auto Testowe 1). */
+async function dostawaWTrasieDoPunktu(): Promise<DostawaPunktu> {
   const kierownik = await zalozKierownikaZPunktem(scena);
-  const zapotrzebowanie = await dodajZapotrzebowanie(
+  const zapotrzebowanieId = await dodajZapotrzebowanie(
     scena,
     kierownik.punkt.id,
     kierownik.userId,
     "in_route",
     "E2E F-23: zapotrzebowanie w trasie",
   );
-  // Towar na aucie kierowcy (Auto Testowe 1) pod tę dostawę: wydanie 1 kuwety z mroźni.
-  await dodajRuch(scena, {
-    partiaId: SEED.partiaSmietanka,
-    z: SEED.mroznia,
-    do: SEED.auto1,
-    ilosc: 1,
-    typ: "transfer",
-    autorId: SEED.logistyk,
-    uwagi: "E2E F-23: wydanie na auto",
-  });
   const { dostawaId } = await dodajDostawe(scena, {
     punkt: kierownik.punkt,
     typOdbiorcy: "pos",
-    zamowienieId: zapotrzebowanie,
+    zamowienieId: zapotrzebowanieId,
     stan: "w_trasie",
     partiaId: SEED.partiaSmietanka,
     ilosc: 1,
   });
-  return { ...kierownik, dostawaId, zapotrzebowanieId: zapotrzebowanie };
+  return { ...kierownik, dostawaId, zapotrzebowanieId };
 }
 
-/** Punkt z dostawą oznaczoną przez kierowcę jako dostarczona i niepotwierdzoną przez odbiorcę. */
-async function dostawaDoPotwierdzeniaWPunkcie(): Promise<
-  KontoFikstury & { punkt: Punkt; dostawaId: string; zapotrzebowanieId: string }
-> {
+/** Punkt z dostawą sprzed N16 oznaczoną przez kierowcę jako dostarczona i niepotwierdzoną przez odbiorcę. */
+async function dostawaSprzedN16WPunkcie(): Promise<DostawaPunktu> {
   const kierownik = await zalozKierownikaZPunktem(scena);
   const zapotrzebowanieId = await dodajZapotrzebowanie(
     scena,
@@ -89,95 +79,102 @@ async function dostawaDoPotwierdzeniaWPunkcie(): Promise<
   return { ...kierownik, dostawaId, zapotrzebowanieId };
 }
 
-/** Zadanie „Dostawy” na Starcie /pos (#121, W-67; w dzisiejszym wyglądzie: kafelek DOSTAWY). */
+/** Zadanie „Dostawy” na Starcie /pos (#121, W-67). */
 function zadanieDostawy(page: Page) {
   return page.locator('[data-zadanie="dostawy"]');
 }
 
-/** Karta dostawy na liście „Dostawy do potwierdzenia” w /pos. */
-function kartaDostawy(page: Page, nazwa: string) {
-  return page.locator("div.border-2").filter({ has: page.getByText(nazwa, { exact: true }) });
+/** Sekcja „W drodze” w „Dostawach” odbiorcy (W-85). */
+function wDrodze(page: Page) {
+  return page.getByRole("region", { name: "W drodze" });
 }
 
-test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
-  test("F-23/K1: dostawa potwierdzona przez kierowcę czeka na odbiorcę, a po „Potwierdź odbiór” w punkcie zapotrzebowanie jest delivered (W-29/K2, zamiast testu stanu faktycznego)", async ({
-    page,
-    browser,
-  }) => {
-    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
-    const kierownik = await dostawaKierowcyDoPunktu();
+/** Karta dostawy w „W drodze” (data-dostawa = id przystanku). */
+function kartaDostawy(page: Page, dostawaId: string) {
+  return wDrodze(page).locator(`[data-dostawa="${dostawaId}"]`);
+}
 
-    await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
-    expect(await odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
-      status: "delivered",
-      recipient_confirmed: false,
-    });
+/** „Potwierdzam dostawę” na karcie i „Tak, potwierdzam” w oknie (W-85 Z1). */
+async function potwierdzDostawe(page: Page, dostawaId: string): Promise<void> {
+  await kartaDostawy(page, dostawaId).getByRole("button", { name: "Potwierdzam dostawę" }).click();
+  const okno = page.getByRole("alertdialog", { name: "Potwierdzenie dostawy" });
+  await expect(okno).toContainText("Tej operacji nie można cofnąć.");
+  await okno.getByRole("button", { name: "Tak, potwierdzam" }).click();
+  await expect(komunikat(page, "Dostawa potwierdzona.")).toBeVisible();
+}
+
+test.describe("F-23: potwierdzanie dostaw w punkcie (N16: potwierdza odbiorca)", () => {
+  test("F-23/K1 W-85/K4: dostawa w trasie czeka w „W drodze”, a po „Potwierdzam dostawę” w punkcie przystanek i zapotrzebowanie są delivered", async ({
+    page,
+  }) => {
+    const kierownik = await dostawaWTrasieDoPunktu();
 
     await zaloguj(page, kierownik.konto);
+    await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible({ timeout: 5_000 });
     await otworzWidokPos(page, "Dostawy");
-    await kartaDostawy(page, kierownik.punkt.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
-    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
-    await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
+    await expect(kartaDostawy(page, kierownik.dostawaId).getByText("Śmietanka", { exact: true })).toBeVisible();
+    expect(await odczytajDostawe(scena, kierownik.dostawaId)).toEqual({ status: "pending", recipient_confirmed: false });
+
+    await potwierdzDostawe(page, kierownik.dostawaId);
+
+    await expect(wDrodze(page).getByText("Brak dostaw w drodze.", { exact: true })).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
       status: "delivered",
       recipient_confirmed: true,
     });
     await expect.poll(() => statusZapotrzebowania(scena, kierownik.zapotrzebowanieId)).toBe("delivered");
+    await expect(
+      page.getByRole("region", { name: "Historia" }).locator(`[data-dostawa-historia="${kierownik.dostawaId}"]`),
+    ).toBeVisible();
   });
 
-  test("F-23/K1 B-502: dostawa oznaczona przez kierowcę jako dostarczona czeka na potwierdzenie odbiorcy w punkcie", async ({
+  test("F-23/K1 B-502 W-85 R5: dostawa w trasie czeka na odbiorcę; bez jego potwierdzenia przystanek zostaje pending", async ({
     page,
-    browser,
   }) => {
-    test.fixme(true, "N16: stary przebieg dostawy wyłączony w T63, nowy przebieg w T64 #222");
-    // B-502 (N6, W-29/K1): kierowca nie potwierdza odbioru za odbiorcę; dostawa jest na liście punktu.
-    const kierownik = await dostawaKierowcyDoPunktu();
-
-    await kierowcaPotwierdzaDostawe(browser, kierownik.punkt.nazwa);
+    // B-502 (N6, W-29/K1) → W-85 R5: nikt poza odbiorcą nie potwierdza dostawy.
+    const kierownik = await dostawaWTrasieDoPunktu();
 
     await zaloguj(page, kierownik.konto);
-    await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible({
-      timeout: 5_000,
-    });
     await otworzWidokPos(page, "Dostawy");
-    await expect(page.getByRole("heading", { name: "Dostawy do potwierdzenia" })).toBeVisible();
-    await expect(kartaDostawy(page, kierownik.punkt.nazwa)).toBeVisible();
-    expect((await odczytajDostawe(scena, kierownik.dostawaId)).recipient_confirmed).toBe(false);
+    await expect(kartaDostawy(page, kierownik.dostawaId)).toBeVisible();
+    await kartaDostawy(page, kierownik.dostawaId).getByRole("button", { name: "Potwierdzam dostawę" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Anuluj" }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+
+    expect(await odczytajDostawe(scena, kierownik.dostawaId)).toEqual({ status: "pending", recipient_confirmed: false });
+    expect(await statusZapotrzebowania(scena, kierownik.zapotrzebowanieId)).toBe("in_route");
   });
 
-  test("F-23/K2: kierownik punktu potwierdza odbiór dostawy delivered: recipient_confirmed=true, dostawa znika z listy", async ({
+  test("F-23/K2 ADR-039 pkt 5: dostawa sprzed N16 (delivered, niepotwierdzona) jest w „W drodze” i po potwierdzeniu znika z listy", async ({
     page,
   }) => {
-    const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
+    const kierownik = await dostawaSprzedN16WPunkcie();
 
     await zaloguj(page, kierownik.konto);
     await expect(zadanieDostawy(page).getByText("1 do potwierdzenia", { exact: true })).toBeVisible();
     await otworzWidokPos(page, "Dostawy");
-    await expect(page.getByRole("heading", { name: "Dostawy do potwierdzenia" })).toBeVisible();
-    const karta = kartaDostawy(page, kierownik.punkt.nazwa);
+    const karta = kartaDostawy(page, kierownik.dostawaId);
     await expect(karta.getByText("Śmietanka", { exact: true })).toBeVisible();
     await expect(karta.getByText("1 szt.", { exact: true })).toBeVisible();
-    await karta.getByRole("button", { name: "Potwierdź odbiór" }).click();
 
-    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
-    await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
+    await potwierdzDostawe(page, kierownik.dostawaId);
+
+    await expect(wDrodze(page).getByText("Brak dostaw w drodze.", { exact: true })).toBeVisible();
     await expect.poll(() => odczytajDostawe(scena, kierownik.dostawaId)).toEqual({
       status: "delivered",
       recipient_confirmed: true,
     });
   });
 
-  test("F-23/K2 B-503: potwierdzenie odbioru w punkcie zmienia powiązane zapotrzebowanie na delivered", async ({
+  test("F-23/K2 B-503: potwierdzenie dostawy sprzed N16 w punkcie zmienia powiązane zapotrzebowanie na delivered", async ({
     page,
   }) => {
-    // B-503 (N6, W-30/K1): polityka „POS leaders close delivered requests (N6)” i strażnik
-    // zapotrzebowań pozwalają kierownikowi domknąć zapotrzebowanie powiązane z dostawą.
-    const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
+    // B-503 (N6, W-30/K1): potwierdz_odbior domyka zapotrzebowanie powiązane z dostawą.
+    const kierownik = await dostawaSprzedN16WPunkcie();
 
     await zaloguj(page, kierownik.konto);
     await otworzWidokPos(page, "Dostawy");
-    await kartaDostawy(page, kierownik.punkt.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
-    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
+    await potwierdzDostawe(page, kierownik.dostawaId);
     await expect.poll(() => odczytajDostawe(scena, kierownik.dostawaId)).toMatchObject({ recipient_confirmed: true });
 
     await expect
@@ -190,7 +187,7 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
   }) => {
     // O-5 (ADR-021 pkt 2): dwie dostawy do tego samego punktu, obie dostarczone; pierwsza bez order_id,
     // druga powiązana z zapotrzebowaniem w trasie. Potwierdzenie pierwszej nie zmienia zapotrzebowania.
-    const kierownik = await dostawaDoPotwierdzeniaWPunkcie();
+    const kierownik = await dostawaSprzedN16WPunkcie();
     const bezPowiazania: Punkt = { ...kierownik.punkt, nazwa: `Bez powiązania ${kierownik.punkt.nazwa}` };
     const { dostawaId } = await dodajDostawe(scena, {
       punkt: bezPowiazania,
@@ -204,25 +201,24 @@ test.describe("F-23: potwierdzanie odbioru dostaw w punkcie", () => {
     await zaloguj(page, kierownik.konto);
     await expect(zadanieDostawy(page).getByText("2 do potwierdzenia", { exact: true })).toBeVisible();
     await otworzWidokPos(page, "Dostawy");
-    await kartaDostawy(page, bezPowiazania.nazwa).getByRole("button", { name: "Potwierdź odbiór" }).click();
-    await expect(komunikat(page, "Odbiór potwierdzony!")).toBeVisible();
+    await potwierdzDostawe(page, dostawaId);
     await expect.poll(() => odczytajDostawe(scena, dostawaId)).toMatchObject({ recipient_confirmed: true });
 
-    await expect(kartaDostawy(page, kierownik.punkt.nazwa)).toBeVisible();
+    await expect(kartaDostawy(page, kierownik.dostawaId)).toBeVisible();
     expect(await statusZapotrzebowania(scena, kierownik.zapotrzebowanieId)).toBe("in_route");
     expect((await odczytajDostawe(scena, kierownik.dostawaId)).recipient_confirmed).toBe(false);
   });
 
-  test("F-23/K3: punkt bez dostaw do potwierdzenia pokazuje „Brak dostaw do potwierdzenia” i „Wróć”", async ({
-    page,
-  }) => {
+  test("F-23/K3: punkt bez dostaw pokazuje „Brak dostaw w drodze.”, pustą „Historię” i „Wróć”", async ({ page }) => {
     const kierownik = await zalozKierownikaZPunktem(scena);
 
     await zaloguj(page, kierownik.konto);
     await otworzWidokPos(page, "Dostawy");
 
-    await expect(page.getByText("Brak dostaw do potwierdzenia", { exact: true })).toBeVisible();
-    await expect(page.getByText("Wszystkie dostawy zostały potwierdzone", { exact: true })).toBeVisible();
+    await expect(wDrodze(page).getByText("Brak dostaw w drodze.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Historia" }).getByText("Brak potwierdzonych dostaw z ostatnich 30 dni.", { exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Wróć", exact: true }).click();
     await expect(zadanieDostawy(page)).toBeVisible();
   });

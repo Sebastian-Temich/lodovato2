@@ -339,10 +339,12 @@ export interface Dostawa {
 /**
  * Zlecenie wydania (transfer_orders) z pozycją i punkt dostawy (delivery_points, delivery_items) do
  * `punkt`, powiązane z zamówieniem `zamowienieId` (pos_requests albo b2b_orders, jak w seedzie).
- * - `stan: "do_potwierdzenia"`: kierowca oznaczył jako dostarczoną, odbiorca jeszcze nie potwierdził
- *   (status `delivered`, `recipient_confirmed = false`), jak DP7 i DP8 w seedzie;
- * - `stan: "w_trasie"`: dostawa kierowcy z seeda na dziś (status `pending`), do potwierdzenia przez
- *   kierowcę w /logistics › Moja Trasa.
+ * - `stan: "do_potwierdzenia"`: dostawa sprzed N16, którą kierowca oznaczył jako dostarczoną, a odbiorca
+ *   jeszcze nie potwierdził (status `delivered`, `recipient_confirmed = false`), jak DP7 i DP8 w seedzie;
+ *   odbiorca domyka ją w „Dostawach” (potwierdz_odbior, ADR-039 pkt 5);
+ * - `stan: "w_trasie"`: dostawa kierowcy z seeda na dziś po „Załaduj” z kierowcą (N16, ADR-039 pkt 2):
+ *   status `pending`, `truck_id` = Auto Testowe 1, towar przeniesiony z mroźni na to auto (ruch
+ *   `transfer`), do potwierdzenia przez odbiorcę (potwierdz_dostawe_odbiorcy przenosi go z auta).
  */
 export async function dodajDostawe(
   scena: Scena,
@@ -396,12 +398,26 @@ export async function dodajDostawe(
   );
 
   const dostarczona = opcje.stan === "do_potwierdzenia";
+  if (!dostarczona) {
+    // Załadunek jak zaladuj_z_kierowca: towar z mroźni na auto kierowcy, z którego zdejmie go potwierdzenie
+    // odbiorcy (straż prevent_negative_stock wymaga stanu na aucie).
+    await dodajRuch(scena, {
+      partiaId: opcje.partiaId,
+      z: SEED.mroznia,
+      do: SEED.auto1,
+      ilosc: opcje.ilosc,
+      typ: "transfer",
+      autorId: SEED.logistyk,
+      uwagi: `E2E załadunek ${opcje.punkt.nazwa}`,
+    });
+  }
   const teraz = new Date().toISOString();
   const dostawa = sprawdz(
     await scena.db
       .from("delivery_points")
       .insert({
         driver_id: SEED.kierowca,
+        truck_id: dostarczona ? null : SEED.auto1,
         location_id: opcje.punkt.id,
         transfer_order_id: zlecenie.id,
         name: opcje.punkt.nazwa,
@@ -419,6 +435,12 @@ export async function dodajDostawe(
   scena.sprzatanie.push({
     opis: "punkt dostawy",
     akcja: () => usun(scena, "delivery_points", "id", dostawa.id),
+  });
+  // Ruch „delivery” auto → odbiorca z potwierdz_dostawe_odbiorcy (notatka „Dostawa do <8 znaków id>”):
+  // usuwany także dla lokalizacji z seeda, których sprzątanie punktu nie obejmuje.
+  scena.sprzatanie.push({
+    opis: "ruch dostawy odbiorcy",
+    akcja: () => usun(scena, "inventory_moves", "notes", `Dostawa do ${dostawa.id.slice(0, 8)}`),
   });
   sprawdz(
     await scena.db

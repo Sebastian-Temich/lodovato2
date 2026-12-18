@@ -1,19 +1,15 @@
 import { useState } from 'react';
-import { Truck, MapPin, Check, AlertTriangle, Loader2 } from 'lucide-react';
+import { Truck, MapPin, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
-import { SignatureCanvas } from '@/components/driver/SignatureCanvas';
-import { DeliveryMap } from '@/components/driver/DeliveryMap';
-import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
-import { toast } from 'sonner';
+import { DeliveryMap, LinkNawiguj } from '@/components/driver/DeliveryMap';
+import { miejsceZKolumn } from '@/components/mapa/stale';
 import {
   useLogisticsTruckId,
   useLogisticsTruckStock,
   useLogisticsDeliveries,
-  useConfirmLogisticsDelivery,
   type LogisticsDelivery,
 } from '@/hooks/useLogistics';
 
@@ -33,14 +29,8 @@ export function LogisticsVehicle() {
   const pending = deliveries.filter(d => d.status === 'pending');
   const completed = deliveries.filter(d => d.status !== 'pending');
 
-  if (activeDelivery && truckId) {
-    return (
-      <DeliveryExecution
-        delivery={activeDelivery}
-        truckId={truckId}
-        onBack={() => setActiveDelivery(null)}
-      />
-    );
+  if (activeDelivery) {
+    return <DeliveryExecution delivery={activeDelivery} onBack={() => setActiveDelivery(null)} />;
   }
 
   return (
@@ -146,111 +136,41 @@ export function LogisticsVehicle() {
   );
 }
 
+/**
+ * Przystanek trasy auta (W-85/K7, R5, R6; ADR-039 pkt 7): odbiorca, pozycje i „Nawiguj”, bez przycisków
+ * potwierdzenia i bez pola podpisu. Dostawę potwierdza odbiorca w swoich „Dostawach”.
+ */
 function DeliveryExecution({
   delivery,
-  truckId,
   onBack,
 }: {
   delivery: LogisticsDelivery;
-  truckId: string;
   onBack: () => void;
 }) {
-  const confirm = useConfirmLogisticsDelivery();
-  const [sig, setSig] = useState<string | null>(null);
-  const [partialQty, setPartialQty] = useState<Record<string, number>>({});
-  const [mode, setMode] = useState<'full' | 'partial' | 'failed' | null>(null);
-  const [potwierdzNiedostarczenie, setPotwierdzNiedostarczenie] = useState(false);
-
-  const handleConfirm = async (status: 'delivered' | 'partial' | 'failed') => {
-    const items = delivery.items.map(i => ({
-      batchId: i.batch_id || '',
-      quantity: status === 'failed' ? 0 : (status === 'partial' ? (partialQty[i.id] ?? i.quantity) : i.quantity),
-    }));
-
-    try {
-      await confirm.mutateAsync({
-        pointId: delivery.id,
-        status,
-        truckLocationId: truckId,
-        targetLocationId: delivery.location_id,
-        items,
-        signatureData: sig,
-      });
-      toast.success(status === 'delivered' ? 'Dostawa potwierdzona' : status === 'partial' ? 'Częściowa dostawa zapisana' : 'Dostawa odrzucona');
-      onBack();
-    } catch {
-      toast.error('Błąd przy potwierdzeniu');
-    }
-  };
-
   return (
     <div className="space-y-4">
       <Button variant="outline" onClick={onBack} className="mb-2">← Powrót</Button>
 
       <Card className="border-2">
-        <CardHeader>
+        <CardHeader className="space-y-2">
           <CardTitle className="text-base font-black">{delivery.name}</CardTitle>
           <p className="text-sm text-muted-foreground">{delivery.address}</p>
+          <LinkNawiguj
+            nazwa={delivery.name}
+            adres={delivery.address}
+            miejsce={miejsceZKolumn(delivery.lat, delivery.lng)}
+            className="self-start"
+          />
         </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Items */}
-          <div className="space-y-2">
-            {delivery.items.map(item => (
-              <div key={item.id} className="flex items-center justify-between">
-                <span className="text-sm font-medium">{item.flavor_name}</span>
-                {mode === 'partial' ? (
-                  <Input
-                    type="number"
-                    min={0}
-                    max={item.quantity}
-                    value={partialQty[item.id] ?? item.quantity}
-                    onChange={e => setPartialQty(p => ({ ...p, [item.id]: Number(e.target.value) }))}
-                    className="w-20 h-10 text-center font-bold border-2"
-                  />
-                ) : (
-                  <span className="font-black">{item.quantity} szt.</span>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Signature */}
-          <SignatureCanvas onSignatureChange={setSig} />
-
-          {/* Actions */}
-          {mode === null ? (
-            <div className="grid grid-cols-1 gap-2">
-              <Button size="lg" className="h-14 font-bold text-base" onClick={() => handleConfirm('delivered')}>
-                <Check className="w-5 h-5 mr-2" />
-                Dostarczono w całości
-              </Button>
-              <Button size="lg" variant="outline" className="h-14 font-bold text-base border-2" onClick={() => setMode('partial')}>
-                Częściowa dostawa
-              </Button>
-              <Button size="lg" variant="destructive" className="h-14 font-bold text-base" onClick={() => setPotwierdzNiedostarczenie(true)}>
-                <AlertTriangle className="w-5 h-5 mr-2" />
-                Nie dostarczono
-              </Button>
+        <CardContent className="space-y-2">
+          {delivery.items.map(item => (
+            <div key={item.id} className="flex items-center justify-between">
+              <span className="text-sm font-medium">{item.flavor_name}</span>
+              <span className="font-black">{item.quantity} szt.</span>
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" className="h-12" onClick={() => setMode(null)}>Anuluj</Button>
-              <Button className="h-12 font-bold" onClick={() => handleConfirm('partial')} disabled={confirm.isPending}>
-                {confirm.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Potwierdź'}
-              </Button>
-            </div>
-          )}
+          ))}
         </CardContent>
       </Card>
-
-      <OknoPotwierdzenia
-        otwarte={potwierdzNiedostarczenie}
-        onZmianaOtwarcia={setPotwierdzNiedostarczenie}
-        tytul="Oznaczyć dostawę jako niedostarczoną?"
-        opis={`Dostawa do: ${delivery.name} zostanie zapisana jako niedostarczona. Towar zostanie na aucie.`}
-        etykietaPotwierdzenia="Nie dostarczono"
-        onPotwierdz={() => handleConfirm('failed')}
-      />
     </div>
   );
 }

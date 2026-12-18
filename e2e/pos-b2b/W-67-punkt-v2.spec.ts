@@ -18,7 +18,8 @@ const DZISIEJSZY: Record<string, (page: Page) => Locator> = {
   "pos.start": (page) => page.locator('[data-zadanie="inwentaryzacja"]'),
   "pos.stan": (page) => page.getByRole("heading", { name: "Stan punktu", exact: true }),
   "pos.inwentaryzacja": (page) => page.getByRole("heading", { name: "Inwentaryzacja", exact: true }),
-  "pos.dostawy": (page) => page.getByText("Brak dostaw do potwierdzenia", { exact: true }),
+  // N16 (issue #222, W-85): „Dostawy” z sekcją „W drodze” (pusty punkt: „Brak dostaw w drodze.”).
+  "pos.dostawy": (page) => page.getByText("Brak dostaw w drodze.", { exact: true }),
   "pos.braki": (page) => page.getByRole("heading", { name: "Braki", exact: true }),
   "pos.magazyn_suchy": (page) => page.getByRole("heading", { name: "Magazyn suchy", exact: true }),
   "pos.historia": (page) => page.getByText("Historia operacyjna POS", { exact: true }),

@@ -2,10 +2,11 @@
 // (LogisticsSummary) z prawdziwymi hookami src/hooks/useLogistics.ts na atrapie Supabase z tabelami w
 // pamięci: zamówienie B2B in_route i zapotrzebowanie punktu na trasie kierowcy trafiają do „W trasie”,
 // zamówienie po zamkniętej dostawie (dostarczone, nieudane) nie, a liczniki Pulpitu i hooki
-// useAcceptedOrders/usePOSOrders zostają jak przed zmianą. Przejście od logowania i potwierdzenie
-// dostawy przez kierowcę: e2e/operacje/W-72-w-trasie.spec.ts (CI).
+// useAcceptedOrders/usePOSOrders zostają jak przed zmianą. Przejście od logowania: e2e/operacje/
+// W-72-w-trasie.spec.ts (CI). Okno „Załaduj” zamówienia B2B z wyborem kierowcy (issue #222, T64; W-85/K1):
+// bez kierowcy zatwierdzenie zablokowane, z kierowcą zaladuj_z_kierowca i karta w „W trasie”.
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -15,6 +16,8 @@ const baza = vi.hoisted(() => ({
   tabele: {} as Record<string, Record<string, unknown>[]>,
   /** Statusy, o które pytają zapytania tabel zamówień: [tabela, kolumna, wartości]. */
   filtry: [] as [string, string, unknown][],
+  /** Wywołania funkcji bazy (supabase.rpc). */
+  rpc: vi.fn(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -52,10 +55,30 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       auth: { getUser: () => Promise.resolve({ data: { user: { id: "logistyk-1" } } }) },
       from: zapytanie,
-      rpc: () => Promise.resolve({ data: null, error: null }),
+      rpc: (nazwa: string, argumenty: unknown) => baza.rpc(nazwa, argumenty),
     },
   };
 });
+vi.mock("@/hooks/useDrivers", () => ({
+  useDriversWithTrucks: () => ({
+    data: [{ userId: "kierowca-1", name: "Kierowca Pierwszy", truckId: "auto-k1", truckName: "Auto 1" }],
+    isLoading: false,
+  }),
+}));
+// Lista wyboru kierowcy (Radix Select) jako natywny <select>: jsdom nie obsługuje wskaźnika Radix; wybór i
+// zapis idą przez kod okna (wzór ZapotrzebowanieDoZaladunku.test.tsx).
+vi.mock("@/components/ui/select", () => ({
+  Select: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: ReactNode }) => (
+    <select aria-label="Kierowca" value={value} onChange={(e) => onValueChange(e.target.value)}>
+      <option value="">Wybierz kierowcę...</option>
+      {children}
+    </select>
+  ),
+  SelectTrigger: () => null,
+  SelectValue: () => null,
+  SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
+  SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
+}));
 vi.mock("@/hooks/useRipeningFlavors", () => ({ useRipeningFlavors: () => ({ data: {} }) }));
 vi.mock("@/hooks/usePOSSummary", () => ({ usePOSLocationSummary: () => ({ data: undefined }) }));
 vi.mock("@/components/pos/POSContainersSummary", () => ({ POSContainersSummary: () => null }));
@@ -127,6 +150,8 @@ function ustawBaze() {
     current_stock: [],
   };
   baza.filtry = [];
+  baza.rpc.mockReset();
+  baza.rpc.mockResolvedValue({ data: null, error: null });
 }
 
 function owijka({ children }: { children: ReactNode }) {
@@ -192,6 +217,99 @@ describe("W-72: kolumna „W trasie” w Kompletacji", () => {
     expect(within(doPrzyjecia).getByText("Punkt Nowy")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Do spakowania" })).getByText("Klient Przyjęty")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Do załadunku" })).getByText("Klient Spakowany")).toBeInTheDocument();
+  });
+});
+
+/** Stan mroźni pod zamówienia B2B (sprawdzenie dostępności przed oknem „Załaduj”). */
+function mrozniaZeSmietanka() {
+  baza.tabele.current_stock = [
+    { batch_id: "partia-1", flavor_id: "smak-1", flavor_name: "Śmietanka", current_qty: 10, batch_type: "full", batch_status: "active", location_id: "4e26573c-b007-4136-aea4-c2ba110dcda2" },
+  ];
+}
+
+/** zaladuj_z_kierowca jak w bazie (ADR-039 pkt 2): zlecenie, przystanek pending z kierowcą, zamówienie in_route. */
+function zaladunekJakWBazie(nazwa: string, argumenty: { _typ?: string; _id?: string; _driver_id?: string }) {
+  if (nazwa === "zaladuj_z_kierowca") {
+    for (const z of baza.tabele.b2b_orders) if (z.id === argumenty._id) z.status = "in_route";
+    const zlecenie = `zl-${argumenty._id}`;
+    baza.tabele.transfer_orders.push({ id: zlecenie, order_id: argumenty._id });
+    baza.tabele.delivery_points.push({
+      id: `pkt-${zlecenie}`,
+      transfer_order_id: zlecenie,
+      driver_id: argumenty._driver_id,
+      status: "pending",
+      created_at: "2026-12-18T10:00:00Z",
+    });
+  }
+  return Promise.resolve({ data: null, error: null });
+}
+
+async function oknoZaladunku(kolumna: string, klient: string, przycisk: string): Promise<HTMLElement> {
+  render(<LogisticsPickingQueue />, { wrapper: owijka });
+  const region = await screen.findByRole("region", { name: kolumna });
+  await within(region).findByText(klient, { exact: true });
+  fireEvent.click(within(kafelek(region, klient)).getByRole("button", { name: przycisk }));
+  return screen.findByRole("dialog", { name: "Załaduj na auto" });
+}
+
+describe("W-85/K1: „Załaduj” zamówienia B2B z wyborem kierowcy", () => {
+  beforeEach(mrozniaZeSmietanka);
+
+  test("bez wyboru kierowcy zatwierdzenie jest zablokowane z „Wybierz kierowcę.”; baza nie jest wołana", async () => {
+    const okno = await oknoZaladunku("Do załadunku", "Klient Spakowany", "Załaduj na auto");
+    expect(within(okno).getByText("Śmietanka")).toBeInTheDocument();
+    expect(within(okno).getByText("3 szt.")).toBeInTheDocument();
+
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
+
+    expect(await within(okno).findByRole("alert")).toHaveTextContent("Wybierz kierowcę.");
+    expect(baza.rpc).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Załaduj na auto" })).toBeInTheDocument();
+  });
+
+  test("po wyborze kierowcy „Załaduj” woła zaladuj_z_kierowca, a karta przechodzi do „W trasie” z kierowcą", async () => {
+    baza.rpc.mockImplementation(zaladunekJakWBazie);
+    const okno = await oknoZaladunku("Do załadunku", "Klient Spakowany", "Załaduj na auto");
+
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
+    await within(okno).findByText("Wybierz kierowcę.");
+    fireEvent.change(within(okno).getByRole("combobox", { name: "Kierowca" }), { target: { value: "kierowca-1" } });
+    expect(within(okno).queryByText("Wybierz kierowcę.")).toBeNull();
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Załaduj na auto" })).toBeNull());
+    expect(baza.rpc).toHaveBeenCalledTimes(1);
+    expect(baza.rpc).toHaveBeenCalledWith("zaladuj_z_kierowca", { _typ: "b2b", _id: "b2b-spakowane", _driver_id: "kierowca-1" });
+    const wTrasie = screen.getByRole("region", { name: "W trasie" });
+    const kafel = await waitFor(() => kafelek(wTrasie, "Klient Spakowany"));
+    expect(within(kafel).getByText("Kierowca: Kierowca Pierwszy")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Do załadunku" })).queryByText("Klient Spakowany")).toBeNull();
+  });
+
+  test("„Załaduj” z „Do spakowania” otwiera to samo okno; stare funkcje załadunku nie są wołane", async () => {
+    baza.rpc.mockImplementation(zaladunekJakWBazie);
+    const okno = await oknoZaladunku("Do spakowania", "Klient Przyjęty", "Załaduj");
+
+    fireEvent.change(within(okno).getByRole("combobox", { name: "Kierowca" }), { target: { value: "kierowca-1" } });
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
+
+    await waitFor(() => expect(baza.rpc).toHaveBeenCalledWith("zaladuj_z_kierowca", { _typ: "b2b", _id: "b2b-przyjete", _driver_id: "kierowca-1" }));
+    const nazwy = baza.rpc.mock.calls.map(([nazwa]) => nazwa);
+    expect(nazwy).not.toContain("zaladuj_zamowienie_b2b");
+    expect(nazwy).not.toContain("przypisz_trase");
+    expect(nazwy).not.toContain("safe_dispatch_move");
+  });
+
+  test("błąd bazy zostaje w oknie, okno otwarte, zamówienie w „Do załadunku”", async () => {
+    baza.rpc.mockResolvedValue({ data: null, error: { code: "P0001", message: "Kierowca nie ma przypisanego auta." } });
+    const okno = await oknoZaladunku("Do załadunku", "Klient Spakowany", "Załaduj na auto");
+
+    fireEvent.change(within(okno).getByRole("combobox", { name: "Kierowca" }), { target: { value: "kierowca-1" } });
+    fireEvent.click(within(okno).getByRole("button", { name: "Załaduj" }));
+
+    expect(await within(okno).findByRole("alert")).toHaveTextContent("Nie udało się załadować: Kierowca nie ma przypisanego auta.");
+    expect(within(okno).getByRole("button", { name: "Załaduj" })).toBeEnabled();
+    expect(within(screen.getByRole("region", { name: "Do załadunku", hidden: true })).getByText("Klient Spakowany", { exact: true })).toBeInTheDocument();
   });
 });
 

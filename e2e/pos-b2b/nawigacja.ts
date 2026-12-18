@@ -1,5 +1,4 @@
-import { expect, type Browser, type Locator, type Page } from "@playwright/test";
-import { KONTA, zaloguj } from "../fikstury/konta";
+import { type Locator, type Page } from "@playwright/test";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
 // Nawigacja po panelu punktu sprzedaży (/pos) i panelu klienta hurtowego (/b2b), wspólna dla
@@ -56,25 +55,5 @@ export function komunikat(page: Page, tekst: string | RegExp): Locator {
   return page.getByText(tekst).first();
 }
 
-/**
- * Kierowca z seeda (rola `driver`, Auto Testowe 1) w osobnym kontekście przeglądarki potwierdza
- * dostawę do punktu `nazwaPunktu` w /logistics › Moja Trasa (w v2: Trasy, logistyka.trasy; bez
- * podpisu), tak jak w F-18.
- */
-export async function kierowcaPotwierdzaDostawe(browser: Browser, nazwaPunktu: string): Promise<void> {
-  const kontekst = await browser.newContext();
-  try {
-    const strona = await kontekst.newPage();
-    await zaloguj(strona, KONTA.driver);
-    await otworzWidok(strona, "logistyka.trasy");
-    const punkt = strona
-      .getByRole("heading", { name: nazwaPunktu, exact: true })
-      .locator("xpath=ancestor::div[contains(@class, 'border-2')][1]");
-    await punkt.getByRole("button", { name: "ROZPOCZNIJ" }).click();
-    await expect(strona.getByRole("heading", { name: nazwaPunktu, exact: true })).toBeVisible();
-    await strona.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" }).click();
-    await expect(komunikat(strona, "Dostawa potwierdzona!")).toBeVisible();
-  } finally {
-    await kontekst.close();
-  }
-}
+// kierowcaPotwierdzaDostawe usunięta w N16 (issue #222, T64; W-85 R5, ADR-039 pkt 7): kierowca nie
+// potwierdza dostawy, potwierdza odbiorca w „Dostawach”.

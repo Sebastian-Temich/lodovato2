@@ -225,80 +225,55 @@ describe("useTransferOut: wydanie z mroźni w jednej operacji bazy (W-37, B-612)
 });
 
 // ---------------------------------------------------------------------------------------------
-// W-38/K1: useDispatchToVehicle (B2B) → zaladuj_zamowienie_b2b
+// W-38/K1 → W-85 R7, K1 (N16, issue #222; ADR-039 pkt 2): useDispatchToVehicle (B2B) → zaladuj_z_kierowca
 // ---------------------------------------------------------------------------------------------
 const ZALADUNEK = {
   orderId: "e0000000-0000-4000-8000-000000000003",
-  truckLocationId: AUTO_LOGISTYKA,
-  items: [
-    { batchId: "partia-1", quantity: 2, flavorName: "Śmietanka", batchType: "leftover" },
-    { batchId: "partia-2", quantity: 1, flavorName: "Pistacja" },
-  ],
+  driverId: "c0000000-0000-4000-8000-0000000000d1",
 };
 
 function hookZaladunku() {
   return renderHook(() => useDispatchToVehicle(), { wrapper: opakowanieZapytan() }).result;
 }
 
-describe("useDispatchToVehicle: załadunek zamówienia hurtowego w jednej operacji bazy (W-38, B-613)", () => {
+describe("useDispatchToVehicle: „Załaduj” zamówienia hurtowego z kierowcą w jednej operacji bazy (W-85 R7, ADR-039 pkt 2)", () => {
   beforeEach(() => atrapa.wyczysc());
 
-  test("B-613 W-38/K8: woła zaladuj_zamowienie_b2b z argumentami migracji i nie pisze do tabel", async () => {
+  test("W-85/K1: woła zaladuj_z_kierowca z typem b2b, zamówieniem i kierowcą; bez starych funkcji i zapisów do tabel", async () => {
     const wynik = hookZaladunku();
     await act(async () => {
       await wynik.current.mutateAsync(ZALADUNEK);
     });
-    expect(wywolaniaRpc("zaladuj_zamowienie_b2b")).toEqual([
-      {
-        _order_id: ZALADUNEK.orderId,
-        _truck_id: AUTO_LOGISTYKA,
-        _items: [
-          { batch_id: "partia-1", quantity: 2, batch_type: "leftover" },
-          { batch_id: "partia-2", quantity: 1, batch_type: "full" },
-        ],
-      },
+    expect(wywolaniaRpc("zaladuj_z_kierowca")).toEqual([
+      { _typ: "b2b", _id: ZALADUNEK.orderId, _driver_id: ZALADUNEK.driverId },
     ]);
+    expect(wywolaniaRpc("zaladuj_zamowienie_b2b")).toEqual([]);
     expect(wywolaniaRpc("safe_dispatch_move")).toEqual([]);
     expect(zapisyTabel()).toEqual([]);
   });
 
-  test("B-613 W-38/K1: błąd funkcji (brak stanu drugiej pozycji) bez zapisu zapasowego", async () => {
-    atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BLAD_STANU }));
+  test.each([
+    ["P0001 (brak stanu w mroźni)", BLAD_STANU],
+    ["P0001 (bez kierowcy)", { code: "P0001", message: "Wybierz kierowcę.", details: null, hint: null }],
+  ])("W-85/K1: błąd funkcji %s → błąd mutacji bez zapisu zapasowego", async (_opis, blad) => {
+    atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: blad }));
     const wynik = hookZaladunku();
     await act(async () => {
-      await expect(wynik.current.mutateAsync(ZALADUNEK)).rejects.toMatchObject({ code: "P0001" });
+      await expect(wynik.current.mutateAsync(ZALADUNEK)).rejects.toMatchObject({ code: "P0001", message: blad.message });
     });
     expect(wywolaniaRpc("safe_dispatch_move")).toEqual([]);
     expect(zapisyTabel()).toEqual([]);
   });
 
-  test("B-613 W-41/K10: stara baza (PGRST202) → safe_dispatch_move dla pozycji i stan in_route jak dziś", async () => {
-    atrapa.ustawOdpowiedziRpc((nazwa) => ({ data: null, error: nazwa === "safe_dispatch_move" ? null : BRAK_FUNKCJI }));
+  test("ADR-039 pkt 2: baza bez funkcji N16 (PGRST202) → błąd, bez załadunku krok po kroku na auto logistyka", async () => {
+    atrapa.ustawOdpowiedziRpc(() => ({ data: null, error: BRAK_FUNKCJI }));
     atrapa.ustawOdpowiedzi(tabeleStarejBazy());
     const wynik = hookZaladunku();
     await act(async () => {
-      await wynik.current.mutateAsync(ZALADUNEK);
+      await expect(wynik.current.mutateAsync(ZALADUNEK)).rejects.toMatchObject({ code: "PGRST202" });
     });
-    expect(wywolaniaRpc("safe_dispatch_move")).toEqual([
-      {
-        _batch_id: "partia-1", _from_location: MROZNIA_ID, _to_location: AUTO_LOGISTYKA, _quantity: 2, _type: "dispatch",
-        _batch_type: "leftover", _notes: "Załadunek B2B #e0000000", _created_by: UZYTKOWNIK_TESTOWY,
-      },
-      {
-        _batch_id: "partia-2", _from_location: MROZNIA_ID, _to_location: AUTO_LOGISTYKA, _quantity: 1, _type: "dispatch",
-        _batch_type: "full", _notes: "Załadunek B2B #e0000000", _created_by: UZYTKOWNIK_TESTOWY,
-      },
-    ]);
-    expect(zapisy("b2b_orders", "update")).toEqual([expect.objectContaining({ status: "in_route" })]);
-  });
-
-  test("B-613 W-41/K10: stara baza, błąd zmiany stanu → błąd mutacji", async () => {
-    atrapa.ustawOdpowiedziRpc((nazwa) => ({ data: null, error: nazwa === "safe_dispatch_move" ? null : BRAK_FUNKCJI }));
-    atrapa.ustawOdpowiedzi(tabeleStarejBazy({ tabela: "b2b_orders", metoda: "update" }));
-    const wynik = hookZaladunku();
-    await act(async () => {
-      await expect(wynik.current.mutateAsync(ZALADUNEK)).rejects.toMatchObject({ code: "42501" });
-    });
+    expect(wywolaniaRpc("safe_dispatch_move")).toEqual([]);
+    expect(zapisyTabel()).toEqual([]);
   });
 });
 

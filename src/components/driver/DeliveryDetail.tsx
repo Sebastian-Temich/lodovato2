@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Minus, Plus, Clock } from 'lucide-react';
+import { ArrowLeft, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -13,7 +13,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useQuery } from '@tanstack/react-query';
-import { SignatureCanvas } from './SignatureCanvas';
+import { LinkNawiguj } from './DeliveryMap';
+import { miejsceZKolumn } from '@/components/mapa/stale';
 import { DeliveryPoint, DeliveryItem } from '@/types/driver';
 import { supabase } from '@/integrations/supabase/client';
 import { getHoursSinceProduction, RIPENING_THRESHOLD_HOURS } from '@/types/production';
@@ -21,8 +22,6 @@ import { getHoursSinceProduction, RIPENING_THRESHOLD_HOURS } from '@/types/produ
 interface DeliveryDetailProps {
   point: DeliveryPoint;
   onBack: () => void;
-  onConfirm: (pointId: string, items: DeliveryItem[], signatureData: string | null) => void;
-  isConfirming?: boolean;
 }
 
 interface RipeningBatchInfo {
@@ -63,9 +62,13 @@ function useRipeningBatchesForPoint(items: DeliveryItem[]) {
   });
 }
 
-export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: DeliveryDetailProps) {
-  const [items, setItems] = useState<DeliveryItem[]>(point.items);
-  const [signatureData, setSignatureData] = useState<string | null>(null);
+/**
+ * Przystanek trasy kierowcy (W-85/K7, R5, R6; ADR-039 pkt 7): odbiorca, numer zamówienia, „Nawiguj” i
+ * towar do wydania, bez przycisku potwierdzenia, bez zmiany ilości i bez pola podpisu. Dostawę potwierdza
+ * odbiorca w swoich „Dostawach”.
+ */
+export function DeliveryDetail({ point, onBack }: DeliveryDetailProps) {
+  const items = point.items;
   const [ripeningAcknowledged, setRipeningAcknowledged] = useState(false);
 
   const { data: ripeningBatches = [], isLoading: ripeningLoading } = useRipeningBatchesForPoint(point.items);
@@ -77,22 +80,6 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
 
   const showRipeningAlert =
     !ripeningLoading && ripeningBatches.length > 0 && !ripeningAcknowledged;
-
-  const updateQuantity = (flavorId: string, delta: number) => {
-    setItems((prev) =>
-      prev.map((item) => {
-        if (item.flavorId !== flavorId) return item;
-        const original = point.items.find((i) => i.flavorId === flavorId);
-        const maxQty = original?.quantity ?? item.quantity;
-        const newQty = Math.max(0, Math.min(maxQty, item.quantity + delta));
-        return { ...item, quantity: newQty };
-      })
-    );
-  };
-
-  const handleConfirm = () => {
-    onConfirm(point.id, items, signatureData);
-  };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -120,6 +107,12 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
             <p className="text-sm font-mono font-bold text-brand-black break-all">{point.orderNumber}</p>
           )}
           <p className="text-sm text-muted-foreground">{point.address}</p>
+          <LinkNawiguj
+            nazwa={point.name}
+            adres={point.address}
+            miejsce={miejsceZKolumn(point.lat, point.lng)}
+            className="mt-2"
+          />
         </div>
       </div>
 
@@ -130,7 +123,7 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
         </h3>
 
         {items.map((item) => (
-          <Card key={item.flavorId} className="border-2">
+          <Card key={item.id} className="border-2">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -142,54 +135,11 @@ export function DeliveryDetail({ point, onBack, onConfirm, isConfirming }: Deliv
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="w-14 h-14 rounded-xl text-xl font-bold"
-                    onClick={() => updateQuantity(item.flavorId, -1)}
-                    disabled={item.quantity === 0}
-                  >
-                    <Minus className="w-6 h-6" />
-                  </Button>
-                  <span className="w-12 text-center text-2xl font-black text-brand-black">
-                    {item.quantity}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="w-14 h-14 rounded-xl text-xl font-bold"
-                    onClick={() => updateQuantity(item.flavorId, 1)}
-                    disabled={item.quantity >= (point.items.find((i) => i.flavorId === item.flavorId)?.quantity ?? 0)}
-                  >
-                    <Plus className="w-6 h-6" />
-                  </Button>
-                </div>
+                <span className="text-2xl font-black text-brand-black tabular-nums">{item.quantity} szt.</span>
               </div>
             </CardContent>
           </Card>
         ))}
-
-        {/* Signature Canvas */}
-        <div className="mt-6">
-          <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-3">
-            Podpis Odbiorcy
-          </h3>
-          <SignatureCanvas onSignatureChange={setSignatureData} />
-        </div>
-      </div>
-
-      {/* Sticky Footer; na telefonie nad dolnym paskiem panelu (UkladBiurowy pasekNaTelefonie, W-65/K4). */}
-      <div className="sticky bottom-[86px] md:bottom-0 left-0 right-0 bg-background pt-4 pb-6 -mx-4 px-4 border-t mt-6">
-        <Button
-          variant="brand"
-          size="lg"
-          className="w-full h-14 text-lg"
-          onClick={handleConfirm}
-          disabled={isConfirming}
-        >
-          {isConfirming ? 'POTWIERDZANIE...' : 'POTWIERDŹ DOSTAWĘ'}
-        </Button>
       </div>
 
       {/* Pop-up: ripening (informational, not a block) */}

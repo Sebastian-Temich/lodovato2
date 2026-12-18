@@ -127,12 +127,14 @@ test.describe("W-65 Logistyka v2 (telefon 390×844)", () => {
 
     await expect(page.getByRole("heading", { level: 2, name: odbiorca.nazwa, exact: true })).toBeVisible();
     await expect(page.getByText("Towar do wydania (2 szt)")).toBeVisible();
-    // Przycisk potwierdzenia dostawy nad dolnym paskiem, nie pod nim.
-    const potwierdz = page.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" });
-    await expect(potwierdz).toBeInViewport();
-    const przycisk = await potwierdz.boundingBox();
-    expect(przycisk).not.toBeNull();
-    if (!przycisk) return;
-    expect(przycisk.y + przycisk.height).toBeLessThanOrEqual(ramka.y);
+    // N16 (issue #222, W-85/K7): przystanek bez przycisku potwierdzenia dostawy (dawniej przyklejony nad
+    // dolnym paskiem); „Nawiguj” widoczny nad dolnym paskiem, nie pod nim.
+    await expect(page.getByRole("button", { name: "POTWIERDŹ DOSTAWĘ" })).toHaveCount(0);
+    const nawiguj = page.getByRole("link", { name: `Nawiguj do: ${odbiorca.nazwa} (otwiera Google Maps)` });
+    await expect(nawiguj).toBeInViewport();
+    const link = await nawiguj.boundingBox();
+    expect(link).not.toBeNull();
+    if (!link) return;
+    expect(link.y + link.height).toBeLessThanOrEqual(ramka.y);
   });
 });
