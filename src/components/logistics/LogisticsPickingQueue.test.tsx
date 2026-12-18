@@ -4,7 +4,9 @@
 // zamówienie po zamkniętej dostawie (dostarczone, nieudane) nie, a liczniki Pulpitu i hooki
 // useAcceptedOrders/usePOSOrders zostają jak przed zmianą. Przejście od logowania: e2e/operacje/
 // W-72-w-trasie.spec.ts (CI). Okno „Załaduj” zamówienia B2B z wyborem kierowcy (issue #222, T64; W-85/K1):
-// bez kierowcy zatwierdzenie zablokowane, z kierowcą zaladuj_z_kierowca i karta w „W trasie”.
+// bez kierowcy zatwierdzenie zablokowane, z kierowcą zaladuj_z_kierowca i karta w „W trasie”. Kolumna
+// „Dostarczone” i znacznik czekania (issue #224, T67; W-87/K2, K3, K4): potwierdzenia z ostatnich 7 dób,
+// przejście karty po zmianie przystanku przez klucze mapy zmian na żywo, znacznik od 2 pełnych dób.
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -42,6 +44,12 @@ vi.mock("@/integrations/supabase/client", () => {
       },
       gt: (kolumna: string, wartosc: number) => {
         wiersze = wiersze.filter((w) => Number(w[kolumna]) > wartosc);
+        return z;
+      },
+      // Porównanie chwil ISO jak w PostgREST (timestamptz); NULL nie spełnia warunku.
+      gte: (kolumna: string, wartosc: string) => {
+        baza.filtry.push([tabela, `gte:${kolumna}`, wartosc]);
+        wiersze = wiersze.filter((w) => w[kolumna] != null && new Date(String(w[kolumna])) >= new Date(wartosc));
         return z;
       },
       order: () => z,
@@ -88,6 +96,7 @@ vi.mock("@/components/logistics/POSOrderResolver", () => ({ POSOrderResolver: ()
 import { LogisticsPickingQueue } from "./LogisticsPickingQueue";
 import { LogisticsSummary } from "./LogisticsSummary";
 import { useAcceptedOrders, usePOSOrders } from "@/hooks/useLogistics";
+import { kluczeDlaTabel } from "@/lib/naZywo";
 
 /** Zamówienie B2B z jedną pozycją. */
 function zamowienieB2b(id: string, status: string, klient: string, numer: string): Wiersz[][] {
@@ -332,5 +341,125 @@ describe("W-72/K4: liczniki Pulpitu bez zmian", () => {
     expect(pos.result.current.data?.map((o) => o.id)).toEqual(["pos-nowe"]);
     expect(baza.filtry).toContainEqual(["b2b_orders", "status", ["submitted", "accepted", "ready_for_dispatch"]]);
     expect(baza.filtry).toContainEqual(["pos_requests", "status", ["submitted", "accepted"]]);
+  });
+});
+
+const DOBA_MS = 24 * 60 * 60 * 1000;
+
+/** Chwila sprzed `dni` pełnych dób i `godzin` godzin (ISO). */
+function temu(dni: number, godzin = 0): string {
+  return new Date(Date.now() - dni * DOBA_MS - godzin * 60 * 60 * 1000).toISOString();
+}
+
+/**
+ * Dostawa potwierdzona przez odbiorcę `potwierdzono` (jak po potwierdz_dostawe_odbiorcy): zamówienie B2B
+ * delivered, zlecenie i przystanek delivered z potwierdzeniem i pozycją.
+ */
+function dostawaPotwierdzona(id: string, odbiorca: string, potwierdzono: string) {
+  const zlecenie = `zl-${id}`;
+  baza.tabele.b2b_orders.push({ id, client_id: `klient-${id}`, delivery_date: "2026-12-10", status: "delivered", notes: null, order_number: `nr_${id}`, archived_at: null });
+  baza.tabele.profiles.push({ user_id: `klient-${id}`, name: `Profil ${odbiorca}` });
+  baza.tabele.transfer_orders.push({ id: zlecenie, order_id: id, recipient_type: "b2b" });
+  baza.tabele.delivery_points.push({
+    id: `pkt-${id}`,
+    transfer_order_id: zlecenie,
+    driver_id: "kierowca-1",
+    name: odbiorca,
+    status: "delivered",
+    recipient_confirmed: true,
+    recipient_confirmed_at: potwierdzono,
+    created_at: temu(9),
+    archived_at: null,
+  });
+  baza.tabele.delivery_items = [
+    ...(baza.tabele.delivery_items ?? []),
+    { id: `dpoz-${id}`, delivery_point_id: `pkt-${id}`, flavor_id: "smak-1", quantity: 5, flavors: { name: "Śmietanka" } },
+  ];
+}
+
+function renderZKlientem() {
+  const klient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={klient}>
+      <LogisticsPickingQueue />
+    </QueryClientProvider>,
+  );
+  return klient;
+}
+
+describe("W-87: kolumna „Dostarczone” z danych bazy", () => {
+  test("W-87/K2: potwierdzona 1 dzień temu jest w „Dostarczone”, sprzed 8 dni nie; zapytanie ogranicza potwierdzenia do 7 dób", async () => {
+    dostawaPotwierdzona("b2b-wczoraj", "Hurt Wczorajszy", temu(1));
+    dostawaPotwierdzona("b2b-8-dni", "Hurt Sprzed Tygodnia", temu(8));
+    const przed = Date.now();
+
+    render(<LogisticsPickingQueue />, { wrapper: owijka });
+
+    const kolumna = await screen.findByRole("region", { name: "Dostarczone" });
+    const kafel = await waitFor(() => kafelek(kolumna, "Hurt Wczorajszy"));
+    expect(within(kafel).getByText("nr_b2b-wczoraj", { exact: true })).toBeInTheDocument();
+    expect(within(kafel).getByText("5 szt.")).toBeInTheDocument();
+    expect(within(kolumna).queryByText("Hurt Sprzed Tygodnia")).toBeNull();
+    expect(within(kolumna).getByTestId("liczba-kolumny").textContent).toBe("1");
+    // Granica zapytania: 7 × 24 h przed chwilą zapytania (Z6), dane starsze zostają w bazie (R3).
+    const granica = baza.filtry.find(([t, k]) => t === "delivery_points" && k === "gte:recipient_confirmed_at");
+    expect(granica).toBeDefined();
+    const roznica = przed - new Date(String(granica?.[2])).getTime();
+    expect(roznica).toBeGreaterThan(7 * DOBA_MS - 5_000);
+    expect(roznica).toBeLessThan(7 * DOBA_MS + 5_000);
+    expect(baza.tabele.b2b_orders.find((z) => z.id === "b2b-8-dni")?.status).toBe("delivered");
+  });
+
+  test("W-87/K3: po potwierdzeniu przez odbiorcę karta przechodzi z „W trasie” do „Dostarczone” po zdarzeniu delivery_points (klucze mapy na żywo), bez przeładowania", async () => {
+    const klient = renderZKlientem();
+    const wTrasie = await screen.findByRole("region", { name: "W trasie" });
+    await waitFor(() => kafelek(wTrasie, "Klient Na Trasie"));
+
+    // Odbiorca potwierdza na swoim urządzeniu (potwierdz_dostawe_odbiorcy): przystanek i zamówienie delivered.
+    const punkt = baza.tabele.delivery_points.find((p) => p.transfer_order_id === "zl-b2b-trasa-pending-2026-12-09T08:00:00Z");
+    expect(punkt).toBeDefined();
+    Object.assign(punkt as Wiersz, { status: "delivered", recipient_confirmed: true, recipient_confirmed_at: temu(0), name: "Klient Na Trasie" });
+    for (const z of baza.tabele.b2b_orders) if (z.id === "b2b-trasa") z.status = "delivered";
+    for (const z of baza.tabele.transfer_orders) if (z.order_id === "b2b-trasa") z.recipient_type = "b2b";
+
+    // Hook zmian na żywo unieważnia klucze z mapy dla tabeli zdarzenia (ADR-033); tu bez kanału Realtime.
+    for (const klucz of kluczeDlaTabel(["delivery_points"])) await klient.invalidateQueries({ queryKey: [...klucz] });
+
+    const dostarczone = screen.getByRole("region", { name: "Dostarczone" });
+    await waitFor(() => kafelek(dostarczone, "Klient Na Trasie"));
+    await waitFor(() => expect(within(wTrasie).queryByText("Klient Na Trasie", { exact: true })).toBeNull());
+  });
+});
+
+describe("W-87/K4: znacznik czekania na potwierdzenie odbiorcy", () => {
+  function punktWTrasie(id: string, klient: string, zaladowano: string) {
+    const [zam, poz, prof] = zamowienieB2b(id, "in_route", klient, `nr_${id}`);
+    baza.tabele.b2b_orders.push(...zam);
+    baza.tabele.b2b_order_items.push(...poz);
+    baza.tabele.profiles.push(...prof);
+    const [zl, pkt] = trasa(id, "kierowca-1", "pending", zaladowano);
+    baza.tabele.transfer_orders.push(...zl);
+    baza.tabele.delivery_points.push(...pkt);
+  }
+
+  test("karta „W trasie” załadowana 3 dni temu ma „Czeka na potwierdzenie odbiorcy od 3 dni”, załadowana dziś nie ma znacznika", async () => {
+    punktWTrasie("b2b-3-dni", "Klient Czeka Trzy Dni", temu(3, 1));
+    punktWTrasie("b2b-dzis", "Klient Załadowany Dziś", temu(0, 1));
+
+    const kolumna = await kolumnaWTrasie();
+    const stary = await waitFor(() => kafelek(kolumna, "Klient Czeka Trzy Dni"));
+    expect(within(stary).getByText("Czeka na potwierdzenie odbiorcy od 3 dni", { exact: true })).toBeInTheDocument();
+    const dzisiejszy = kafelek(kolumna, "Klient Załadowany Dziś");
+    expect(within(dzisiejszy).queryByText(/Czeka na potwierdzenie odbiorcy/)).toBeNull();
+  });
+
+  test("granica R5: 1 doba i 23 h bez znacznika, pełne 2 doby ze znacznikiem „od 2 dni”", async () => {
+    punktWTrasie("b2b-prawie", "Klient Prawie Dwie Doby", temu(1, 23));
+    punktWTrasie("b2b-dwie", "Klient Dwie Doby", temu(2, 0.1));
+
+    const kolumna = await kolumnaWTrasie();
+    const prawie = await waitFor(() => kafelek(kolumna, "Klient Prawie Dwie Doby"));
+    expect(within(prawie).queryByText(/Czeka na potwierdzenie odbiorcy/)).toBeNull();
+    expect(within(kafelek(kolumna, "Klient Dwie Doby")).getByText("Czeka na potwierdzenie odbiorcy od 2 dni", { exact: true })).toBeInTheDocument();
   });
 });

@@ -88,6 +88,133 @@ export interface AcceptedOrder {
   shortageItems?: ShortageOrderItem[];
   /** Kierowca trasy w drodze (kolumna „W trasie”, W-72); brak przed przydziałem trasy. */
   kierowca?: string | null;
+  /**
+   * Chwila załadunku (utworzenia przystanku w drodze, delivery_points.created_at) karty „W trasie”; do
+   * znacznika czekania na potwierdzenie odbiorcy (W-87 R5). Brak, gdy zamówienie nie ma przystanku.
+   */
+  zaladowano?: string | null;
+}
+
+// ── Kolumna „Dostarczone” i znacznik czekania (W-87) ──
+const DOBA_MS = 24 * 60 * 60 * 1000;
+/** Karta jest w „Dostarczone” przez tyle pełnych dób od potwierdzenia (W-87 R2, Z6). */
+export const DOBY_DOSTARCZONYCH = 7;
+/** Znacznik czekania na karcie „W trasie” od tylu pełnych dób od załadunku (W-87 R5, Z6). */
+export const DOBY_DO_ZNACZNIKA = 2;
+
+/** Pełne doby (24 h, nie dni kalendarzowe; W-87 Z6) od chwili `od` do `teraz`. */
+export function pelneDobyOd(od: string, teraz: Date = new Date()): number {
+  return Math.floor((teraz.getTime() - new Date(od).getTime()) / DOBA_MS);
+}
+
+/** Granica okna „Dostarczone”: chwila 7 × 24 h przed `teraz` (ISO). */
+export function granicaDostarczonych(teraz: Date = new Date()): string {
+  return new Date(teraz.getTime() - DOBY_DOSTARCZONYCH * DOBA_MS).toISOString();
+}
+
+/** Potwierdzenie `potwierdzono` mieści się w oknie „Dostarczone” (ostatnie 7 × 24 h, W-87 R2). */
+export function czyWOknieDostarczonych(potwierdzono: string, teraz: Date = new Date()): boolean {
+  return new Date(potwierdzono).getTime() >= new Date(granicaDostarczonych(teraz)).getTime();
+}
+
+/** Karta kolumny „Dostarczone” (W-87): przystanek potwierdzony przez odbiorcę. */
+export interface ZamowienieDostarczone {
+  /** Identyfikator przystanku (delivery_points.id). */
+  id: string;
+  /** Zamówienie B2B albo zapotrzebowanie punktu zlecenia przystanku; brak dla przystanku bez zlecenia. */
+  zamowienieId: string | null;
+  /** Numer zamówienia B2B (ADR-030); brak dla punktów i na starej bazie. */
+  order_number: string | null;
+  source: 'b2b' | 'pos';
+  /** Odbiorca z przystanku (delivery_points.name). */
+  odbiorca: string;
+  /** Chwila potwierdzenia przez odbiorcę (recipient_confirmed_at, ISO). */
+  potwierdzono: string;
+  pozycje: { id: string; flavor_name: string; quantity: number }[];
+}
+
+/**
+ * Dostawy potwierdzone przez odbiorcę w ostatnich 7 × 24 h (W-87 R1, R2, Z6), od najnowszego
+ * potwierdzenia: przystanki z `recipient_confirmed_at` w oknie, bez zarchiwizowanych; pozycje z
+ * delivery_items (to, co dowieziono); rodzaj i numer zamówienia przez zlecenie. Dane starsze zostają w
+ * bazie (R3): okno ogranicza tylko zapytanie. Klient jako parametr, żeby test integracyjny pytał bazę
+ * sesją logistyka (W-87/K2).
+ */
+export async function pobierzDostarczone(
+  klient: typeof supabase,
+  teraz: Date = new Date(),
+): Promise<ZamowienieDostarczone[]> {
+  const { data: punktyDane, error } = await klient
+    .from('delivery_points')
+    .select('id, name, transfer_order_id, recipient_confirmed_at')
+    .eq('recipient_confirmed', true)
+    .gte('recipient_confirmed_at', granicaDostarczonych(teraz))
+    .is('archived_at', null)
+    .order('recipient_confirmed_at', { ascending: false });
+  if (error) throw error;
+  const punkty = ((punktyDane ?? []) as {
+    id: string;
+    name: string;
+    transfer_order_id: string | null;
+    recipient_confirmed_at: string | null;
+  }[])
+    .flatMap((p) => (p.recipient_confirmed_at && czyWOknieDostarczonych(p.recipient_confirmed_at, teraz) ? [{ ...p, potwierdzono: p.recipient_confirmed_at }] : []))
+    .sort((a, b) => new Date(b.potwierdzono).getTime() - new Date(a.potwierdzono).getTime());
+  if (punkty.length === 0) return [];
+
+  const idZlecen = [...new Set(punkty.flatMap((p) => (p.transfer_order_id ? [p.transfer_order_id] : [])))];
+  const pusto = Promise.resolve({ data: [], error: null });
+  const [pozycjeWynik, zleceniaWynik] = await Promise.all([
+    klient.from('delivery_items').select('id, delivery_point_id, quantity, flavors(name)').in('delivery_point_id', punkty.map((p) => p.id)),
+    idZlecen.length > 0 ? klient.from('transfer_orders').select('id, recipient_type, order_id').in('id', idZlecen) : pusto,
+  ]);
+  if (pozycjeWynik.error) throw pozycjeWynik.error;
+  if (zleceniaWynik.error) throw zleceniaWynik.error;
+  const pozycje = (pozycjeWynik.data ?? []) as { id: string; delivery_point_id: string; quantity: number; flavors?: { name?: string } | null }[];
+  const zlecenia = new Map(
+    ((zleceniaWynik.data ?? []) as { id: string; recipient_type: string | null; order_id: string | null }[]).map((z) => [z.id, z]),
+  );
+
+  const idZamowienB2b = [...new Set([...zlecenia.values()].flatMap((z) => (z.recipient_type === 'b2b' && z.order_id ? [z.order_id] : [])))];
+  const numery = new Map<string, string | null>();
+  if (idZamowienB2b.length > 0) {
+    const { data, error: numErr } = await zapytanieZNumerem((zNumerem) =>
+      klient.from('b2b_orders').select(zNumerem ? 'id, order_number' : 'id').in('id', idZamowienB2b),
+    );
+    if (numErr) throw numErr;
+    for (const z of (data ?? []) as { id: string; order_number?: string | null }[]) numery.set(z.id, z.order_number ?? null);
+  }
+
+  return punkty.map((p): ZamowienieDostarczone => {
+    const zlecenie = p.transfer_order_id ? zlecenia.get(p.transfer_order_id) : undefined;
+    const zamowienieId = zlecenie?.order_id ?? null;
+    const source = zlecenie?.recipient_type === 'b2b' ? 'b2b' : 'pos';
+    return {
+      id: p.id,
+      zamowienieId,
+      order_number: source === 'b2b' && zamowienieId ? numery.get(zamowienieId) ?? null : null,
+      source,
+      odbiorca: p.name,
+      potwierdzono: p.potwierdzono,
+      pozycje: pozycje
+        .filter((i) => i.delivery_point_id === p.id)
+        .map((i) => ({ id: i.id, flavor_name: i.flavors?.name || '?', quantity: i.quantity })),
+    };
+  });
+}
+
+/**
+ * Kolumna „Dostarczone” Kompletacji (W-87). Klucz z przedrostkiem `logistics-w-trasie`, więc zmiany na
+ * żywo `delivery_points`, `transfer_orders` i `b2b_orders` (wpisy W_TRASIE w src/lib/naZywo.ts, ADR-033)
+ * przenoszą kartę z „W trasie” do „Dostarczone” bez odświeżania strony (W-87/K3), bez nowego wpisu w mapie.
+ */
+export function useZamowieniaDostarczone() {
+  return useQuery({
+    queryKey: ['logistics-w-trasie', 'dostarczone'],
+    queryFn: () => pobierzDostarczone(supabase),
+    // Jak „W trasie”: zapas, gdy kanał zmian na żywo nie działa.
+    refetchInterval: 30_000,
+  });
 }
 
 export function useAcceptedOrders() {
@@ -344,21 +471,24 @@ export function useZamowieniaWTrasie() {
           punktyZamowienia.set(zamowienieId, [...(punktyZamowienia.get(zamowienieId) ?? []), p]);
         }
       }
-      /** Kierowca najnowszego punktu w drodze; `undefined`, gdy wszystkie punkty zamówienia są zamknięte. */
-      const wDrodze = (id: string): { kierowcaId: string | null } | undefined => {
+      /**
+       * Kierowca i chwila załadunku (utworzenia) najnowszego punktu w drodze (W-87 R5); `undefined`, gdy
+       * wszystkie punkty zamówienia są zamknięte.
+       */
+      const wDrodze = (id: string): { kierowcaId: string | null; zaladowano: string | null } | undefined => {
         const punkty = punktyZamowienia.get(id);
-        if (!punkty || punkty.length === 0) return { kierowcaId: null };
+        if (!punkty || punkty.length === 0) return { kierowcaId: null, zaladowano: null };
         const otwarte = punkty.filter((p) => p.status === 'pending').sort((a, b) => b.created_at.localeCompare(a.created_at));
-        return otwarte.length > 0 ? { kierowcaId: otwarte[0].driver_id } : undefined;
+        return otwarte.length > 0 ? { kierowcaId: otwarte[0].driver_id, zaladowano: otwarte[0].created_at ?? null } : undefined;
       };
 
       const b2b = zamowienia.flatMap((o) => {
         const trasa = wDrodze(o.id);
-        return trasa ? [{ o, kierowcaId: trasa.kierowcaId }] : [];
+        return trasa ? [{ o, ...trasa }] : [];
       });
       const pos = zapotrzebowania.flatMap((r) => {
         const trasa = wDrodze(r.id);
-        return trasa ? [{ r, kierowcaId: trasa.kierowcaId }] : [];
+        return trasa ? [{ r, ...trasa }] : [];
       });
       if (b2b.length === 0 && pos.length === 0) return [];
 
@@ -387,7 +517,7 @@ export function useZamowieniaWTrasie() {
       const kierowca = (id: string | null) => (id ? nazwy.get(id) ?? null : null);
 
       return [
-        ...b2b.map(({ o, kierowcaId }): AcceptedOrder => ({
+        ...b2b.map(({ o, kierowcaId, zaladowano }): AcceptedOrder => ({
           id: o.id,
           order_number: o.order_number ?? null,
           client_id: o.client_id,
@@ -397,11 +527,12 @@ export function useZamowieniaWTrasie() {
           notes: o.notes,
           source: 'b2b',
           kierowca: kierowca(kierowcaId),
+          zaladowano,
           items: pozycje
             .filter((i) => i.order_id === o.id)
             .map((i) => ({ id: i.id, flavor_id: i.flavor_id, flavor_name: i.flavors?.name || '?', quantity: i.quantity })),
         })),
-        ...pos.map(({ r, kierowcaId }): AcceptedOrder => ({
+        ...pos.map(({ r, kierowcaId, zaladowano }): AcceptedOrder => ({
           id: r.id,
           client_id: r.created_by,
           client_name: lokalizacje.get(r.location_id) || 'Punkt POS',
@@ -411,6 +542,7 @@ export function useZamowieniaWTrasie() {
           source: 'pos',
           location_id: r.location_id,
           kierowca: kierowca(kierowcaId),
+          zaladowano,
           items: [],
           shortageItems: braki
             .filter((i) => i.request_id === r.id)
