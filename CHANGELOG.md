@@ -84,3 +84,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #222: Ekrany dostawy: „Załaduj” z wyborem kierowcy, „Dostawy” odbiorcy z potwierdzeniem, przystanek bez podpisu (PR #232)
 - #230: „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie (PR #234)
 - #224: Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki (PR #235)
+- #225: Instrukcje ról, zrzuty i dokumentacja wydania N16 (PR #236)
