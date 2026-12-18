@@ -99,16 +99,34 @@ function krotko(blad: unknown): string {
   return (blad instanceof Error ? blad.message : String(blad)).split("\n").slice(0, 8).join(" | ");
 }
 
+/** Ekran panelu punktu bez przypisanego punktu (administrator, prezes na danych z seeda; POSDashboard.tsx). */
+function ekranBezPunktu(page: Page): Locator {
+  return page.getByText("Brak przypisanej lokalizacji", { exact: true });
+}
+
 /**
- * Przejście na trasę innego panelu. Webkit w CI bywa, że przerywa nawigację („WebKit encountered an internal
- * error”, por. e2e/pos-b2b/F-21, F-22): jedna ponowna próba.
+ * Przejście na trasę innego panelu (aplikacja nie ma przełącznika paneli, więc pełna nawigacja jak w F-21,
+ * F-22). Webkit w CI bywa, że:
+ * - przerywa nawigację („WebKit encountered an internal error”): jedna ponowna próba `goto`;
+ * - po pełnym przeładowaniu pokazuje ekran logowania zamiast panelu (sesja utracona, run 50295944417:
+ *   administrator, /warehouse; ten sam przypadek zielony u prezesa i w chromium): zgłoszenie na stdout,
+ *   ponowne logowanie i jeszcze jedno przejście. Pomiar przycisków dotyczy panelu, nie logowania.
  */
-async function przejdzDoPanelu(page: Page, trasa: string): Promise<void> {
-  try {
-    await page.goto(trasa);
-  } catch (blad) {
-    if (!krotko(blad).includes("internal error")) throw blad;
-    await page.goto(trasa);
+async function przejdzDoPanelu(page: Page, konto: Konto, trasa: string): Promise<void> {
+  const logowanie = page.getByRole("button", { name: "ZALOGUJ SIĘ" });
+  for (let proba = 1; proba <= 2; proba += 1) {
+    try {
+      await page.goto(trasa);
+    } catch (blad) {
+      if (!krotko(blad).includes("internal error")) throw blad;
+      await page.goto(trasa);
+    }
+    await expect(page.locator("[data-uklad]").or(ekranBezPunktu(page)).or(logowanie).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    if (!(await logowanie.isVisible())) return;
+    console.log(`W-88/K1 ℹ ${konto.etykieta}, ${trasa}: ekran logowania po przejściu (próba ${proba}), ponowne logowanie`);
+    await zaloguj(page, konto);
   }
 }
 
@@ -143,12 +161,12 @@ test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej r
         page.setDefaultTimeout(20_000);
         await atrapaMap(page);
         await zaloguj(page, konto);
-        if (PANELE[panel].trasa !== konto.panel) await przejdzDoPanelu(page, PANELE[panel].trasa);
+        if (PANELE[panel].trasa !== konto.panel) await przejdzDoPanelu(page, konto, PANELE[panel].trasa);
 
         const zaWaskie: string[] = [];
         // Panel punktu bez przypisanego punktu (administrator, prezes na danych z seeda) nie ma menu ani
         // widoków, tylko ekran „Brak przypisanej lokalizacji” (POSDashboard.tsx): mierzony jest ten ekran.
-        const bezPunktu = page.getByText("Brak przypisanej lokalizacji", { exact: true });
+        const bezPunktu = ekranBezPunktu(page);
         await expect(page.locator("[data-uklad]").or(bezPunktu).first()).toBeVisible({ timeout: 15_000 });
         if (await bezPunktu.isVisible()) {
           await czekajNaWidok(page);
