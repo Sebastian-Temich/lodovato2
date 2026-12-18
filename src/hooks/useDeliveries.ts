@@ -45,7 +45,7 @@ export function miejscePunktuTrasy(
  * bez numeru. Stara baza bez kolumny (42703, PGRST204): bez numerów, bez błędu (W-61/K12). Mapa
  * id zlecenia → numer.
  */
-async function numeryZamowienDostaw(zlecenia: (string | null)[]): Promise<Map<string, string>> {
+export async function numeryZamowienDostaw(zlecenia: (string | null)[]): Promise<Map<string, string>> {
   const numery = new Map<string, string>();
   const idZlecen = [...new Set(zlecenia.filter((id): id is string => !!id))];
   if (idZlecen.length === 0) return numery;

@@ -1,21 +1,45 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TruckInventory } from '@/components/driver/TruckInventory';
 import { DeliveryList } from '@/components/driver/DeliveryList';
 import { DeliveryDetail } from '@/components/driver/DeliveryDetail';
 import { DriverReturnForm } from '@/components/driver/DriverReturnForm';
 import { DeliveryMap } from '@/components/driver/DeliveryMap';
-import { useDriverDeliveries } from '@/hooks/useDeliveries';
+import { useTrasyKierowcow } from '@/hooks/useLogistics';
+import { useDriversWithTrucks } from '@/hooks/useDrivers';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MapPin, RotateCcw } from 'lucide-react';
 
+/** Wartość filtra „Kierowca” bez zawężenia (domyślna, ADR-040 pkt 6). */
+const WSZYSCY = 'wszyscy';
+
 export function LogisticsDriverRoute() {
-  const { data: deliveryPoints = [], isLoading } = useDriverDeliveries();
+  // W-86/K6 (ADR-040 pkt 6): trasy wszystkich kierowców dnia, filtr „Kierowca” domyślnie wszyscy.
+  const { data: wszystkiePunkty = [], isLoading } = useTrasyKierowcow();
+  const { data: kierowcy = [] } = useDriversWithTrucks();
+  const [kierowcaFiltra, setKierowcaFiltra] = useState<string>(WSZYSCY);
   const [activePointId, setActivePointId] = useState<string | null>(null);
   const [view, setView] = useState<'route' | 'returns'>('route');
   const isMobile = useIsMobile();
 
-  const activePoint = deliveryPoints.find((p) => p.id === activePointId);
+  // Opcje filtra: kierowcy z autem (lista_kierowcow, jeden wpis na konto) i kierowcy tras dnia spoza tej
+  // listy (nazwa „Kierowca”, jak w useDriversWithTrucks), alfabetycznie.
+  const opcjeKierowcow = useMemo(() => {
+    const nazwy = new Map<string, string>();
+    for (const k of kierowcy) if (!nazwy.has(k.userId)) nazwy.set(k.userId, k.name);
+    for (const p of wszystkiePunkty) if (!nazwy.has(p.driverId)) nazwy.set(p.driverId, 'Kierowca');
+    return [...nazwy]
+      .map(([id, nazwa]) => ({ id, nazwa }))
+      .sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+  }, [kierowcy, wszystkiePunkty]);
+
+  const deliveryPoints = useMemo(
+    () => (kierowcaFiltra === WSZYSCY ? wszystkiePunkty : wszystkiePunkty.filter((p) => p.driverId === kierowcaFiltra)),
+    [wszystkiePunkty, kierowcaFiltra],
+  );
+
+  const activePoint = wszystkiePunkty.find((p) => p.id === activePointId);
 
   const handleStartDelivery = (pointId: string) => {
     setActivePointId(pointId);
@@ -40,6 +64,25 @@ export function LogisticsDriverRoute() {
   const listSection = (
     <>
       <TruckInventory />
+      {/* W-86/K6: filtr „Kierowca” (Select v2) nad listą tras. */}
+      <div className="space-y-1.5">
+        <label id="trasy-filtr-kierowca" className="block text-sm font-medium">
+          Kierowca
+        </label>
+        <Select value={kierowcaFiltra} onValueChange={setKierowcaFiltra}>
+          <SelectTrigger aria-labelledby="trasy-filtr-kierowca">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={WSZYSCY}>Wszyscy kierowcy</SelectItem>
+            {opcjeKierowcow.map((k) => (
+              <SelectItem key={k.id} value={k.id}>
+                {k.nazwa}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <div>
         <h2 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-3">
           Punkty Dostawy ({deliveryPoints.filter((p) => p.status === 'pending').length} pozostało)

@@ -13,14 +13,20 @@ import {
 } from "../fikstury/dane-operacje";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok } from "../wspolne/menu";
+import { wybierzKierowceTras } from "../wspolne/trasy";
 
-/** /logistics od logowania i widok Trasy wspólnym pomocnikiem (W-65 v2: zakładki „Moja Trasa” nie ma; E-005). */
+/**
+ * /logistics od logowania i widok Trasy wspólnym pomocnikiem (W-65 v2: zakładki „Moja Trasa” nie ma; E-005).
+ * Od N16 „Trasy” pokazują trasy wszystkich kierowców (W-86/K6, ADR-040 pkt 6), więc test zawęża je
+ * filtrem „Kierowca” do trasy konta testu.
+ */
 async function otworzTrasy(page: Page, konto: KontoTestowe, opcje: { chwila?: Date } = {}): Promise<void> {
   await atrapaMap(page);
   await page.goto("/login");
   await zaloguj(page, konto);
   if (opcje.chwila) await zamrozZegarPanelu(page, konto, opcje.chwila);
   await otworzWidok(page, "logistyka.trasy");
+  await wybierzKierowceTras(page, konto.imie);
 }
 
 // F-18: Kierowca – „Moja Trasa”: punkty dostaw na dziś, przystanek i zwrot z auta

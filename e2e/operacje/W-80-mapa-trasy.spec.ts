@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { atrapaMap, expect, test, type DaneOperacji, type KontoTestowe, type Lokalizacja } from "../fikstury/dane-operacje";
 import { zaloguj } from "../fikstury/konta";
 import { otworzWidok } from "../wspolne/menu";
+import { wybierzKierowceTras } from "../wspolne/trasy";
 
 // W-80 (issue #192, T55; ADR-035 pkt 2, ADR-036 pkt 4–5): mapy trasy osiągalne z /logistics przez menu
 // („Trasy” i „Auto”), pinezki z miejsca lokalizacji odbiorcy i zero zapytań do Nominatim przy wyświetleniu
@@ -52,6 +53,8 @@ test.describe("W-80 Mapa trasy w panelu logistyki", () => {
     const licznik = await zalogujZLicznikiem(page, kierowca);
 
     await otworzWidok(page, "logistyka.trasy");
+    // N16 (W-86/K6, ADR-040 pkt 6): trasy wszystkich kierowców; numeracja pinezek dotyczy trasy konta testu.
+    await wybierzKierowceTras(page, kierowca.imie);
 
     const mapa = page.getByRole("region", { name: "Mapa trasy dnia" });
     await expect(mapa).toBeVisible();

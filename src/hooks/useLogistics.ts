@@ -4,7 +4,8 @@ import { geocodeAddress } from '@/lib/geocode';
 import { dzisWarszawa } from '@/lib/dataLokalna';
 import { czyBrakKolumnyNumeru, zapytanieZNumerem } from '@/lib/numerZamowienia';
 import { miejsceZKolumn, type Miejsce } from '@/components/mapa/stale';
-import { miejscaLokalizacji, miejscePunktuTrasy } from '@/hooks/useDeliveries';
+import { miejscaLokalizacji, miejscePunktuTrasy, numeryZamowienDostaw } from '@/hooks/useDeliveries';
+import type { DeliveryItem, DeliveryPoint } from '@/types/driver';
 
 const MROZNIA_ID = '4e26573c-b007-4136-aea4-c2ba110dcda2';
 
@@ -556,6 +557,78 @@ export function useLogisticsDeliveries() {
               quantity: i.quantity,
               batch_id: i.batch_id,
             })),
+        };
+      });
+    },
+    refetchInterval: 30_000,
+  });
+}
+
+/** Przystanek trasy dnia z kierowcą trasy (W-86/K6). */
+export interface PunktTrasyKierowcy extends DeliveryPoint {
+  driverId: string;
+}
+
+/**
+ * „Trasy” wszystkich kierowców dnia (W-86/K6, ADR-040 pkt 6): przystanki z dnia polskiego bez filtra
+ * `driver_id`; dane ogranicza RLS (logistyk i kierowca czytają wszystkie trasy po migracji ADR-040 pkt 2–3).
+ * Klucz pod `driver-deliveries`, więc zmiany na żywo i załadunek odświeżają go jak trasę kierowcy.
+ * „Auto” zostaje widokiem własnego auta (useLogisticsDeliveries).
+ */
+export function useTrasyKierowcow() {
+  return useQuery({
+    queryKey: ['driver-deliveries', 'wszyscy'],
+    queryFn: async (): Promise<PunktTrasyKierowcy[]> => {
+      // N8 (ADR-025 pkt 2, B-602): dzień polski, nie UTC.
+      const today = dzisWarszawa();
+
+      const { data: points, error } = await supabase
+        .from('delivery_points')
+        .select('*')
+        .eq('delivery_date', today)
+        .order('created_at');
+      if (error) throw error;
+      if (!points?.length) return [];
+
+      const { data: items, error: itemsError } = await supabase
+        .from('delivery_items')
+        .select('*, flavors(name, color)')
+        .in('delivery_point_id', points.map((p) => p.id));
+      if (itemsError) throw itemsError;
+
+      const numery = await numeryZamowienDostaw(points.map((p) => p.transfer_order_id));
+      // W-80 (ADR-035 pkt 2): miejsce z lokalizacji odbiorcy, bez wyszukiwania adresów.
+      const miejsca = await miejscaLokalizacji(points.map((p) => p.location_id));
+
+      return points.map((p): PunktTrasyKierowcy => {
+        const miejsce = miejscePunktuTrasy(p.location_id, miejsca, p.lat, p.lng);
+        return {
+          id: p.id,
+          driverId: p.driver_id,
+          name: p.name,
+          address: p.address,
+          status: p.status as 'pending' | 'delivered',
+          deliveredAt: p.delivered_at
+            ? new Date(p.delivered_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+            : null,
+          deliveryDate: p.delivery_date,
+          locationId: p.location_id,
+          lat: miejsce?.lat ?? null,
+          lng: miejsce?.lng ?? null,
+          orderNumber: (p.transfer_order_id && numery.get(p.transfer_order_id)) || null,
+          items: (items || [])
+            .filter((i) => i.delivery_point_id === p.id)
+            .map((i): DeliveryItem => {
+              const smak = (i as { flavors?: { name?: string; color?: string } | null }).flavors;
+              return {
+                id: i.id,
+                flavorId: i.flavor_id,
+                flavorName: smak?.name ?? '?',
+                color: smak?.color ?? '#ccc',
+                quantity: i.quantity,
+                batchId: i.batch_id ?? null,
+              };
+            }),
         };
       });
     },
