@@ -29,9 +29,10 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       // W-88 (#221): jak w Button, dłuższy napis zawija się do drugiej linii zamiast wychodzić poza zakładkę.
-      // Na telefonie mniejszy odstęp poziomy: najdłuższe pojedyncze słowa („Inwentaryzacja”, „Zapotrzebowania”)
-      // mieszczą się w zakładce przy 390 px, a od 640 px wraca odstęp z designu.
-      "inline-flex items-center justify-center whitespace-normal break-words text-center leading-tight rounded-sm px-2 sm:px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      // Pojedynczego słowa zawijanie nie dzieli, a treść wyśrodkowana wystaje niezależnie od odstępu: na telefonie
+      // (poniżej 640 px) mniejsza czcionka, żeby najdłuższe słowa („Inwentaryzacja” z ikoną, „Zapotrzebowania”)
+      // mieściły się w zakładce listy z trzema kolumnami przy 390 px; od 640 px rozmiar z designu.
+      "inline-flex items-center justify-center whitespace-normal break-words text-center leading-tight rounded-sm px-3 py-1.5 text-xs sm:text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       className,
     )}
     {...props}
