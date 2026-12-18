@@ -78,9 +78,22 @@ function zglos(lista: string[], wpis: string): void {
   lista.push(wpis);
 }
 
-/** Pierwsza linia komunikatu błędu. */
+/** Początek komunikatu błędu z dziennikiem wywołania (przyczyna zablokowanego kliknięcia). */
 function krotko(blad: unknown): string {
-  return (blad instanceof Error ? blad.message : String(blad)).split("\n")[0];
+  return (blad instanceof Error ? blad.message : String(blad)).split("\n").slice(0, 8).join(" | ");
+}
+
+/**
+ * Przejście na trasę innego panelu. Webkit w CI bywa, że przerywa nawigację („WebKit encountered an internal
+ * error”, por. e2e/pos-b2b/F-21, F-22): jedna ponowna próba.
+ */
+async function przejdzDoPanelu(page: Page, trasa: string): Promise<void> {
+  try {
+    await page.goto(trasa);
+  } catch (blad) {
+    if (!krotko(blad).includes("internal error")) throw blad;
+    await page.goto(trasa);
+  }
 }
 
 /** Mierzy bieżący ekran w trzech szerokościach; okno wraca do pierwszej szerokości. */
@@ -104,9 +117,11 @@ test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej r
         page,
       }) => {
         test.setTimeout(240_000);
+        // Zablokowana akcja (np. kliknięcie) kończy się po 20 s z przyczyną, zamiast zużyć limit testu.
+        page.setDefaultTimeout(20_000);
         await atrapaMap(page);
         await zaloguj(page, konto);
-        if (PANELE[panel].trasa !== konto.panel) await page.goto(PANELE[panel].trasa);
+        if (PANELE[panel].trasa !== konto.panel) await przejdzDoPanelu(page, PANELE[panel].trasa);
 
         const zaWaskie: string[] = [];
         // Panel punktu bez przypisanego punktu (administrator, prezes na danych z seeda) nie ma menu ani
