@@ -370,6 +370,7 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 
 - 2026-12-20 cykl `M18-n17-poprawki-przed-produkcja`: start (zlecenie_od 2026-12-20T21:09:48Z), cykl M17-n16-dostawy-logistyka w docs/cykle/M17-n16-dostawy-logistyka/
 - 2026-12-20 `00-intake`: in-progress
+- 2026-12-20 `00-intake`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
