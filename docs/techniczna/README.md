@@ -53,7 +53,7 @@ językiem użytkownika. Te pliki są zamknięte: nowy stan opisujesz tutaj, nie 
 | N13 | Zmiany na żywo, archiwizacja, porządki | [wydanie-N13](../cykle/M14-porzadki-e2e/wydanie/techniczna/wydanie-N13.md) | [N13](../cykle/M14-porzadki-e2e/wydanie/produktowa/N13.md) |
 | N14 | Mapy i współrzędne punktów | [wydanie-N14](../cykle/M15-n14-mapa/wydanie/techniczna/wydanie-N14.md) | [N14](../cykle/M15-n14-mapa/wydanie/produktowa/N14.md) |
 | N15 | Instrukcja w menu i dokumentacja | [wydanie-N15](../cykle/M16-n15-dokumentacja/wydanie/techniczna/wydanie-N15.md) | [N15](../cykle/M16-n15-dokumentacja/wydanie/produktowa/N15.md) |
-| N16 | Dostawę potwierdza odbiorca, kierowca z uprawnieniami logistyka, kolumna „Dostarczone” | [wydanie-N16](../wydanie/techniczna/wydanie-N16.md) | [N16](../wydanie/produktowa/N16.md) |
+| N16 | Dostawę potwierdza odbiorca, kierowca z uprawnieniami logistyka, kolumna „Dostarczone” | [wydanie-N16](../cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md) | [N16](../cykle/M17-n16-dostawy-logistyka/wydanie/produktowa/N16.md) |
 
 Dokumenty wydania bieżącego zlecenia leżą w `docs/wydanie/`, a `shctl cykl new` przenosi je do
 `docs/cykle/CYKL/wydanie/`. Przy starcie cyklu trzeba poprawić odnośniki ostatniego wiersza tabeli (shctl
