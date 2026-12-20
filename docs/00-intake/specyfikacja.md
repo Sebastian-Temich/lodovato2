@@ -163,6 +163,6 @@ bez pytania:
 |---|---|---|---|---|
 | Z1 | W-89 | Ustawienia matrycy zapisane dla Prezesa | Znikają z ekranu razem z kolumną; w bazie zostają do kolejnego wydania bez wpływu na dostęp | luka bez pytania |
 | Z2 | W-89 | Historia zmian z nazwą roli Prezes sprzed N17 | Zostaje bez zmian | luka bez pytania |
-| Z3 | W-90 | Szerokość kolumny | 280 px; na telefonie 85% szerokości ekranu | luka bez pytania |
+| Z3 | W-90 | Szerokość kolumny | Najmniej 280 px, na szerokim ekranie równo rozciągnięte na całą szerokość; na telefonie 85% szerokości ekranu | potwierdzone przez właściciela przy akceptacji (2026-12-20) |
 | Z4 | W-90 | Przesuwanie na telefonie | Kolumna przyskakuje do krawędzi ekranu | luka bez pytania |
 | Z5 | W-91 | Etykiety przy sześciu pozycjach na telefonie | Pełne etykiety, zawijane do dwóch linii, bez skrótów | luka bez pytania |
