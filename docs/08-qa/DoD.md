@@ -1,6 +1,6 @@
 ---
 etap: 08-qa
-status: done
+status: todo
 iteracja: 0
 akceptacja_wlasciciela: false
 ---
@@ -9,20 +9,18 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [x] Raport QA powstał dla każdego kamienia milowego
-  - M25: `raport-M25.md` (PR #233); M26: `raport-M26.md` (PR #237).
+- [ ] Raport QA powstał dla każdego kamienia milowego
 
 ## Funkcjonalność
 
-- [x] Testy E2E przechodzą (chromium + webkit)
-- [x] Integracja i zgodność z wymaganiami są sprawdzone
-- [x] Błędy z QA są issue i zostały zamknięte
-  - M25 i M26: brak błędów 🔴 i 🟡, więc brak issue `typ:qa`.
+- [ ] Testy E2E przechodzą (chromium + webkit)
+- [ ] Integracja i zgodność z wymaganiami są sprawdzone
+- [ ] Błędy z QA są issue i zostały zamknięte
 
 ## Checklisty jakości
 
-- [x] Nie ma otwartych zgłoszeń krytycznych ani istotnych
-- [x] Bezpieczeństwo i sekrety są sprawdzone
+- [ ] Nie ma otwartych zgłoszeń krytycznych ani istotnych
+- [ ] Bezpieczeństwo i sekrety są sprawdzone
 
 ## Checkpoint
 
