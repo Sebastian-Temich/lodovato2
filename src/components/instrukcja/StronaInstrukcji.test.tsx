@@ -1,6 +1,7 @@
 // Strona „Instrukcji” (issue #205, T58): W-82/K2 (nagłówek, spis, bez przełącznika), K3 (przełącznik
-// administratora i prezesa, bez zapisu), K4 (parametr adresu innej roli ignorowany), stany karty
-// (Pusty, W trakcie, Błąd po naszej stronie); ADR-037 pkt 4, 6.
+// administratora, bez zapisu), K4 (parametr adresu innej roli ignorowany), stany karty
+// (Pusty, W trakcie, Błąd po naszej stronie); ADR-037 pkt 4, 6. N17 (issue #242, W-89/K6): przełącznik
+// tylko administratora, bez pozycji „Prezes”.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -106,19 +107,20 @@ describe("W-82/K4: parametr adresu wskazujący inną rolę jest ignorowany", () 
   );
 });
 
-describe("W-82/K3: przełącznik „Pokaż instrukcję roli” administratora i prezesa", () => {
-  test.each(["admin", "ceo"] satisfies UserRole[])("%s: wybór „Magazyn” pokazuje instrukcję magazynu; po ponownym wejściu znowu własna", (rola) => {
-    stan.rola = rola;
+describe("W-82/K3: przełącznik „Pokaż instrukcję roli” administratora", () => {
+  test("admin: przełącznik bez „Prezes” (W-89/K6); wybór „Magazyn” pokazuje instrukcję magazynu; po ponownym wejściu znowu własna", () => {
+    stan.rola = "admin";
     const { unmount } = pokaz(<StronaInstrukcji />);
-    const wlasna = `Instrukcja: ${NAZWA_ROLI[rola]}`;
+    const wlasna = "Instrukcja: Administrator";
     expect(screen.getByRole("heading", { level: 1, name: wlasna })).toBeInTheDocument();
 
     const przelacznik = screen.getByRole("group", { name: PRZELACZNIK });
     const przyciski = within(przelacznik).getAllByRole("button");
     expect(przyciski.map((p) => p.textContent)).toEqual([
-      "Administrator", "Prezes", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B",
+      "Administrator", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B",
     ]);
-    expect(within(przelacznik).getByRole("button", { name: NAZWA_ROLI[rola] })).toHaveAttribute("aria-pressed", "true");
+    expect(within(przelacznik).queryByRole("button", { name: "Prezes" })).toBeNull();
+    expect(within(przelacznik).getByRole("button", { name: "Administrator" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(within(przelacznik).getByRole("button", { name: "Magazyn" }));
     expect(screen.getByRole("heading", { level: 1, name: "Instrukcja: Magazyn" })).toBeInTheDocument();
@@ -138,7 +140,7 @@ describe("W-82/K3: przełącznik „Pokaż instrukcję roli” administratora i 
   });
 
   test("szybkie przełączanie ról: po każdym wyborze tylko treść wybranej roli, bez starej treści", () => {
-    stan.rola = "ceo";
+    stan.rola = "admin";
     pokaz(<StronaInstrukcji />);
     const przelacznik = screen.getByRole("group", { name: PRZELACZNIK });
     for (const [nazwa, rola] of [

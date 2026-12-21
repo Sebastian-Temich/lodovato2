@@ -59,6 +59,7 @@ export async function czyLoguje(email: string, haslo: string): Promise<boolean> 
 export const HASLO_SEED = "seed-lokalne-haslo-testowe";
 export const SEED = {
   admin: { email: "admin@example.test", id: "a0000000-0000-4000-8000-000000000001" },
+  // Konto dawnego prezesa: od N17 (ADR-041 pkt 5) drugie konto z rolą admin; klucz i adres bez zmian.
   prezes: { email: "prezes@example.test", id: "a0000000-0000-4000-8000-000000000002" },
   magazyn: { email: "magazyn@example.test", id: "a0000000-0000-4000-8000-000000000004" },
   klientB2b: { email: "klient-b2b@example.test", id: "a0000000-0000-4000-8000-000000000008" },

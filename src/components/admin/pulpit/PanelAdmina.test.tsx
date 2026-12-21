@@ -1,18 +1,18 @@
-// Panel Administratora i Prezesa w układzie biurowym v2 (issue #122, T33; W-63/K1, K4, W-62/K3).
+// Panel Administratora w układzie biurowym v2 (issue #122, T33; W-63/K1, W-62/K3; N17: W-89/K2).
 // Strona /admin (src/pages/AdminDashboard.tsx) z atrapami dzisiejszych komponentów zakładek: menu z
-// rejestru widoków w 5 grupach i 19 pozycjach (od T56 z „Mapą punktów”), każda pozycja pokazuje dzisiejszy komponent, Prezes bez
-// „Uprawnień”, wąski ekran z przyciskiem „Menu”. Pełne przejście od logowania:
-// e2e/admin/W-63-panel-v2.spec.ts (CI).
+// rejestru widoków w 5 grupach i 19 pozycjach (od T56 z „Mapą punktów”), każda pozycja pokazuje dzisiejszy komponent,
+// każde konto administratora z „Uprawnieniami”, wąski ekran z przyciskiem „Menu”. Pełne przejście od logowania:
+// e2e/admin/W-63-panel-v2.spec.ts i e2e/admin/W-89-jedna-rola.spec.ts (CI).
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
-const rola = vi.hoisted(() => ({ wartosc: "admin" as string }));
+const rola = vi.hoisted(() => ({ wartosc: "admin" as string, id: "u", name: "Użytkownik Testowy" }));
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
-    user: { id: "u", email: "u@example.com", name: "Użytkownik Testowy", role: rola.wartosc },
+    user: { id: rola.id, email: "u@example.com", name: rola.name, role: rola.wartosc },
     isLoading: false,
     logout: vi.fn(),
   }),
@@ -145,6 +145,8 @@ function widoczneAtrapy(): string[] {
 
 beforeEach(() => {
   rola.wartosc = "admin";
+  rola.id = "u";
+  rola.name = "Użytkownik Testowy";
   ustawSzerokosc(1280);
 });
 afterEach(() => {
@@ -207,25 +209,38 @@ describe("W-63/K1: menu i podpięcie /admin", () => {
   });
 });
 
-describe("W-63/K4: Prezes", () => {
-  test("Prezes ma ten sam panel i menu co administrator minus „Uprawnienia” (19 pozycji z „Instrukcją”)", () => {
-    rola.wartosc = "ceo";
-    renderuj();
+// N17 (issue #242, W-89/K2; zastępuje „W-63/K4: Prezes”): każde konto z rolą admin, także dawny prezes
+// i nowo nadany administrator, ma pełne menu z „Uprawnieniami”.
+describe("W-89/K2: trzy konta administratora", () => {
+  const KONTA = [
+    ["a0000000-0000-4000-8000-000000000001", "Seed Admin"],
+    ["a0000000-0000-4000-8000-000000000002", "Seed Prezes"],
+    ["17170000-0000-4000-8000-000000000003", "Nowy Administrator"],
+  ] as const;
+
+  test.each(KONTA)("konto %s (%s): 20 pozycji menu z „Uprawnieniami”, ?widok=uprawnienia otwiera Uprawnienia", (id, name) => {
+    rola.id = id;
+    rola.name = name;
+    const { unmount } = renderuj();
 
     const menu = screen.getByRole("navigation", { name: "Menu panelu" });
     const klucze = [...menu.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"));
-    expect(klucze).toEqual(POZYCJE.filter(([k]) => k !== "admin.uprawnienia").map(([k]) => k));
+    expect(klucze).toEqual(POZYCJE.map(([k]) => k));
     expect(within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(
       MENU.map(([grupa]) => grupa),
     );
-    expect(widoczneAtrapy()).toEqual(["PulpitAdmina"]);
+    unmount();
+
+    renderuj("/admin?widok=uprawnienia");
+    expect(screen.getByRole("region", { name: "Uprawnienia" })).toBeInTheDocument();
+    expect(document.querySelector('[data-widok="admin.uprawnienia"]')).toHaveAttribute("aria-current", "page");
   });
 
-  test("Prezes z linkiem ?widok=uprawnienia trafia na Pulpit", () => {
-    rola.wartosc = "ceo";
+  test("rola spoza administratora (logistyka) nie ma menu panelu administratora", () => {
+    rola.wartosc = "logistics";
     renderuj("/admin?widok=uprawnienia");
 
-    expect(widoczneAtrapy()).toEqual(["PulpitAdmina"]);
+    expect(document.querySelectorAll('[data-widok^="admin."]')).toHaveLength(0);
     expect(screen.queryByText("Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.")).toBeNull();
   });
 });

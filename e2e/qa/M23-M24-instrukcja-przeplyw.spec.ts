@@ -49,9 +49,10 @@ test.describe("QA M23/M24: „Instrukcja” z treścią i zrzutami", () => {
     const przelacznik = page.getByRole("group", { name: PRZELACZNIK });
     await expect(przelacznik).toBeVisible();
 
+    // N17 (issue #242, W-89/K6): 7 ról, bez dawnej instrukcji prezesa.
+    await expect(przelacznik.getByRole("button")).toHaveCount(7);
     for (const rola of [
       "Administrator",
-      "Prezes",
       "Produkcja",
       "Magazyn",
       "Logistyka",

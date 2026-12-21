@@ -8,8 +8,7 @@ przykładowych (imiona i nazwy są testowe). Adresy e-mail i nazwa zalogowanego 
 
 | Rola (tak pisze aplikacja w nagłówku) | Kto to jest | Instrukcja |
 |---|---|---|
-| PREZES | Właściciel firmy, widzi wszystko | [Prezes](prezes.md) |
-| ADMINISTRATOR | Zarządza kontami, katalogiem i ustawieniami | [Administrator](administrator.md) |
+| ADMINISTRATOR | Zarządza kontami, katalogiem i ustawieniami, widzi wszystko (rolę może mieć kilka osób) | [Administrator](administrator.md) |
 | PRODUKCJA | Wytwarza lody i rejestruje partie | [Produkcja](produkcja.md) |
 | MAGAZYN | Pilnuje mroźni centralnej | [Magazyn](magazyn.md) |
 | LOGISTYKA | Przyjmuje, pakuje i ładuje zamówienia na auto wybranego kierowcy | [Logistyka](logistyka.md) |
@@ -64,7 +63,7 @@ Hasło dostajesz od administratora. Nie zapisuj go w widocznym miejscu i nie prz
 
 Każda rola ma swój panel z menu. Są dwa rodzaje paneli:
 
-- **Panele biurowe** (Prezes, Administrator, Produkcja, Magazyn, Logistyka, Kierowca): na szerokim
+- **Panele biurowe** (Administrator, Produkcja, Magazyn, Logistyka, Kierowca): na szerokim
   ekranie menu z grupami jest stale po lewej stronie, na mniejszym otwierasz je przyciskiem „Menu”. W
   Logistyce i u Kierowcy na telefonie zamiast przycisku jest pasek na dole ekranu: cztery pierwsze
   widoki i „Więcej” z pozostałymi.
@@ -78,21 +77,21 @@ Liczba przy pozycji menu pokazuje, ile spraw czeka w tym widoku.
 1. Otwórz „Instrukcja” na końcu menu (na pasku telefonu: „Więcej”, potem „Instrukcja”).
 2. W spisie rozdziałów kliknij nazwę widoku, żeby przejść do jego opisu.
 
-Widzisz instrukcję swojej roli. Prezes i Administrator mają nad nią przełącznik „Pokaż instrukcję roli”, który
+Widzisz instrukcję swojej roli. Administrator ma nad nią przełącznik „Pokaż instrukcję roli”, który
 pokazuje instrukcję każdej innej roli. „Instrukcja” jest zawsze dostępna, niezależnie od uprawnień.
 
 Każdy widok ma własny adres. Możesz go zapisać w zakładkach przeglądarki, a przyciski „Wstecz” i
 „Dalej” przeglądarki przełączają widoki. Administrator decyduje w widoku „Uprawnienia”, które widoki widzi
 każda rola; wyłączony widok znika z menu.
 
-### Prezes i administrator w innych panelach
+### Administrator w innych panelach
 
-Menu pokazuje tylko widoki panelu, w którym jesteś. Prezes i Administrator mogą wejść do panelu innej
+Menu pokazuje tylko widoki panelu, w którym jesteś. Administrator może wejść do panelu innej
 roli, dopisując do adresu aplikacji końcówkę panelu:
 
 | Panel | Końcówka adresu |
 |---|---|
-| Administrator i Prezes | /admin |
+| Administrator | /admin |
 | Produkcja | /production |
 | Magazyn | /warehouse |
 | Logistyka i Kierowca | /logistics |
@@ -114,7 +113,7 @@ Tak towar przechodzi przez aplikację. Każdy krok opisuje instrukcja roli w cz�
    potwierdza dostawy.
 6. **Punkt sprzedaży** i **Klient B2B** potwierdzają dostawę w „Dostawach”, w sekcji „W drodze”
    („Potwierdzam dostawę”, potem „Tak, potwierdzam”). Dopiero wtedy towar trafia na ich stan.
-7. **Magazyn** widzi spadek stanu mroźni, a **Prezes** widzi wszystkie zmiany w liczbach: Pulpit,
+7. **Magazyn** widzi spadek stanu mroźni, a **Administrator** widzi wszystkie zmiany w liczbach: Pulpit,
    Mroźnia, Stan globalny, Stan POS.
 
 ## Zmiany na żywo
@@ -124,11 +123,11 @@ bez przeładowania strony i bez klikania.
 
 | Kto coś robi | Gdzie widać to od razu |
 |---|---|
-| Produkcja rejestruje partię | Magazyn (Stan magazynu), Logistyka (Stan mroźni), Prezes (Mroźnia, Stan globalny, Pulpit), katalog klienta hurtowego |
-| Klient hurtowy składa zamówienie | Logistyka (Kompletacja), Prezes (Zamówienia B2B, Pulpit), dostępność w katalogu |
-| Kierownik punktu zapisuje inwentaryzację z brakiem | Logistyka (Kompletacja), Prezes (Zamówienia POS, Stan POS) |
+| Produkcja rejestruje partię | Magazyn (Stan magazynu), Logistyka (Stan mroźni), Administrator (Mroźnia, Stan globalny, Pulpit), katalog klienta hurtowego |
+| Klient hurtowy składa zamówienie | Logistyka (Kompletacja), Administrator (Zamówienia B2B, Pulpit), dostępność w katalogu |
+| Kierownik punktu zapisuje inwentaryzację z brakiem | Logistyka (Kompletacja), Administrator (Zamówienia POS, Stan POS) |
 | Logistyka albo kierowca przyjmuje, pakuje i ładuje zamówienie na auto | Klient hurtowy (etapy zamówienia), punkt i klient hurtowy (Dostawy, sekcja „W drodze”), Kierowca (punkty trasy), Kompletacja (kolumna „W trasie”), Magazyn (stan mroźni) |
-| Punkt albo klient potwierdza dostawę | Stan punktu, Kompletacja (kafelek przechodzi z „W trasie” do „Dostarczone”), Trasy (punkt obsłużony), Stan POS i liczby Prezesa |
+| Punkt albo klient potwierdza dostawę | Stan punktu, Kompletacja (kafelek przechodzi z „W trasie” do „Dostarczone”), Trasy (punkt obsłużony), Stan POS i liczby Administratora |
 
 Dobrze wiedzieć:
 

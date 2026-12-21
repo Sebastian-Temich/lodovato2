@@ -47,24 +47,24 @@ const ROLE_LABELS: Record<string, string> = {
   pos_leader: 'Lider POS',
   warehouse: 'Magazyn',
   admin: 'Admin',
-  ceo: 'CEO',
   production_manager: 'Produkcja',
   b2b_client: 'Klient B2B',
 };
 
+// Role, które można ustawić jako lidera punktu (W-89 R1, przebieg krok 5: bez dawnej roli prezesa).
 function getEligibleRolesForType(type?: string): string[] {
   switch (type) {
     case 'truck':
-      return ['driver', 'logistics', 'admin', 'ceo'];
+      return ['driver', 'logistics', 'admin'];
     case 'pos':
     case 'b2b_virtual':
     case 'b2b':
-      return ['pos_leader', 'admin', 'ceo'];
+      return ['pos_leader', 'admin'];
     case 'warehouse':
     case 'dry_storage':
-      return ['warehouse', 'admin', 'ceo'];
+      return ['warehouse', 'admin'];
     default:
-      return ['pos_leader', 'warehouse', 'driver', 'logistics', 'admin', 'ceo'];
+      return ['pos_leader', 'warehouse', 'driver', 'logistics', 'admin'];
   }
 }
 

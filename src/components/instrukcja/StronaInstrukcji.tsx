@@ -9,13 +9,13 @@ import { NAZWA_ROLI, ROLE_INSTRUKCJI, adresZrzutu, trescRoli } from "./tresc";
 
 // Strona „Instrukcji” (W-82, ADR-037 pkt 4, 6; ADR-038 pkt 1, 3; issue #205, T58). Widok PANEL.instrukcja
 // każdego panelu, ładowany leniwie przez WidokInstrukcji. Treść według roli zalogowanej, nie panelu.
-// Przełącznik „Pokaż instrukcję roli” tylko dla administratora i prezesa (R3), wybór w stanie
+// Przełącznik „Pokaż instrukcję roli” tylko dla administratora (R3; od N17 jedyna rola zarządcza, W-89/K6), wybór w stanie
 // komponentu: bez adresu i pamięci przeglądarki, nowe wejście = własna rola (R5, Z2). Parametrów adresu
 // strona nie czyta, więc adres wskazujący inną rolę niczego nie zmienia (W-82/K4). Wygląd wg Z1: karty
 // i nagłówki v2, spis rozdziałów na górze, jedna kolumna.
 
 /** Role z przełącznikiem „Pokaż instrukcję roli” (R3). */
-const ROLE_Z_PRZELACZNIKIEM: readonly UserRole[] = ["admin", "ceo"];
+const ROLE_Z_PRZELACZNIKIEM: readonly UserRole[] = ["admin"];
 
 const KARTA = "rounded-xl border-2 border-border bg-white p-4 sm:p-6";
 

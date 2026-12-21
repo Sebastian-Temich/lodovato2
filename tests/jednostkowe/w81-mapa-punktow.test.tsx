@@ -182,8 +182,9 @@ describe("W-81/K1: „Mapa punktów” w menu administracji (punkt wejścia /adm
     expect(stan.wyszukaj).not.toHaveBeenCalled();
   });
 
-  test("Prezes ma „Mapę punktów” w menu i link ?widok=mapa_punktow otwiera mapę", () => {
-    stan.rola = "ceo";
+  // N17 (issue #242, W-89): dawny przypadek Prezesa; link ?widok=mapa_punktow sprawdzany dla administratora.
+  test("administrator z linkiem ?widok=mapa_punktow ma otwartą mapę", () => {
+    stan.rola = "admin";
     render(<AdminDashboard />, {
       wrapper: ({ children }) => (
         <QueryClientProvider client={new QueryClient()}>

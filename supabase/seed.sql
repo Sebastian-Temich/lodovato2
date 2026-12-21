@@ -10,7 +10,7 @@
 --
 -- Konta (auth.users + auth.identities, potwierdzone, logowanie e-mailem i hasłem):
 --   admin@example.test          admin               → /admin
---   prezes@example.test         ceo                 → /admin
+--   prezes@example.test         admin               → /admin (drugie konto administratora, N17, ADR-041 pkt 5)
 --   produkcja@example.test      production_manager  → /production
 --   magazyn@example.test        warehouse           → /warehouse
 --   logistyka@example.test      logistics           → /logistics (lider „Auto Testowe 2”)
@@ -102,7 +102,7 @@ WHERE u.email LIKE '%@example.test' AND u.encrypted_password IS NOT NULL;
 
 INSERT INTO public.user_roles (user_id, role) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'admin'),
-  ('a0000000-0000-4000-8000-000000000002', 'ceo'),
+  ('a0000000-0000-4000-8000-000000000002', 'admin'),
   ('a0000000-0000-4000-8000-000000000003', 'production_manager'),
   ('a0000000-0000-4000-8000-000000000004', 'warehouse'),
   ('a0000000-0000-4000-8000-000000000005', 'logistics'),

@@ -27,9 +27,8 @@ import { cn } from '@/lib/utils';
 // Wiersze: widoki matrycy z rejestru w grupach paneli; kolumny: role poza administratorem (R2). Pole
 // pary spoza R4 jest wyszarzone. Zapis całej zmiany jedną funkcją bazy z blokadą wersji.
 
-/** Kolumny matrycy (R2) w kolejności z karty W-69. */
+/** Kolumny matrycy (R2) w kolejności z karty W-69; od N17 bez kolumny dawnej roli prezesa (W-89/K4). */
 const KOLUMNY: [RolaMatrycy, string][] = [
-  ['ceo', 'Prezes'],
   ['production_manager', 'Produkcja'],
   ['warehouse', 'Magazyn'],
   ['logistics', 'Logistyka'],

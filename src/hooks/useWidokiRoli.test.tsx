@@ -120,15 +120,12 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
     expect(stan.zapytania).toBe(0);
   });
 
-  test("Prezes z wyłączonymi Użytkownikami nie ma admin.uprawnienia ani admin.uzytkownicy (K4)", async () => {
-    stan.rola = "ceo";
-    stan.wiersze = [{ widok: "admin.uzytkownicy", dozwolony: false }];
+  // N17 (issue #242, W-89 R4): przypadek dawnej roli prezesa usunięty; panel administratora ma tylko admin.
+  test("rola spoza administratora nie ma widoków panelu administratora, także z wierszem dozwolonym w matrycy", async () => {
+    stan.rola = "logistics";
+    stan.wiersze = [{ widok: "admin.uzytkownicy", dozwolony: true }];
 
-    const widoki = await widokiPo("admin");
-    // T56 (#193, ADR-036 pkt 6): + admin.mapa_punktow, 16→17. T58: + admin.instrukcja, 17→18.
-    expect(widoki).toHaveLength(18);
-    expect(widoki).not.toContain("admin.uzytkownicy");
-    expect(widoki).not.toContain("admin.uprawnienia");
+    expect(await widokiPo("admin")).toEqual([]);
   });
 
   test("matryca odświeża się co 60 s i przy powrocie do karty (Z7)", async () => {
@@ -145,16 +142,16 @@ describe("useWidokiRoli: źródło w matrycy uprawnienia_widokow (ADR-031 pkt 5)
 // ProtectedRoute z kluczem panelu (W-69/K2; ADR-031 pkt 5, 6; E-006).
 // ---------------------------------------------------------------------------------------------------
 
-/** Tabela „Trasa | Role dziś” z karty W-69 (przed N12). */
+/** Tabela „Trasa | Role dziś” z karty W-69 (przed N12); od N17 (W-89) bez dawnej roli prezesa. */
 const TRASY_PRZED_N12: Record<string, UserRole[]> = {
-  "/admin": ["admin", "ceo"],
-  "/production": ["production_manager", "admin", "ceo"],
-  "/warehouse": ["warehouse", "admin", "ceo"],
-  "/pos": ["pos_leader", "admin", "ceo"],
-  "/b2b": ["b2b_client", "admin", "ceo"],
-  "/logistics": ["logistics", "driver", "admin", "ceo"],
+  "/admin": ["admin"],
+  "/production": ["production_manager", "admin"],
+  "/warehouse": ["warehouse", "admin"],
+  "/pos": ["pos_leader", "admin"],
+  "/b2b": ["b2b_client", "admin"],
+  "/logistics": ["logistics", "driver", "admin"],
 };
-const ROLE: UserRole[] = ["admin", "ceo", "production_manager", "warehouse", "logistics", "driver", "pos_leader", "b2b_client"];
+const ROLE: UserRole[] = ["admin", "production_manager", "warehouse", "logistics", "driver", "pos_leader", "b2b_client"];
 
 function Adres() {
   const { pathname, search } = useLocation();
@@ -234,19 +231,18 @@ describe("ProtectedRoute z matrycą (W-69/K3, K9; R8)", () => {
     expect(await adresPo("/warehouse?widok=zwroty")).toBe("/warehouse?widok=zwroty");
   });
 
-  test("Prezes z /admin?widok=uprawnienia trafia na pierwszy dostępny widok panelu (Pulpit)", async () => {
-    stan.rola = "ceo";
+  // N17 (issue #242, W-89/K2): przypadki dawnej roli prezesa zastąpione administratorem i rolą spoza panelu.
+  test("administrator z /admin?widok=uprawnienia zostaje na Uprawnieniach, także z wierszem false w matrycy", async () => {
+    stan.rola = "admin";
+    stan.wiersze = [{ widok: "admin.uzytkownicy", dozwolony: false }];
 
-    expect(await adresPo("/admin?widok=uprawnienia")).toBe("/admin?widok=pulpit");
+    expect(await adresPo("/admin?widok=uprawnienia")).toBe("/admin?widok=uprawnienia");
   });
 
-  test("Prezes z wyłączonym całym panelem admina trafia na pierwszy włączony widok w kolejności menu", async () => {
-    stan.rola = "ceo";
-    stan.wiersze = widokiPanelu("admin")
-      .filter((w) => !w.tylkoAdministrator)
-      .map((w) => ({ widok: w.klucz, dozwolony: false }));
+  test("magazyn z /admin?widok=uprawnienia trafia do swojego panelu", async () => {
+    stan.rola = "warehouse";
 
-    expect(await adresPo("/admin")).toBe("/production");
+    expect(new URL(await adresPo("/admin?widok=uprawnienia"), "http://x").pathname).toBe("/warehouse");
   });
 
   test("K9: rola bez żadnego włączonego widoku trafia na /brak-widokow", async () => {

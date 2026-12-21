@@ -73,20 +73,22 @@ export interface Widok {
   pozaMatryca: boolean;
 }
 
+// N17 (W-89 R1, R4, ADR-041 pkt 7): bez dawnej roli prezesa; panel administratora tylko dla `admin`
+// (poza listą). Pary tej roli w uprawnienia_widokow zostają w bazie do kontrakcji, bez wpływu na dostęp.
 export const PANELE: Record<PanelWidokow, Panel> = {
-  admin: { trasa: "/admin", role: ["ceo"] },
-  produkcja: { trasa: "/production", role: ["production_manager", "ceo"] },
-  magazyn: { trasa: "/warehouse", role: ["warehouse", "ceo"] },
-  logistyka: { trasa: "/logistics", role: ["logistics", "driver", "ceo"] },
-  pos: { trasa: "/pos", role: ["pos_leader", "ceo"] },
-  b2b: { trasa: "/b2b", role: ["b2b_client", "ceo"] },
+  admin: { trasa: "/admin", role: [] },
+  produkcja: { trasa: "/production", role: ["production_manager"] },
+  magazyn: { trasa: "/warehouse", role: ["warehouse"] },
+  logistyka: { trasa: "/logistics", role: ["logistics", "driver"] },
+  pos: { trasa: "/pos", role: ["pos_leader"] },
+  b2b: { trasa: "/b2b", role: ["b2b_client"] },
 };
 
 type Wpis = [zakladka: string, etykieta: string, grupa: string, ikona: LucideIcon];
 
 const WPISY: Record<PanelWidokow, Wpis[]> = {
   // W-63: Operacje, Stany, Katalog, Kontrola, System (AdminV2.jsx NAV) + Uprawnienia (W-69 Z9)
-  // + Mapa punktów (W-81, ADR-036 pkt 6; para z Prezesem w migracji *_n14_widok_mapa_punktow.sql).
+  // + Mapa punktów (W-81, ADR-036 pkt 6; para w migracji *_n14_widok_mapa_punktow.sql).
   admin: [
     ["pulpit", "Pulpit", "Operacje", LayoutDashboard],
     ["zamowienia_b2b", "Zamówienia B2B", "Operacje", ShoppingCart],

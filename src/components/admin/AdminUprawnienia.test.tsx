@@ -46,16 +46,22 @@ vi.mock("@/integrations/supabase/client", () => {
 import { AdminUprawnienia } from "@/components/admin/AdminUprawnienia";
 import { WIDOKI, wMatrycy } from "@/lib/widoki";
 
-const ROLE_KOLUMN = ["Prezes", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B"];
+// N17 (issue #242, W-89/K4): bez kolumny „Prezes”, 6 kolumn ról.
+const ROLE_KOLUMN = ["Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B"];
 const KONFLIKT = "Uprawnienia zmienił w międzyczasie inny administrator. Odśwież i wprowadź zmiany ponownie.";
 const BLAD_ZAPISU = "Nie udało się zapisać uprawnień. Spróbuj ponownie.";
 
-/** 74 pary z migracji n12 i n14 (T56: admin.mapa_punktow × ceo): wszystkie włączone (R5). */
+/**
+ * Pary z migracji n12 i n14 tak, jak zwraca je baza: 31 par rejestru i 43 pary roli ceo, które zostają w
+ * bazie do kontrakcji (N17, ADR-041 pkt 4); wszystkie włączone (R5).
+ */
 function matrycaDomyslna() {
   // T58 (#205): widoki pozaMatryca („Instrukcja”) nie mają par w migracjach.
-  return WIDOKI.filter(wMatrycy).flatMap((w) =>
-    w.role.map((rola) => ({ widok: w.klucz, rola: rola as string, dozwolony: true })),
-  );
+  const matryca = WIDOKI.filter(wMatrycy);
+  return [
+    ...matryca.flatMap((w) => w.role.map((rola) => ({ widok: w.klucz, rola: rola as string, dozwolony: true }))),
+    ...matryca.map((w) => ({ widok: w.klucz, rola: "ceo", dozwolony: true })),
+  ];
 }
 
 function renderuj() {
@@ -116,7 +122,7 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     }
     expect(tabela.querySelectorAll("[data-widok-matrycy]")).toHaveLength(43);
     expect(tabela.querySelector('[data-widok-matrycy="admin.uprawnienia"]')).toBeNull();
-    expect(screen.getAllByRole("switch")).toHaveLength(43 * 7);
+    expect(screen.getAllByRole("switch")).toHaveLength(43 * 6);
 
     const dozwolony = przelacznik("Rola Magazyn, widok Straty");
     expect(dozwolony).toBeEnabled();
@@ -125,11 +131,23 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     const wyszarzony = przelacznik("Rola Magazyn, widok Zasilenie");
     expect(wyszarzony).toBeDisabled();
     expect(wyszarzony).toHaveAccessibleDescription("Ta rola nie ma dostępu do danych tego panelu");
-    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(74);
+    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(31);
+  });
+
+  // N17 (issue #242, W-89/K4, ADR-041 pkt 4): pary ceo w bazie nie dają kolumny ani przełączników.
+  test("W-89/K4: bez kolumny „Prezes” i bez przełączników roli Prezes, mimo par ceo w bazie", async () => {
+    renderuj();
+    await gotowy();
+
+    const tabela = screen.getByRole("table", { name: "Matryca uprawnień do widoków" });
+    expect(within(tabela).queryByRole("columnheader", { name: "Prezes" })).toBeNull();
+    expect(screen.queryAllByRole("switch", { name: /^Rola Prezes,/ })).toEqual([]);
+    expect(screen.queryByText(/prezes/i)).toBeNull();
   });
 
   // T58 (#205, W-82/K5, R2; ADR-037 pkt 1): „Instrukcja” jest poza matrycą, liczby bez zmian.
-  test("W-82/K5: na ekranie „Uprawnienia” nie ma wierszy „Instrukcja” (*.instrukcja), 43 widoki i 74 pary bez zmian", async () => {
+  // N17 (#242): 31 edytowalnych par zamiast 74 (bez 43 par dawnej roli prezesa).
+  test("W-82/K5: na ekranie „Uprawnienia” nie ma wierszy „Instrukcja” (*.instrukcja), 43 widoki i 31 par", async () => {
     renderuj();
     await gotowy();
 
@@ -138,7 +156,7 @@ describe("W-69: tabela matrycy", { timeout: 20_000 }, () => {
     expect(within(tabela).queryByText("Instrukcja")).toBeNull();
     expect(screen.queryAllByRole("switch", { name: /widok Instrukcja$/ })).toEqual([]);
     expect(tabela.querySelectorAll("[data-widok-matrycy]")).toHaveLength(43);
-    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(74);
+    expect(screen.getAllByRole("switch").filter((s) => !(s as HTMLButtonElement).disabled)).toHaveLength(31);
   });
 
   test("pusta historia → „Brak zmian uprawnień.”", async () => {
@@ -156,7 +174,8 @@ describe("W-69: zmiany i zapis", { timeout: 20_000 }, () => {
     await gotowy();
 
     fireEvent.click(przelacznik("Rola Magazyn, widok Straty"));
-    fireEvent.click(przelacznik("Rola Prezes, widok Użytkownicy"));
+    // N17 (#242, W-89/K4): zamiast pola Prezesa (kolumny już nie ma) pole Produkcji.
+    fireEvent.click(przelacznik("Rola Produkcja, widok Smaki"));
     fireEvent.click(przelacznik("Rola Kierowca, widok Auto"));
 
     const pasek = screen.getByRole("region", { name: "Niezapisane zmiany" });

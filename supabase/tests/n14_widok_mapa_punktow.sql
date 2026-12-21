@@ -9,6 +9,9 @@
 --
 -- Tożsamości (seed T2): admin …01, ceo …02, warehouse …04. Wszystko wycofane.
 begin;
+-- N17 (issue #242, ADR-041 pkt 2, 5): seed daje kontu …02 rolę admin; test sprawdza zachowanie bazy dla
+-- wartości ceo (zostaje do kontrakcji), więc w tej transakcji konto …02 ma ceo (zapis jako postgres).
+update public.user_roles set role = 'ceo' where user_id = 'a0000000-0000-4000-8000-000000000002';
 select plan(9);
 
 -- Zapytanie jako tożsamość (rola Postgres + request.jwt.claims, jak PostgREST): pierwsza kolumna

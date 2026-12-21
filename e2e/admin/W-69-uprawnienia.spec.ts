@@ -6,7 +6,7 @@ import { otworzWidok } from "../wspolne/menu";
 // W-69/K3, K4 i stany „brak dostępu” (issue #125, T35; scenariusz O-7; ADR-031 pkt 5): administrator
 // wchodzi od /admin → System → „Uprawnienia”, przełącza pole i zapisuje; konto roli po odświeżeniu nie ma
 // wyłączonej pozycji w menu, a link do niej kończy się na pierwszym dostępnym widoku. Matryca wraca do
-// wartości startowych (wszystkie 73 pary włączone, R5) przed i po każdym teście, kluczem service_role
+// wartości startowych (wszystkie pary włączone, R5) przed i po każdym teście, kluczem service_role
 // (e2e/fikstury/dane-admin.ts); historia zmian zostaje (tylko do dopisywania).
 
 const OPIS_UPRAWNIEN = "Kto widzi które widoki aplikacji. Nie zmienia dostępu do danych w bazie.";
@@ -85,35 +85,41 @@ test.describe("W-69: ekran Uprawnienia i egzekwowanie matrycy (O-7)", () => {
     }
   });
 
-  test("W-69/K4: po wyłączeniu Prezesowi „Użytkowników” Prezes na /admin nie widzi tej pozycji", async ({ page, browser }) => {
+  // N17 (issue #242, W-89/K4): kolumny dawnej roli prezesa nie ma, pozostałe kolumny zapisują jak dotąd.
+  // Zastępuje test „W-69/K4” dla Prezesa: ten sam przebieg na kolumnie Kierowcy.
+  test("W-89/K4: bez kolumny „Prezes”; po wyłączeniu Kierowcy „Auto” kierowca nie widzi tej pozycji", async ({
+    page,
+    browser,
+  }) => {
     test.setTimeout(90_000);
     await otworzUprawnienia(page);
-    await wylaczIZapisz(page, "Rola Prezes, widok Użytkownicy");
+    const tabela = page.getByRole("table", { name: "Matryca uprawnień do widoków" });
+    await expect(tabela.locator("thead").getByRole("columnheader")).toHaveText([
+      "Widok", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B",
+    ]);
+    await expect(page.getByRole("switch", { name: /^Rola Prezes,/ })).toHaveCount(0);
+    await wylaczIZapisz(page, "Rola Kierowca, widok Auto");
 
-    const prezes = await sesja(browser, KONTA.ceo);
+    const kierowca = await sesja(browser, KONTA.driver);
     try {
-      await expect(prezes).toHaveURL(/\/admin(\?|$)/);
-      await expect(prezes.locator('[data-widok="admin.pulpit"]')).toBeVisible();
-      await expect(prezes.locator('[data-widok="admin.uzytkownicy"]')).toHaveCount(0);
-      await expect(prezes.locator('[data-widok="admin.konfiguracja_pos"]')).toBeVisible();
+      await expect(kierowca.locator('[data-widok="logistyka.trasy"]').first()).toBeAttached();
+      await expect(kierowca.locator('[data-widok="logistyka.auto"]')).toHaveCount(0);
 
-      await prezes.goto("/admin?widok=uzytkownicy");
-      await expect(prezes).toHaveURL(/\/admin\?widok=pulpit$/);
+      await kierowca.goto("/logistics?widok=auto");
+      await expect(kierowca).not.toHaveURL(/[?&]widok=auto(&|$)/);
     } finally {
-      await prezes.context().close();
+      await kierowca.context().close();
     }
   });
 
-  test("brak dostępu: Prezes nie ma pozycji „Uprawnienia”, a /admin?widok=uprawnienia kończy się na Pulpicie", async ({
+  test("brak dostępu: Logistyka nie ma pozycji „Uprawnienia”, a /admin?widok=uprawnienia kończy się w panelu logistyki", async ({
     page,
   }) => {
-    await zaloguj(page, KONTA.ceo);
-    await expect(page.locator('[data-widok="admin.pulpit"]')).toBeVisible();
+    await zaloguj(page, KONTA.logistics);
     await expect(page.locator('[data-widok="admin.uprawnienia"]')).toHaveCount(0);
 
     await page.goto("/admin?widok=uprawnienia");
-    await expect(page).toHaveURL(/\/admin\?widok=pulpit$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Pulpit" })).toBeVisible();
+    await expect(page).toHaveURL(/\/logistics(\?|$)/);
     await expect(page.getByText(OPIS_UPRAWNIEN, { exact: true })).toHaveCount(0);
     await expect(page.getByRole("table", { name: "Matryca uprawnień do widoków" })).toHaveCount(0);
   });

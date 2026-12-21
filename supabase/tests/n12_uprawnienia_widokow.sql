@@ -14,6 +14,9 @@
 -- Tożsamości (seed T2): admin …01, ceo …02, production_manager …03, warehouse …04, logistics …05,
 -- driver …06, pos_leader …07, b2b_client …08, bez_roli …09; anon bez sesji.
 begin;
+-- N17 (issue #242, ADR-041 pkt 2, 5): seed daje kontu …02 rolę admin; test sprawdza zachowanie bazy dla
+-- wartości ceo (zostaje do kontrakcji), więc w tej transakcji konto …02 ma ceo (zapis jako postgres).
+update public.user_roles set role = 'ceo' where user_id = 'a0000000-0000-4000-8000-000000000002';
 select plan(47);
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
