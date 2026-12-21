@@ -199,6 +199,8 @@ test.describe("W-88/K3: „Przyjmij zamówienie” przy pięciu kolumnach", () =
     await expect(kolumnyTablicy(page)).toHaveCount(5);
     const przycisk = kafel(page, "Do przyjęcia", klient.imie).getByRole("button", { name: "Przyjmij zamówienie" });
     await expect(przycisk).toBeVisible();
+    // #243 (W-90): tytuły kart zawijają się, więc karty są wyższe i karta testu może być poniżej okna.
+    await przycisk.scrollIntoViewIfNeeded();
     await expect(przycisk).toBeInViewport();
     // Tekst nie wychodzi poza przycisk, a żadne słowo nie jest przełamane w środku (każde w jednej linii).
     const pomiar = await przycisk.evaluate((el) => {
