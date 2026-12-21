@@ -14,7 +14,7 @@ import { otworzWidokPos, przyciskWstecz } from "./nawigacja";
 
 // F-20 (docs/00-analiza/funkcje/F-20.md), kryteria K1–K4 z „Zachowania do zachowania”; issue #14.
 // Wejście: /login kontem pos_leader, potem /pos i kafelki. Dane spoza seeda: e2e/fikstury/dane-pos-b2b.ts.
-// Od #121 (W-67, design v2) ekran główny to Start z zadaniami dnia, a kafelki to pozycje paska i „Więcej”:
+// Od #121 (W-67, design v2) ekran główny to Start z zadaniami dnia, a kafelki to pozycje paska (od T74, #255, bez „Więcej”):
 // zmienione tylko selektory (zadanie Startu zamiast kafelka), oczekiwania danych bez zmian.
 
 /** Zadanie dnia na Starcie /pos (src/components/pos/StartPunktu.tsx, atrybut data-zadanie). */

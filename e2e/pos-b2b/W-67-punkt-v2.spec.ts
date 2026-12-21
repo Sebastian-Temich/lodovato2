@@ -4,14 +4,22 @@ import { dodajInwentaryzacje, nowaScena, sprzatnij, zalozKierownikaZPunktem, typ
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
 // W-67/K1, W-62/K4 (issue #121, T39; scenariusz O-9): kierownik punktu wchodzi od logowania na /pos i
-// pracuje w układzie dotykowym v2: przy 390×844 dolny pasek z 5 pozycjami (Start, Stan, Inwentaryzacja,
-// Dostawy, Więcej), przy 1024×768 szyna nawigacji z boku; każda pozycja otwiera dzisiejszy widok, a
-// Zgłoś brak, Magazyn suchy, Historia i (od T58) Instrukcja są w „Więcej”. Plus i minus inwentaryzacji mają co najmniej 48 px.
+// pracuje w układzie dotykowym v2: przy 390×844 dolny pasek, przy 1024×768 szyna nawigacji z boku; każda
+// pozycja otwiera dzisiejszy widok. Plus i minus inwentaryzacji mają co najmniej 48 px.
+// T74 (#255, decyzja właściciela 2026-12-21): wszystkie 8 pozycji w pasku i w szynie, bez „Więcej”
+// (było: Start, Stan, Inwentaryzacja, Dostawy i „Więcej” z resztą).
 // Własny punkt z fikstury z jedną dzisiejszą inwentaryzacją (krok smaku w formularzu); test nic nie zapisuje.
 
-const PASEK: KluczWidoku[] = ["pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy"];
-// T58 (#205, W-82): „Instrukcja” ostatnia na liście „Więcej”.
-const WIECEJ: KluczWidoku[] = ["pos.braki", "pos.magazyn_suchy", "pos.historia", "pos.instrukcja"];
+const PASEK: KluczWidoku[] = [
+  "pos.start",
+  "pos.stan",
+  "pos.inwentaryzacja",
+  "pos.dostawy",
+  "pos.braki",
+  "pos.magazyn_suchy",
+  "pos.historia",
+  "pos.instrukcja",
+];
 
 /** Dzisiejszy komponent widoku: element, który go wyróżnia. */
 const DZISIEJSZY: Record<string, (page: Page) => Locator> = {
@@ -54,7 +62,7 @@ for (const ekran of EKRANY) {
   test.describe(`W-67 Punkt sprzedaży v2 (${ekran.nazwa})`, () => {
     test.use({ viewport: ekran.viewport });
 
-    test("W-67/K1: po logowaniu /pos ma pasek z 5 pozycjami, Start z zadaniami, pozycje otwierają dzisiejsze widoki, plus i minus ≥ 48 px", async ({
+    test("W-67/K1: po logowaniu /pos ma pasek z 8 pozycjami bez „Więcej”, Start z zadaniami, pozycje otwierają dzisiejsze widoki, plus i minus ≥ 48 px", async ({
       page,
     }) => {
       const kierownik = await zalozKierownikaZPunktem(scena);
@@ -65,14 +73,13 @@ for (const ekran of EKRANY) {
       await expect(page.locator('[data-uklad="dotykowy"]')).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: kierownik.punkt.nazwa })).toBeVisible();
 
-      // Pasek: 5 pozycji, w tym „Więcej”; Zgłoś brak, Magazyn suchy, Historia i Instrukcja poza paskiem.
+      // Pasek: 8 pozycji w kolejności rejestru, bez „Więcej” (T74).
       const pasek = page.getByRole("navigation", { name: "Nawigacja panelu" });
-      await expect(pasek.getByRole("button")).toHaveCount(5);
+      await expect(pasek.getByRole("button")).toHaveCount(8);
       expect(await pasek.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")))).toEqual(
         PASEK,
       );
-      await expect(pasek.getByRole("button", { name: "Więcej", exact: true })).toBeVisible();
-      for (const klucz of WIECEJ) await expect(pasek.locator(`[data-widok="${klucz}"]`)).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Więcej", exact: true })).toHaveCount(0);
 
       // Położenie: na telefonie pasek na dole na całą szerokość, na tablecie wąska szyna z boku.
       const ramka = await pasek.boundingBox();
@@ -92,9 +99,10 @@ for (const ekran of EKRANY) {
       // (stan „do zrobienia” sprawdza test komponentu StartPunktu.test.tsx, W-67/K2).
       await expect(page.locator('[data-zadanie="inwentaryzacja"]')).toHaveAttribute("data-stan", "zrobione");
 
-      // Każda pozycja otwiera dzisiejszy widok (pasek i „Więcej”, wspólny pomocnik nawigacji).
-      for (const klucz of [...PASEK.slice(1), ...WIECEJ, PASEK[0]]) {
+      // Każda pozycja otwiera dzisiejszy widok jednym kliknięciem w pasku (bez arkusza).
+      for (const klucz of [...PASEK.slice(1), PASEK[0]]) {
         await otworzWidok(page, klucz);
+        await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect(DZISIEJSZY[klucz](page)).toBeVisible();
 
         if (klucz === "pos.inwentaryzacja") {

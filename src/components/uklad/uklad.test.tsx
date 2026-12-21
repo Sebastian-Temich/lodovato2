@@ -280,8 +280,9 @@ describe("UkladDotykowy (ADR-032 pkt 6, W-67, W-68)", () => {
 
   beforeEach(() => ustawSzerokosc(390));
 
-  // T58 (#205): Punkt ma 8 widoków z „Instrukcją”; pasek bez zmian (4 widoki i „Więcej”).
-  test("8 widoków Punktu: w pasku 4 widoki i „Więcej”", () => {
+  // T58 (#205): 8 widoków przy domyślnym limicie 5: 4 widoki i „Więcej”. Mechanizm „Więcej” układu; od T74
+  // (#255) panel punktu podaje limit 8 i nie ma „Więcej” (test „T74” niżej i PanelPunktu.test.tsx).
+  test("8 widoków przy domyślnym limicie 5: w pasku 4 widoki i „Więcej”", () => {
     zRouterem(
       <UkladDotykowy widoki={pos} aktywny="pos.start" onWybierz={() => {}}>
         <p>Treść</p>
@@ -460,17 +461,18 @@ describe("W-82/K1: „Instrukcja” ostatnią pozycją w każdym wariancie nawig
     expect(ostatniaPozycja(pasek)).toBe("logistyka.instrukcja");
   });
 
-  test.each([390, 900])("punkt sprzedaży %i px: „Instrukcja” ostatnia na liście „Więcej”", (px) => {
+  // T74 (#255): punkt sprzedaży z limitem równym liczbie widoków; „Instrukcja” ostatnia pozycja paska i szyny
+  // (było: ostatnia na liście „Więcej”).
+  test.each([390, 900])("punkt sprzedaży %i px: „Instrukcja” ostatnia pozycja paska lub szyny, bez „Więcej”", (px) => {
     ustawSzerokosc(px);
     zRouterem(
-      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}}>
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}>
         <p>Treść</p>
       </UkladDotykowy>,
     );
     const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
-    expect(ostatniaPozycja(pasek)).toBe("Więcej");
-    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
-    expect(ostatniaPozycja(screen.getByRole("dialog", { name: "Więcej" }))).toBe("pos.instrukcja");
+    expect(ostatniaPozycja(pasek)).toBe("pos.instrukcja");
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
   });
 
   test.each([390, 900])("klient B2B %i px bez koszyka (5 pozycji): „Instrukcja” ostatnia pozycja paska lub szyny", (px) => {
@@ -541,7 +543,112 @@ describe("W-91: limit pozycji paska układu dotykowego (ADR-042 pkt 1)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  test("W-91/K3: punkt sprzedaży 390 px bez limitu (domyślnie 5): 4 widoki i „Więcej”, etykiety bez zawijania", () => {
+  // T74 (#255, decyzja właściciela 2026-12-21): zmienia W-91 R5 i K3 („POS z »Więcej« jak dziś”).
+  test.each([360, 390, 768, 1280])(
+    "T74: punkt sprzedaży %i px z limitem 8: osiem pozycji w kolejności z widoki.ts, bez „Więcej” i bez listy",
+    (px) => {
+      ustawSzerokosc(px);
+      zRouterem(
+        <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}>
+          <p>Treść</p>
+        </UkladDotykowy>,
+      );
+      const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+      expect(within(pasek).getAllByRole("button").map((b) => b.getAttribute("data-etykieta"))).toEqual([
+        "Start",
+        "Stan",
+        "Inwentaryzacja",
+        "Dostawy",
+        "Zgłoś brak",
+        "Magazyn suchy",
+        "Historia",
+        "Instrukcja",
+      ]);
+      expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(pasek).toHaveAttribute("data-zawijanie");
+    },
+  );
+
+  test("T74: „Historia” w pasku punktu z limitem 8 wybiera pos.historia jednym kliknięciem", () => {
+    ustawSzerokosc(390);
+    const onWybierz = vi.fn();
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={onWybierz} limitPozycji={8}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Historia" }));
+    expect(onWybierz).toHaveBeenCalledWith("pos.historia");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+/** Napis pozycji paska: ostatni <span> przycisku (PozycjaMenu, wariant „pasek”). */
+function napisPozycji(przycisk: HTMLElement): HTMLElement {
+  return przycisk.lastElementChild as HTMLElement;
+}
+
+describe("T74: napisy paska i szyny układu dotykowego (W-91 R3, uwaga T-245)", () => {
+  const KOSZYK = { nazwa: "koszyk", etykieta: "Koszyk", ikona: ShoppingCart, po: "b2b.katalog", onClick: () => {} };
+  const ZAKAZANE = [/\btruncate\b/, /overflow-wrap:anywhere/, /break-all/, /hyphens-auto/, /text-ellipsis/];
+
+  test.each([
+    ["punkt sprzedaży (8 pozycji)", () => <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}><p>Treść</p></UkladDotykowy>],
+    ["klient B2B (6 pozycji)", () => <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={() => {}} pozycjePomocnicze={[KOSZYK]} limitPozycji={6}><p>Treść</p></UkladDotykowy>],
+    ["domyślny limit z „Więcej” (5 pozycji)", () => <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}}><p>Treść</p></UkladDotykowy>],
+  ])("%s: napis bez ucinania, łamany tylko między wyrazami albo w miejscu miękkiego łącznika", (_nazwa, uklad) => {
+    ustawSzerokosc(360);
+    zRouterem(uklad());
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    expect(pasek.className).not.toMatch(/overflow-wrap:anywhere|hyphens-auto/);
+    for (const przycisk of within(pasek).getAllByRole("button")) {
+      const napis = napisPozycji(przycisk);
+      for (const zakaz of ZAKAZANE) expect(napis.className, `${przycisk.dataset.etykieta}: ${zakaz}`).not.toMatch(zakaz);
+      expect(napis.className).toMatch(/\bwhitespace-normal\b/);
+      expect(napis.className).toMatch(/\[overflow-wrap:normal\]/);
+      expect(napis.className).toMatch(/\[word-break:normal\]/);
+      expect(napis.className).toMatch(/\bhyphens-manual\b/);
+      expect(napis.className).toMatch(/\btext-center\b/);
+      // Bez miękkich łączników napis jest dokładnie etykietą (pełny napis, bez skrótów).
+      expect(napis.textContent?.replace(/\u00AD/g, "")).toBe(przycisk.dataset.etykieta);
+    }
+  });
+
+  test("długie słowa mają miękki łącznik w ustalonym miejscu, a nazwa dostępna zostaje bez łącznika", () => {
+    ustawSzerokosc(360);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    const napis = (klucz: string) => napisPozycji(pasek.querySelector(`[data-widok="${klucz}"]`) as HTMLElement).textContent;
+    expect(napis("pos.inwentaryzacja")).toBe("Inwenta\u00ADryzacja");
+    expect(napis("pos.instrukcja")).toBe("Instruk\u00ADcja");
+    expect(napis("pos.magazyn_suchy")).toBe("Magazyn suchy");
+    expect(within(pasek).getByRole("button", { name: "Inwentaryzacja" })).toHaveAttribute("data-etykieta", "Inwentaryzacja");
+  });
+
+  test("pasek z ponad 5 pozycjami: mniejszy napis bez wersalików na telefonie, od 768 px (szyna) jak dziś", () => {
+    ustawSzerokosc(360);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    for (const przycisk of within(pasek).getAllByRole("button")) {
+      const klasy = napisPozycji(przycisk).className.split(/\s+/);
+      expect(klasy).toContain("text-[10px]");
+      expect(klasy).not.toContain("uppercase");
+      expect(klasy).toEqual(expect.arrayContaining(["md:text-[11px]", "md:uppercase"]));
+      // Ikona mieści się w węższej pozycji (8 × 45 px przy 360 px).
+      expect((przycisk.firstElementChild as HTMLElement).className).toMatch(/\bmax-w-full\b/);
+    }
+  });
+
+  test("pasek z najwyżej 5 pozycjami: napis jak dziś (wersaliki 11 px), ale bez ucinania", () => {
     ustawSzerokosc(390);
     zRouterem(
       <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}}>
@@ -549,24 +656,12 @@ describe("W-91: limit pozycji paska układu dotykowego (ADR-042 pkt 1)", () => {
       </UkladDotykowy>,
     );
     const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
-    const przyciski = within(pasek).getAllByRole("button");
-    expect(przyciski).toHaveLength(5);
-    expect(kluczeNawigacji(pasek)).toEqual(["pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy"]);
-    expect(przyciski[4]).toHaveAccessibleName("Więcej");
     expect(pasek).not.toHaveAttribute("data-zawijanie");
-  });
-
-  test("W-91/K4: pasek z 6 pozycjami zawija etykiety (bez ucinania wielokropkiem)", () => {
-    ustawSzerokosc(360);
-    zRouterem(
-      <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={() => {}} pozycjePomocnicze={[KOSZYK]} limitPozycji={6}>
-        <p>Treść</p>
-      </UkladDotykowy>,
-    );
-    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
-    expect(pasek).toHaveAttribute("data-zawijanie");
-    expect(pasek.className).toMatch(/\[&>button>span:last-child\]:whitespace-normal/);
-    expect(pasek.className).toMatch(/\[&>button>span:last-child\]:\[overflow-wrap:anywhere\]/);
+    for (const przycisk of within(pasek).getAllByRole("button")) {
+      const klasy = napisPozycji(przycisk).className.split(/\s+/);
+      expect(klasy).toEqual(expect.arrayContaining(["text-[11px]", "uppercase", "whitespace-normal"]));
+      expect(klasy).not.toContain("truncate");
+    }
   });
 
   test("limit 6 przy 7 pozycjach: 5 pozycji i „Więcej” z resztą", () => {

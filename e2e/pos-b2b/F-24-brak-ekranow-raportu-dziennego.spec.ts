@@ -17,12 +17,13 @@ test.describe("F-24: punkt sprzedaży – raport dzienny, sprzedaż z PIN-em i r
     await zaloguj(page, KONTA.pos_leader);
     await expect(page.getByRole("heading", { name: "Punkt Testowy Rynek", exact: true })).toBeVisible();
 
-    // Od #121 (W-67, design v2) kafelki to pozycje paska i „Więcej” (+ Start): dokładnie widoki sześciu
-    // dzisiejszych kafelków, bez raportu dziennego i sprzedaży.
-    await page.getByRole("button", { name: "Więcej", exact: true }).filter({ visible: true }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    const widoki = await page.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")));
-    // T58 (#205, W-82): „Instrukcja” to pomoc poza kafelkami ekranu (ADR-037), ostatnia w „Więcej”.
+    // Od #121 (W-67, design v2) kafelki to pozycje menu (+ Start): dokładnie widoki sześciu dzisiejszych
+    // kafelków, bez raportu dziennego i sprzedaży. Od T74 (#255) wszystkie pozycje są w pasku, bez „Więcej”.
+    const pasek = page.getByRole("navigation", { name: "Nawigacja panelu" });
+    await expect(pasek.locator('[data-widok="pos.instrukcja"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "Więcej", exact: true })).toHaveCount(0);
+    const widoki = await pasek.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")));
+    // T58 (#205, W-82): „Instrukcja” to pomoc poza kafelkami ekranu (ADR-037), ostatnia pozycja menu.
     expect(widoki.at(-1)).toBe("pos.instrukcja");
     const kafelki = widoki.filter((w) => w !== "pos.instrukcja");
     expect([...kafelki].sort()).toEqual(["pos.start", ...WIDOKI_POS.map((k) => KLUCZ_WIDOKU_POS[k])].sort());
