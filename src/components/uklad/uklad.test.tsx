@@ -630,7 +630,7 @@ describe("T74: napisy paska i szyny układu dotykowego (W-91 R3, uwaga T-245)", 
     expect(within(pasek).getByRole("button", { name: "Inwentaryzacja" })).toHaveAttribute("data-etykieta", "Inwentaryzacja");
   });
 
-  test("pasek z ponad 5 pozycjami: mniejszy napis bez wersalików na telefonie, od 768 px (szyna) jak dziś", () => {
+  test("pasek z ponad 5 pozycjami: mniejszy napis (9,5 px, jedna grubość) bez wersalików na telefonie, od 768 px (szyna) jak dziś", () => {
     ustawSzerokosc(360);
     zRouterem(
       <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}} limitPozycji={8}>
@@ -640,8 +640,12 @@ describe("T74: napisy paska i szyny układu dotykowego (W-91 R3, uwaga T-245)", 
     const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
     for (const przycisk of within(pasek).getAllByRole("button")) {
       const klasy = napisPozycji(przycisk).className.split(/\s+/);
-      expect(klasy).toContain("text-[10px]");
+      expect(klasy).toContain("text-[9.5px]");
       expect(klasy).not.toContain("uppercase");
+      // Ta sama grubość dla aktywnej (Start) i zwykłej pozycji na telefonie: aktywna nie jest szersza.
+      expect(klasy).toContain("font-semibold");
+      expect(klasy).not.toContain("font-bold");
+      expect(klasy).not.toContain("font-black");
       expect(klasy).toEqual(expect.arrayContaining(["md:text-[11px]", "md:uppercase"]));
       // Ikona mieści się w węższej pozycji (8 × 45 px przy 360 px).
       expect((przycisk.firstElementChild as HTMLElement).className).toMatch(/\bmax-w-full\b/);

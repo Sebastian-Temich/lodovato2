@@ -55,7 +55,7 @@ sprzedaży bez zmian”) i W-91 R5, K3:
    albo w ustalonym miejscu długiego słowa z miękkim łącznikiem (`MIEJSCA_PODZIALU`, np.
    „Inwenta-ryzacja”), z widocznym łącznikiem (`hyphens: manual`). Zastępuje zawijanie
    `overflow-wrap: anywhere` i `hyphens: auto` z Konsekwencji (u klienta B2B dawało „KATALO/G”).
-3. **Gęsty pasek.** Pasek z ponad 5 pozycjami (punkt 8, klient B2B 6) na telefonie ma napis 10 px bez
+3. **Gęsty pasek.** Pasek z ponad 5 pozycjami (punkt 8, klient B2B 6) na telefonie ma napis 9,5 px półgruby (także pozycja aktywna) bez
    wersalików, bez poziomych odstępów (8 pozycji po ok. 45 px przy 360 px), w jednym rzędzie bez
    przewijania; od 768 px szyna z napisem jak dotąd (11 px, wersaliki). Pasek układu biurowego
    (logistyka, kierowca) bez zmian.

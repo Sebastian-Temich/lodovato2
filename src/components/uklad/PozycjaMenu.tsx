@@ -27,11 +27,13 @@ const KLASY_NAPISU: Record<NapisPozycji, { napis: string; aktywny: string; zwykl
     aktywny: "font-black",
     zwykly: "font-bold",
   },
-  // Telefon: 8 pozycji po ok. 45 px przy 360 px; najdłuższe słowo bez podziału („Magazyn”) mieści się
-  // w 10 px półgrubym kroju. Od 768 px szyna 104 px: napis jak `zawijany`.
+  // Telefon: 8 pozycji po 45 px przy 360 px. Najdłuższe słowo bez podziału („Magazyn”) przy 10 px miało
+  // 46 px (CI run 50893435094), więc 9,5 px z odstępem −0,02 em (ok. 43 px) i ta sama grubość dla pozycji
+  // aktywnej (wyróżnia ją pigułka ikony i kolor), żeby aktywna pozycja też się mieściła. Od 768 px szyna
+  // 104 px: napis jak `zawijany`.
   gesty: {
-    napis: `${LAMANIE} px-0 text-[10px] tracking-[-.01em] md:px-1 md:text-[11px] md:uppercase md:tracking-[.03em]`,
-    aktywny: "font-bold md:font-black",
+    napis: `${LAMANIE} px-0 text-[9.5px] tracking-[-.02em] md:px-1 md:text-[11px] md:uppercase md:tracking-[.03em]`,
+    aktywny: "font-semibold md:font-black",
     zwykly: "font-semibold md:font-bold",
   },
 };
