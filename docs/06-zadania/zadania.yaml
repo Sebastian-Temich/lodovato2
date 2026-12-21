@@ -17,7 +17,7 @@
 #   potem T76; tests/integracja/edge-admin-users.test.ts: T75 (stan hasła kont z testów), potem T76;
 #   tests/integracja/edge-qa-usuniete.test.ts (test B-212, lista katalogów supabase/functions/): T76
 #   (_shared), potem T77 (konto-haslo); src/lib/haslo.ts i supabase/functions/_shared/haslo.ts tylko T76;
-#   AuthContext.tsx i App.tsx tylko T77; DashboardLayout.tsx, UkladDotykowy.tsx, BrakWidokow.tsx tylko
+#   AuthContext.tsx i App.tsx tylko T77; DashboardLayout.tsx i BrakWidokow.tsx tylko
 #   T78; fikstury kont (e2e/fikstury/, tests/integracja/fikstury/) tylko T75; docs/ tylko T79.
 # - Migracja: tylko T75 (db_migracja: true); wszystkie RPC N18 (także konto_cofnij_zgode i pola
 #   stan_mojego_hasla) są w migracji T75, kolejne zadania ich nie zmieniają.
@@ -193,8 +193,9 @@ zadania:
       haslo_tymczasowe → /ustaw-haslo ze strażą tras, token_aktualny false → wylogowanie i ekran
       logowania; po zapisie ponowne logowanie nowym hasłem; register i resetPassword usunięte z
       kontekstu; trasa /aktywacja i ActivationSuccess.tsx usunięte; tekst /oczekiwanie z R5 karty W-92.
-      Design: ekran logowania designu v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/)
-      i istniejący Login.tsx; „Ustaw własne hasło” w tym samym układzie (decyzja planu). Poza zakresem:
+      Design: docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/Login.jsx
+      (logowanie, „Ustaw własne hasło” i „Zapomniałeś hasła?” w tym samym układzie, decyzja planu) i
+      Pending.jsx (oczekiwanie na rolę) oraz istniejące Login.tsx i PendingApproval.tsx. Poza zakresem:
       przycisk „Zmień hasło” w nagłówkach (T78), okna administratora (T76), wysyłka e-maili.
     kryteria:
       - >-
@@ -214,9 +215,11 @@ zadania:
         UstawHaslo i test integracyjny tests/integracja/edge-konto-haslo.test.ts)
       - >-
         W-93/K4: Given poprawne nowe hasło, when użytkownik je ustawia, then trafia do panelu swojej roli,
-        a kolejne logowanie nowym hasłem prowadzi prosto do panelu (e2e); konto-haslo: konto nietymczasowe
-        bez obecnego hasła i z polem trybu w żądaniu → 400, token sprzed sesje_wazne_od → 401 (test
-        integracyjny)
+        a kolejne logowanie nowym hasłem prowadzi prosto do panelu; Given administrator zrobił „Resetuj”
+        (T76), when konto loguje się hasłem tymczasowym, then trafia na „Ustaw własne hasło” (e2e, O-4);
+        konto-haslo dla konta nietymczasowego: brak albo złe obecne hasło, nowe równe obecnemu i pole
+        trybu w żądaniu → 400, token sprzed sesje_wazne_od → 401, błąd haslo_zakoncz_zmiane (atrapa) →
+        200 z czesciowo: true (test integracyjny tests/integracja/edge-konto-haslo.test.ts)
       - >-
         W-92/K6: Given konto bez roli, when loguje się, then widzi „Oczekiwanie na rolę” z tekstem z R5,
         bez wzmianki o rejestracji, a trasa /aktywacja nie istnieje (test komponentu PendingApproval i
@@ -257,17 +260,19 @@ zadania:
       docs/00-intake/funkcje/W-94.md, kryteria W-94/K1–K4; stany okna z karty (złe obecne hasło, zasada,
       to samo hasło, różne pola, sukces, częściowy sukces, błąd serwera). Decyzja: ADR-043 pkt 5 i 9:
       okno src/components/konto/ZmianaHasla.tsx woła konto-haslo z T77 (obecne hasło zawsze), po 200
-      ponowne logowanie nowym hasłem; przycisk obok „Wyloguj” w DashboardLayout, UkladDotykowy (ikona
-      kłódki z nazwą dla czytnika) i BrakWidokow; nie na /oczekiwanie. Design: okna panelu
-      administratora designu v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/,
-      styl ResetPasswordModal) i istniejące nagłówki. Poza zakresem: edge function konto-haslo (T77),
+      ponowne logowanie nowym hasłem; jeden przycisk obok „Wyloguj” w nagłówku DashboardLayout (panele
+      biurowe oraz punkt sprzedaży i klient B2B, bo UkladDotykowy renderuje się wewnątrz
+      DashboardLayout; na wąskim ekranie ikona kłódki z nazwą dla czytnika) i w BrakWidokow; bez
+      drugiego przycisku w UkladDotykowy; nie na /oczekiwanie. Design:
+      docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/craftos/AdminV2.jsx
+      (okna, styl ResetPasswordModal) i ShellV2.jsx (nagłówek) oraz istniejące nagłówki. Poza zakresem: edge function konto-haslo (T77),
       menu i limity pozycji paska (ADR-042 bez zmian).
     kryteria:
       - >-
         Podpięcie i W-94/K1: Given zalogowany administrator, logistyk, pracownik punktu sprzedaży i klient
-        B2B, when patrzy na nagłówek na 390 i 1280 px, then widzi „Zmień hasło” obok „Wyloguj”, a na
-        /oczekiwanie go nie ma (testy komponentu uklad.test.tsx, BrakWidokow.test.tsx,
-        PanelPunktu.test.tsx; e2e e2e/logowanie/W-94-zmien-haslo.spec.ts chromium i webkit)
+        B2B, when patrzy na nagłówek na 390 i 1280 px, then widzi dokładnie jeden „Zmień hasło” obok
+        „Wyloguj”, a na /oczekiwanie go nie ma (testy komponentu DashboardLayout.test.tsx,
+        BrakWidokow.test.tsx; e2e e2e/logowanie/W-94-zmien-haslo.spec.ts chromium i webkit)
       - >-
         W-94/K2 i W-96: Given okno „Zmień hasło”, when obecne hasło złe, nowe niezgodne z zasadą, równe
         obecnemu albo pola różne, then komunikat ze „Stanów ekranu”, a hasło się nie zmienia (test
@@ -284,14 +289,12 @@ zadania:
       - src/components/konto/ZmianaHasla.tsx
       - src/components/konto/ZmianaHasla.test.tsx
       - src/components/DashboardLayout.tsx
-      - src/components/uklad/UkladDotykowy.tsx
-      - src/components/uklad/uklad.test.tsx
+      - src/components/DashboardLayout.test.tsx
       - src/pages/BrakWidokow.tsx
       - src/pages/BrakWidokow.test.tsx
-      - src/components/pos/PanelPunktu.test.tsx
       - tests/integracja/w94-dwa-urzadzenia.test.ts
       - e2e/logowanie/W-94-zmien-haslo.spec.ts
-    testy: pnpm typecheck && pnpm test src/components/konto src/components/uklad src/pages/BrakWidokow.test.tsx
+    testy: pnpm typecheck && pnpm test src/components/konto src/components/DashboardLayout.test.tsx src/pages/BrakWidokow.test.tsx
     zaleznosci: [T77]
     milestone: M28 Hasła i konta
     typ: feature
@@ -317,8 +320,8 @@ zadania:
     kryteria:
       - >-
         tests/jednostkowe/instrukcja-pokrycie.test.ts przechodzi, a instrukcje opisują „Zmień hasło”,
-        „Ustaw własne hasło” i „Zapomniałeś hasła?” bez wzmianki o rejestracji (grep „Zarejestruj” w
-        docs/uzytkownik/ pusty)
+        „Ustaw własne hasło” i „Zapomniałeś hasła?” bez wzmianki o samodzielnej rejestracji (grep
+        „Zarejestruj się” w docs/uzytkownik/ pusty; „Zarejestruj zwrot” i „Zarejestruj partię” zostają)
       - >-
         Zrzuty: workflow zrzuty na gałęzi zadania zielony, nowe i zmienione PNG (logowanie, „Ustaw własne
         hasło”, „Zmień hasło”, okna „Dodaj użytkownika” i „Resetuj hasło”) w docs/uzytkownik/zrzuty/
