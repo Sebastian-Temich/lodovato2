@@ -4,17 +4,16 @@ import { nowaScena, sprzatnij, zalozKonto, type Scena } from "../fikstury/dane-p
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
 // W-68/K1 (issue #124, T40; scenariusz O-9): klient hurtowy wchodzi od logowania na /b2b i pracuje w
-// układzie dotykowym v2: przy 390×844 dolny pasek Start, Katalog, Koszyk, Zamówienia, Więcej (od T58
-// w „Więcej” Dostawy i Instrukcja), a z
+// układzie dotykowym v2: przy 390×844 dolny pasek Start, Katalog, Koszyk, Zamówienia, Dostawy, Instrukcja
+// (od W-91 bez „Więcej”), a z
 // katalogu pasek „Przejdź do koszyka”; przy 1024×768 szyna z boku i katalog z koszykiem obok. „Koszyk” to
 // pozycja pomocnicza widoku b2b.katalog (data-pozycja="koszyk", bez data-widok). Każda pozycja otwiera
 // dzisiejszy widok. Własne konto klienta z fikstury; test nic nie zapisuje (koszyk jest po stronie
 // przeglądarki, zamówienie składa F-25).
 
-// T58 (#205, W-82, ADR-037 pkt 2): z „Instrukcją” pozycji jest 6 (z Koszykiem), więc Dostawy i
-// Instrukcja przechodzą do „Więcej” (było: Dostawy w pasku, bez „Więcej”).
-const PASEK: KluczWidoku[] = ["b2b.start", "b2b.katalog", "b2b.zamowienia"];
-const WIECEJ: KluczWidoku[] = ["b2b.dostawy", "b2b.instrukcja"];
+// W-91 (#244, T71; ADR-042 pkt 1): sześć pozycji (z Koszykiem i „Instrukcją”) w pasku, bez „Więcej”
+// (było od T58: Dostawy i Instrukcja w „Więcej”).
+const PASEK: KluczWidoku[] = ["b2b.start", "b2b.katalog", "b2b.zamowienia", "b2b.dostawy", "b2b.instrukcja"];
 
 /** Dzisiejszy komponent widoku: element, który go wyróżnia. */
 const DZISIEJSZY: Record<string, (page: Page) => Locator> = {
@@ -68,7 +67,7 @@ for (const ekran of EKRANY) {
   test.describe(`W-68 Klient B2B v2 (${ekran.nazwa})`, () => {
     test.use({ viewport: ekran.viewport });
 
-    test("W-68/K1: po logowaniu /b2b ma pasek Start, Katalog, Koszyk, Zamówienia, Więcej (Dostawy, Instrukcja); pozycje otwierają dzisiejsze widoki, Koszyk otwiera koszyk", async ({
+    test("W-68/K1: po logowaniu /b2b ma pasek Start, Katalog, Koszyk, Zamówienia, Dostawy, Instrukcja (W-91); pozycje otwierają dzisiejsze widoki, Koszyk otwiera koszyk", async ({
       page,
     }) => {
       const klient = await zalozKonto(scena, "b2b_client");
@@ -77,12 +76,12 @@ for (const ekran of EKRANY) {
       await expect(page).toHaveURL(/\/b2b(\?|$)/);
       await expect(page.locator('[data-uklad="dotykowy"]')).toBeVisible();
 
-      // Pasek: 5 pozycji z „Więcej”; Koszyk (ten sam widok b2b.katalog) tylko z data-pozycja.
+      // Pasek: 6 pozycji bez „Więcej” (W-91); Koszyk (ten sam widok b2b.katalog) tylko z data-pozycja.
       const pasek = page.getByRole("navigation", { name: "Nawigacja panelu" });
-      await expect(pasek.getByRole("button")).toHaveCount(5);
+      await expect(pasek.getByRole("button")).toHaveCount(6);
       expect(
         await pasek.getByRole("button").evaluateAll((el) => el.map((e) => e.getAttribute("data-etykieta"))),
-      ).toEqual(["Start", "Katalog", "Koszyk", "Zamówienia", "Więcej"]);
+      ).toEqual(["Start", "Katalog", "Koszyk", "Zamówienia", "Dostawy", "Instrukcja"]);
       expect(await pasek.locator("[data-widok]").evaluateAll((el) => el.map((e) => e.getAttribute("data-widok")))).toEqual(
         PASEK,
       );
@@ -92,8 +91,7 @@ for (const ekran of EKRANY) {
       await expect(koszykWPasku).toHaveCount(1);
       await expect(koszykWPasku).toHaveAttribute("data-etykieta", "Koszyk");
       expect(await koszykWPasku.getAttribute("data-widok")).toBeNull();
-      await expect(pasek.getByRole("button", { name: "Więcej", exact: true })).toBeVisible();
-      for (const klucz of WIECEJ) await expect(pasek.locator(`[data-widok="${klucz}"]`)).toHaveCount(0);
+      await expect(pasek.getByRole("button", { name: "Więcej", exact: true })).toHaveCount(0);
 
       // Położenie: na telefonie pasek na dole na całą szerokość, na tablecie wąska szyna z boku.
       const ramka = await pasek.boundingBox();
@@ -108,7 +106,7 @@ for (const ekran of EKRANY) {
       }
 
       // Każda pozycja z kluczem otwiera dzisiejszy widok (wspólny pomocnik nawigacji).
-      for (const klucz of [...PASEK.slice(1), ...WIECEJ, PASEK[0]]) {
+      for (const klucz of [...PASEK.slice(1), PASEK[0]]) {
         await otworzWidok(page, klucz);
         await expect(DZISIEJSZY[klucz](page)).toBeVisible();
       }

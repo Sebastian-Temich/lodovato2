@@ -29,6 +29,9 @@ import { supabase } from '@/integrations/supabase/client';
 // widoku b2b.katalog: na telefonie osobny ekran koszyka (z katalogu pasek „Przejdź do koszyka”), od
 // 1024 px koszyk obok katalogu. Treść widoków to dzisiejsze komponenty z tą samą logiką i tekstami.
 
+/** Pozycje paska klienta B2B: Start, Katalog, Koszyk, Zamówienia, Dostawy, Instrukcja (W-91 R2). */
+const LIMIT_POZYCJI_B2B = 6;
+
 function useB2BLocation() {
   const { user } = useAuth();
   return useQuery({
@@ -241,6 +244,8 @@ export default function B2BDashboard() {
       widoki={widoki}
       aktywny={aktywny?.klucz}
       onWybierz={wybierzWidok}
+      // W-91, ADR-042 pkt 1: sześć pozycji (z Koszykiem i „Instrukcją”) w pasku i szynie, bez „Więcej”.
+      limitPozycji={LIMIT_POZYCJI_B2B}
       pozycjePomocnicze={[
         {
           nazwa: 'koszyk',

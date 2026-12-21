@@ -100,34 +100,48 @@ afterEach(() => {
 });
 
 describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
-  // T58 (#205, W-82, ADR-037 pkt 2): z „Instrukcją” 6 pozycji → w pasku Start, Katalog, Koszyk,
-  // Zamówienia i „Więcej” z Dostawami i „Instrukcją” (oczekiwanie zmienione z „Dostawy w pasku, bez Więcej”).
-  test("pasek z 5 pozycjami: Start, Katalog, Koszyk, Zamówienia, Więcej; w „Więcej” Dostawy i Instrukcja", () => {
-    const { container } = renderuj();
+  // W-91 (T71, #244; ADR-042 pkt 1): sześć pozycji bez „Więcej” na każdej szerokości (było od T58:
+  // Start, Katalog, Koszyk, Zamówienia i „Więcej” z Dostawami i „Instrukcją”).
+  test.each([360, 390, 768, 1280])(
+    "W-91/K1: /b2b na %i px ma pasek z 6 pozycjami w kolejności z R2, bez „Więcej”",
+    (px) => {
+      ustawSzerokosc(px);
+      const { container } = renderuj();
 
-    expect(container.querySelector('[data-uklad="dotykowy"]')).not.toBeNull();
-    const przyciski = within(pasek()).getAllByRole("button");
-    expect(przyciski.map((p) => p.getAttribute("data-etykieta"))).toEqual([
-      "Start",
-      "Katalog",
-      "Koszyk",
-      "Zamówienia",
-      "Więcej",
-    ]);
-    expect([...pasek().querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
-      "b2b.start",
-      "b2b.katalog",
-      "b2b.zamowienia",
-    ]);
-    const koszyk = pasek().querySelector('[data-pozycja="koszyk"]');
-    expect(koszyk).not.toBeNull();
-    expect(koszyk?.hasAttribute("data-widok")).toBe(false);
-    fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
-    const wiecej = screen.getByRole("dialog", { name: "Więcej" });
-    expect([...wiecej.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
-      "b2b.dostawy",
-      "b2b.instrukcja",
-    ]);
+      expect(container.querySelector('[data-uklad="dotykowy"]')).not.toBeNull();
+      const przyciski = within(pasek()).getAllByRole("button");
+      expect(przyciski.map((p) => p.getAttribute("data-etykieta"))).toEqual([
+        "Start",
+        "Katalog",
+        "Koszyk",
+        "Zamówienia",
+        "Dostawy",
+        "Instrukcja",
+      ]);
+      expect([...pasek().querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
+        "b2b.start",
+        "b2b.katalog",
+        "b2b.zamowienia",
+        "b2b.dostawy",
+        "b2b.instrukcja",
+      ]);
+      const koszyk = pasek().querySelector('[data-pozycja="koszyk"]');
+      expect(koszyk).not.toBeNull();
+      expect(koszyk?.hasAttribute("data-widok")).toBe(false);
+      expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+      expect(pasek()).toHaveAttribute("data-zawijanie");
+    },
+  );
+
+  test("W-91/K2: „Dostawy” w pasku na 390 px otwiera /b2b?widok=dostawy jednym kliknięciem, bez arkusza", async () => {
+    renderuj();
+
+    fireEvent.click(within(pasek()).getByRole("button", { name: "Dostawy" }));
+
+    expect(screen.getByTestId("adres").textContent).toBe("/b2b?widok=dostawy");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await screen.findByText("atrapa: dostawy")).toBeInTheDocument();
+    expect(within(pasek()).getByRole("button", { name: "Dostawy" })).toHaveAttribute("aria-current", "page");
   });
 
   test("bez ?widok= Start z dzisiejszym pulpitem i nagłówkiem „Panel B2B”", () => {
@@ -148,11 +162,8 @@ describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
   ])("pozycja %s ustawia ?widok=%s i pokazuje dzisiejszy widok", async (klucz, zakladka, widok) => {
     renderuj();
 
-    // T58: Dostawy i Instrukcja są na telefonie w „Więcej”.
-    if (!pasek().querySelector(`[data-widok="${klucz}"]`)) {
-      fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
-    }
-    fireEvent.click(document.querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
+    // W-91: każda pozycja jest w pasku (bez „Więcej”).
+    fireEvent.click(pasek().querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
 
     expect(screen.getByTestId("adres").textContent).toBe(`/b2b?widok=${zakladka}`);
     expect(await widok()).toBeInTheDocument();
