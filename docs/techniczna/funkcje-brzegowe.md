@@ -3,8 +3,9 @@
 [Spis treści](README.md)
 
 Edge functions działają w Deno i leżą w `supabase/functions/`. Są dwie. Obie używają klucza
-`service_role`, który omija RLS, dlatego przed każdą operacją same sprawdzają, czy woła je zarząd
-(`admin` albo `ceo`).
+`service_role`, który omija RLS, dlatego przed każdą operacją same sprawdzają, czy woła je administrator:
+`admin-users` od N17 wymaga roli `admin`, a `update-b2b-order` pyta `is_admin_or_ceo` (po migracji N17 nikt
+nie ma `ceo`, więc w praktyce też tylko `admin`).
 
 | Funkcja | Zastosowanie | Skąd wołana |
 |---|---|---|
@@ -29,19 +30,23 @@ do repo.
 | `action` | Parametry | Działanie |
 |---|---|---|
 | `list_users` | brak | Lista kont z profilem i rolą |
-| `create_user` | `email`, `password`, `name`, `role` | Nowe, potwierdzone konto z rolą |
+| `create_user` | `email`, `password`, `name`, `role` | Nowe, potwierdzone konto z rolą z listy `VALID_ROLES` (od N17 sprawdzana jak w `update_role`) |
 | `delete_user` | `userId` | Usunięcie konta; własnego nie można usunąć |
 | `reset_password` | `userId`, `newPassword` | Nowe hasło, co najmniej 6 znaków |
-| `update_role` | `userId`, `newRole` | Zmiana roli; ostatniej osobie z zarządu nie można jej odebrać |
+| `update_role` | `userId`, `newRole` | Zmiana roli; ostatniemu kontu z rolą `admin` nie można jej odebrać („Nie można usunąć ostatniego administratora”) |
+
+`VALID_ROLES` od N17 nie zawiera `ceo`: `create_user` i `update_role` z `ceo` kończą się 400 „Nieprawidłowa
+rola”. Gdyby ktoś zapisał `ceo` z pominięciem funkcji, odrzuci to wyzwalacz bazy `straz_roli_bez_prezesa`
+([Role i matryca](role-i-matryca.md#jedna-rola-administratora-n17)).
 
 Odpowiedzi:
 
 | Kod | Kiedy |
 |---|---|
 | 200 | `{ "users": [...] }` albo `{ "success": true }` |
-| 400 | Brak danych, nieznana akcja albo rola, operacja niedozwolona |
+| 400 | Brak danych, nieznana akcja albo rola (w tym `ceo`), operacja niedozwolona |
 | 401 | Brak tokenu albo token nieprawidłowy |
-| 403 | Osoba spoza zarządu |
+| 403 | Osoba bez roli `admin` („Brak uprawnień administratora”) |
 | 500 | Błąd bazy albo Auth, z treścią błędu w polu `error` |
 
 Dawne akcje bez autoryzacji i funkcje `qa-*` usunięto w N1. Test `edge-qa-usuniete.test.ts` pilnuje,

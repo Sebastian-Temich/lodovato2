@@ -49,7 +49,8 @@ Dokładne wersje podają `package.json` i `pnpm-lock.yaml`.
 |---|---|
 | `src/pages/` | Strony: logowanie, oczekiwanie na rolę, sześć paneli |
 | `src/components/<panel>/` | Widoki paneli: `admin`, `production`, `warehouse`, `logistics`, `driver`, `pos`, `b2b` |
-| `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”) |
+| `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”). `UkladDotykowy` ma parametr `limitPozycji` (klient B2B: 6, bez „Więcej”; N17), `UkladBiurowy` przekazuje `pelnaSzerokosc` do `DashboardLayout` |
+| `src/components/DashboardLayout.tsx` | Nagłówek i obszar treści paneli biurowych; treść w `container` (maks. 1400 px), a z `pelnaSzerokosc` na całą szerokość okna. Od N17 włącza go tylko widok `logistyka.kompletacja` (`LogisticsDashboard.tsx`) |
 | `src/components/mapa/` | Wspólny moduł mapy ([Mapy](mapy.md)) |
 | `src/components/instrukcja/` | Strona „Instrukcja” ([Role i matryca](role-i-matryca.md)) |
 | `src/components/ui/` | Komponenty shadcn/ui |
@@ -86,6 +87,19 @@ otwiera pierwszy dostępny widok. Trasy definiuje `src/App.tsx`, a widoki `src/l
    W przeciwnym razie przekierowuje na ścieżkę startową.
 
 Ukrycie widoku w menu nie jest zabezpieczeniem danych. Dostęp do danych wyznacza RLS.
+
+Od N17 rola `ceo` nie ma panelu w rejestrze widoków: konto z tą rolą (tylko na bazie bez migracji N17)
+trafiłoby na `/brak-widokow`. Migracja N17 zamienia takie konta na `admin`
+([Role i matryca](role-i-matryca.md#jedna-rola-administratora-n17)).
+
+### Tablica „Kompletacja” (N17)
+
+`LogisticsPickingQueue.tsx` układa pięć kolumn w jednym rzędzie: kontener `role="region"` „Tablica
+zamówień” z `tabIndex=0` i `overflow-x-auto`, siatka `grid-flow-col`, kolumny `minmax(280px, 1fr)` od 768 px,
+a poniżej `85vw` z przyciąganiem (`snap-x`). Widok ma treść na całą szerokość okna (`pelnaSzerokosc`), więc
+kolumny mieszczą się bez przewijania od ok. 1720 px okna (5 × 280 px + 4 odstępy po 12 px + menu 232 px +
+marginesy 32 px); w węższym oknie kontener przewija się w bok, a nagłówek i menu zostają na miejscu
+([ADR-042](../04-plan/adr/ADR-042-menu-b2b-i-tablica-w-jednym-rzedzie-n17.md)).
 
 ## Odczyt i zapis danych
 

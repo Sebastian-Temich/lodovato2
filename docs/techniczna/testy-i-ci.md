@@ -17,9 +17,14 @@
 - `katalog.sql`: lista polityk, funkcji, ich ustawień i grantów. Każda zmiana obiektu bazy wymaga
   świadomej zmiany tego pliku.
 - `rls_*`, `rpc_*`: własność wierszy i zachowanie funkcji.
-- `n7_*`–`n16_*`, `l2_*`: reguły dodane w kolejnych zleceniach. N16: `n16_dostawa_odbiorcy.sql`
+- `n7_*`–`n17_*`, `l2_*`: reguły dodane w kolejnych zleceniach. N16: `n16_dostawa_odbiorcy.sql`
   (potwierdzenie tylko przez odbiorcę, załadunek z kierowcą, straże, naprawa) i
-  `n16_kierowca_logistyka.sql` (kierowca z uprawnieniami logistyka, matryca widoków).
+  `n16_kierowca_logistyka.sql` (kierowca z uprawnieniami logistyka, matryca widoków). N17:
+  `n17_jedna_rola.sql` (zamiana `ceo` → `admin`, odmowa nadania `ceo`, ten sam dostęp dawnego prezesa i
+  administratora).
+- Seed od N17 nie ma konta z rolą `ceo`. Testy, które sprawdzają zachowanie bazy dla tej wartości
+  (`n12_uprawnienia_widokow`, `n14_widok_mapa_punktow`, `n16_dostawa_odbiorcy`, `rls_macierz`, `rpc_role`),
+  nadają ją kontu …02 w swojej transakcji jako `postgres`; wyzwalacz przepuszcza tę rolę.
 
 ### Integracyjne
 
@@ -106,7 +111,7 @@ zadanie N15 (T59, #206, PR #211); workflow jest na `main`.
 | Dane | Lokalny Supabase z seedem, atrapa OpenStreetMap, stała data |
 | Artefakt | `zrzuty-dokumentacji` |
 | Miejsce w repo | `docs/uzytkownik/zrzuty/<panel>/<zakladka>.png`, warianty `-telefon` i `-tablet`; zrzut okna w widoku: `<zakladka>_<opis>.png` (od N16 `logistyka/kompletacja_zaladuj.png`, `OKNO_ZALADUNKU` w `e2e/zrzuty/widoki.ts`) |
-
+| Rozmiary okna | Komputer 1280×800, telefon 390×844, tablet 900×1200; cała tablica Kompletacji `logistyka/kompletacja_kolumny.png` w oknie 1920×1000 (`TABLICA_KOMPLETACJI`, od N17), bo tablica przestaje przewijać się w bok dopiero od ok. 1720 px |
 Odświeżenie po zmianie wyglądu: uruchom workflow, pobierz artefakt, zamień pliki w
 `docs/uzytkownik/zrzuty/` i otwórz PR. Adresy e-mail, loginy, telefony i PIN-y są na zrzutach zakryte;
 nowy ekran z takimi danymi wymaga dopisania maski w `e2e/zrzuty/maski.ts`.
