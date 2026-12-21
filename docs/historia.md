@@ -389,6 +389,9 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 ### Cykl M19-n18-hasla-i-konta
 
 - 2026-12-21 cykl `M19-n18-hasla-i-konta`: start (zlecenie_od 2026-12-21T21:48:37Z), cykl M18-n17-poprawki-przed-produkcja w docs/cykle/M18-n17-poprawki-przed-produkcja/
+- 2026-12-21 `00-intake`: in-progress
+- 2026-12-21 `00-intake`: review
+- 2026-12-21 `00-intake`: iteracja 2 (FAIL review PR #257)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

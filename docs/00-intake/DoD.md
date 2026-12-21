@@ -1,7 +1,7 @@
 ---
 etap: 00-intake
-status: todo
-iteracja: 0
+status: in-progress
+iteracja: 2
 akceptacja_wlasciciela: true
 ---
 
