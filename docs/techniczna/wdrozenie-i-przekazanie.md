@@ -24,7 +24,7 @@ potwierdzi dostawy. Publikacja tej wersji wymaga najpierw migracji w bazie docel
 Od N17 aplikacja nie zna roli `ceo` (Prezes). Opublikowana na bazie bez migracji N17 wpuściłaby konta
 prezesa tylko na „Brak dostępnych widoków”, bo rejestr widoków nie daje tej roli żadnego panelu. Kolejność
 przy produkcji: migracje N16, potem migracja N17 (zamiana `ceo` → `admin`), dopiero potem publikacja
-aplikacji ([wydanie N17](../wydanie/techniczna/wydanie-N17.md#migracje-i-kolejność-przy-produkcji)).
+aplikacji ([wydanie N17](../cykle/M18-n17-poprawki-przed-produkcja/wydanie/techniczna/wydanie-N17.md#migracje-i-kolejność-przy-produkcji)).
 
 ## Kto co może
 
