@@ -200,8 +200,15 @@ Wcześniejsze przebiegi z czerwonym jobem (opis w raportach zadań):
   decyzje orkiestratora.
 - Testy niestabilne w webkit (W-82/K4, W-86/K3, F-09/K3, F-15/K4) przechodziły w powtórce.
 
-**QA M27:** jeszcze nie było. QA kamienia (`docs/08-qa/raport-M27.md`) przychodzi po T72 i jego wynik nie
-jest częścią tego dokumentu.
+**QA M27:** PASS (`docs/08-qa/raport-M27.md`, PR #253, testowany `b3a5061`). Run 50823423970:
+
+- E2E: chromium 216/216, webkit 216/216, `lancuch` 1/1. W webkit F-15/K4 był niestabilny i przeszedł w powtórce (znany przypadek).
+- Integracja: 93/93 w 13 plikach.
+- Nowy test przepływu `e2e/qa/M27-tablica-menu-b2b-przeplyw.spec.ts` (W-90, W-91 i dostawa N16) przeszedł w obu przeglądarkach.
+- W-89–W-91 są spełnione, O-1–O-7 sprawdzone. Nie ma zgłoszeń 🔴 ani 🟡.
+- gitleaks na commitach N17 nie znalazł wycieków.
+
+Job `e2e` po commicie raportu padł raz przy pobieraniu obrazów Supabase (`toomanyrequests`) i przeszedł w powtórce.
 
 **Baza:** `shctl db test` po T69: 30 plików, 2808 asercji (`T-242.md`), w tym `n17_jedna_rola.sql` (21).
 

@@ -9,23 +9,23 @@ akceptacja_wlasciciela: true
 
 ## Dokumentacja
 
-- [ ] `techniczna/` zawiera dokumentację w krótkiej formie
-- [ ] `produktowa/` zawiera dokumentację w krótkiej formie
+- [x] `techniczna/` zawiera dokumentację w krótkiej formie (`wydanie-N17.md`; pełna dokumentacja techniczna `docs/techniczna/`, wiersz N17 w `docs/techniczna/README.md`)
+- [x] `produktowa/` zawiera dokumentację w krótkiej formie (`N17.md`; instrukcje ról `docs/uzytkownik/` z nowymi zrzutami, `prezes.md` połączony z `administrator.md`)
 <!-- tylko-tryb:L -->
 - [ ] `architektoniczna/` zawiera dokumentację
 <!-- /tylko-tryb -->
-- [ ] `CHANGELOG.md` obejmuje wszystkie zadania
-- [ ] `techniczna/` zawiera listę migracji i plan rollbacku
+- [x] `CHANGELOG.md` obejmuje wszystkie zadania (T69–T73, #242–#245, #250)
+- [x] `techniczna/` zawiera listę migracji i plan rollbacku (migracja `20261221120000_n17_jedna_rola_administratora.sql` w „Migracjach i kolejności przy produkcji” `wydanie-N17.md` i w `docs/techniczna/migracje.md`; „Cofnięcie” w `wydanie-N17.md`)
 
 ## Funkcjonalność
 
-- [ ] Aplikacja uruchamia się według dokumentacji technicznej
-- [ ] Wdrożenie przez `scripts/deploy-prod.sh` jest opisane dla właściciela (w pilocie bez deployu prod)
+- [x] Aplikacja uruchamia się według dokumentacji technicznej (komendy z `docs/techniczna/uruchomienie.md` = joby CI; build, integracja i e2e zielone na PR #253; po N17 `shctl db reset` albo `shctl db migrate`, „Uruchomienie i wdrożenie” w `wydanie-N17.md`)
+- [-] Wdrożenie przez `scripts/deploy-prod.sh` jest opisane dla właściciela (w pilocie bez deployu prod) (nie dotyczy: N17 bez wdrożenia, produkcja ze stagingiem razem z właścicielem w osobnym zleceniu; kolejność migracji N16 → N17 → publikacja w `wydanie-N17.md`, droga w `docs/techniczna/wdrozenie-i-przekazanie.md`)
 
 ## Checklisty jakości
 
-- [ ] `metryki.md` jest uzupełniony
-- [ ] Przekazanie do eksploatacji jest opisane w dokumentacji wydania
+- [x] `metryki.md` jest uzupełniony (zadania #242–#245 i #250, przyczyny review i QA M27)
+- [x] Przekazanie do eksploatacji jest opisane w dokumentacji wydania (`wydanie-N17.md`, „Uruchomienie i wdrożenie” i „Znany stan”; `docs/techniczna/wdrozenie-i-przekazanie.md`)
 
 ## Checkpoint
 
