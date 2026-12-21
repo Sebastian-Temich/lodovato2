@@ -86,9 +86,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #224 | Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | done | 1 | M26 Wspólny panel logistyki i kolumna Dostarczone | #235 merged | pass |
 | #225 | Instrukcje ról, zrzuty i dokumentacja wydania N16 | done | 1 | M26 Wspólny panel logistyki i kolumna Dostarczone | #236 merged | pass |
 | #230 | „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie | done | 1 | M26 Wspólny panel logistyki i kolumna Dostarczone | #234 merged | pass |
-| #242 | Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
-| #243 | Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
-| #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #242 | Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja | in-progress | 1 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #243 | Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | in-progress | 1 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | in-progress | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
 <!-- sync-status:end -->
 
