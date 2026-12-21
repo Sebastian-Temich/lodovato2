@@ -85,6 +85,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #230 „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie | M | 2h 52min | 1 | 1 | 0 | PR #234 |
 | #224 Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | M | 40min | 1 | 1 | 0 | PR #235 |
 | #225 Instrukcje ról, zrzuty i dokumentacja wydania N16 | M | 1h 10min | 1 | 1 | 0 | PR #236 |
+| #244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | M | 1h 7min | 1 | 1 | 0 | PR #247 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -167,3 +168,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #235 (#224 Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki) | 0 | 1 | 0 | 1 | 0 |
 | review PR #236 (#225 Instrukcje ról, zrzuty i dokumentacja wydania N16) | 0 | 1 | 0 | 0 | 0 |
 | QA M26 | 1 | 0 | 0 | 0 | 0 |
+| review PR #247 (#244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu) | 0 | 1 | 1 | 0 | 0 |

@@ -382,10 +382,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (81)
+## Wszystkie zadania zrobione (82)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #247 | 2026-12-21 |
 | #225 Instrukcje ról, zrzuty i dokumentacja wydania N16 | M17-n16-dostawy-logistyka | M26 Wspólny panel logistyki i kolumna Dostarczone | #236 | 2026-12-18 |
 | #224 Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki | M17-n16-dostawy-logistyka | M26 Wspólny panel logistyki i kolumna Dostarczone | #235 | 2026-12-18 |
 | #230 „Trasy” wszystkich kierowców i kierowca z pełnym panelem logistyki na ekranie | M17-n16-dostawy-logistyka | M26 Wspólny panel logistyki i kolumna Dostarczone | #234 | 2026-12-18 |
