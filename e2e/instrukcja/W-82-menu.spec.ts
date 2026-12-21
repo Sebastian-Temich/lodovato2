@@ -6,7 +6,7 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 // otwiera ?widok=instrukcja przez wspólny pomocnik otworzWidok (e2e/wspolne/menu.ts).
 // - komputer 1280×800: menu boczne (układ biurowy) albo szyna (układ dotykowy: punkt, klient B2B);
 // - telefon 390×844: dolny pasek kierowcy (układ biurowy, „Więcej” przy ponad 5 pozycjach) i pasek punktu
-//   sprzedaży (układ dotykowy, „Instrukcja” na końcu listy „Więcej”).
+//   sprzedaży (układ dotykowy; od T74, #255, bez „Więcej”, „Instrukcja” ostatnia pozycja paska).
 // Konta z seeda; test tylko czyta.
 
 /** Panel konta: klucz „Instrukcji” i nazwa roli w nagłówku strony (src/components/instrukcja/tresc.ts). */
@@ -56,7 +56,7 @@ test.describe("W-82/K1 „Instrukcja” w menu (komputer 1280×800)", () => {
       await expect(page.locator("[data-uklad]").first()).toBeVisible();
 
       await expect(page.locator("[data-widok]").filter({ visible: true }).first()).toBeVisible();
-      // Menu boczne: ostatnia pozycja; szyna układu dotykowego: ostatnia na liście „Więcej”.
+      // Menu boczne i szyna układu dotykowego: ostatnia pozycja (lista „Więcej” tylko gdy jest).
       expect(await ostatniaPozycja(page)).toBe(klucz);
       await sprawdzStroneInstrukcji(page, klucz, rola);
     });
@@ -85,18 +85,15 @@ test.describe("W-82/K1 „Instrukcja” na pasku telefonu (390×844)", () => {
     await expect(pasek.getByRole("button", { name: "Więcej", exact: true })).toHaveAttribute("aria-current", "page");
   });
 
-  test("W-82/K1: punkt sprzedaży na telefonie ma „Instrukcję” na końcu listy „Więcej”", async ({ page }) => {
+  // T74 (#255): punkt sprzedaży bez „Więcej”; „Instrukcja” ostatnia pozycja paska (było: ostatnia na liście „Więcej”).
+  test("W-82/K1: punkt sprzedaży na telefonie ma „Instrukcję” jako ostatnią pozycję paska, bez „Więcej”", async ({ page }) => {
     await zaloguj(page, KONTA.pos_leader);
     const pasek = page.getByRole("navigation", { name: "Nawigacja panelu" });
-    await expect(pasek.getByRole("button")).toHaveCount(5);
-    await expect(pasek.locator('[data-widok="pos.instrukcja"]')).toHaveCount(0);
-    await pasek.getByRole("button", { name: "Więcej", exact: true }).click();
-    const lista = page.getByRole("dialog");
-    await expect(lista).toBeVisible();
-    await expect(lista.locator("[data-widok]").last()).toHaveAttribute("data-widok", "pos.instrukcja");
-    await page.keyboard.press("Escape");
-    await expect(lista).toBeHidden();
+    await expect(pasek.getByRole("button")).toHaveCount(8);
+    await expect(page.getByRole("button", { name: "Więcej", exact: true })).toHaveCount(0);
+    await expect(pasek.locator("[data-widok]").last()).toHaveAttribute("data-widok", "pos.instrukcja");
 
     await sprawdzStroneInstrukcji(page, "pos.instrukcja", "Punkt sprzedaży");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });

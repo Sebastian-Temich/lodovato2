@@ -7,7 +7,6 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
-const logout = vi.fn();
 let dane: {
   lokalizacja: { id: string; name: string } | null;
   ladowanie: boolean;
@@ -20,7 +19,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     user: { id: "u", email: "punkt@example.com", name: "Kierownik Testowy", role: "pos_leader" },
     isLoading: false,
-    logout,
+    logout: vi.fn(),
   }),
 }));
 vi.mock("@/components/DashboardLayout", () => ({
@@ -74,7 +73,6 @@ function pasek() {
 }
 
 beforeEach(() => {
-  logout.mockReset();
   dane = {
     lokalizacja: { id: "punkt-1", name: "Punkt Testowy" },
     ladowanie: false,
@@ -85,29 +83,37 @@ beforeEach(() => {
 });
 
 describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
-  // T58 (#205, W-82, ADR-037 pkt 2): „Instrukcja” ostatnia na liście „Więcej” (przed stopką „Wyloguj”).
-  test("pasek z 5 pozycjami: Start, Stan, Inwentaryzacja, Dostawy i Więcej; w „Więcej” Zgłoś brak, Magazyn suchy, Historia, Instrukcja, Wyloguj", () => {
+  // T74 (#255, decyzja właściciela 2026-12-21): wszystkie 8 pozycji w pasku, bez „Więcej” (było: 4 pozycje
+  // i „Więcej” z Zgłoś brak, Magazyn suchy, Historia, Instrukcja i stopką „Wyloguj”). Wylogowanie zostaje
+  // w nagłówku DashboardLayout (tu atrapa; test nagłówka: DashboardLayout.test.tsx).
+  test("pasek z 8 pozycjami w kolejności z widoki.ts, bez „Więcej” i bez listy", () => {
     const { container } = renderuj();
 
     expect(container.querySelector('[data-uklad="dotykowy"]')).not.toBeNull();
     const przyciski = within(pasek()).getAllByRole("button");
-    expect(przyciski).toHaveLength(5);
+    expect(przyciski).toHaveLength(8);
     expect([...pasek().querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
       "pos.start",
       "pos.stan",
       "pos.inwentaryzacja",
       "pos.dostawy",
-    ]);
-    fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
-    const wiecej = screen.getByRole("dialog");
-    expect([...wiecej.querySelectorAll("[data-widok]")].map((el) => el.getAttribute("data-widok"))).toEqual([
       "pos.braki",
       "pos.magazyn_suchy",
       "pos.historia",
       "pos.instrukcja",
     ]);
-    fireEvent.click(within(wiecej).getByRole("button", { name: "Wyloguj" }));
-    expect(logout).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("„Historia” w pasku otwiera ?widok=historia jednym kliknięciem, bez listy", () => {
+    renderuj();
+
+    fireEvent.click(within(pasek()).getByRole("button", { name: "Historia" }));
+
+    expect(screen.getByTestId("adres").textContent).toBe("/pos?widok=historia");
+    expect(screen.getByText("atrapa: POSHistoryView")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   test("bez ?widok= Start z nazwą punktu (h1), zadaniami dnia i stanem kuwet", () => {
@@ -128,8 +134,7 @@ describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
 
     expect(within(pasek()).getByRole("button", { name: "Inwentaryzacja, 1" })).toBeInTheDocument();
     expect(within(pasek()).getByRole("button", { name: "Dostawy, 1" })).toBeInTheDocument();
-    fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
-    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Zgłoś brak, 2" })).toBeInTheDocument();
+    expect(within(pasek()).getByRole("button", { name: "Zgłoś brak, 2" })).toBeInTheDocument();
   });
 
   test("dzisiejsza inwentaryzacja: bez licznika przy Inwentaryzacji", () => {
@@ -150,10 +155,7 @@ describe("W-67/K1, W-62/K4: panel punktu w układzie dotykowym", () => {
   ])("pozycja %s ustawia ?widok=%s i pokazuje dzisiejszy komponent", (klucz, zakladka, komponent) => {
     renderuj();
 
-    if (!pasek().querySelector(`[data-widok="${klucz}"]`)) {
-      fireEvent.click(within(pasek()).getByRole("button", { name: "Więcej" }));
-    }
-    fireEvent.click(document.querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
+    fireEvent.click(pasek().querySelector(`[data-widok="${klucz}"]`) as HTMLElement);
 
     expect(screen.getByTestId("adres").textContent).toBe(`/pos?widok=${zakladka}`);
     expect(screen.getByText(komponent)).toBeInTheDocument();

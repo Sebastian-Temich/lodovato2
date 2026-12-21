@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { UkladDotykowy } from '@/components/uklad';
 import { StartPunktu } from '@/components/pos/StartPunktu';
@@ -14,7 +13,6 @@ import { POSContainersSummary } from '@/components/pos/POSContainersSummary';
 import { POSHistoryView } from '@/components/pos/POSHistoryView';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuth } from '@/contexts/AuthContext';
 import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
 import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
@@ -29,8 +27,6 @@ import { useLatestShortages } from '@/hooks/usePOSInventory';
 
 export default function POSDashboard() {
   const { widoki, aktywny, ustawWidok } = useAktywnyWidok('pos');
-  const { logout } = useAuth();
-  const navigate = useNavigate();
 
   const { data: location, isLoading: locationLoading } = usePOSLocation();
   const { data: stock = [], isLoading: stockLoading } = usePOSStock(location?.id);
@@ -39,11 +35,6 @@ export default function POSDashboard() {
   // Zmiany na żywo: useOdswiezanieNaZywo w DashboardLayout (W-71, ADR-033 pkt 2).
 
   const naStart = () => ustawWidok('pos.start');
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
 
   const totalStock = stock.reduce((sum, item) => sum + item.systemQuantity, 0);
   const lowStockCount = stock.filter((item) => item.systemQuantity <= 2).length;
@@ -107,16 +98,9 @@ export default function POSDashboard() {
         'pos.dostawy': pendingDeliveries.length,
         'pos.braki': shortagesCount,
       }}
-      stopkaWiecej={
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex min-h-[60px] w-full items-center gap-3.5 border-t border-border px-4 text-left font-sans text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          <LogOut aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />
-          <span className="flex-1 text-base font-bold">Wyloguj</span>
-        </button>
-      }
+      // T74 (#255, decyzja właściciela 2026-12-21): wszystkie widoki w pasku i w szynie, bez „Więcej”
+      // (wzorem W-91). Wylogowanie zostaje w nagłówku DashboardLayout (dawna stopka listy „Więcej”).
+      limitPozycji={widoki.length}
     >
       {/* Miejsce pracy (MTopBar z MobileShell.jsx): nazwa punktu i stan jak w dzisiejszym nagłówku. */}
       <div className="rounded-2xl bg-brand-peach px-4 py-3 sm:px-6 sm:py-4">

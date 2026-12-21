@@ -10,20 +10,22 @@ Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md
 ## Menu
 
 Panel jest przygotowany na telefon i tablet. Na telefonie menu jest paskiem na dole ekranu, na tablecie i komputerze
-paskiem z boku. Na górze widzisz nazwę punktu, „Stan:” w sztukach i liczbę smaków z niskim stanem.
+paskiem z boku. Na pasku są od razu wszystkie widoki, w tej kolejności, i każdy otwierasz jednym dotknięciem. Na
+górze widzisz nazwę punktu, „Stan:” w sztukach i liczbę smaków z niskim stanem.
 
-| Gdzie | Widok | Do czego |
-|---|---|---|
-| Pasek | [Start](#pos-start) | Zadania na dziś i podsumowanie kuwet |
-| Pasek | [Stan](#pos-stan) | Stan punktu: witryna i szafa według smaku |
-| Pasek | [Inwentaryzacja](#pos-inwentaryzacja) | Poranny spis stanu, z którego powstaje zapotrzebowanie |
-| Pasek | [Dostawy](#pos-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
-| Więcej | [Zgłoś brak](#pos-braki) | Lista braków z ostatniej inwentaryzacji |
-| Więcej | [Magazyn suchy](#pos-magazyn_suchy) | Raport produktów suchych |
-| Więcej | [Historia](#pos-historia) | Inwentaryzacje, zapotrzebowania i dostawy |
-| Więcej | Instrukcja | Ta instrukcja |
+| Widok | Do czego |
+|---|---|
+| [Start](#pos-start) | Zadania na dziś i podsumowanie kuwet |
+| [Stan](#pos-stan) | Stan punktu: witryna i szafa według smaku |
+| [Inwentaryzacja](#pos-inwentaryzacja) | Poranny spis stanu, z którego powstaje zapotrzebowanie |
+| [Dostawy](#pos-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
+| [Zgłoś brak](#pos-braki) | Lista braków z ostatniej inwentaryzacji |
+| [Magazyn suchy](#pos-magazyn_suchy) | Raport produktów suchych |
+| [Historia](#pos-historia) | Inwentaryzacje, zapotrzebowania i dostawy |
+| Instrukcja | Ta instrukcja |
 
-Ostatni przycisk paska, „Więcej”, wysuwa listę pozostałych widoków. Na jej końcu jest czerwony przycisk „Wyloguj”.
+Na wąskim pasku telefonu dłuższe nazwy zajmują dwie linie, np. „Magazyn” i „suchy”, a „Inwentaryzacja” dzieli się
+na „Inwenta-” i „ryzacja”. Przycisk „Wyloguj” jest w nagłówku, w prawym górnym rogu.
 Liczba przy pozycji menu pokazuje, ile spraw czeka, np. 1 przy pozycji „Inwentaryzacja”, dopóki dziś jej nie zrobisz.
 Strzałka w lewo przy nagłówku widoku wraca do widoku „Start”.
 
@@ -33,7 +35,7 @@ Trzy zadania na dziś i podsumowanie kuwet w punkcie.
 
 **Jak wejść:** widok otwiera się po zalogowaniu. Z innego widoku: „Start” na pasku albo strzałka w lewo.
 
-![Widok Start na telefonie: zadania Dziś do zrobienia, na dole pasek z pozycją Więcej](zrzuty/pos/start-telefon.png)
+![Widok Start na telefonie: zadania Dziś do zrobienia, na dole pasek z ośmioma pozycjami menu](zrzuty/pos/start-telefon.png)
 
 ![Widok Start na tablecie: pasek menu z boku, zadania dnia i Podsumowanie kuwet](zrzuty/pos/start-tablet.png)
 
@@ -159,7 +161,7 @@ z Logistyką. Potwierdzenia nie cofniesz sam: pomyłkę zgłoś administratorowi
 Lista braków według ostatniej inwentaryzacji. Nagłówek widoku to „Braki”. To nie jest formularz: brak zgłaszasz,
 robiąc inwentaryzację.
 
-**Jak wejść:** „Więcej” na pasku, potem „Zgłoś brak” albo zadanie „Braki” w widoku „Start”.
+**Jak wejść:** „Zgłoś brak” na pasku albo zadanie „Braki” w widoku „Start”.
 
 ![Widok Zgłoś brak na telefonie: braki w grupach Klasyki, Kategorie i Produkty suche](zrzuty/pos/braki-telefon.png)
 
@@ -180,7 +182,7 @@ widoku [Magazyn suchy](#pos-magazyn_suchy).
 
 Raport produktów suchych (np. wafle, kubki, serwetki), gdy nie robisz całej inwentaryzacji.
 
-**Jak wejść:** „Więcej” na pasku, potem „Magazyn suchy”.
+**Jak wejść:** „Magazyn suchy” na pasku.
 
 ![Magazyn suchy na telefonie: pola ilości produktów i przycisk Zapisz i wyślij raport](zrzuty/pos/magazyn_suchy-telefon.png)
 
@@ -199,7 +201,7 @@ Raport produktów suchych (np. wafle, kubki, serwetki), gdy nie robisz całej in
 
 Wcześniejsze inwentaryzacje, zapotrzebowania i dostawy twojego punktu.
 
-**Jak wejść:** „Więcej” na pasku, potem „Historia”.
+**Jak wejść:** „Historia” na pasku.
 
 ![Widok Historia na telefonie: zakładki Inwentaryzacje, Zapotrzebowania i Dostawy](zrzuty/pos/historia-telefon.png)
 

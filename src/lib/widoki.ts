@@ -133,15 +133,16 @@ const WPISY: Record<PanelWidokow, Wpis[]> = {
     ["zwroty", "Zwroty i puste", "Ruchy", RotateCcw],
     ["mroznia", "Stan mroźni", "Ruchy", Snowflake],
   ],
-  // W-67: pasek Start, Stan, Inwentaryzacja, Dostawy; „Więcej”: Zgłoś brak, Magazyn suchy, Historia.
+  // W-67; T74 (#255, decyzja właściciela 2026-12-21): wszystkie widoki w pasku i w szynie, bez „Więcej”
+  // (było: Zgłoś brak, Magazyn suchy, Historia w grupie „Więcej”).
   pos: [
     ["start", "Start", "Pasek", Home],
     ["stan", "Stan", "Pasek", IceCream],
     ["inwentaryzacja", "Inwentaryzacja", "Pasek", ClipboardCheck],
     ["dostawy", "Dostawy", "Pasek", PackageCheck],
-    ["braki", "Zgłoś brak", "Więcej", AlertTriangle],
-    ["magazyn_suchy", "Magazyn suchy", "Więcej", Warehouse],
-    ["historia", "Historia", "Więcej", History],
+    ["braki", "Zgłoś brak", "Pasek", AlertTriangle],
+    ["magazyn_suchy", "Magazyn suchy", "Pasek", Warehouse],
+    ["historia", "Historia", "Pasek", History],
   ],
   // W-68: pasek Start, Katalog (z pozycją pomocniczą Koszyk), Zamówienia, Dostawy.
   b2b: [
@@ -181,6 +182,25 @@ export const WIDOKI: readonly Widok[] = KOLEJNOSC_PANELI.flatMap((panel) =>
 /** Czy widok ma pary w matrycy uprawnień (bez `admin.uprawnienia` i widoków `pozaMatryca`). */
 export function wMatrycy(w: Widok): boolean {
   return !w.tylkoAdministrator && !w.pozaMatryca;
+}
+
+/**
+ * Ustalone miejsca podziału długich słów etykiet menu (miękki łącznik U+00AD; T74, #255, decyzja
+ * właściciela 2026-12-21, np. „Inwenta-ryzacja”): w pasku i szynie układu dotykowego słowo dzieli się
+ * tylko tu, z widocznym łącznikiem. Etykieta w rejestrze, `aria-label` i `data-etykieta` są bez łącznika.
+ */
+export const MIEJSCA_PODZIALU: Readonly<Record<string, string>> = {
+  Inwentaryzacja: "Inwenta\u00ADryzacja",
+  Instrukcja: "Instruk\u00ADcja",
+  Zamówienia: "Zamó\u00ADwienia",
+};
+
+/** Etykieta z miękkimi łącznikami w ustalonych miejscach (MIEJSCA_PODZIALU), słowo po słowie. */
+export function napisZPodzialem(etykieta: string): string {
+  return etykieta
+    .split(" ")
+    .map((slowo) => MIEJSCA_PODZIALU[slowo] ?? slowo)
+    .join(" ");
 }
 
 /** Widoki panelu w kolejności menu. */
