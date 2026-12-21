@@ -86,3 +86,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #224: Kolumna „Dostarczone” i znacznik czekania na potwierdzenie na tablicy logistyki (PR #235)
 - #225: Instrukcje ról, zrzuty i dokumentacja wydania N16 (PR #236)
 - #244: Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu (PR #247)
+- #242: Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja (PR #248)
