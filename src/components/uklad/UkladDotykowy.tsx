@@ -32,20 +32,12 @@ export interface UkladDotykowyProps {
   /** Dodatkowa treść na końcu listy „Więcej” (np. Wyloguj). */
   stopkaWiecej?: ReactNode;
   /**
-   * Najwięcej pozycji w pasku, razem z „Więcej” (ADR-042 pkt 1): domyślnie 5 jak dziś (Punkt sprzedaży);
-   * panel klienta B2B podaje 6, więc jego sześć pozycji mieści się bez „Więcej” (W-91).
+   * Najwięcej pozycji w pasku, razem z „Więcej” (ADR-042 pkt 1): domyślnie 5. Panel klienta B2B podaje 6
+   * (W-91), a panel punktu sprzedaży liczbę swoich widoków (T74, #255), więc oba są bez „Więcej”.
    */
   limitPozycji?: number;
   children: ReactNode;
 }
-
-/**
- * Etykiety paska z więcej niż 5 pozycjami (ok. 58 px na pozycję przy 360 px): zawijanie do kolejnej linii
- * (także w środku słowa, z dzieleniem dla lang="pl", gdy przeglądarka je ma) zamiast ucinania wielokropkiem
- * (W-91 R3, K4; ADR-042 Konsekwencje). Przez selektor rodzica, więc PozycjaMenu i pasek POS bez zmian.
- */
-const ZAWIJANIE_ETYKIET =
-  "[&>button>span:last-child]:whitespace-normal [&>button>span:last-child]:[overflow-wrap:anywhere] [&>button>span:last-child]:hyphens-auto [&>button>span:last-child]:text-center [&>button>span:last-child]:leading-tight";
 
 type Pozycja = { rodzaj: "widok"; widok: Widok } | { rodzaj: "pomocnicza"; pozycja: PozycjaPomocnicza };
 
@@ -83,7 +75,10 @@ export function UkladDotykowy({
   const sMiejscem = pozycje.length <= limitPozycji;
   const wPasku = sMiejscem ? pozycje : pozycje.slice(0, limitPozycji - 1);
   const wWiecej = sMiejscem ? [] : pozycje.slice(limitPozycji - 1);
+  // Pasek z ponad 5 pozycjami: gęsty napis na telefonie (PozycjaMenu `gesty`). Napisy paska i szyny nie są
+  // ucinane i łamią się tylko między wyrazami albo w miejscu miękkiego łącznika (T74; W-91 R3).
   const zawijanie = wPasku.length + (wWiecej.length > 0 ? 1 : 0) > POZYCJE_PASKA;
+  const napis = zawijanie ? "gesty" : "zawijany";
   const pomocniczaAktywna = pozycjePomocnicze.some((p) => p.aktywna);
   const czyAktywny = (p: Pozycja) =>
     p.rodzaj === "widok" ? !pomocniczaAktywna && p.widok.klucz === aktywny : Boolean(p.pozycja.aktywna);
@@ -94,6 +89,7 @@ export function UkladDotykowy({
       <PozycjaMenu
         key={p.widok.klucz}
         wariant={wariant}
+        napis={napis}
         klucz={p.widok.klucz}
         etykieta={p.widok.etykieta}
         ikona={p.widok.ikona}
@@ -108,6 +104,7 @@ export function UkladDotykowy({
       <PozycjaMenu
         key={`pozycja-${p.pozycja.nazwa}`}
         wariant={wariant}
+        napis={napis}
         pozycja={p.pozycja.nazwa}
         etykieta={p.pozycja.etykieta}
         ikona={p.pozycja.ikona}
@@ -127,14 +124,15 @@ export function UkladDotykowy({
           aria-label="Nawigacja panelu"
           data-zawijanie={zawijanie ? "" : undefined}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-border bg-white px-1 pb-4 pt-1 md:sticky md:top-4 md:z-auto md:w-[104px] md:shrink-0 md:flex-col md:gap-1 md:rounded-xl md:border-2 md:px-0 md:py-3 md:[&>button]:min-h-[76px] md:[&>button]:w-full md:[&>button]:flex-none",
-            zawijanie && ZAWIJANIE_ETYKIET,
+            "fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-border bg-white pb-4 pt-1 md:sticky md:top-4 md:z-auto md:w-[104px] md:shrink-0 md:flex-col md:gap-1 md:rounded-xl md:border-2 md:px-0 md:py-3 md:[&>button]:min-h-[76px] md:[&>button]:w-full md:[&>button]:flex-none",
+            zawijanie ? "px-0" : "px-1",
           )}
         >
           {wPasku.map((p) => pozycjaNawigacji(p, "pasek"))}
           {wWiecej.length > 0 && (
             <PozycjaMenu
               wariant="pasek"
+              napis={napis}
               etykieta="Więcej"
               ikona={Menu}
               aktywna={wiecejAktywne}

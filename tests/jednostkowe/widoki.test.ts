@@ -12,7 +12,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: auth.rola ? { id: "u", email: "u@example.com", name: "U", role: auth.rola } : null }),
 }));
 
-import { PANELE, WIDOKI, widokiPanelu, wMatrycy, type PanelWidokow } from "@/lib/widoki";
+import { MIEJSCA_PODZIALU, PANELE, WIDOKI, napisZPodzialem, widokiPanelu, wMatrycy, type PanelWidokow } from "@/lib/widoki";
 import { useAktywnyWidok, useWidokiRoli } from "@/hooks/useWidokiRoli";
 
 // N17 (issue #242, W-89 R1, ADR-041 pkt 7): 7 ról aplikacji, bez dawnej roli prezesa.
@@ -146,14 +146,25 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
       ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("pos")).toEqual([
-      ["Pasek", ["Start", "Stan", "Inwentaryzacja", "Dostawy"]],
-      ["Więcej", ["Zgłoś brak", "Magazyn suchy", "Historia"]],
+      // T74 (#255): punkt sprzedaży bez „Więcej”, wszystkie widoki w grupie „Pasek”.
+      ["Pasek", ["Start", "Stan", "Inwentaryzacja", "Dostawy", "Zgłoś brak", "Magazyn suchy", "Historia"]],
       ["Pomoc", ["Instrukcja"]],
     ]);
     expect(grupy("b2b")).toEqual([
       ["Pasek", ["Start", "Katalog", "Zamówienia", "Dostawy"]],
       ["Pomoc", ["Instrukcja"]],
     ]);
+  });
+
+  // T74 (#255): długie słowo dzieli się tylko w ustalonym miejscu (miękki łącznik), inne słowa bez zmian.
+  test("napisZPodzialem: miękki łącznik tylko w słowach z MIEJSCA_PODZIALU, bez zmiany liter", () => {
+    expect(napisZPodzialem("Inwentaryzacja")).toBe("Inwenta\u00ADryzacja");
+    expect(napisZPodzialem("Magazyn suchy")).toBe("Magazyn suchy");
+    expect(napisZPodzialem("Zgłoś brak")).toBe("Zgłoś brak");
+    for (const [slowo, zPodzialem] of Object.entries(MIEJSCA_PODZIALU)) {
+      expect(zPodzialem.replace(/\u00AD/g, "")).toBe(slowo);
+      expect(zPodzialem.split("\u00AD")).toHaveLength(2);
+    }
   });
 
   test("kolejność rośnie w panelu, każdy widok ma trasę panelu i ikonę lucide", () => {

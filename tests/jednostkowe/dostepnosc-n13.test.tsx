@@ -274,6 +274,7 @@ describe("W-77/K3: Sheet i „Więcej” układu dotykowego (backlog 148, 151)",
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
   });
 
+  // Mechanizm „Więcej” przy domyślnym limicie 5; panel punktu od T74 (#255) podaje limit 8 i nie ma „Więcej”.
   test("„Więcej” ma aria-haspopup=dialog i aria-expanded zgodne z otwarciem listy", async () => {
     render(
       <MemoryRouter>

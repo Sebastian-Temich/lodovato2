@@ -5,7 +5,7 @@ import { otworzWidok } from "../wspolne/menu";
 // QA M23/M24 (N15): przepływ między funkcjami T58 (strona „Instrukcja”, renderer, przełącznik),
 // T59 (zrzuty z CI w docs/uzytkownik/zrzuty/) i T60 (treść ról z kotwicami {#panel-zakladka}).
 // Scenariusze odbioru O-1, O-2, O-3, O-6 z docs/04-plan/plan.md, sprawdzone razem w zbudowanej aplikacji:
-// - kierownik punktu na telefonie otwiera „Instrukcję” (pasek z „Więcej”), przechodzi ze spisu do
+// - kierownik punktu na telefonie otwiera „Instrukcję” (pasek bez „Więcej” od T74, #255), przechodzi ze spisu do
 //   rozdziału i widzi wczytany zrzut telefonu;
 // - administrator przełącza instrukcję na każdą z 8 ról i w żadnej nie ma brakującego zrzutu.
 // Konta z seeda; test tylko czyta.

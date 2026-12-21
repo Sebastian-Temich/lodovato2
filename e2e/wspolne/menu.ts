@@ -3,7 +3,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 // Wspólna nawigacja e2e po widokach paneli (issue #116, T32; W-62/K6; ADR-032 pkt 8).
 // Wszystkie panele są w układzie v2 (src/components/uklad/, korzeń z [data-uklad]): klika widoczne
 // [data-widok=klucz]; gdy pozycja jest ukryta, najpierw rozwija listę: „Menu” układu biurowego na
-// wąskim ekranie albo „Więcej” układu dotykowego. Mapę dzisiejszych etykiet (DZISIAJ) usunięto w #152
+// wąskim ekranie albo „Więcej” paska (układ biurowy logistyki; układ dotykowy /pos i /b2b od T71 i T74
+// ma wszystkie pozycje bez „Więcej”). Mapę dzisiejszych etykiet (DZISIAJ) usunięto w #152
 // (W-77, ADR-032 Konsekwencje).
 
 /** Klucze widoków z rejestru src/lib/widoki.ts (ADR-031 pkt 1). */
@@ -76,7 +77,7 @@ export async function otworzWidok(page: Page, klucz: KluczWidoku): Promise<void>
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   const pozycja = pozycjaV2(page, klucz);
   if ((await pozycja.count()) === 0) {
-    // Pozycja ukryta: „Menu” (układ biurowy poniżej 1024 px) albo „Więcej” (układ dotykowy).
+    // Pozycja ukryta: „Menu” (układ biurowy poniżej 1024 px) albo „Więcej” (pasek z ponad 5 pozycjami).
     const rozwin = page.getByRole("button", { name: /^(Menu|Więcej)$/ }).filter({ visible: true }).first();
     await rozwin.click();
     await expect(page.getByRole("dialog")).toBeVisible();

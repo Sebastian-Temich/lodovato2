@@ -40,3 +40,22 @@ Data: 2026-12-20
 - Na 1024–1439 px tablica przewija się w bok zamiast łamać do drugiego rzędu.
 - ADR-032 pkt 6 i ADR-037 obowiązują dalej z wyjątkiem limitu pozycji panelu B2B.
 - Cofnięcie: przywrócenie klas siatki i domyślnego limitu (zmiana w dwóch plikach).
+
+## Zmiana 2026-12-21
+
+Decyzja właściciela przy odbiorze N17 (`docs/decyzje.md`, issue #255, T74) zmienia pkt 1 („Punkt
+sprzedaży bez zmian”) i W-91 R5, K3:
+
+1. **Punkt sprzedaży bez „Więcej”.** `POSDashboard.tsx` podaje limit równy liczbie swoich widoków (8:
+   Start, Stan, Inwentaryzacja, Dostawy, Zgłoś brak, Magazyn suchy, Historia, Instrukcja), na
+   telefonie i w szynie. Wylogowanie (dawna stopka listy „Więcej”) zostaje w nagłówku
+   `DashboardLayout`. Domyślny limit `UkladDotykowy` zostaje 5 (mechanizm „Więcej” bez zmian).
+2. **Napisy bez ucinania.** W układzie dotykowym napis pozycji (`PozycjaMenu`, wariant `pasek`) nie
+   jest ucinany ani w pasku, ani w szynie, ma najwyżej dwie linie i łamie się tylko między wyrazami
+   albo w ustalonym miejscu długiego słowa z miękkim łącznikiem (`MIEJSCA_PODZIALU`, np.
+   „Inwenta-ryzacja”), z widocznym łącznikiem (`hyphens: manual`). Zastępuje zawijanie
+   `overflow-wrap: anywhere` i `hyphens: auto` z Konsekwencji (u klienta B2B dawało „KATALO/G”).
+3. **Gęsty pasek.** Pasek z ponad 5 pozycjami (punkt 8, klient B2B 6) na telefonie ma napis 9,5 px półgruby (także pozycja aktywna) bez
+   wersalików, bez poziomych odstępów (8 pozycji po ok. 45 px przy 360 px), w jednym rzędzie bez
+   przewijania; od 768 px szyna z napisem jak dotąd (11 px, wersaliki). Pasek układu biurowego
+   (logistyka, kierowca) bez zmian.

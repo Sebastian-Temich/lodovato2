@@ -1,7 +1,42 @@
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { napisZPodzialem } from "@/lib/widoki";
 
 export type WariantPozycji = "menu" | "pasek" | "lista";
+
+/**
+ * Napis pozycji paska (T74, #255): `linia` jak dotąd (jedna linia, wielokropek; pasek układu biurowego),
+ * `zawijany` (układ dotykowy do 5 pozycji: wersaliki 11 px do dwóch linii) i `gesty` (układ dotykowy z
+ * ponad 5 pozycjami: na telefonie 10 px bez wersalików, od 768 px w szynie jak `zawijany`).
+ * W `zawijany` i `gesty` napis łamie się tylko między wyrazami albo w miejscu miękkiego łącznika
+ * (MIEJSCA_PODZIALU w src/lib/widoki.ts, widoczny łącznik przy złamaniu), nigdy w dowolnym miejscu słowa.
+ */
+export type NapisPozycji = "linia" | "zawijany" | "gesty";
+
+/** Zasady łamania napisów bez ucinania: tylko między wyrazami i w miejscu miękkiego łącznika. */
+const LAMANIE = "whitespace-normal [overflow-wrap:normal] [word-break:normal] hyphens-manual text-center leading-tight";
+
+const KLASY_NAPISU: Record<NapisPozycji, { napis: string; aktywny: string; zwykly: string }> = {
+  linia: {
+    napis: "truncate px-1 text-[11px] uppercase tracking-[.03em]",
+    aktywny: "font-black",
+    zwykly: "font-bold",
+  },
+  zawijany: {
+    napis: `${LAMANIE} px-1 text-[11px] uppercase tracking-[.03em]`,
+    aktywny: "font-black",
+    zwykly: "font-bold",
+  },
+  // Telefon: 8 pozycji po 45 px przy 360 px. Najdłuższe słowo bez podziału („Magazyn”) przy 10 px miało
+  // 46 px (CI run 50893435094), więc 9,5 px z odstępem −0,02 em (ok. 43 px) i ta sama grubość dla pozycji
+  // aktywnej (wyróżnia ją pigułka ikony i kolor), żeby aktywna pozycja też się mieściła. Od 768 px szyna
+  // 104 px: napis jak `zawijany`.
+  gesty: {
+    napis: `${LAMANIE} px-0 text-[9.5px] tracking-[-.02em] md:px-1 md:text-[11px] md:uppercase md:tracking-[.03em]`,
+    aktywny: "font-semibold md:font-black",
+    zwykly: "font-semibold md:font-bold",
+  },
+};
 
 export interface PozycjaMenuProps {
   etykieta: string;
@@ -17,6 +52,8 @@ export interface PozycjaMenuProps {
   wariant?: WariantPozycji;
   /** Pozycja otwierająca okno (np. „Więcej”): aria-haspopup="dialog" i aria-expanded z tą wartością. */
   rozwiniete?: boolean;
+  /** Napis w wariancie `pasek` (domyślnie `linia`, jak dotąd). */
+  napis?: NapisPozycji;
 }
 
 /**
@@ -33,6 +70,7 @@ export function PozycjaMenu({
   pozycja,
   wariant = "menu",
   rozwiniete,
+  napis = "linia",
 }: PozycjaMenuProps) {
   const pokazLicznik = typeof licznik === "number" && licznik > 0;
   const wspolne = {
@@ -48,6 +86,7 @@ export function PozycjaMenu({
   };
 
   if (wariant === "pasek") {
+    const klasy = KLASY_NAPISU[napis];
     return (
       <button
         {...wspolne}
@@ -56,7 +95,7 @@ export function PozycjaMenu({
         <span
           aria-hidden="true"
           className={cn(
-            "relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none",
+            "relative flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none",
             aktywna ? "bg-brand-black text-white" : "text-brand-black",
           )}
         >
@@ -70,11 +109,13 @@ export function PozycjaMenu({
         <span
           aria-hidden="true"
           className={cn(
-            "max-w-full truncate px-1 text-[11px] uppercase tracking-[.03em]",
-            aktywna ? "font-black text-brand-black" : "font-bold text-muted-foreground",
+            "max-w-full",
+            klasy.napis,
+            aktywna ? klasy.aktywny : klasy.zwykly,
+            aktywna ? "text-brand-black" : "text-muted-foreground",
           )}
         >
-          {etykieta}
+          {napis === "linia" ? etykieta : napisZPodzialem(etykieta)}
         </span>
       </button>
     );

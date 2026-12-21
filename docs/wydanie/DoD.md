@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: todo
+status: review
 iteracja: 0
 akceptacja_wlasciciela: true
 ---

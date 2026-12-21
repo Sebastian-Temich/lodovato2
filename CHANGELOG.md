@@ -90,3 +90,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #243: Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok (PR #246)
 - #250: Tablica logistyki na całą szerokość ekranu (PR #251)
 - #245: Instrukcje, zrzuty i dokumentacja wydania N17 (PR #252)
+- #255: Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie (PR #256)

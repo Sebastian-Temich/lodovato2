@@ -381,14 +381,17 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-21 `08-qa`: in-progress
 - 2026-12-21 `08-qa`: review
 - 2026-12-21 `08-qa`: done
+- 2026-12-21 `wydanie`: in-progress
+- 2026-12-21 `wydanie`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (86)
+## Wszystkie zadania zrobione (87)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #255 Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #256 | 2026-12-21 |
 | #245 Instrukcje, zrzuty i dokumentacja wydania N17 | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #252 | 2026-12-21 |
 | #250 Tablica logistyki na całą szerokość ekranu | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #251 | 2026-12-21 |
 | #243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #246 | 2026-12-21 |
