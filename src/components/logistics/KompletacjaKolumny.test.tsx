@@ -96,7 +96,10 @@ describe("W-65/K2: kompletacja w kolumnach statusów", () => {
       ["Do załadunku", "Bistro Testowe", "20261210_bistro_testowe"],
       ["W trasie", "Hotel Testowy", "20261210_hotel_testowy"],
     ];
-    const kolumny = screen.getAllByRole("region").map((r) => within(r).getByRole("heading", { level: 2 }).textContent);
+    // #243 (W-90): kolumny są regionami w kontenerze „Tablica zamówień” (też region).
+    const kolumny = within(screen.getByRole("region", { name: "Tablica zamówień" }))
+      .getAllByRole("region")
+      .map((r) => within(r).getByRole("heading", { level: 2 }).textContent);
     // W-87 (issue #224): piąta kolumna „Dostarczone” po „W trasie”.
     expect(kolumny).toEqual([...oczekiwane.map(([k]) => k), "Dostarczone"]);
 
@@ -212,7 +215,7 @@ describe("W-87: kolumna „Dostarczone”", () => {
 
     render(<LogisticsPickingQueue />);
 
-    const regiony = screen.getAllByRole("region");
+    const regiony = within(screen.getByRole("region", { name: "Tablica zamówień" })).getAllByRole("region");
     expect(regiony).toHaveLength(5);
     expect(within(regiony[4]).getByRole("heading", { level: 2 }).textContent).toBe("Dostarczone");
     const kolumna = screen.getByRole("region", { name: "Dostarczone" });

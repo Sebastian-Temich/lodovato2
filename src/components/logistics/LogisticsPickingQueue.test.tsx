@@ -322,6 +322,28 @@ describe("W-85/K1: „Załaduj” zamówienia B2B z wyborem kierowcy", () => {
   });
 });
 
+describe("W-90: tablica w jednym rzędzie w kontenerze przewijanym w bok", () => {
+  test("W-90/K4: kontener tablicy ma rolę region, dostępną nazwę „Tablica zamówień” i fokus z klawiatury (tabIndex 0)", async () => {
+    render(<LogisticsPickingQueue />, { wrapper: owijka });
+
+    const tablica = await screen.findByRole("region", { name: "Tablica zamówień" });
+    expect(tablica).toHaveAttribute("tabindex", "0");
+    tablica.focus();
+    expect(tablica).toHaveFocus();
+  });
+
+  test("W-90 R1: pięć kolumn w kontenerze „Tablica zamówień” w kolejności Do przyjęcia, Do spakowania, Do załadunku, W trasie, Dostarczone", async () => {
+    render(<LogisticsPickingQueue />, { wrapper: owijka });
+
+    const tablica = await screen.findByRole("region", { name: "Tablica zamówień" });
+    const kolumny = within(tablica)
+      .getAllByRole("region")
+      .map((r) => r.getAttribute("aria-labelledby"))
+      .map((id) => document.getElementById(String(id))?.textContent);
+    expect(kolumny).toEqual(["Do przyjęcia", "Do spakowania", "Do załadunku", "W trasie", "Dostarczone"]);
+  });
+});
+
 describe("W-72/K4: liczniki Pulpitu bez zmian", () => {
   test("Pulpit: „Zamówienia B2B” liczy tylko złożone, przyjęte i spakowane (3), bez zamówień w trasie", async () => {
     render(<LogisticsSummary onNavigate={() => {}} />, { wrapper: owijka });
