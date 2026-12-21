@@ -9,7 +9,7 @@ import { wybierzKierowceTras } from "../wspolne/trasy";
 import { dzisWarszawa } from "../../src/lib/dataLokalna";
 
 // W-76 (issue #151, T49): jeden test prowadzi towar od partii w produkcji przez mroźnię, zamówienie B2B,
-// zapotrzebowanie punktu, kompletację, trasę i dostawę do analizy stanów prezesa. Siedem kontekstów
+// zapotrzebowanie punktu, kompletację, trasę i dostawę do analizy stanów administratora. Siedem kontekstów
 // przeglądarki (R2) jest otwartych przez cały test, każdy zalogowany raz na własne konto z fikstury
 // dane-lancuch (R4). Każdy widok, który sprawdza zmianę innej osoby, jest otwarty przed tą zmianą
 // (osobna karta w kontekście tej samej osoby) i nie jest przeładowywany ani nawigowany ponownie: zmiana
@@ -137,7 +137,7 @@ async function przelaczWidok(page: Page, klucz: KluczWidoku): Promise<void> {
 /** Rola i bieżący widok karty do nazwy zrzutu. */
 const opisyKart = new WeakMap<Page, { rola: string; klucz: KluczWidoku }>();
 
-/** Opis karty w nazwie zrzutu: rola i widok, np. „prezes-stan-globalny”. */
+/** Opis karty w nazwie zrzutu: rola i widok, np. „administrator-stan-globalny”. */
 function opisKarty(page: Page): string {
   const opis = opisyKart.get(page);
   if (!opis) return "karta";
@@ -199,7 +199,7 @@ async function indeksKolumny(page: Page, nazwa: string): Promise<number> {
   return indeks;
 }
 
-/** Wartość kafla KPI Pulpitu prezesa („N szt”). */
+/** Wartość kafla KPI Pulpitu administratora („N szt”). */
 function kafelKpi(page: Page, etykieta: string): Locator {
   return page.locator(`[data-kpi="${etykieta}"] [data-kpi-wartosc]`);
 }
@@ -256,7 +256,7 @@ async function krok(nazwa: string, cialo: () => Promise<void>, karty: () => Page
 test.describe.configure({ mode: "serial" });
 
 test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
-  test("W-76/K1–K7, W-71/K2: partia → mroźnia → zamówienie B2B i zapotrzebowanie → kompletacja → trasa → dostawa → stany prezesa, bez przeładowania", async ({
+  test("W-76/K1–K7, W-71/K2: partia → mroźnia → zamówienie B2B i zapotrzebowanie → kompletacja → trasa → dostawa → stany administratora, bez przeładowania", async ({
     browser,
     dane,
   }) => {
@@ -283,10 +283,10 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
       let katalog!: Page;
       let zamowieniaKlienta!: Page;
       let pulpit!: Page;
-      let mrozniaPrezesa!: Page;
+      let mrozniaAdministratora!: Page;
       let stanGlobalny!: Page;
-      let zamowieniaB2bPrezesa!: Page;
-      let zamowieniaPosPrezesa!: Page;
+      let zamowieniaB2bAdministratora!: Page;
+      let zamowieniaPosAdministratora!: Page;
       let bazaPelne = 0;
       let bazaCalkowity = 0;
       let kolumnaMrozni = 0;
@@ -300,7 +300,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         const pKierowca = await otworzPanel(browser, s.kierowca, "kierowca", panele);
         const pPunkt = await otworzPanel(browser, s.kierownik, "kierownik", panele);
         const pKlient = await otworzPanel(browser, s.klient, "klient", panele);
-        const pPrezes = await otworzPanel(browser, s.prezes, "prezes", panele);
+        // N17 (issue #242, W-89): liczby firmy obserwuje konto administratora (rola prezesa nie istnieje).
+        const pAdministrator = await otworzPanel(browser, s.administrator, "administrator", panele);
 
         produkcja = await kartaWidoku(pProdukcja, "produkcja.zasilenie");
         magazyn = await kartaWidoku(pMagazyn, "magazyn.stan");
@@ -312,13 +313,13 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         punkt = await kartaWidoku(pPunkt, "pos.inwentaryzacja");
         katalog = await kartaWidoku(pKlient, "b2b.katalog");
         zamowieniaKlienta = await kartaWidoku(pKlient, "b2b.zamowienia");
-        pulpit = await kartaWidoku(pPrezes, "admin.pulpit");
-        mrozniaPrezesa = await kartaWidoku(pPrezes, "admin.mroznia");
-        stanGlobalny = await kartaWidoku(pPrezes, "admin.stan_globalny");
-        zamowieniaB2bPrezesa = await kartaWidoku(pPrezes, "admin.zamowienia_b2b");
-        zamowieniaPosPrezesa = await kartaWidoku(pPrezes, "admin.zamowienia_pos");
+        pulpit = await kartaWidoku(pAdministrator, "admin.pulpit");
+        mrozniaAdministratora = await kartaWidoku(pAdministrator, "admin.mroznia");
+        stanGlobalny = await kartaWidoku(pAdministrator, "admin.stan_globalny");
+        zamowieniaB2bAdministratora = await kartaWidoku(pAdministrator, "admin.zamowienia_b2b");
+        zamowieniaPosAdministratora = await kartaWidoku(pAdministrator, "admin.zamowienia_pos");
 
-        // Stan wyjściowy: smak hurtowy bez partii, kierowca bez trasy, liczby prezesa przed łańcuchem.
+        // Stan wyjściowy: smak hurtowy bez partii, kierowca bez trasy, liczby administratora przed łańcuchem.
         await expect(kartaKatalogu(katalog, s.smakHurt.nazwa).getByText("Brak", { exact: true })).toBeVisible();
         await expect(trasaKierowcy.getByText("Brak dostaw na dziś")).toBeVisible();
         bazaPelne = await liczbaKpi(pulpit, "Mroźnia PEŁNE");
@@ -345,13 +346,13 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
           timeout: NA_ZYWO,
         });
         await expect(komorka(mrozniaLogistyki, s.smakHurt.nazwa, 1)).toHaveText(n, { timeout: NA_ZYWO });
-        await expect(komorka(mrozniaPrezesa, s.smakHurt.nazwa, 1)).toHaveText(n, { timeout: NA_ZYWO });
+        await expect(komorka(mrozniaAdministratora, s.smakHurt.nazwa, 1)).toHaveText(n, { timeout: NA_ZYWO });
         await expect(komorka(stanGlobalny, s.smakHurt.nazwa, kolumnaMrozni)).toHaveText(n, { timeout: NA_ZYWO });
         await expect(kafelKpi(pulpit, "Mroźnia PEŁNE")).toHaveText(`${bazaPelne + ILOSCI.nowaPartia} szt`, { timeout: NA_ZYWO });
         await expect(kartaKatalogu(katalog, s.smakHurt.nazwa).getByText(`${n} szt`, { exact: true })).toBeVisible({
           timeout: NA_ZYWO,
         });
-      }, () => [produkcja, magazyn, mrozniaLogistyki, mrozniaPrezesa, stanGlobalny, pulpit, katalog]);
+      }, () => [produkcja, magazyn, mrozniaLogistyki, mrozniaAdministratora, stanGlobalny, pulpit, katalog]);
 
       let numer = "";
       let zamowienieId = "";
@@ -390,7 +391,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         const doPrzyjecia = kafelKompletacji(kompletacja, "Do przyjęcia", s.klient.imie);
         await expect(doPrzyjecia.getByText(numer, { exact: true })).toBeVisible({ timeout: NA_ZYWO });
         await expect(
-          zamowieniaB2bPrezesa.getByRole("row").filter({ has: zamowieniaB2bPrezesa.getByRole("cell", { name: numer, exact: true }) }),
+          zamowieniaB2bAdministratora.getByRole("row").filter({ has: zamowieniaB2bAdministratora.getByRole("cell", { name: numer, exact: true }) }),
         ).toBeVisible({ timeout: NA_ZYWO });
         const zostalo = String(ILOSCI.nowaPartia - ILOSCI.zamowienie);
         await expect(kartaKatalogu(katalog, s.smakHurt.nazwa).getByText(`${zostalo} szt`, { exact: true })).toBeVisible({
@@ -398,14 +399,14 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         });
         const naLiscie = zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`);
         await expect(naLiscie.getByRole("list", { name: "Etap 1 z 5" })).toBeVisible({ timeout: NA_ZYWO });
-      }, () => [katalog, kompletacja, zamowieniaB2bPrezesa, zamowieniaKlienta]);
+      }, () => [katalog, kompletacja, zamowieniaB2bAdministratora, zamowieniaKlienta]);
 
-      // Prezes: karta Zamówień B2B przechodzi na Stan POS przed inwentaryzacją (zmiana widoku przed zmianą).
-      const stanPos = zamowieniaB2bPrezesa;
+      // Administrator: karta Zamówień B2B przechodzi na Stan POS przed inwentaryzacją (zmiana widoku przed zmianą).
+      const stanPos = zamowieniaB2bAdministratora;
       await krok("K3: kierownik punktu wysyła inwentaryzację z brakiem", async () => {
         await przelaczWidok(stanPos, "admin.stan_pos");
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText("ERROR", { exact: true })).toBeVisible();
-        await expect(wiersz(zamowieniaPosPrezesa, s.punkt.nazwa)).toHaveCount(0);
+        await expect(wiersz(zamowieniaPosAdministratora, s.punkt.nazwa)).toHaveCount(0);
 
         await expect(punkt.getByRole("heading", { name: "Inwentaryzacja", exact: true })).toBeVisible();
         await punkt.getByRole("combobox").click();
@@ -429,10 +430,10 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(kafel.locator("div.text-sm").filter({ hasText: s.kategoria })).toContainText(`brak ${BRAK_PUNKTU} szt.`, {
           timeout: NA_ZYWO,
         });
-        await expect(wiersz(zamowieniaPosPrezesa, s.punkt.nazwa)).toBeVisible({ timeout: NA_ZYWO });
+        await expect(wiersz(zamowieniaPosAdministratora, s.punkt.nazwa)).toBeVisible({ timeout: NA_ZYWO });
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText("OK", { exact: true })).toBeVisible({ timeout: NA_ZYWO });
         await expect(wiersz(stanPos, s.punkt.nazwa).getByText(/^\d+ brak(i|ów)?$/)).toBeVisible({ timeout: NA_ZYWO });
-      }, () => [punkt, kompletacja, zamowieniaPosPrezesa, stanPos]);
+      }, () => [punkt, kompletacja, zamowieniaPosAdministratora, stanPos]);
 
       await krok("K4: logistyk przyjmuje, kompletuje, ładuje i przydziela trasę", async () => {
         const naLiscie = zamowieniaKlienta.locator(`[data-zamowienie="${zamowienieId}"]`);
@@ -504,7 +505,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(dostawaKlienta.getByRole("button", { name: "Potwierdzam dostawę" })).toBeVisible();
         stanPunktu = await kartaWidoku(panele[4], "pos.stan");
         await expect(komorka(stanPunktu, s.smakPunkt.nazwa, 3)).toHaveText(String(ILOSCI.szafaPunktu));
-        // Ł1 (#167): lista Lokalizacji prezesa otwarta przed dostawą; stan punktu z inwentaryzacji.
+        // Ł1 (#167): lista Lokalizacji administratora otwarta przed dostawą; stan punktu z inwentaryzacji.
         lokalizacje = await kartaWidoku(panele[6], "admin.lokalizacje");
         await expect(stanNaLiscieLokalizacji(lokalizacje, s.punkt.id)).toHaveText(`${ILOSCI.szafaPunktu} szt`);
         await expect(punkt.locator('[data-zadanie="dostawy"]')).toBeVisible();
@@ -571,7 +572,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         });
       }, () => [trasaKierowcy, punkt, dostawyKlienta, stanPunktu, lokalizacje, zamowieniaKlienta, stanPos]);
 
-      await krok("K6: liczby prezesa zgodne z sumą ruchów testu", async () => {
+      await krok("K6: liczby administratora zgodne z sumą ruchów testu", async () => {
         // Suma ruchów testu z ledgera: mroźnia +partia −wydania, punkt +inwentaryzacja +dostawa, klient +dostawa.
         const hurtMroznia = ILOSCI.nowaPartia - ILOSCI.zamowienie;
         const punktMroznia = ILOSCI.dojrzala - BRAK_PUNKTU;
@@ -581,8 +582,8 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         expect(await dane.stanSmaku(s.smakPunkt, MROZNIA_ID)).toBe(punktMroznia);
         expect(await dane.stanSmaku(s.smakPunkt, s.punkt.id)).toBe(punktStan);
 
-        await expect(komorka(mrozniaPrezesa, s.smakHurt.nazwa, 1)).toHaveText(String(hurtMroznia), { timeout: NA_ZYWO });
-        await expect(komorka(mrozniaPrezesa, s.smakPunkt.nazwa, 1)).toHaveText(String(punktMroznia), { timeout: NA_ZYWO });
+        await expect(komorka(mrozniaAdministratora, s.smakHurt.nazwa, 1)).toHaveText(String(hurtMroznia), { timeout: NA_ZYWO });
+        await expect(komorka(mrozniaAdministratora, s.smakPunkt.nazwa, 1)).toHaveText(String(punktMroznia), { timeout: NA_ZYWO });
 
         await expect(komorka(stanGlobalny, s.smakHurt.nazwa, kolumnaMrozni)).toHaveText(String(hurtMroznia), { timeout: NA_ZYWO });
         await expect(komorka(stanGlobalny, s.smakHurt.nazwa, kolumnaHurtowni)).toHaveText(String(ILOSCI.zamowienie), {
@@ -608,7 +609,7 @@ test.describe("W-76 Test całego łańcucha z 7 panelami", () => {
         await expect(kafelKpi(pulpit, "Całkowity Stan")).toHaveText(`${bazaCalkowity + ILOSCI.nowaPartia + ILOSCI.szafaPunktu} szt`, {
           timeout: NA_ZYWO,
         });
-      }, () => [mrozniaPrezesa, stanGlobalny, lokalizacje, pulpit]);
+      }, () => [mrozniaAdministratora, stanGlobalny, lokalizacje, pulpit]);
 
       await krok("K7: żadna karta nie była przeładowana", async () => {
         for (const panel of panele) {

@@ -113,8 +113,9 @@ test.describe("F-03: użytkownicy i role", () => {
   test("F-03/K4: zmiana roli jedynego administratora daje „Nie można usunąć ostatniego administratora” (B-301)", async ({
     page,
   }) => {
-    // Given: admin z seeda jest jedynym kontem z rolą admin/ceo. Role ceo/admin innych kont (seed
-    // i konta techniczne z migracji) odbieramy na czas testu i przywracamy w finally.
+    // Given: admin z seeda jest jedynym kontem z rolą admin (od N17, W-89/K5, licznik ostatniego
+    // administratora liczy tylko admin). Role admin innych kont (seed, w tym dawne konto prezesa, i konta
+    // techniczne z migracji) odbieramy na czas testu i przywracamy w finally.
     let odebrane: RolaUzytkownika[] = [];
     try {
       odebrane = await zostawJedynegoAdmina(UZYTKOWNICY_SEEDA.admin);

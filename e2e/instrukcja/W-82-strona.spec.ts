@@ -6,8 +6,8 @@ import { otworzWidok } from "../wspolne/menu";
 // instrukcję roli zalogowanego konta (treść z docs/uzytkownik/<rola>.md) ze spisem rozdziałów.
 // - K2: kierowca widzi „Instrukcja: Kierowca”, spis rozdziałów, bez przełącznika ról;
 // - K4: parametr adresu z inną rolą jest ignorowany (wybór roli nie żyje w adresie);
-// - K3: administrator i prezes wybierają „Magazyn” w „Pokaż instrukcję roli”, a po odświeżeniu widzą
-//   z powrotem własną instrukcję.
+// - K3: oba konta administratora z seeda (od N17, W-89/K6, także dawne konto prezesa) wybierają „Magazyn”
+//   w „Pokaż instrukcję roli” bez pozycji dawnej roli, a po odświeżeniu widzą z powrotem własną instrukcję.
 // Konta z seeda; test tylko czyta. Komputer 1280×800.
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -54,11 +54,9 @@ test.describe("W-82 strona „Instrukcja”", () => {
     });
   }
 
-  for (const [konto, rola] of [
-    [KONTA.admin, "Administrator"],
-    [KONTA.ceo, "Prezes"],
-  ] as const) {
-    test(`W-82/K3: ${konto.etykieta} wybiera „Magazyn” w „${PRZELACZNIK}”, a po odświeżeniu widzi własną instrukcję`, async ({
+  for (const konto of [KONTA.admin, KONTA.drugi_admin]) {
+    const rola = "Administrator";
+    test(`W-82/K3: ${konto.email} wybiera „Magazyn” w „${PRZELACZNIK}”, a po odświeżeniu widzi własną instrukcję`, async ({
       page,
     }) => {
       await zaloguj(page, konto);
@@ -68,6 +66,10 @@ test.describe("W-82 strona „Instrukcja”", () => {
       const przelacznik = page.getByRole("group", { name: PRZELACZNIK });
       await expect(przelacznik).toBeVisible();
       await expect(przelacznik.getByRole("button", { name: rola, exact: true })).toHaveAttribute("aria-pressed", "true");
+      // W-89/K6: przełącznik ma 7 ról aplikacji, bez dawnej roli prezesa.
+      await expect(przelacznik.getByRole("button")).toHaveText([
+        "Administrator", "Produkcja", "Magazyn", "Logistyka", "Kierowca", "Punkt sprzedaży", "Klient B2B",
+      ]);
 
       await przelacznik.getByRole("button", { name: "Magazyn", exact: true }).click();
       await expect(naglowek(page, "Magazyn")).toBeVisible();

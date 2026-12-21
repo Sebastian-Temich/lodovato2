@@ -20,7 +20,8 @@ export const MROZNIA_ID = "4e26573c-b007-4136-aea4-c2ba110dcda2";
 
 export const UZYTKOWNICY_SEEDA = {
   admin: "a0000000-0000-4000-8000-000000000001",
-  ceo: "a0000000-0000-4000-8000-000000000002",
+  /** Dawne konto prezesa (prezes@example.test), od N17 (W-89, ADR-041) z rolą admin. */
+  drugi_admin: "a0000000-0000-4000-8000-000000000002",
   production_manager: "a0000000-0000-4000-8000-000000000003",
   warehouse: "a0000000-0000-4000-8000-000000000004",
   logistics: "a0000000-0000-4000-8000-000000000005",
@@ -140,7 +141,6 @@ export interface KontoTestowe extends Konto {
 
 const PANELE: Record<string, { panel: string; etykieta: string }> = {
   admin: { panel: "/admin", etykieta: "ADMINISTRATOR" },
-  ceo: { panel: "/admin", etykieta: "PREZES" },
   production_manager: { panel: "/production", etykieta: "PRODUKCJA" },
   warehouse: { panel: "/warehouse", etykieta: "MAGAZYN" },
   logistics: { panel: "/logistics", etykieta: "LOGISTYKA" },
@@ -265,13 +265,14 @@ export interface RolaUzytkownika extends Wiersz {
 }
 
 /**
- * F-03/K4: odbiera role admin/ceo wszystkim poza wskazanym kontem (zostaje jedynym
- * administratorem). Zwraca usunięte wiersze do `przywrocRole`.
+ * F-03/K4: odbiera rolę admin wszystkim poza wskazanym kontem (zostaje jedynym administratorem;
+ * od N17, W-89/K5, licznik ostatniego administratora liczy tylko admin). Zwraca usunięte wiersze do
+ * `przywrocRole`.
  */
 export async function zostawJedynegoAdmina(userId: string): Promise<RolaUzytkownika[]> {
   const inni = await pobierz<RolaUzytkownika>(
     "user_roles",
-    `select=id,user_id,role,assigned_by,created_at&role=in.(admin,ceo)&user_id=neq.${userId}`,
+    `select=id,user_id,role,assigned_by,created_at&role=eq.admin&user_id=neq.${userId}`,
   );
   if (inni.length > 0) {
     await usun("user_roles", filtrIn("id", inni.map((r) => r.id)));

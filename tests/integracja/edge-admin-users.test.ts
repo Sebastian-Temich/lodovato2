@@ -30,15 +30,17 @@ import {
 // nagłówka, kluczem anon, sesją roli bez uprawnień (warehouse) i sesją admina; skutki odczytane kluczem
 // service_role. Konta fikstury: adresy @example.test z tests/integracja/fikstury/konta.ts.
 // Regresja B-605, B-208 i B-214 (N1): akcji bootstrap_users nie ma, każde wywołanie bez skutku.
+// N17 (issue #242, W-89/K3, K5; ADR-041 pkt 6): rola ceo odrzucona („Nieprawidłowa rola”), ochrona
+// ostatniego administratora liczy tylko admin; konto dawnego prezesa z seeda ma rolę admin.
 
 let admin: Sesja;
 let magazyn: Sesja;
-let prezes: Sesja;
+let dawnyPrezes: Sesja;
 
 beforeAll(async () => {
   admin = await zaloguj(SEED.admin.email, HASLO_SEED, "admin z seeda");
   magazyn = await zaloguj(SEED.magazyn.email, HASLO_SEED, "magazyn z seeda");
-  prezes = await zaloguj(SEED.prezes.email, HASLO_SEED, "prezes z seeda");
+  dawnyPrezes = await zaloguj(SEED.prezes.email, HASLO_SEED, "dawny prezes z seeda (admin)");
 });
 
 /** Konto fikstury z rolą warehouse i hasłem startowym; sprzątane po każdym teście. */
@@ -181,10 +183,12 @@ describe("admin-users: akcje F-03 sesją uprawnioną (W-01/K3)", () => {
     expect(uzytkownicy.some((u) => u.role === "admin")).toBe(true);
   });
 
-  it("list_users sesją ceo (Prezes): 200, zestaw ról z dostępem bez zmian", async () => {
-    const odp = await wywolajFunkcje("admin-users", sesja(prezes), { action: "list_users" });
+  it("W-89/K2: list_users sesją dawnego prezesa (rola admin od N17): 200, konto …02 z rolą admin, nikt z rolą ceo", async () => {
+    const odp = await wywolajFunkcje("admin-users", sesja(dawnyPrezes), { action: "list_users" });
     expect(odp.status).toBe(200);
-    expect(Array.isArray(odp.dane?.users)).toBe(true);
+    const uzytkownicy = (odp.dane?.users ?? []) as { userId: string; role: string | null }[];
+    expect(uzytkownicy.find((u) => u.userId === SEED.prezes.id)?.role).toBe("admin");
+    expect(uzytkownicy.some((u) => u.role === "ceo")).toBe(false);
   });
 
   it("create_user sesją admina: 200, konto powstaje, loguje się i ma rolę", async () => {
@@ -262,5 +266,82 @@ describe("admin-users: akcje F-03 sesją uprawnioną (W-01/K3)", () => {
     });
     expect(odp.status).toBe(400);
     expect(odp.dane?.error).toBe("Nie możesz usunąć swojego konta");
+  });
+});
+
+describe("admin-users: jedna rola administratora (N17, W-89/K3, K5, R3)", () => {
+  for (const [opis, sesjaAdmina] of [
+    ["administratora", () => admin],
+    ["dawnego prezesa", () => dawnyPrezes],
+  ] as const) {
+    it(`W-89/K3: update_role na ceo sesją ${opis}: 400 „Nieprawidłowa rola”, rola bez zmian`, async () => {
+      const odp = await wywolajFunkcje("admin-users", sesja(sesjaAdmina()), {
+        action: "update_role",
+        userId: konto.userId,
+        newRole: "ceo",
+      });
+      expect(odp.status).toBe(400);
+      expect(odp.dane?.error).toBe("Nieprawidłowa rola");
+      expect(await roleKonta(konto.userId)).toEqual(["warehouse"]);
+    });
+  }
+
+  it("W-89/K3: create_user z rolą ceo sesją admina: 400 „Nieprawidłowa rola”, konto nie powstaje", async () => {
+    const adresNowy = adresDoSprzatania("create-ceo");
+    const odp = await wywolajFunkcje("admin-users", sesja(admin), {
+      action: "create_user",
+      email: adresNowy,
+      password: hasloStartowe(),
+      name: "Konto Prezes Odmowa",
+      role: "ceo",
+    });
+    expect(odp.status).toBe(400);
+    expect(odp.dane?.error).toBe("Nieprawidłowa rola");
+    expect((await znajdzKonta([adresNowy])).size).toBe(0);
+  });
+
+  it("W-89 R3: update_role na admin sesją dawnego prezesa: 200, kolejne konto z rolą admin", async () => {
+    const odp = await wywolajFunkcje("admin-users", sesja(dawnyPrezes), {
+      action: "update_role",
+      userId: konto.userId,
+      newRole: "admin",
+    });
+    expect(odp.status).toBe(200);
+    expect(await roleKonta(konto.userId)).toEqual(["admin"]);
+    expect(await roleKonta(SEED.admin.id)).toEqual(["admin"]);
+    expect(await roleKonta(SEED.prezes.id)).toEqual(["admin"]);
+  });
+
+  it("W-89/K5: zmiana roli jedynego administratora na inną: 400 „Nie można usunąć ostatniego administratora”, rola bez zmian", async () => {
+    // Given: admin z seeda jest jedynym kontem z rolą admin (pozostałe wiersze admin zdjęte kluczem
+    // service_role na czas testu i przywrócone w finally).
+    const serwis = klientSerwisowy();
+    const { data: inni, error } = await serwis
+      .from("user_roles")
+      .select("user_id, role, assigned_by")
+      .eq("role", "admin")
+      .neq("user_id", SEED.admin.id);
+    expect(error).toBeNull();
+    const zdjete = (inni ?? []) as { user_id: string; role: string; assigned_by: string | null }[];
+    expect(zdjete.some((r) => r.user_id === SEED.prezes.id)).toBe(true);
+    try {
+      const usun = await serwis.from("user_roles").delete().eq("role", "admin").neq("user_id", SEED.admin.id);
+      expect(usun.error).toBeNull();
+
+      const odp = await wywolajFunkcje("admin-users", sesja(admin), {
+        action: "update_role",
+        userId: SEED.admin.id,
+        newRole: "warehouse",
+      });
+      expect(odp.status).toBe(400);
+      expect(odp.dane?.error).toBe("Nie można usunąć ostatniego administratora");
+      expect(await roleKonta(SEED.admin.id)).toEqual(["admin"]);
+    } finally {
+      if (zdjete.length > 0) {
+        const przywroc = await serwis.from("user_roles").insert(zdjete);
+        expect(przywroc.error).toBeNull();
+      }
+    }
+    expect(await roleKonta(SEED.prezes.id)).toEqual(["admin"]);
   });
 });

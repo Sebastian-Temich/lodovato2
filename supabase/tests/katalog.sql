@@ -126,6 +126,11 @@
 -- przypisz_trase, lista_kierowcow i trzech straży (wartości sprzed #223 w komentarzach); schemat private
 -- dostaje ma_uprawnienia_logistyki (DEFINER) i n16_wlacz_widoki_kierowcy (INVOKER). Funkcje public (lista,
 -- SECURITY DEFINER, granty) i suma „reszty” funkcji bez zmian; zachowanie: n16_kierowca_logistyka.sql.
+--
+-- N17 (issue #242, T69; ADR-041 pkt 1–2): schemat private dostaje n17_zamien_prezesa_na_administratora i
+-- straz_roli_bez_prezesa (INVOKER, pusty search_path), user_roles trigger straz_roli_bez_prezesa (BEFORE INSERT OR UPDATE OF role); nowe wiersze
+-- w listach funkcji private, sum straży i triggerów straży. Typ app_role, is_admin_or_ceo, polityki,
+-- funkcje public i tabele bez zmian (ADR-041 pkt 3); zachowanie sprawdza n17_jedna_rola.sql.
 begin;
 select plan(57);
 
@@ -905,8 +910,12 @@ select set_eq(
            -- N16, ADR-040 pkt 1 i 5 (issue #223): uprawnienia logistyki (DEFINER, EXECUTE tylko authenticated)
            -- i jednorazowe włączenie par widoków kierowcy (INVOKER, bez EXECUTE dla ról API).
            ('ma_uprawnienia_logistyki', '_uid uuid', true, '{"search_path=\"\""}'),
-           ('n16_wlacz_widoki_kierowcy', '', false, '{"search_path=\"\""}')$$,
-  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12 i cztery N16 (search_path pusty)'
+           ('n16_wlacz_widoki_kierowcy', '', false, '{"search_path=\"\""}'),
+           -- N17, ADR-041 pkt 1–2 (issue #242): jednorazowa zamiana kont ceo → admin (INVOKER, bez EXECUTE
+           -- dla ról API) i straż roli bez prezesa (INVOKER).
+           ('n17_zamien_prezesa_na_administratora', '', false, '{"search_path=\"\""}'),
+           ('straz_roli_bez_prezesa', '', false, '{"search_path=\"\""}')$$,
+  'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12, cztery N16 i dwie N17 (search_path pusty)'
 );
 
 -- N12, ADR-030 pkt 3–6: treść czterech funkcji private (md5 pg_get_functiondef), granty (bez EXECUTE dla
@@ -1084,8 +1093,10 @@ select set_eq(
     -- Wartość po #220: b77ef3a17e1cea82088c96456d10e327.
     ('straz_zapotrzebowan_punktu', '6e8dec8abfc327296d1046fd6fbb25d3'),
     -- N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku.
-    ('straz_statusu_przystanku', '3511c143872c811c9d9fa647436c5198')$$,
-  'pg_proc: definicje funkcji strażników N3, N5, N6 i N16 (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, md5)'
+    ('straz_statusu_przystanku', '3511c143872c811c9d9fa647436c5198'),
+    -- N17, ADR-041 pkt 2 (issue #242): straż roli bez prezesa.
+    ('straz_roli_bez_prezesa', '1dac94132a706962023965b178d71e77')$$,
+  'pg_proc: definicje funkcji strażników N3, N5, N6, N16 i N17 (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, ADR-041, md5)'
 );
 select set_eq(
   $$select c.relname::text, t.tgname::text, md5(pg_get_triggerdef(t.oid))
@@ -1101,8 +1112,10 @@ select set_eq(
     -- N6, ADR-020 pkt 3: BEFORE UPDATE na pos_requests.
     ('pos_requests', 'straz_zapotrzebowan_punktu', '86d9eb078dde7050d4b78123128994b4'),
     -- N16, ADR-039 pkt 4 (issue #220): BEFORE UPDATE na delivery_points, przed strażami N3 i N6.
-    ('delivery_points', 'straz_n16_statusu_przystanku', '08a68772074ee9b102fcf9df726236c0')$$,
-  'pg_trigger: triggery strażników N3, N5, N6 i N16 na tabelach public (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, md5)'
+    ('delivery_points', 'straz_n16_statusu_przystanku', '08a68772074ee9b102fcf9df726236c0'),
+    -- N17, ADR-041 pkt 2 (issue #242): BEFORE INSERT OR UPDATE OF role na user_roles.
+    ('user_roles', 'straz_roli_bez_prezesa', '902a28516ba5157073a199c91220bcb0')$$,
+  'pg_trigger: triggery strażników N3, N5, N6, N16 i N17 na tabelach public (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, ADR-041, md5)'
 );
 
 -- N6, ADR-020 pkt 1: treść private.zamowienia_odbiorcy(text) (md5 pg_get_functiondef).

@@ -9,6 +9,9 @@
 -- grantem dla authenticated i service_role; B-118 to zwykłe asercje regresji. Wyniki dla 8 ról i
 -- konta bez roli bez zmian (W-20/K3).
 begin;
+-- N17 (issue #242, ADR-041 pkt 2, 5): seed daje kontu …02 rolę admin; test sprawdza zachowanie bazy dla
+-- wartości ceo (zostaje do kontrakcji), więc w tej transakcji konto …02 ma ceo (zapis jako postgres).
+update public.user_roles set role = 'ceo' where user_id = 'a0000000-0000-4000-8000-000000000002';
 
 create function pg_temp.uid(_kto text) returns uuid language sql immutable as $$
   select (case _kto

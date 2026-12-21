@@ -99,7 +99,7 @@ function krotko(blad: unknown): string {
   return (blad instanceof Error ? blad.message : String(blad)).split("\n").slice(0, 8).join(" | ");
 }
 
-/** Ekran panelu punktu bez przypisanego punktu (administrator, prezes na danych z seeda; POSDashboard.tsx). */
+/** Ekran panelu punktu bez przypisanego punktu (administrator na danych z seeda; POSDashboard.tsx). */
 function ekranBezPunktu(page: Page): Locator {
   return page.getByText("Brak przypisanej lokalizacji", { exact: true });
 }
@@ -164,7 +164,7 @@ test.describe("W-88/K1 przyciski bez uciętego napisu w każdym widoku każdej r
         if (PANELE[panel].trasa !== konto.panel) await przejdzDoPanelu(page, konto, PANELE[panel].trasa);
 
         const zaWaskie: string[] = [];
-        // Panel punktu bez przypisanego punktu (administrator, prezes na danych z seeda) nie ma menu ani
+        // Panel punktu bez przypisanego punktu (administrator na danych z seeda) nie ma menu ani
         // widoków, tylko ekran „Brak przypisanej lokalizacji” (POSDashboard.tsx): mierzony jest ten ekran.
         const bezPunktu = ekranBezPunktu(page);
         await expect(page.locator("[data-uklad]").or(bezPunktu).first()).toBeVisible({ timeout: 15_000 });

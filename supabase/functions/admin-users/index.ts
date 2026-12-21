@@ -1,6 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+// Role do nadania (N17, W-89 R1, R5; ADR-041 pkt 6): bez ceo, które zatrzymuje też straż bazy
+// private.straz_roli_bez_prezesa. Rola spoza listy: 400 „Nieprawidłowa rola”.
+const VALID_ROLES = ["admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -43,12 +47,12 @@ serve(async (req) => {
       });
     }
 
-    // Check admin role
+    // Check admin role (N17, ADR-041: jedna rola zarządcza admin)
     const { data: roleData } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", callingUser.id)
-      .in("role", ["admin", "ceo"]);
+      .eq("role", "admin");
 
     if (!roleData || roleData.length === 0) {
       return new Response(JSON.stringify({ error: "Brak uprawnień administratora" }), {
@@ -95,6 +99,14 @@ serve(async (req) => {
 
         if (!email || !password || !name || !role) {
           return new Response(JSON.stringify({ error: "Wszystkie pola są wymagane" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        // Rola sprawdzona przed założeniem konta: konto nie powstaje bez dozwolonej roli (W-89/K3).
+        if (!VALID_ROLES.includes(role)) {
+          return new Response(JSON.stringify({ error: "Nieprawidłowa rola" }), {
             status: 400,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
@@ -198,28 +210,27 @@ serve(async (req) => {
           });
         }
 
-        const validRoles = ["ceo", "admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
-        if (!validRoles.includes(newRole)) {
+        if (!VALID_ROLES.includes(newRole)) {
           return new Response(JSON.stringify({ error: "Nieprawidłowa rola" }), {
             status: 400,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
 
-        // Prevent demoting the last admin/ceo
+        // Prevent demoting the last admin (N17, W-89 R6: liczy się tylko rola admin)
         const { data: currentRoleData } = await supabaseAdmin
           .from("user_roles")
           .select("role")
           .eq("user_id", userId)
           .maybeSingle();
 
-        if (currentRoleData && ["admin", "ceo"].includes(currentRoleData.role)) {
+        if (currentRoleData && currentRoleData.role === "admin") {
           const { count } = await supabaseAdmin
             .from("user_roles")
             .select("id", { count: "exact", head: true })
-            .in("role", ["admin", "ceo"]);
+            .eq("role", "admin");
 
-          if ((count ?? 0) <= 1 && !["admin", "ceo"].includes(newRole)) {
+          if ((count ?? 0) <= 1 && newRole !== "admin") {
             return new Response(JSON.stringify({ error: "Nie można usunąć ostatniego administratora" }), {
               status: 400,
               headers: { ...corsHeaders, "Content-Type": "application/json" },

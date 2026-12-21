@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react';
 import { WIDOKI, rolaMaWidok, type Widok } from '@/lib/widoki';
 
+// Role aplikacji. Od N17 (W-89 R1, ADR-041 pkt 7) jedna rola zarządcza `admin`: wartość dawnej roli
+// prezesa zostaje tylko w typie bazy (src/integrations/supabase/types.ts) do kontrakcji, aplikacja jej nie
+// pokazuje ani nie nadaje.
 export type UserRole =
-  | 'ceo'
   | 'admin'
   | 'production_manager'
   | 'warehouse'
@@ -19,7 +21,6 @@ export interface User {
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  ceo: 'PREZES',
   admin: 'ADMINISTRATOR',
   production_manager: 'PRODUKCJA',
   warehouse: 'MAGAZYN',

@@ -1,8 +1,9 @@
 # Instrukcja: Administrator
 
 Administrator zarządza całą aplikacją: kontami i rolami, lokalizacjami, katalogiem smaków, konfiguracją punktów,
-uprawnieniami do widoków oraz korektami stanów. Widzi też wszystko, co widzi Prezes: zamówienia, trasy, mroźnię i
-stany punktów. Tylko administrator ma widok „Uprawnienia” i zawsze widzi wszystkie widoki, niezależnie od ustawień.
+uprawnieniami do widoków oraz korektami stanów. Widzi też całą firmę: stan mroźni, zamówienia hurtowe, zapotrzebowania
+punktów, trasy i stan każdego punktu, a liczby zmieniają się na żywo. Rolę Administrator może mieć kilka osób. Każda
+ma widok „Uprawnienia” i zawsze widzi wszystkie widoki, niezależnie od ustawień.
 
 Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
@@ -34,6 +35,24 @@ je przyciskiem „Menu”. Przy pozycjach „Zamówienia B2B” i „Zamówienia
 | System | [Uprawnienia](#admin-uprawnienia) | Kto widzi które widoki (tylko administrator) |
 | Pomoc | Instrukcja | Ta instrukcja i instrukcje innych ról |
 
+## Śledź łańcuch dostaw na żywo
+
+Tu nie klikasz, tylko patrzysz. Otwórz potrzebne widoki (możesz w kilku kartach przeglądarki) i nie odświeżaj ich:
+zmiany pojawią się same w ciągu kilku sekund.
+
+1. Produkcja rejestruje partię: rośnie kafel „Mroźnia PEŁNE” na Pulpicie i liczba smaku w widoku „Mroźnia”.
+2. Klient hurtowy składa zamówienie: w widoku „Zamówienia B2B” jest nowy wiersz, a w kaflu „B2B Złożone” większa
+   liczba.
+3. Kierownik punktu zapisuje inwentaryzację z brakami: w widoku „Zamówienia POS” jest nowy wiersz, a w widoku „Stan
+   POS” liczba braków.
+4. Logistyka albo kierowca przyjmuje, pakuje i ładuje zamówienie na auto wybranego kierowcy: zmieniają się etapy
+   na Pulpicie, a „Mroźnia PEŁNE” maleje.
+5. Kierowca wydaje towar, a odbiorca (punkt albo klient hurtowy) potwierdza dostawę w swoim widoku „Dostawy”: w
+   widoku „Stan POS” rośnie zajętość, a w widoku „Stan globalny” kolumna punktu.
+
+Wydania, załadunki i dostawy tylko przesuwają towar między lokalizacjami, więc nie zmieniają „SUMY” w widoku „Stan
+globalny”.
+
 ## Pulpit {#admin-pulpit}
 
 Pierwszy ekran dnia: co czeka na decyzję i najważniejsze liczby.
@@ -55,6 +74,7 @@ Nagłówek pokazuje datę i liczbę spraw do decyzji.
 
 1. W karcie „Wymaga uwagi” kliknij „Przejrzyj” przy sprawie. Otworzy się właściwy widok.
 2. Alert, który jest już załatwiony, zamknij przyciskiem z ptaszkiem. Pojawi się komunikat „Alert usunięty”.
+3. Sprawdź kafle i kliknij „Szczegóły” tam, gdzie liczba cię zaskakuje.
 
 **Przejścia:** przycisk „Korekta” otwiera widok [Korekty](#admin-korekty), „Dodaj smak” widok
 [Produkty](#admin-produkty), a etapy i kafle między innymi widoki [Zamówienia B2B](#admin-zamowienia_b2b) i
@@ -173,7 +193,9 @@ braków, np. „2 braki”.
 2. Kliknij „Szczegóły” przy punkcie. Zobaczysz witrynę i szafę według smaku oraz braki.
 
 Filtr „Starsze niż 24h” pomija punkty, które nie mają żadnej inwentaryzacji: w kolumnie „Ostatnia inwentaryzacja” mają
-„Brak”. „Przeterminowana inwentaryzacja” znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
+„Brak”. Pomija też punkty, które robiły ją wczoraj, ale mniej niż 24 godziny temu: punkt bez dzisiejszej inwentaryzacji
+znajdziesz w kolumnie „Ostatnia inwentaryzacja” (data wcześniejsza niż dzisiejsza albo „Brak”) i skontaktujesz się z
+jego kierownikiem. „Przeterminowana inwentaryzacja” znaczy, że punkt nie robił inwentaryzacji od ponad 24 godzin.
 
 **Przejścia:** pojemność i stany optymalne ustawisz w widoku [Konfig. POS](#admin-konfiguracja_pos). Zapotrzebowanie
 punktu jest w widoku [Zamówienia POS](#admin-zamowienia_pos).
@@ -488,7 +510,8 @@ Lista nie odświeża się na żywo: użyj przycisku odświeżania.
 1. Kliknij ikonę kosza w wierszu osoby.
 2. W oknie „Czy na pewno chcesz usunąć użytkownika?” kliknij „Usuń”. Konto znika na stałe.
 
-Nie usuniesz własnego konta ani ostatniego administratora.
+Rolę „ADMINISTRATOR” możesz nadać kilku osobom. Nie usuniesz własnego konta, a ostatniemu administratorowi nie
+zmienisz roli na inną.
 
 **Przejścia:** kierownika punktu i kierowcę przypisz potem w widoku [Lokalizacje](#admin-lokalizacje). Widoki roli
 ustawisz w widoku [Uprawnienia](#admin-uprawnienia).
@@ -585,6 +608,9 @@ panelu wchodzisz, dopisując jego końcówkę do adresu aplikacji.
 Instrukcję innej roli pokazuje w aplikacji przełącznik „Pokaż instrukcję roli” na górze widoku „Instrukcja”. Po ponownym
 otwarciu widoku wraca twoja instrukcja.
 
+W panelu punktu i klienta hurtowego administrator bez przypisanej lokalizacji może zobaczyć „Brak przypisanej
+lokalizacji” albo „Brak przypisanej lokalizacji B2B”.
+
 ## Przygotowanie do pracy i zmiany na żywo
 
 Administrator nie wykonuje kroków łańcucha dostaw, ale go przygotowuje:
@@ -609,7 +635,10 @@ konfiguracji zmiany innych osób zobaczysz po odświeżeniu strony.
 | „Zablokowano usunięcie” | Smak ma historię | Ustaw status „Nieaktywny” |
 | „Nie można usunąć lokalizacji” | Lokalizacja ma historię | Zostaw lokalizację |
 | „Użytkownik z tym adresem email już istnieje” | Konto już jest | Znajdź je na liście i zmień rolę |
-| „Nie można usunąć ostatniego administratora” | Usuwasz ostatnie konto administratora | Najpierw nadaj tę rolę innej osobie |
+| „Nie można usunąć ostatniego administratora” | Zmieniasz rolę ostatniego konta administratora | Najpierw nadaj tę rolę innej osobie |
+| „Przeterminowana inwentaryzacja” | Punkt nie robił inwentaryzacji ponad 24 godziny | Skontaktuj się z kierownikiem punktu |
+| „Brak przypisanej lokalizacji” | Panel punktu jest otwarty bez przypisanego punktu | Wróć do panelu administratora |
+| „Tryb offline — dane mogą być nieaktualne” | Brak internetu | Poczekaj na „Połączenie przywrócone” |
 | „Uprawnienia zmienił w międzyczasie inny administrator. Odśwież i wprowadź zmiany ponownie.” | Ktoś zapisał uprawnienia przed tobą | Odśwież stronę i powtórz zmiany |
 | „Nie udało się zapisać uprawnień. Spróbuj ponownie.” | Zapis się nie udał | Spróbuj jeszcze raz |
 | „Nie udało się wczytać danych.” | Pulpit się nie wczytał | Odśwież stronę |

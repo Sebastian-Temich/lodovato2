@@ -12,7 +12,6 @@ import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 /** Panel konta: klucz „Instrukcji” i nazwa roli w nagłówku strony (src/components/instrukcja/tresc.ts). */
 const INSTRUKCJA: Record<NonNullable<Konto["rola"]>, [KluczWidoku, string]> = {
   admin: ["admin.instrukcja", "Administrator"],
-  ceo: ["admin.instrukcja", "Prezes"],
   production_manager: ["produkcja.instrukcja", "Produkcja"],
   warehouse: ["magazyn.instrukcja", "Magazyn"],
   logistics: ["logistyka.instrukcja", "Logistyka"],

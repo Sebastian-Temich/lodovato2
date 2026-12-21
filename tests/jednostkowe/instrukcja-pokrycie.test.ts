@@ -18,7 +18,6 @@ const TECHNICZNA = path.join(REPO, "docs/techniczna");
 /** Własny panel roli (issue #208, „Cel”). */
 const PANEL_ROLI: Record<UserRole, PanelWidokow> = {
   admin: "admin",
-  ceo: "admin",
   production_manager: "produkcja",
   warehouse: "magazyn",
   logistics: "logistyka",
@@ -30,7 +29,6 @@ const PANEL_ROLI: Record<UserRole, PanelWidokow> = {
 /** Warianty zrzutu wymagane w rozdziale widoku: urządzenie, na którym pracuje rola. */
 const WARIANTY: Record<UserRole, string[]> = {
   admin: [""],
-  ceo: [""],
   production_manager: [""],
   warehouse: [""],
   logistics: [""],
@@ -149,12 +147,37 @@ describe.each([...ROLE_INSTRUKCJI])("W-83: instrukcja roli %s", (rola) => {
   });
 });
 
-describe("W-83: „Inne panele” administratora i prezesa", () => {
-  test.each(["admin", "ceo"] satisfies UserRole[])("%s: odnośnik do pliku roli każdego innego panelu i przełącznik ról", (rola) => {
-    const rozdzial = rozdzialy(trescPlikuRoli(rola)).find((r) => r.tekst === "Inne panele");
+describe("W-83: „Inne panele” administratora", () => {
+  test("admin: odnośnik do pliku roli każdego innego panelu i przełącznik ról", () => {
+    const rozdzial = rozdzialy(trescPlikuRoli("admin")).find((r) => r.tekst === "Inne panele");
     const pliki = ROLE_INSTRUKCJI.filter((r) => PANEL_ROLI[r] !== "admin").map((r) => PLIK_ROLI[r]);
     expect(odnosniki(rozdzial?.tresc ?? "")).toEqual(expect.arrayContaining(pliki));
     expect(rozdzial?.tresc).toContain("„Pokaż instrukcję roli”");
+  });
+});
+
+// W-89/K6, R8 (issue #242, ADR-041 pkt 7): jedna instrukcja administratora z treścią dawnej instrukcji prezesa.
+describe("W-89/K6: jedna instrukcja administratora", () => {
+  const md = trescPlikuRoli("admin");
+
+  test("pliku dawnej instrukcji prezesa nie ma, a lista ról instrukcji to 7 plików bez niego", () => {
+    expect(existsSync(path.join(UZYTKOWNIK, "prezes.md"))).toBe(false);
+    expect(plikiMd(UZYTKOWNIK).map((p) => path.basename(p)).sort()).toEqual(
+      ["README.md", ...ROLE_INSTRUKCJI.map((r) => PLIK_ROLI[r])].sort(),
+    );
+    expect(ROLE_INSTRUKCJI).toHaveLength(7);
+  });
+
+  test("instrukcja administratora ma treść dawnej instrukcji prezesa (łańcuch na żywo, kafle Pulpitu, brak lokalizacji)", () => {
+    expect(rozdzialy(md).map((r) => r.tekst)).toContain("Śledź łańcuch dostaw na żywo");
+    expect(md).toContain("Sprawdź kafle i kliknij „Szczegóły”");
+    expect(md).toContain("nie zmieniają „SUMY”");
+    expect(md).toContain("„Brak przypisanej lokalizacji B2B”");
+  });
+
+  test("bez rozdziału i wzmianek o roli Prezes w instrukcjach administratora i w spisie treści", () => {
+    expect(md).not.toMatch(/prezes/i);
+    expect(czytaj(path.join(UZYTKOWNIK, "README.md"))).not.toMatch(/prezes/i);
   });
 });
 

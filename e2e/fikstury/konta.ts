@@ -7,9 +7,10 @@ import { expect, type Page } from "@playwright/test";
 // ta sama wartość jest w supabase/seed.sql.
 export const HASLO_TESTOWE = "seed-lokalne-haslo-testowe";
 
+// N17 (issue #242, W-89, ADR-041): aplikacja ma 7 ról; konto prezes@example.test z seeda ma rolę admin
+// i jest w KONTA jako drugie konto administratora (`drugi_admin`).
 export type Rola =
   | "admin"
-  | "ceo"
   | "production_manager"
   | "warehouse"
   | "logistics"
@@ -37,12 +38,12 @@ export const KONTA = {
     panel: "/admin",
     etykieta: "ADMINISTRATOR",
   },
-  ceo: {
-    rola: "ceo",
+  drugi_admin: {
+    rola: "admin",
     email: "prezes@example.test",
     imie: "Seed Prezes",
     panel: "/admin",
-    etykieta: "PREZES",
+    etykieta: "ADMINISTRATOR",
   },
   production_manager: {
     rola: "production_manager",
@@ -93,14 +94,16 @@ export const KONTA = {
     panel: "/oczekiwanie",
     etykieta: null,
   },
-} as const satisfies Record<Rola | "bez_roli", Konto>;
+} as const satisfies Record<Rola | "drugi_admin" | "bez_roli", Konto>;
 
 export type NazwaKonta = keyof typeof KONTA;
 
-/** Konta z rolą, po jednym na każdą wartość app_role, w kolejności z ADR-003. */
+/**
+ * Konta z rolą, po jednym na każdą rolę aplikacji, w kolejności z ADR-003. Od N17 (W-89) bez konta dawnej
+ * roli prezesa: drugie konto administratora (`drugi_admin`) sprawdza e2e/admin/W-89-jedna-rola.spec.ts.
+ */
 export const KONTA_ROL: readonly Konto[] = [
   KONTA.admin,
-  KONTA.ceo,
   KONTA.production_manager,
   KONTA.warehouse,
   KONTA.logistics,

@@ -2,6 +2,7 @@
 // issue #193, T56: ADR-036 pkt 6). Pliki migracji *_n12_uprawnienia_widokow.sql i
 // *_n14_widok_mapa_punktow.sql czytane jako tekst: pary (widok, rola) z ich instrukcji insert to razem
 // te same 74 pary co klucze i role rejestru src/lib/widoki.ts (bez admin.uprawnienia, poza matrycą).
+// N17 (issue #242, ADR-041 pkt 4): rejestr nie ma roli ceo, więc to 31 par migracji bez 43 par ceo.
 import { describe, expect, test } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,6 +23,9 @@ function paryMigracji(sql: string): string[] {
 }
 
 const paryMatrycy = () => [...paryMigracji(tekstN12), ...paryMigracji(tekstN14)];
+// N17 (issue #242, ADR-041 pkt 3, 4): pary dawnej roli prezesa zostają w bazie do kontrakcji, ale nie ma
+// ich w rejestrze aplikacji (W-89 R1, K4).
+const paryMatrycyBezPrezesa = () => paryMatrycy().filter((p) => !p.endsWith("|ceo"));
 // T58 (#205, ADR-037 pkt 1): widoki pozaMatryca („Instrukcja”) nie mają par w migracjach.
 const paryRejestru = WIDOKI.filter(wMatrycy).flatMap((w) => w.role.map((r) => `${w.klucz}|${r}`));
 
@@ -55,10 +59,12 @@ describe("rejestr widoków i migracje matrycy (ADR-031 pkt 1, 9; ADR-036 pkt 6)"
     expect(tekstN14).not.toMatch(/^\s*(alter|create|drop|grant|revoke|update|delete)\b/im);
   });
 
-  test("klucze i role rejestru src/lib/widoki.ts to te same 74 pary co w migracjach n12 i n14", () => {
-    expect(paryRejestru).toHaveLength(74);
+  test("klucze i role rejestru src/lib/widoki.ts to 31 par migracji n12 i n14 bez 43 par roli ceo (N17, W-89/K4)", () => {
     expect(new Set(paryMatrycy()).size).toBe(74);
-    expect([...paryMatrycy()].sort()).toEqual([...paryRejestru].sort());
+    expect(paryMatrycy().filter((p) => p.endsWith("|ceo"))).toHaveLength(43);
+    expect(paryRejestru).toHaveLength(31);
+    expect([...paryMatrycyBezPrezesa()].sort()).toEqual([...paryRejestru].sort());
+    expect(paryRejestru.some((p) => p.endsWith("|ceo"))).toBe(false);
   });
 
   test("widoki pozaMatryca (W-82/K5): żaden klucz *.instrukcja nie występuje w migracjach matrycy", () => {
@@ -77,8 +83,8 @@ describe("rejestr widoków i migracje matrycy (ADR-031 pkt 1, 9; ADR-036 pkt 6)"
     expect(uprawnienia?.role).toEqual([]);
   });
 
-  test("każda para migracji należy do roli z dostępem do danych panelu (R4)", () => {
-    for (const p of paryMatrycy()) {
+  test("każda para migracji (bez roli ceo, N17) należy do roli z dostępem do danych panelu (R4)", () => {
+    for (const p of paryMatrycyBezPrezesa()) {
       const [klucz, rola] = p.split("|");
       const panel = klucz.split(".")[0] as keyof typeof PANELE;
       expect(PANELE[panel]?.role, p).toContain(rola);

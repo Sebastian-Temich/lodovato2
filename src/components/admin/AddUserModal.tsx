@@ -24,8 +24,8 @@ interface AddUserModalProps {
   onAdd: (email: string, password: string, name: string, role: UserRole) => void | Promise<void>;
 }
 
+// Role do wyboru (W-89 R1, K3): bez dawnej roli prezesa.
 const ALL_ROLES: UserRole[] = [
-  'ceo',
   'admin',
   'production_manager',
   'warehouse',

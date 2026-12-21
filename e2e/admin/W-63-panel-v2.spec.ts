@@ -2,12 +2,13 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { KONTA, zaloguj, type Konto } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
 
-// W-63/K1, K4 i W-62/K3 (issue #122, T33; scenariusz O-5): Administrator i Prezes wchodzą od logowania
+// W-63/K1 i W-62/K3 (issue #122, T33; scenariusz O-5): oba konta administratora z seeda wchodzą od logowania
 // na /admin i pracują w układzie biurowym v2: boczne menu w 5 grupach z designu (AdminV2.jsx NAV) i 19
 // pozycjach (17 dzisiejszych zakładek + Uprawnienia, W-69 Z9, + Mapa punktów, W-81/T56) oraz grupa „Pomoc”
-// z „Instrukcją” (W-82/T58, razem 20), każda pozycja otwiera
-// komponent zakładki. Prezes ma to samo menu minus „Uprawnienia” (matryca domyślna). Na 390×844 menu
-// jest za przyciskiem „Menu”. Konta z seeda; test tylko czyta (bez zapisów).
+// z „Instrukcją” (W-82/T58, razem 20), każda pozycja otwiera komponent zakładki. Od N17 (issue #242,
+// W-89/K2) dawne konto prezesa ma rolę admin i pełne menu: test „W-63/K4: Prezes” usunięty, przypadek
+// sprawdza e2e/admin/W-89-jedna-rola.spec.ts. Na 390×844 menu jest za przyciskiem „Menu”. Konta z seeda;
+// test tylko czyta (bez zapisów).
 
 const MENU: [grupa: string, pozycje: [KluczWidoku, string][]][] = [
   [
@@ -84,7 +85,7 @@ const DZISIEJSZY: Record<KluczWidoku & `admin.${string}`, ((region: Locator) => 
   "admin.konfiguracja_pos": (r) => r.getByRole("heading", { name: "Konfiguracja POS", exact: true }),
   "admin.uprawnienia": null,
   // T58: strona instrukcji ma własny nagłówek „Instrukcja: ROLA” zamiast nagłówka z etykietą widoku.
-  "admin.instrukcja": (r) => r.getByRole("heading", { level: 1, name: /^Instrukcja: (Administrator|Prezes)$/ }),
+  "admin.instrukcja": (r) => r.getByRole("heading", { level: 1, name: "Instrukcja: Administrator", exact: true }),
 };
 
 /** Treść aktywnego widoku: sekcja z nazwą widoku (AdminDashboard.tsx). */
@@ -148,37 +149,13 @@ test.describe("W-63 Panel Administratora v2 (komputer 1280×800)", () => {
     }
   });
 
-  test("W-63/K4: Prezes po zalogowaniu widzi ten sam panel i menu co administrator minus „Uprawnienia”", async ({ page }) => {
-    await zalogujDoPanelu(page, KONTA.ceo);
-
-    const bezUprawnien = MENU.map(
-      ([grupa, pozycje]) => [grupa, pozycje.filter(([klucz]) => klucz !== "admin.uprawnienia")] as (typeof MENU)[number],
-    );
-    await sprawdzMenu(page, bezUprawnien);
-    await expect(page.locator('[data-widok="admin.uprawnienia"]')).toHaveCount(0);
-
-    // Ten sam panel: przykładowe widoki z dzisiejszymi komponentami.
-    for (const [klucz, etykieta] of [
-      ["admin.zamowienia_b2b", "Zamówienia B2B"],
-      ["admin.uzytkownicy", "Użytkownicy"],
-    ] as [KluczWidoku & keyof typeof DZISIEJSZY, string][]) {
-      await otworzWidok(page, klucz);
-      const dzisiejszy = DZISIEJSZY[klucz];
-      if (dzisiejszy) await expect(dzisiejszy(region(page, etykieta))).toBeVisible();
-    }
-
-    // Link do „Uprawnień” prowadzi Prezesa na pierwszy dostępny widok (Pulpit).
-    await page.goto("/admin?widok=uprawnienia");
-    await expect(page.getByRole("heading", { level: 1, name: "Pulpit" })).toBeVisible();
-    await expect(page.getByText(OPIS_UPRAWNIEN, { exact: true })).toHaveCount(0);
-  });
 });
 
 test.describe("W-62/K3 Panel Administratora v2 (telefon 390×844)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const konto of [KONTA.admin, KONTA.ceo]) {
-    test(`W-62/K3: ${konto.etykieta} — menu ukryte za przyciskiem „Menu”, który otwiera listę; wybór pozycji otwiera widok`, async ({
+  for (const konto of [KONTA.admin, KONTA.drugi_admin]) {
+    test(`W-62/K3: ${konto.email} — menu ukryte za przyciskiem „Menu”, który otwiera listę; wybór pozycji otwiera widok`, async ({
       page,
     }) => {
       await zalogujDoPanelu(page, konto);
@@ -188,13 +165,8 @@ test.describe("W-62/K3 Panel Administratora v2 (telefon 390×844)", () => {
       await expect(przycisk).toBeVisible();
       await przycisk.click();
       await expect(page.getByRole("dialog")).toBeVisible();
-      const oczekiwane =
-        konto.rola === "admin"
-          ? MENU
-          : MENU.map(
-              ([g, p]) => [g, p.filter(([k]) => k !== "admin.uprawnienia")] as (typeof MENU)[number],
-            );
-      await sprawdzMenu(page, oczekiwane);
+      // N17 (W-89/K2): każde konto administratora ma pełne menu z „Uprawnieniami”.
+      await sprawdzMenu(page, MENU);
 
       await page.getByRole("dialog").locator('[data-widok="admin.korekty"]').click();
       await expect(page.getByRole("dialog")).toBeHidden();

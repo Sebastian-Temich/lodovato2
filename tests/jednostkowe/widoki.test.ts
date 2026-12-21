@@ -15,21 +15,22 @@ vi.mock("@/contexts/AuthContext", () => ({
 import { PANELE, WIDOKI, widokiPanelu, wMatrycy, type PanelWidokow } from "@/lib/widoki";
 import { useAktywnyWidok, useWidokiRoli } from "@/hooks/useWidokiRoli";
 
-const ROLE: UserRole[] = ["ceo", "admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
+// N17 (issue #242, W-89 R1, ADR-041 pkt 7): 7 ról aplikacji, bez dawnej roli prezesa.
+const ROLE: UserRole[] = ["admin", "production_manager", "warehouse", "driver", "pos_leader", "b2b_client", "logistics"];
 
 /**
  * Trasa → role sprzed N12: stała tabela „Trasa | Role dziś” z karty docs/00-intake/funkcje/W-69.md.
  * Do T35 czytana z allowedRoles w src/App.tsx; od T35 App.tsx przekazuje klucz panelu (ADR-031 pkt 5;
- * E-006, opcja A).
+ * E-006, opcja A). N17 (W-89): bez dawnej roli prezesa, której konta mają rolę admin.
  */
 function dzisiejszeUprawnieniaTras(): Record<string, string[]> {
   return {
-    "/admin": ["admin", "ceo"],
-    "/production": ["production_manager", "admin", "ceo"],
-    "/warehouse": ["warehouse", "admin", "ceo"],
-    "/pos": ["pos_leader", "admin", "ceo"],
-    "/b2b": ["b2b_client", "admin", "ceo"],
-    "/logistics": ["logistics", "driver", "admin", "ceo"],
+    "/admin": ["admin"],
+    "/production": ["production_manager", "admin"],
+    "/warehouse": ["warehouse", "admin"],
+    "/pos": ["pos_leader", "admin"],
+    "/b2b": ["b2b_client", "admin"],
+    "/logistics": ["logistics", "driver", "admin"],
   };
 }
 
@@ -83,11 +84,13 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
     expect(WIDOKI.filter((w) => w.pozaMatryca && w.tylkoAdministrator)).toEqual([]);
   });
 
-  test("74 dozwolone pary (widok, rola), bez roli admin; admin.uprawnienia tylko administrator", () => {
+  test("31 dozwolonych par (widok, rola), bez roli admin; admin.uprawnienia tylko administrator", () => {
     const pary = MATRYCA.flatMap((w) => w.role.map((r) => `${w.klucz}|${r}`));
-    // T56: +1 para (admin.mapa_punktow, ceo), 73→74.
-    expect(pary).toHaveLength(74);
-    expect(new Set(pary).size).toBe(74);
+    // T56: +1 para (admin.mapa_punktow, ceo), 73→74. N17 (#242, W-89/K4): bez 43 par dawnej roli
+    // prezesa (zostają w bazie do kontrakcji, ADR-041 pkt 4), 74→31; panel administratora bez par.
+    expect(pary).toHaveLength(31);
+    expect(new Set(pary).size).toBe(31);
+    expect(pary.filter((p) => p.startsWith("admin."))).toEqual([]);
     expect(pary.some((p) => p.endsWith("|admin"))).toBe(false);
     const uprawnienia = WIDOKI.find((w) => w.klucz === "admin.uprawnienia");
     expect(uprawnienia?.tylkoAdministrator).toBe(true);
@@ -96,13 +99,14 @@ describe("rejestr widoków src/lib/widoki.ts (ADR-031 pkt 1)", () => {
   });
 
   test("role z dostępem do danych według panelu (ADR-031 pkt 1)", () => {
+    // N17 (W-89 R1, R4): administrator poza listą, dawnej roli prezesa nie ma.
     const oczekiwane: Record<PanelWidokow, string[]> = {
-      admin: ["ceo"],
-      produkcja: ["ceo", "production_manager"],
-      magazyn: ["ceo", "warehouse"],
-      logistyka: ["ceo", "driver", "logistics"],
-      pos: ["ceo", "pos_leader"],
-      b2b: ["b2b_client", "ceo"],
+      admin: [],
+      produkcja: ["production_manager"],
+      magazyn: ["warehouse"],
+      logistyka: ["driver", "logistics"],
+      pos: ["pos_leader"],
+      b2b: ["b2b_client"],
     };
     for (const w of MATRYCA) {
       expect([...w.role].sort()).toEqual(oczekiwane[w.panel]);
@@ -189,16 +193,16 @@ describe("useWidokiRoli: dzisiejsze uprawnienia (ADR-032 pkt 4)", () => {
     }
   });
 
-  test("administrator dostaje wszystkie widoki, z admin.uprawnienia; Prezes bez niego", () => {
+  test("administrator dostaje wszystkie widoki, z admin.uprawnienia; żadna inna rola nie ma panelu administratora (W-89 R4)", () => {
     auth.rola = "admin";
-    // T56: + admin.mapa_punktow (administrator 18→19, Prezes 17→18). T58: + admin.instrukcja (20, 19).
-    expect(renderHook(() => useWidokiRoli("admin")).result.current).toHaveLength(20);
-    auth.rola = "ceo";
-    const prezes = renderHook(() => useWidokiRoli("admin")).result.current.map((w) => w.klucz);
-    expect(prezes).toHaveLength(19);
-    expect(prezes).toContain("admin.mapa_punktow");
-    expect(prezes).not.toContain("admin.uprawnienia");
-    expect(prezes[prezes.length - 1]).toBe("admin.instrukcja");
+    // T56: + admin.mapa_punktow (administrator 18→19). T58: + admin.instrukcja (20).
+    const admin = renderHook(() => useWidokiRoli("admin")).result.current.map((w) => w.klucz);
+    expect(admin).toHaveLength(20);
+    expect(admin).toContain("admin.uprawnienia");
+    for (const rola of ROLE.filter((r) => r !== "admin")) {
+      auth.rola = rola;
+      expect(renderHook(() => useWidokiRoli("admin")).result.current, rola).toEqual([]);
+    }
   });
 
   test("bez zalogowanego użytkownika brak widoków", () => {
@@ -212,7 +216,7 @@ function matrycaZWylaczonymi(klucze: string[]): MatrycaRoli {
 }
 
 describe("widokiRoli i sciezkaStartowa z widokami pozaMatryca (W-82/K5, ADR-037 pkt 1, 5)", () => {
-  test("każda z 8 ról z co najmniej jednym widokiem ma „Instrukcję” na końcu listy menu każdego swojego panelu", () => {
+  test("każda z 7 ról z co najmniej jednym widokiem ma „Instrukcję” na końcu listy menu każdego swojego panelu", () => {
     for (const rola of ROLE) {
       const widoki = widokiRoli(rola, null);
       expect(widoki.length, rola).toBeGreaterThan(0);
@@ -242,17 +246,18 @@ describe("widokiRoli i sciezkaStartowa z widokami pozaMatryca (W-82/K5, ADR-037 
     const matryca = matrycaZWylaczonymi(poza);
     expect(widokiRoli("driver", matryca).map((w) => w.klucz)).toEqual(["logistyka.trasy", "logistyka.instrukcja"]);
     expect(sciezkaStartowa("driver", matryca)).toBe("/logistics");
-    // Prezes z wyłączonymi widokami panelu punktu: brak „Instrukcji” w tym panelu, inne panele z nią.
-    const prezes = widokiRoli("ceo", matrycaZWylaczonymi(widokiPanelu("pos").filter(wMatrycy).map((w) => w.klucz)));
-    expect(prezes.some((w) => w.panel === "pos")).toBe(false);
-    expect(prezes.filter((w) => w.pozaMatryca).map((w) => w.klucz)).toEqual([
-      "admin.instrukcja", "produkcja.instrukcja", "magazyn.instrukcja", "logistyka.instrukcja", "b2b.instrukcja",
+    // N17 (#242): przypadek „rola w kilku panelach z wyłączonym jednym” miała tylko dawna rola prezesa;
+    // administrator ignoruje matrycę i ma „Instrukcję” w każdym panelu.
+    const admin = widokiRoli("admin", matrycaZWylaczonymi(widokiPanelu("pos").filter(wMatrycy).map((w) => w.klucz)));
+    expect(admin.filter((w) => w.pozaMatryca).map((w) => w.klucz)).toEqual([
+      "admin.instrukcja", "produkcja.instrukcja", "magazyn.instrukcja", "logistyka.instrukcja", "pos.instrukcja",
+      "b2b.instrukcja",
     ]);
   });
 
   test("sciezkaStartowa każdej roli bez matrycy to trasa pierwszego widoku matrycy (bez zmian po T58)", () => {
     const oczekiwane: Record<UserRole, string> = {
-      admin: "/admin", ceo: "/admin", production_manager: "/production", warehouse: "/warehouse",
+      admin: "/admin", production_manager: "/production", warehouse: "/warehouse",
       logistics: "/logistics", driver: "/logistics", pos_leader: "/pos", b2b_client: "/b2b",
     };
     for (const rola of ROLE) expect(sciezkaStartowa(rola, null), rola).toBe(oczekiwane[rola]);

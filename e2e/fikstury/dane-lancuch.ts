@@ -19,7 +19,8 @@ export interface UczestnicyLancucha {
   punkt: Lokalizacja;
   klient: KontoTestowe;
   hurtownia: Lokalizacja;
-  prezes: KontoTestowe;
+  /** Konto obserwujące liczby firmy w panelu /admin (do N17 rola prezesa, od W-89 administrator). */
+  administrator: KontoTestowe;
 }
 
 export interface ScenaLancucha extends UczestnicyLancucha {
@@ -58,7 +59,7 @@ export class DaneLancucha extends DaneOperacji {
     if (error) throw new Error(`Fikstura dane-lancuch: ${co}: ${error.message}`);
   }
 
-  /** Smak z flagą B2B i liczbą „B2B Widoczne” (katalog klienta i „Mroźnia” prezesa). */
+  /** Smak z flagą B2B i liczbą „B2B Widoczne” (katalog klienta i „Mroźnia” administratora). */
   async smakB2b(opis: string, widoczne: number): Promise<Smak> {
     const smak = await this.smak(opis);
     const { error } = await this.db
@@ -77,7 +78,7 @@ export class DaneLancucha extends DaneOperacji {
     this.blad("optimum kategorii", error);
   }
 
-  /** Pojemność witryny i szafy punktu (zajętość w „Stanie POS” prezesa). */
+  /** Pojemność witryny i szafy punktu (zajętość w „Stanie POS” administratora). */
   async pojemnosc(punkt: Lokalizacja, witryna: number, szafa: number): Promise<void> {
     const { error } = await this.db
       .from("pos_locations")
@@ -97,8 +98,9 @@ export class DaneLancucha extends DaneOperacji {
     const klient = await this.konto("b2b_client", "Klient");
     this.klienci.push(klient.id);
     const hurtownia = await this.lokalizacja("b2b_virtual", "Hurtownia", klient.id);
-    const prezes = await this.konto("ceo", "Prezes");
-    return { produkcja, magazyn, logistyk, autoLogistyka, kierowca, autoKierowcy, kierownik, punkt, klient, hurtownia, prezes };
+    // N17 (issue #242, W-89): rola ceo nie istnieje (wyzwalacz straz_roli_bez_prezesa), obserwator ma rolę admin.
+    const administrator = await this.konto("admin", "Administrator");
+    return { produkcja, magazyn, logistyk, autoLogistyka, kierowca, autoKierowcy, kierownik, punkt, klient, hurtownia, administrator };
   }
 
   /** Cała scena łańcucha przed otwarciem paneli. */

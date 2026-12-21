@@ -71,6 +71,9 @@
 -- (lider „Auto Testowe 2”, kierowca DP3), driver …06 (lider „Auto Testowe 1”), pos_leader …07
 -- (lider „Punkt Testowy Rynek”), b2b_client …08 (lider „Kawiarnia Testowa”), bez_roli …09.
 begin;
+-- N17 (issue #242, ADR-041 pkt 2, 5): seed daje kontu …02 rolę admin; test sprawdza zachowanie bazy dla
+-- wartości ceo (zostaje do kontrakcji), więc w tej transakcji konto …02 ma ceo (zapis jako postgres).
+update public.user_roles set role = 'ceo' where user_id = 'a0000000-0000-4000-8000-000000000002';
 
 -- ---------------------------------------------------------------------------------------------
 -- Fikstury testu (tylko w tej transakcji): wiersze do usunięcia bez zależności oraz wiersze w

@@ -125,7 +125,6 @@ type TypLokalizacji = "pos" | "truck" | "b2b_virtual";
 
 const PANEL_ROLI: Record<Rola, { panel: string; etykieta: string }> = {
   admin: { panel: "/admin", etykieta: "ADMINISTRATOR" },
-  ceo: { panel: "/admin", etykieta: "PREZES" },
   production_manager: { panel: "/production", etykieta: "PRODUKCJA" },
   warehouse: { panel: "/warehouse", etykieta: "MAGAZYN" },
   logistics: { panel: "/logistics", etykieta: "LOGISTYKA" },

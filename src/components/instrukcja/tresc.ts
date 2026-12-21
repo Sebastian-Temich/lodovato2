@@ -3,10 +3,12 @@
 // Vite (adres; obraz ładowany dopiero przy wyświetleniu, loading="lazy").
 import type { UserRole } from "@/types/auth";
 
-/** Kolejność ról w przełączniku „Pokaż instrukcję roli” (jak kolumny matrycy, z administratorem na początku). */
+/**
+ * Kolejność ról w przełączniku „Pokaż instrukcję roli” (jak kolumny matrycy, z administratorem na początku).
+ * Od N17 bez dawnej roli prezesa: jej treść jest w instrukcji administratora (W-89/K6, R8).
+ */
 export const ROLE_INSTRUKCJI: readonly UserRole[] = [
   "admin",
-  "ceo",
   "production_manager",
   "warehouse",
   "logistics",
@@ -18,7 +20,6 @@ export const ROLE_INSTRUKCJI: readonly UserRole[] = [
 /** Plik instrukcji roli w docs/uzytkownik/ (ADR-038 pkt 1). */
 export const PLIK_ROLI: Record<UserRole, string> = {
   admin: "administrator.md",
-  ceo: "prezes.md",
   production_manager: "produkcja.md",
   warehouse: "magazyn.md",
   logistics: "logistyka.md",
@@ -30,7 +31,6 @@ export const PLIK_ROLI: Record<UserRole, string> = {
 /** Nazwa roli w nagłówku „Instrukcja: NAZWA ROLI” i w przełączniku (W-82 Z3). */
 export const NAZWA_ROLI: Record<UserRole, string> = {
   admin: "Administrator",
-  ceo: "Prezes",
   production_manager: "Produkcja",
   warehouse: "Magazyn",
   logistics: "Logistyka",
