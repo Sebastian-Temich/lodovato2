@@ -88,6 +88,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | M | 1h 7min | 1 | 1 | 0 | PR #247 |
 | #242 Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja | M | 1h 20min | 1 | 1 | 0 | PR #248 |
 | #243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | M | 2h 40min | 1 | 1 | 0 | PR #246 |
+| #250 Tablica logistyki na całą szerokość ekranu | M | 29min | 1 | 1 | 0 | PR #251 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 

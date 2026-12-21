@@ -90,7 +90,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #243 | Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | done | 1 | M27 Jedna rola, tablica i menu B2B | #246 merged | pass |
 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | done | 1 | M27 Jedna rola, tablica i menu B2B | #247 merged | pass |
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
-| #250 | Tablica logistyki na całą szerokość ekranu | in-progress | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #250 | Tablica logistyki na całą szerokość ekranu | done | 1 | M27 Jedna rola, tablica i menu B2B | #251 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
