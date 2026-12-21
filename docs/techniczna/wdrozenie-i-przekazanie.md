@@ -19,7 +19,7 @@ aplikacja ma [zapis zapasowy](architektura.md).
 Wyjątek od N16: „Załaduj” zamówienia hurtowego i potwierdzenie dostawy przez odbiorcę nie mają zapisu
 zapasowego. Aplikacja z N16 opublikowana na starej bazie nie załaduje zamówienia hurtowego ani nie
 potwierdzi dostawy. Publikacja tej wersji wymaga najpierw migracji w bazie docelowej
-([wydanie N16](../wydanie/techniczna/wydanie-N16.md)).
+([wydanie N16](../cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md)).
 
 ## Kto co może
 
