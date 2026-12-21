@@ -2,7 +2,7 @@
 
 Zlecenie N17 „Poprawki przed produkcją”, kamień M27, zadania T69–T74 (issue #242–#245, #250, #255); ADR-041,
 ADR-042. Wymagania W-89–W-91 (`docs/00-intake/specyfikacja.md`, karty `docs/00-intake/funkcje/W-89.md`–`W-91.md`).
-Plan: `docs/04-plan/plan.md`. Raporty zadań: `docs/07-realizacja/T-242.md`–`T-245.md` i `T-250.md`. Po
+Plan: `docs/04-plan/plan.md`. Raporty zadań: `docs/07-realizacja/T-242.md`–`T-245.md`, `T-250.md` i `T-255.md`. Po
 zamknięciu cyklu specyfikacja, karty, plan i ten dokument przechodzą do
 `docs/cykle/M18-n17-poprawki-przed-produkcja/`.
 
@@ -77,7 +77,11 @@ zmian. Przegląd masek i treści: `docs/07-realizacja/T-245.md`.
 
 Sprawdzenie: `git diff --stat e11a4da 88061d3` (`88061d3` = `main` przy starcie T72): 112 plików. Samo T72
 dodaje pliki z tabeli „Instrukcje i zrzuty”, `docs/techniczna/`, `README.md`, dwa dokumenty wydania i raport
-`T-245.md`.
+`T-245.md`. Dalej do `fe13274` (`git diff --stat 88061d3 fe13274 -- src e2e tests supabase package.json
+pnpm-lock.yaml .github`): pliki T72 (`e2e/zrzuty/`, `instrukcja-pokrycie.test.ts`), test QA
+`e2e/qa/M27-tablica-menu-b2b-przeplyw.spec.ts` i pliki T74 z „Plików zadań”; bez `supabase/`, zależności i
+workflow. Podstawą jest decyzja
+właściciela z 2026-12-21 (menu punktu sprzedaży bez „Więcej”).
 
 | Sprawdzenie | Wynik |
 |---|---|
@@ -117,6 +121,13 @@ dodaje pliki z tabeli „Instrukcje i zrzuty”, `docs/techniczna/`, `README.md`
 `wdrozenie-i-przekazanie.md`), `README.md`, `docs/wydanie/techniczna/wydanie-N17.md`,
 `docs/wydanie/produktowa/N17.md`.
 
+**T74** (po QA M27, decyzja właściciela z 2026-12-21 w `docs/decyzje.md`): `src/components/uklad/UkladDotykowy.tsx`,
+`PozycjaMenu.tsx`, `src/lib/widoki.ts`, `src/pages/POSDashboard.tsx`; testy `uklad.test.tsx`,
+`PanelPunktu.test.tsx`, `widoki.test.ts`, `dostepnosc-n13.test.tsx`; e2e `W-91-menu-b2b.spec.ts`, `W-82-menu`,
+`F-20`, `F-24`, `W-67-punkt-v2`, `M23-M24-instrukcja-przeplyw`, pomocniki `e2e/pos-b2b/nawigacja.ts`,
+`e2e/wspolne/menu.ts`; `docs/uzytkownik/punkt-sprzedazy.md`, `docs/uzytkownik/README.md`, 14 zrzutów
+`docs/uzytkownik/zrzuty/pos/`, uzupełnienie ADR-042 i wiersz N17 w `AGENTS.md`.
+
 Każde zadanie ma też raport `docs/07-realizacja/T-NR.md`.
 
 ### Porównanie z „Zakresem autoryzacji” planu
@@ -129,6 +140,7 @@ Każde zadanie ma też raport `docs/07-realizacja/T-NR.md`.
 | `DashboardLayout.tsx`, `UkladBiurowy.tsx`, `LogisticsDashboard.tsx` i ich testy (T73) | Poza listą planu; zadanie T73 dodał orkiestrator po decyzji właściciela z 2026-12-21 (`docs/decyzje.md`, commit `4dbe820`); `UkladBiurowy.tsx` z decyzją w `T-250.md` |
 | `e2e/zrzuty/` (T73, T72) | W zakresie T72 planu („jeśli widok się zmienił”) |
 | `tests/jednostkowe/instrukcja-pokrycie.test.ts` (T72) | Test kryterium 1 issue #245; decyzja w `T-245.md` |
+| Pliki T74 (menu punktu sprzedaży, `POSDashboard.tsx`, testy i zrzuty `pos/`) | Poza planem; zadanie dodał orkiestrator po QA M27 na decyzję właściciela z 2026-12-21 (`docs/decyzje.md`, commit `1631fbd`); zakres i decyzje w `T-255.md` |
 
 ### Pozostałe pliki w diffie (nie z zadań)
 
@@ -249,7 +261,7 @@ migracji cofającej nie uruchamiano.
 | Menu punktu bez „Więcej” (T74) | `git revert fe13274` | Bez bazy. Punkt wraca do 4 pozycji i „Więcej” z „Wyloguj” w stopce, napisy znów łamią się w dowolnym miejscu; zrzuty punktu z workflow „Zrzuty” |
 | Tablica na całą szerokość (T73) | `git revert 710e0f6` | Bez bazy. Wraca limit 1400 px: tablica przewija się w bok także na 1920 px. Zrzut `kompletacja_kolumny.png` (okno 1920 px) pokaże wtedy tylko część tablicy |
 | Tablica w jednym rzędzie (T70) | Po T73: `git revert 677f18a` (T73 zmienia ten sam `W-90-tablica.spec.ts`) | Bez bazy. Wraca układ 3 + 2 i ucinanie tytułów |
-| Menu klienta B2B (T71) | `git revert 12a3b99` | Bez bazy. Wraca „Więcej” |
+| Menu klienta B2B (T71) | Po T74: najpierw `git revert fe13274`, potem `git revert 12a3b99` (T74 zmienia te same fragmenty `UkladDotykowy.tsx`, `uklad.test.tsx` i `W-91-menu-b2b.spec.ts` i używa `limitPozycji` z T71 w `POSDashboard.tsx`) | Bez bazy. Wraca „Więcej” u klienta B2B i w punkcie sprzedaży; menu klienta nie da się cofnąć osobno bez menu punktu |
 | Jedna rola administratora (T69) | Decyzja właściciela. `git revert 4442089` (wraca `prezes.md`, „Prezes” na listach, testy), potem nowa migracja według nagłówka `20261221120000_n17_jedna_rola_administratora.sql`: `drop trigger if exists straz_roli_bez_prezesa on public.user_roles`, `drop function` `private.straz_roli_bez_prezesa()` i `private.n17_zamien_prezesa_na_administratora()`; `supabase/tests/n17_jedna_rola.sql` usunąć, wpisy w `katalog.sql` cofnąć; `shctl db reset`, `shctl db test`, PR z jobem `baza` | Zamiany kont nie da się cofnąć automatycznie (baza nie pamięta, które `admin` były `ceo`): rolę `ceo` wskazanym kontom przywraca ręcznie właściciel. Bez cofnięcia bazy aplikacja sprzed N17 działa (konta są `admin`), tylko nie nada roli Prezes |
 | Instrukcje i zrzuty (T72) | Rewert PR #252 albo poprawka pliku w `docs/uzytkownik/` | Bez bazy |
 
@@ -265,9 +277,12 @@ Po cofnięciu kodu w tym samym PR poprawia się instrukcje (`docs/uzytkownik/`),
   pokazuje dawne wpisy z surową wartością `ceo`.
 - „Uprawnienia”: grupa „Administracja” ma same wyszarzone pola (żadna rola poza administratorem nie ma tych
   widoków).
-- Pasek klienta B2B na telefonie 390 px: w Chromium bez słownika dzielenia `pl` dłuższe etykiety łamią się w
-  środku słowa („KATALO/G”, „DOSTAW/Y”; zrzut `b2b/start-telefon.png`). Etykiety nie są ucięte (W-91/K4), ale
-  podział zależy od przeglądarki.
+- Gęsty pasek telefonu (punkt sprzedaży, 8 pozycji): napis ma 9,5 px. Ikony stoją na dwóch wysokościach,
+  bo napisy mają jedną albo dwie linie, a odstęp między liniami jest większy niż zamierzony (`leading-tight`
+  znosi `tailwind-merge`). Uwagi z review PR #256 są w backlogu.
+- Zrzuty `docs/uzytkownik/zrzuty/b2b/*-telefon.png` powstały przed T74 i pokazują dawne łamanie napisów
+  („KATALO/G”). Kod po T74 łamie je tylko między wyrazami albo w miękkim łączniku (W-91 w `uklad.test.tsx`
+  i `W-91-menu-b2b.spec.ts`); zrzuty odświeży kolejny przebieg workflow „Zrzuty” (backlog).
 - W widoku „Kompletacja” na szerokim ekranie nagłówek strony (logo, maks. 1400 px) jest węższy niż treść
   (`T-250.md`, „Drobne uwagi”; widać na `logistyka/kompletacja_kolumny.png`).
 - `TruckInventory` („Na pace”) w „Trasach” pokazuje auto zalogowanego przy filtrze innego kierowcy (sprzed N17).
