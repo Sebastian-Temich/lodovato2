@@ -8,7 +8,7 @@ postep_zadania: "6/6"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #254, review PASS)"
-ostatnia_synchronizacja: 2026-12-21T21:38:38Z
+ostatnia_synchronizacja: 2026-12-21T21:45:48Z
 ---
 
 # lodovato
@@ -25,7 +25,7 @@ ostatnia_synchronizacja: 2026-12-21T21:38:38Z
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #254, review PASS) (czeka 6 h 9 min)  
+1. Akceptacja: Odbiór i wydanie (PR #254, review PASS) (czeka 0 min)  
    Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #254`
 
 ## Zadania

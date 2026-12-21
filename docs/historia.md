@@ -383,6 +383,7 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 - 2026-12-21 `08-qa`: done
 - 2026-12-21 `wydanie`: in-progress
 - 2026-12-21 `wydanie`: review
+- 2026-12-21 `wydanie`: iteracja 2 (FAIL review PR #254)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
