@@ -89,6 +89,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #242 Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja | M | 1h 20min | 1 | 1 | 0 | PR #248 |
 | #243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | M | 2h 40min | 1 | 1 | 0 | PR #246 |
 | #250 Tablica logistyki na całą szerokość ekranu | M | 29min | 1 | 1 | 0 | PR #251 |
+| #245 Instrukcje, zrzuty i dokumentacja wydania N17 | M | 46min | 1 | 1 | 0 | PR #252 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -174,3 +175,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #247 (#244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu) | 0 | 1 | 1 | 0 | 0 |
 | review PR #248 (#242 Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja) | 2 | 1 | 0 | 0 | 0 |
 | review PR #246 (#243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok) | 1 | 0 | 1 | 0 | 0 |
+| review PR #252 (#245 Instrukcje, zrzuty i dokumentacja wydania N17) | 1 | 1 | 0 | 0 | 0 |

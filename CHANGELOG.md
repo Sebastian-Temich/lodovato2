@@ -89,3 +89,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #242: Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja (PR #248)
 - #243: Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok (PR #246)
 - #250: Tablica logistyki na całą szerokość ekranu (PR #251)
+- #245: Instrukcje, zrzuty i dokumentacja wydania N17 (PR #252)
