@@ -77,11 +77,19 @@ function tablica(page: Page): Locator {
   return page.getByRole("region", { name: "Tablica zamówień" });
 }
 
+/**
+ * Tytuł karty (CardTitle, h3). Po roli nagłówka, nie po tekście: smak testu ma tę samą nazwę co klient
+ * („E2E W90 …”), więc getByText trafiał też w wiersz pozycji karty (strict mode, run 50788196526).
+ */
+function tytulKarty(miejsce: Page | Locator, tytul: string): Locator {
+  return miejsce.getByRole("heading", { level: 3, name: tytul, exact: true });
+}
+
 function kafel(page: Page, karta: KartaTestu): Locator {
   return tablica(page)
     .getByRole("region", { name: karta.kolumna })
     .locator("div.border-2")
-    .filter({ has: page.getByText(karta.tytul, { exact: true }) });
+    .filter({ has: tytulKarty(page, karta.tytul) });
 }
 
 /** Tablica wczytana: każda karta testu w swojej kolumnie. */
@@ -142,7 +150,7 @@ for (const szerokosc of SZEROKOSCI) {
       const problemy: string[] = [];
       for (const karta of karty) {
         const k = kafel(page, karta);
-        problemy.push(...(await uciete(k.getByText(karta.tytul, { exact: true }), `${karta.kolumna}: tytuł`)));
+        problemy.push(...(await uciete(tytulKarty(k, karta.tytul), `${karta.kolumna}: tytuł`)));
         problemy.push(...(await uciete(k.getByText(karta.numer, { exact: true }), `${karta.kolumna}: numer`)));
         for (const przycisk of await k.getByRole("button").all()) {
           const napis = (await przycisk.textContent())?.trim() ?? "";
