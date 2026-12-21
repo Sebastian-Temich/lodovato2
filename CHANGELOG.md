@@ -87,3 +87,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #225: Instrukcje ról, zrzuty i dokumentacja wydania N16 (PR #236)
 - #244: Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu (PR #247)
 - #242: Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja (PR #248)
+- #243: Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok (PR #246)

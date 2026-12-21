@@ -382,10 +382,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (83)
+## Wszystkie zadania zrobione (84)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #246 | 2026-12-21 |
 | #242 Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #248 | 2026-12-21 |
 | #244 Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #247 | 2026-12-21 |
 | #225 Instrukcje ról, zrzuty i dokumentacja wydania N16 | M17-n16-dostawy-logistyka | M26 Wspólny panel logistyki i kolumna Dostarczone | #236 | 2026-12-18 |
