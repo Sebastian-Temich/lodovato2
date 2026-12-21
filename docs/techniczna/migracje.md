@@ -123,7 +123,7 @@ N15 nie dodaje migracji: „Instrukcja” działa poza matrycą
 ## Zlecenie N16
 
 Kolejność cofania: najpierw `20261218132957`, potem `20261218120000`. Pełne kroki:
-[wydanie N16](../wydanie/techniczna/wydanie-N16.md#cofnięcie).
+[wydanie N16](../cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md#cofnięcie).
 
 | Plik | Zmiana | Cofnięcie |
 |---|---|---|
