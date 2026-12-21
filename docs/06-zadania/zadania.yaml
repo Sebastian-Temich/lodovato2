@@ -1,0 +1,346 @@
+# Plan: rewizja c6c1e7e (docs/04-plan/plan.md, ADR-043; PR #258), rozpisano 2026-12-21T22:51Z (UTC)
+#
+# Cykl N18 (hasła i konta), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md (rewizja 193731f,
+# PR #257), karty docs/00-intake/funkcje/W-92.md, W-93.md, W-94.md (pełne), W-95.md (skrócona);
+# W-96 bez karty (kryteria w specyfikacji). Scenariusze odbioru O-1..O-9 w planie. Akceptacja planu:
+# docs/decyzje.md, 2026-12-21 (zakres autoryzacji: pliki z kolumny „Pliki (własne)” zarysu zadań i nowe
+# pliki testów kryteriów zadania; fikstury kont tylko w zakresie zgody na założenie i stanu hasła).
+#
+# Konwencje:
+# - ID dalej od T75 (cykl M18-n17 skończył na T74); kamień M28.
+# - Szkielet T1 (#7) zamknięty w cyklu M1: T75 bez zależności (jak w N7..N17).
+# - Pole pliki to pliki zadania z „Zakresu autoryzacji” planu; raport docs/07-realizacja/T-NR.md
+#   (NR = numer issue) jest poza listą. Nowe pliki testów kryteriów zadania są dozwolone (nazwa w
+#   raporcie). Inny plik albo zmiana oczekiwań istniejącego testu poza miejscami z kryteriów: eskalacja.
+# - Zadania idą po kolei T75 → T76 → T77 → T78 → T79 (plan, „Pliki wspólne”):
+#   supabase/functions/admin-users/index.ts: T75 (tylko wywołanie konto_zgoda_zalozenia w create_user),
+#   potem T76; tests/integracja/edge-admin-users.test.ts: T75 (stan hasła kont z testów), potem T76;
+#   tests/integracja/edge-qa-usuniete.test.ts (test B-212, lista katalogów supabase/functions/): T76
+#   (_shared), potem T77 (konto-haslo); src/lib/haslo.ts i supabase/functions/_shared/haslo.ts tylko T76;
+#   AuthContext.tsx i App.tsx tylko T77; DashboardLayout.tsx, UkladDotykowy.tsx, BrakWidokow.tsx tylko
+#   T78; fikstury kont (e2e/fikstury/, tests/integracja/fikstury/) tylko T75; docs/ tylko T79.
+# - Migracja: tylko T75 (db_migracja: true); wszystkie RPC N18 (także konto_cofnij_zgode i pola
+#   stan_mojego_hasla) są w migracji T75, kolejne zadania ich nie zmieniają.
+# - Uwagi z review PR #258 (backlog-drobne.md) są kryteriami: konto_cofnij_zgode w grantach (T75),
+#   cofnięcie zgody po błędzie createUser (T76), AuthContext przy token_aktualny = false (T77).
+# - Typ: feature (T75..T78), docs (T79); stack [react, supabase].
+# - Design: design v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/: ui_kits,
+#   components, guidelines; ekran logowania i okna panelu administratora) oraz istniejące komponenty;
+#   osobnego ekranu „Ustaw własne hasło” w designie nie ma: układ ekranu logowania (decyzja planu).
+# - Kryteria do potwierdzenia: brak (wszystkie kryteria sprawdzalne testem albo komendą w CI; ustawienia
+#   Auth w panelu nowego projektu Supabase i odbiór M28 są zadaniami właściciela w planie).
+#   Repo publiczne: w testach, raportach, dokumentacji i na zrzutach bez haseł (także tymczasowych z
+#   testów), PIN-ów, e-maili kont i loginów z seeda; hasła nie trafiają do logów edge functions.
+# - Doświadczenie N2..N17: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić joba e2e, opisać w
+#   raporcie); e2e, integracja i zrzuty tylko w CI; lokalna baza przez shctl db.
+zadania:
+  - id: T75
+    tytul: "Hasło tymczasowe i blokada w bazie, rejestracja wyłączona"
+    cel: >-
+      Konto z hasłem tymczasowym (nowe, po „Resetuj” i każde istniejące po migracji) nie czyta ani nie
+      zmienia żadnych danych i nie wykona RPC, dopóki nie ustawi własnego hasła, a token sprzed zmiany
+      hasła traci dostęp od razu; nikt nie założy konta sam (W-93, W-92). Karty:
+      docs/00-intake/funkcje/W-93.md (W-93/K2, K6) i W-92.md (W-92/K2). Decyzja: ADR-043 pkt 1–3, 7, 8,
+      10 w całości: jedna migracja supabase/migrations/<ts>_n18_haslo_tymczasowe.sql (private.stan_hasla
+      z wyzwalaczem AFTER INSERT na auth.users: tymczasowe dla session_user supabase_auth_admin, nie dla
+      postgres; private.zgody_zalozenia i wyzwalacz BEFORE INSERT private.straz_zakladania_kont;
+      private.sesja_zablokowana() z przypadkami brzegowymi z pkt 2; create or replace pomocników ról z tą
+      samą sygnaturą; polityki AS RESTRICTIVE pętlą po tabelach public z RLS; RPC dla authenticated
+      stan_mojego_hasla() z polami haslo_tymczasowe i token_aktualny oraz czy_sesja_zablokowana(); RPC
+      tylko dla service_role konto_zgoda_zalozenia, konto_cofnij_zgode, haslo_oznacz_tymczasowe,
+      haslo_zakoncz_zmiane, konto_usun_sesje; private.oznacz_istniejace_konta()). Pierwszy krok: próba na
+      lokalnym Supabase (signUp odrzucony, Auth admin API ze zgodą przechodzi, bez zgody nie,
+      session_user w wyzwalaczu), wynik i ewentualny wariant zapasowy z ADR-043 pkt 3 w raporcie. W
+      admin-users tylko wywołanie konto_zgoda_zalozenia przed createUser, żeby zakładanie kont działało po
+      merge'u. Seed: jedno nowe konto testowe z hasłem tymczasowym (dane tylko w seedzie); fikstury kont
+      zakładanych przez Auth admin API wołają zgodę i haslo_zakoncz_zmiane, a lista celowych zmian
+      oczekiwań (plik, linia, powód) jest w raporcie. Poza zakresem: ekrany (T77, T78), reszta zmian
+      admin-users i update-b2b-order (T76), edge function konto-haslo (T77), config.toml (bez [auth]).
+    kryteria:
+      - >-
+        W-93/K2: Given konto każdej roli z hasłem tymczasowym, when odczytuje albo zmienia każdą tabelę
+        public z RLS i wywołuje RPC z kontrolą roli (próbka z rls_macierz.sql), then odmowa; Given to samo
+        konto po haslo_zakoncz_zmiane, then dostęp jak przed N18; token z iat sprzed sesje_wazne_od
+        odmówiony, brak iat i brak wiersza stanu zgodnie z ADR-043 pkt 2; has_role o inne konto
+        tymczasowe działa; stan_mojego_hasla dla konta tymczasowego ze starym i świeżym iat daje
+        token_aktualny false i true (pgTAP supabase/tests/n18_hasla.sql, testy pozytywne i negatywne)
+      - >-
+        Granty: anon i authenticated nie wykonają żadnego RPC tylko dla service_role (w tym
+        konto_cofnij_zgode) ani nie zapiszą private.stan_hasla i private.zgody_zalozenia; wyzwalacz
+        straz_zakladania_kont istnieje i przepuszcza wstawienie postgres (pgTAP)
+      - >-
+        W-92/K2: Given lokalny Supabase z ustawieniami z repo, when ktoś wywołuje signUp z kluczem
+        publicznym, then serwer odmawia i konto nie powstaje; Auth admin API bez zgody odrzucone, ze zgodą
+        przechodzi, a zgoda jest zużyta (drugie założenie bez nowej zgody odrzucone) (test integracyjny
+        tests/integracja/rejestracja.test.ts i n18-blokada.test.ts)
+      - >-
+        W-93/K6: Given db reset od zera, when wykona się migracja N18, then 8 kont technicznych z migracji
+        20260423124558 ma stan „hasło tymczasowe”, a konta z seeda nie (pgTAP); shctl db reset od zera i
+        shctl db test przechodzą, job CI baza zielony (db lint, db advisors bez nowych ostrzeżeń),
+        zgodność wstecz (pomocniki ról z tą samą sygnaturą, bez zmian istniejących migracji)
+      - >-
+        Zakładanie kont działa po merge'u: istniejące testy create_user w
+        tests/integracja/edge-admin-users.test.ts i job integracja zielone; pnpm lint:prog, pnpm
+        typecheck, pnpm test i job e2e zielone (fikstury kont nietymczasowe)
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n18_hasla.sql
+      - supabase/tests/katalog.sql
+      - supabase/seed.sql
+      - supabase/functions/admin-users/index.ts
+      - tests/integracja/fikstury/konta.ts
+      - tests/integracja/fikstury/srodowisko.ts
+      - tests/integracja/rejestracja.test.ts
+      - tests/integracja/edge-admin-users.test.ts
+      - tests/integracja/n18-blokada.test.ts
+      - e2e/fikstury/konta.ts
+      - e2e/fikstury/dane-admin.ts
+      - e2e/fikstury/dane-operacje.ts
+      - e2e/fikstury/dane-pos-b2b.ts
+      - e2e/fikstury/dane-lancuch.ts
+      - src/integrations/supabase/types.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
+    zaleznosci: []
+    milestone: M28 Hasła i konta
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T76
+    tytul: "Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions"
+    cel: >-
+      Administrator zakłada konto z rolą i hasłem tymczasowym (z „Wygeneruj”) i resetuje hasło
+      pracownikowi; serwer pilnuje zasady hasła, odmawia administratorowi z hasłem tymczasowym, a
+      „Resetuj” od razu odcina stare sesje konta (W-92, W-93, W-96). Karty: docs/00-intake/funkcje/W-92.md
+      (W-92/K3–K5) i W-93.md (W-93/K5, K7, K8); W-96 w specyfikacji. Stany okien „Dodaj użytkownika” i
+      „Resetuj hasło” z kart (m.in. „Użytkownik dodany”, „Hasło musi mieć co najmniej 8 znaków, literę i
+      cyfrę”, częściowy sukces „Resetuj”). Decyzja: ADR-043 pkt 4 i 6: wspólna zasada w
+      supabase/functions/_shared/haslo.ts i src/lib/haslo.ts (8–72 znaki, litera i cyfra; generator 12
+      znaków z crypto.getRandomValues); admin-users: create_user (zgoda z T75, createUser, rola; błąd roli
+      → deleteUser; błąd createUser → konto_cofnij_zgode), reset_password w kolejności R9
+      (haslo_oznacz_tymczasowe, zmiana hasła, konto_usun_sesje; błąd ostatniego kroku → częściowy
+      sukces); każda akcja admin-users i update-b2b-order odpowiada 403, gdy czy_sesja_zablokowana()
+      wołającego jest true; hasła poza logami i odpowiedziami. Design: okna panelu administratora designu
+      v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/, AdminV2.jsx) i istniejące
+      AddUserModal, ResetPasswordModal z przyciskiem „Wygeneruj”. Poza zakresem: ekran logowania i
+      „Ustaw własne hasło” (T77), „Zmień hasło” (T78), migracja (T75).
+    kryteria:
+      - >-
+        Podpięcie i W-92/K3: Given administrator na /admin?widok=uzytkownicy, when w „Dodaj użytkownika”
+        zapisuje poprawne dane z rolą, then konto powstaje z tą rolą i hasłem tymczasowym (test
+        integracyjny edge-admin-users.test.ts; e2e e2e/admin/W-92-dodaj-konto.spec.ts chromium i webkit
+        wchodzi przez e2e/wspolne/menu.ts otworzWidok)
+      - >-
+        W-92/K4 i W-96: Given „Wygeneruj” w obu oknach, when pole się wypełni, then hasło spełnia zasadę
+        i jest widoczne w oknie; hasło niezgodne z zasadą odrzuca okno i serwer z komunikatem „Hasło musi
+        mieć co najmniej 8 znaków, literę i cyfrę” (testy src/lib/haslo.test.ts, AddUserModal,
+        ResetPasswordModal; test integracyjny create_user i reset_password ze słabym hasłem)
+      - >-
+        W-92/K5: Given wymuszony błąd zapisu roli, when admin-users zakłada konto, then konto zostaje
+        usunięte, a odpowiedź jest błędem; Given błąd createUser (adres zajęty), then zgoda na ten adres
+        nie zostaje (signUp na ten adres odrzucony) (test integracyjny)
+      - >-
+        W-93/K5 i W-93/K8: Given konto zalogowane na drugim kliencie, when administrator zapisze „Resetuj”,
+        then najbliższe żądanie danych drugiego klienta (z wcześniejszym tokenem dostępu) kończy się
+        odmową, a odświeżenie sesji się nie udaje; Given błąd zmiany hasła albo usunięcia sesji (atrapa),
+        then konto zostaje tymczasowe, a okno pokazuje błąd albo częściowy sukces z karty (test
+        integracyjny i test komponentu ResetPasswordModal; e2e e2e/admin/W-93-reset.spec.ts)
+      - >-
+        W-93/K7: Given administrator z hasłem tymczasowym, when wywołuje każdą akcję admin-users, oraz
+        klient B2B z hasłem tymczasowym wywołuje update-b2b-order, then 403; po haslo_zakoncz_zmiane
+        działają jak przed N18 (test integracyjny, negatywny i pozytywny)
+      - >-
+        pnpm lint:prog, pnpm typecheck, pnpm test, job integracja i job e2e zielone; test B-212
+        (edge-qa-usuniete.test.ts) zna katalog _shared; logi admin-users bez haseł (grep w raporcie)
+    pliki:
+      - supabase/functions/admin-users/index.ts
+      - supabase/functions/update-b2b-order/index.ts
+      - supabase/functions/_shared/haslo.ts
+      - src/lib/haslo.ts
+      - src/lib/haslo.test.ts
+      - src/components/admin/AddUserModal.tsx
+      - src/components/admin/ResetPasswordModal.tsx
+      - src/components/admin/UsersList.tsx
+      - src/components/admin/AddUserModal.test.tsx
+      - src/components/admin/ResetPasswordModal.test.tsx
+      - tests/integracja/edge-admin-users.test.ts
+      - tests/integracja/edge-update-b2b-order.test.ts
+      - tests/integracja/edge-qa-usuniete.test.ts
+      - e2e/admin/W-92-dodaj-konto.spec.ts
+      - e2e/admin/W-93-reset.spec.ts
+      - e2e/admin/F-03-uzytkownicy.spec.ts
+    testy: pnpm typecheck && pnpm test src/lib src/components/admin
+    zaleznosci: [T75]
+    milestone: M28 Hasła i konta
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T77
+    tytul: "Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila"
+    cel: >-
+      Ekran logowania nie ma rejestracji; konto z hasłem tymczasowym po zalogowaniu widzi tylko „Ustaw
+      własne hasło” i trafia do panelu dopiero po ustawieniu hasła; „Zapomniałeś hasła?” odsyła do
+      administratora bez wysyłki e-maila; konto bez roli widzi nowy tekst oczekiwania (W-92, W-93, W-95,
+      W-96). Karty: docs/00-intake/funkcje/W-92.md (W-92/K1, K6), W-93.md (W-93/K1, K3, K4), W-95.md
+      (W-95/K1–K2); teksty i stany ekranów z kart. Decyzja: ADR-043 pkt 5 i 9: nowa edge function
+      supabase/functions/konto-haslo (tryb i świeżość tokenu wyłącznie z stan_mojego_hasla() wołanego z
+      tokenem użytkownika, token_aktualny false → 401; konto nietymczasowe zawsze z obecnym hasłem;
+      nowe hasło różne od obecnego; updateUserById; haslo_zakoncz_zmiane; błąd ostatniego kroku →
+      czesciowo) używana też przez „Zmień hasło” (T78); AuthContext: po zalogowaniu stan_mojego_hasla();
+      haslo_tymczasowe → /ustaw-haslo ze strażą tras, token_aktualny false → wylogowanie i ekran
+      logowania; po zapisie ponowne logowanie nowym hasłem; register i resetPassword usunięte z
+      kontekstu; trasa /aktywacja i ActivationSuccess.tsx usunięte; tekst /oczekiwanie z R5 karty W-92.
+      Design: ekran logowania designu v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/)
+      i istniejący Login.tsx; „Ustaw własne hasło” w tym samym układzie (decyzja planu). Poza zakresem:
+      przycisk „Zmień hasło” w nagłówkach (T78), okna administratora (T76), wysyłka e-maili.
+    kryteria:
+      - >-
+        W-92/K1 i W-95/K1–K2: Given ekran /login, when się wyświetli, then nie ma „Zarejestruj się” ani
+        formularza rejestracji; Given klik „Zapomniałeś hasła?”, then tekst z karty W-95 i „Wróć do
+        logowania”, bez pola adresu i bez wywołania resetPasswordForEmail (test komponentu Login z atrapą
+        klienta Supabase; e2e e2e/logowanie/W-95-zapomniane-haslo.spec.ts i F-01-logowanie.spec.ts
+        chromium i webkit)
+      - >-
+        Podpięcie i W-93/K1: Given konto z hasłem tymczasowym z seeda, when loguje się, then widzi
+        /ustaw-haslo, a wejście na adres dowolnego widoku panelu wraca na ten ekran; Given token_aktualny
+        false, then wylogowanie i ekran logowania (test komponentu AuthContext; e2e
+        e2e/logowanie/W-93-ustaw-haslo.spec.ts chromium i webkit)
+      - >-
+        W-93/K3 i W-96: Given „Ustaw własne hasło”, when hasło niezgodne z W-96, równe tymczasowemu albo
+        różne w obu polach, then komunikat ze „Stanów ekranu” i hasło bez zmian (test komponentu
+        UstawHaslo i test integracyjny tests/integracja/edge-konto-haslo.test.ts)
+      - >-
+        W-93/K4: Given poprawne nowe hasło, when użytkownik je ustawia, then trafia do panelu swojej roli,
+        a kolejne logowanie nowym hasłem prowadzi prosto do panelu (e2e); konto-haslo: konto nietymczasowe
+        bez obecnego hasła i z polem trybu w żądaniu → 400, token sprzed sesje_wazne_od → 401 (test
+        integracyjny)
+      - >-
+        W-92/K6: Given konto bez roli, when loguje się, then widzi „Oczekiwanie na rolę” z tekstem z R5,
+        bez wzmianki o rejestracji, a trasa /aktywacja nie istnieje (test komponentu PendingApproval i
+        tras App)
+      - >-
+        pnpm lint:prog, pnpm typecheck, pnpm test, job integracja i job e2e zielone; test B-212
+        (edge-qa-usuniete.test.ts) zna katalog konto-haslo; logi konto-haslo bez haseł
+    pliki:
+      - supabase/functions/konto-haslo/
+      - src/pages/Login.tsx
+      - src/pages/Login.test.tsx
+      - src/pages/UstawHaslo.tsx
+      - src/pages/UstawHaslo.test.tsx
+      - src/pages/PendingApproval.tsx
+      - src/pages/PendingApproval.test.tsx
+      - src/pages/ActivationSuccess.tsx
+      - src/App.tsx
+      - src/contexts/AuthContext.tsx
+      - src/contexts/AuthContext.test.tsx
+      - tests/integracja/edge-konto-haslo.test.ts
+      - tests/integracja/edge-qa-usuniete.test.ts
+      - e2e/logowanie/F-01-logowanie.spec.ts
+      - e2e/logowanie/W-93-ustaw-haslo.spec.ts
+      - e2e/logowanie/W-95-zapomniane-haslo.spec.ts
+    testy: pnpm typecheck && pnpm test src/pages src/contexts
+    zaleznosci: [T76]
+    milestone: M28 Hasła i konta
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T78
+    tytul: "„Zmień hasło” obok „Wyloguj” w każdym panelu"
+    cel: >-
+      Każdy zalogowany użytkownik (panele biurowe, punkt sprzedaży, klient B2B, ekran bez widoków) zmienia
+      hasło sam, podając obecne; po zmianie inne urządzenia tracą dostęp (W-94, W-96). Karta:
+      docs/00-intake/funkcje/W-94.md, kryteria W-94/K1–K4; stany okna z karty (złe obecne hasło, zasada,
+      to samo hasło, różne pola, sukces, częściowy sukces, błąd serwera). Decyzja: ADR-043 pkt 5 i 9:
+      okno src/components/konto/ZmianaHasla.tsx woła konto-haslo z T77 (obecne hasło zawsze), po 200
+      ponowne logowanie nowym hasłem; przycisk obok „Wyloguj” w DashboardLayout, UkladDotykowy (ikona
+      kłódki z nazwą dla czytnika) i BrakWidokow; nie na /oczekiwanie. Design: okna panelu
+      administratora designu v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/,
+      styl ResetPasswordModal) i istniejące nagłówki. Poza zakresem: edge function konto-haslo (T77),
+      menu i limity pozycji paska (ADR-042 bez zmian).
+    kryteria:
+      - >-
+        Podpięcie i W-94/K1: Given zalogowany administrator, logistyk, pracownik punktu sprzedaży i klient
+        B2B, when patrzy na nagłówek na 390 i 1280 px, then widzi „Zmień hasło” obok „Wyloguj”, a na
+        /oczekiwanie go nie ma (testy komponentu uklad.test.tsx, BrakWidokow.test.tsx,
+        PanelPunktu.test.tsx; e2e e2e/logowanie/W-94-zmien-haslo.spec.ts chromium i webkit)
+      - >-
+        W-94/K2 i W-96: Given okno „Zmień hasło”, when obecne hasło złe, nowe niezgodne z zasadą, równe
+        obecnemu albo pola różne, then komunikat ze „Stanów ekranu”, a hasło się nie zmienia (test
+        komponentu ZmianaHasla.test.tsx i test integracyjny konto-haslo z T77)
+      - >-
+        W-94/K3: Given poprawne dane, when użytkownik zmienia hasło, then logowanie nowym hasłem działa, a
+        starym nie, a użytkownik zostaje zalogowany na bieżącym urządzeniu (e2e)
+      - >-
+        W-94/K4: Given konto zalogowane na dwóch klientach, when zmieni hasło na jednym, then odświeżenie
+        sesji drugiego od razu się nie udaje, a jego żądania danych kończą się odmową, pierwszy zostaje
+        zalogowany (test integracyjny tests/integracja/w94-dwa-urzadzenia.test.ts)
+      - pnpm lint:prog, pnpm typecheck, pnpm test, job integracja i job e2e zielone
+    pliki:
+      - src/components/konto/ZmianaHasla.tsx
+      - src/components/konto/ZmianaHasla.test.tsx
+      - src/components/DashboardLayout.tsx
+      - src/components/uklad/UkladDotykowy.tsx
+      - src/components/uklad/uklad.test.tsx
+      - src/pages/BrakWidokow.tsx
+      - src/pages/BrakWidokow.test.tsx
+      - src/components/pos/PanelPunktu.test.tsx
+      - tests/integracja/w94-dwa-urzadzenia.test.ts
+      - e2e/logowanie/W-94-zmien-haslo.spec.ts
+    testy: pnpm typecheck && pnpm test src/components/konto src/components/uklad src/pages/BrakWidokow.test.tsx
+    zaleznosci: [T77]
+    milestone: M28 Hasła i konta
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T79
+    tytul: "Instrukcje, zrzuty i dokumentacja wydania N18"
+    cel: >-
+      Użytkownicy i właściciel mają aktualne instrukcje i zrzuty po N18 (logowanie bez rejestracji,
+      pierwsze logowanie z „Ustaw własne hasło”, „Zmień hasło”, „Zapomniałeś hasła?”, „Dodaj użytkownika”
+      i „Resetuj” u administratora), a dokumentacja techniczna i wydania opisuje mechanizm i kolejność
+      przy produkcji (W-92–W-96, scenariusz O-9). Pliki: instrukcje wszystkich ról (rozdział o haśle) i
+      administratora (zakładanie kont, reset), README instrukcji; zrzuty z workflow zrzuty (artefakt
+      zrzuty-dokumentacji → docs/uzytkownik/zrzuty/, maski danych kont, bez haseł); docs/techniczna/
+      (Auth i stan hasła, baza i RLS z polityką restrykcyjną dla nowych tabel, funkcje brzegowe
+      konto-haslo i admin-users, N18 w tabeli wydań); docs/wydanie/techniczna/wydanie-N18.md (migracja
+      N18 po N17, konto-haslo i publikacja jednym krokiem przed udostępnieniem pracownikom, ustawienia
+      Auth w panelu Supabase jako krok właściciela, przekazanie haseł tymczasowych, granice z git diff) i
+      docs/wydanie/produktowa/N18.md prostym językiem; README.md (stan po N18). Czeka na T75–T78. Poza
+      zakresem: kod aplikacji, migracje, produkcja.
+    kryteria:
+      - >-
+        tests/jednostkowe/instrukcja-pokrycie.test.ts przechodzi, a instrukcje opisują „Zmień hasło”,
+        „Ustaw własne hasło” i „Zapomniałeś hasła?” bez wzmianki o rejestracji (grep „Zarejestruj” w
+        docs/uzytkownik/ pusty)
+      - >-
+        Zrzuty: workflow zrzuty na gałęzi zadania zielony, nowe i zmienione PNG (logowanie, „Ustaw własne
+        hasło”, „Zmień hasło”, okna „Dodaj użytkownika” i „Resetuj hasło”) w docs/uzytkownik/zrzuty/
+        pochodzą z artefaktu zrzuty-dokumentacji (numer biegu w raporcie), bez danych kont i haseł
+      - >-
+        docs/wydanie/techniczna/wydanie-N18.md ma sekcje „Co zmieniono”, „Migracje i kolejność przy
+        produkcji” (z ustawieniami Auth w panelu i jednym krokiem migracji i publikacji), „Testy i CI”
+        (wyniki jobów PR T75–T78 i QA M28) i „Granice” z wynikiem git diff --stat od początku cyklu
+        (O-9); docs/techniczna/README.md ma wiersz N18 z działającymi odnośnikami
+      - bash scripts/check-dod.sh i pnpm test przechodzą
+    pliki:
+      - docs/uzytkownik/
+      - docs/uzytkownik/zrzuty/
+      - e2e/zrzuty/
+      - docs/techniczna/
+      - docs/wydanie/techniczna/wydanie-N18.md
+      - docs/wydanie/produktowa/N18.md
+      - README.md
+    testy: pnpm test tests/jednostkowe/instrukcja-pokrycie.test.ts && bash scripts/check-dod.sh
+    zaleznosci: [T75, T76, T77, T78]
+    milestone: M28 Hasła i konta
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
