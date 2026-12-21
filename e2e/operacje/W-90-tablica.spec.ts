@@ -162,6 +162,36 @@ for (const szerokosc of SZEROKOSCI) {
   });
 }
 
+// Issue #250 (T73): na szerokim ekranie treść Kompletacji nie ma limitu klasy container (1400 px), więc
+// pięć kolumn po co najmniej 280 px mieści się w kontenerze bez przewijania i rozciąga się równo (Z3).
+test.describe("W-90/K3 tablica na szerokim ekranie (1920 px)", () => {
+  test.use({ viewport: { width: 1920, height: WYSOKOSC_OKNA } });
+
+  test("W-90/K3: na 1920 px kontener „Tablica zamówień” nie przewija się w bok, pięć kolumn równej szerokości ponad 280 px wypełnia kontener", async ({
+    page,
+    dane,
+  }) => {
+    const { logistyk, karty } = await tablicaZKartami(dane);
+    await otworzKompletacje(page, logistyk);
+    await czekajNaKarty(page, karty);
+
+    const { kolumny, scrollWidth, clientWidth } = await zmierzTablice(page);
+    expect(scrollWidth, "scrollWidth kontenera nie większy niż clientWidth").toBeLessThanOrEqual(clientWidth);
+
+    expect(kolumny.map((k) => k.nazwa)).toEqual([...KOLEJNOSC]);
+    const szerokosci = kolumny.map((k) => k.szerokosc);
+    expect(Math.max(...szerokosci) - Math.min(...szerokosci), "różnica szerokości kolumn").toBeLessThanOrEqual(1);
+    for (const s of szerokosci) expect(s, "kolumna szersza niż 280 px").toBeGreaterThan(MIN_KOLUMNA);
+    const zajete = kolumny[kolumny.length - 1].prawo - kolumny[0].lewo;
+    expect(zajete, "szerokość kolumn z odstępami a szerokość kontenera").toBeGreaterThanOrEqual(clientWidth - 1);
+
+    // Wszystkie kolumny w oknie bez przewijania; strona bez nadmiaru w poziomie.
+    await expect(tablica(page).getByRole("region", { name: "Dostarczone" })).toBeInViewport();
+    const nadmiar = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(nadmiar, "nadmiar strony w poziomie").toBe(0);
+  });
+});
+
 test.describe("W-90/K2 i K4 tablica przewijana w bok na 1024 px", () => {
   test.use({ viewport: { width: 1024, height: WYSOKOSC_OKNA } });
 

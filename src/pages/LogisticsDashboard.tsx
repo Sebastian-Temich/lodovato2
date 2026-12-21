@@ -85,6 +85,8 @@ export default function LogisticsDashboard() {
       onWybierz={ustawWidok}
       liczniki={{ 'logistyka.kompletacja': doObsluzenia }}
       pasekNaTelefonie
+      // W-90/K3 (issue #250): tablica Kompletacji na całą szerokość okna; inne widoki z limitem jak dziś.
+      pelnaSzerokosc={aktywny?.zakladka === 'kompletacja'}
     >
       {aktywny?.zakladka === ZAKLADKA_INSTRUKCJI ? (
         <WidokInstrukcji />

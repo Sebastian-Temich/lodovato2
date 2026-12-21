@@ -157,9 +157,17 @@ test.describe(() => {
     const obce = await zamknijSiec(page);
 
     await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
-    // Pięć kolumn w jednym rzędzie: „Dostarczone” na tej samej wysokości co „Do przyjęcia”.
-    await expect(page.getByRole("region", { name: "Dostarczone" })).toBeInViewport();
-    await expect(page.getByRole("region", { name: "Dostarczone" }).getByText(/^Potwierdzono/).first()).toBeVisible();
+    // Pięć kolumn w jednym rzędzie kontenera „Tablica zamówień”: „Dostarczone” na tej samej wysokości co
+    // „Do przyjęcia”. Kontener może przewijać się w bok (ADR-042 pkt 2), więc bez wymogu, by „Dostarczone”
+    // było w oknie bez przewinięcia (issue #250, uwaga z review PR #246).
+    const tablica = page.getByRole("region", { name: "Tablica zamówień" });
+    const doPrzyjecia = tablica.getByRole("region", { name: "Do przyjęcia" });
+    const dostarczone = tablica.getByRole("region", { name: "Dostarczone" });
+    await expect(doPrzyjecia).toBeVisible();
+    await expect(dostarczone).toBeVisible();
+    const [gora1, gora5] = await Promise.all([doPrzyjecia.boundingBox(), dostarczone.boundingBox()]);
+    expect(Math.abs((gora5?.y ?? NaN) - (gora1?.y ?? NaN)), "górne krawędzie kolumn w jednym rzędzie").toBeLessThanOrEqual(1);
+    await expect(dostarczone.getByText(/^Potwierdzono/).first()).toBeVisible();
     await expect(page.getByText(/Czeka na potwierdzenie odbiorcy od \d+ dni/).first()).toBeVisible();
 
     // Cała strona: kolumna „Do przyjęcia” jest dłuższa niż okno, a znacznik może być niżej.

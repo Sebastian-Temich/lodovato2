@@ -8,9 +8,14 @@ import { useOdswiezanieNaZywo } from '@/hooks/useOdswiezanieNaZywo';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
+  /**
+   * Treść na całą szerokość okna zamiast limitu klasy `container` (maks. 1400 px). Domyślnie wyłączone;
+   * włącza je tylko tablica Kompletacji (W-90/K3, issue #250). Nagłówek zostaje w `container`.
+   */
+  pelnaSzerokosc?: boolean;
 }
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export function DashboardLayout({ children, pelnaSzerokosc = false }: DashboardLayoutProps) {
   const { user, logout, isLoading } = useAuth();
   const navigate = useNavigate();
   // Zmiany na żywo dla każdego panelu ról (W-71, ADR-033 pkt 2): jeden kanał na zalogowaną sesję,
@@ -69,7 +74,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
+      <main className={pelnaSzerokosc ? "w-full px-4 py-8" : "container mx-auto px-4 py-8"}>
         {children}
       </main>
     </div>
