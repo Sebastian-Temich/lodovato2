@@ -91,7 +91,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | done | 1 | M27 Jedna rola, tablica i menu B2B | #247 merged | pass |
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | done | 1 | M27 Jedna rola, tablica i menu B2B | #252 merged | pass |
 | #250 | Tablica logistyki na całą szerokość ekranu | done | 1 | M27 Jedna rola, tablica i menu B2B | #251 merged | pass |
-| #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | in-progress | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | done | 1 | M27 Jedna rola, tablica i menu B2B | #256 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
