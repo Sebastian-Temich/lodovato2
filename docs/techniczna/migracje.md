@@ -133,7 +133,7 @@ Kolejność cofania: najpierw `20261218132957`, potem `20261218120000`. Pełne k
 ## Zlecenie N17
 
 Jedna migracja. Przy produkcji wchodzi po obu migracjach N16. Pełne kroki cofnięcia:
-[wydanie N17](../wydanie/techniczna/wydanie-N17.md#cofnięcie).
+[wydanie N17](../cykle/M18-n17-poprawki-przed-produkcja/wydanie/techniczna/wydanie-N17.md#cofnięcie).
 
 | Plik | Zmiana | Cofnięcie |
 |---|---|---|
