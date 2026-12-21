@@ -17,6 +17,9 @@
 #   src/components/uklad/UkladDotykowy.tsx i uklad.test.tsx tylko T71; docs/uzytkownik/ najpierw T69
 #   (administrator.md, prezes.md, README.md), potem T72 (zależność); docs/techniczna/, docs/wydanie/,
 #   README.md tylko T72. T70 i T71 nie dotykają plików T69 i idą równolegle z nim.
+# - T69 ma w pliki także e2e/qa/M23-M24-instrukcja-przeplyw.spec.ts (przełącza instrukcję na „Prezes”),
+#   którego zarys planu nie wymienia: test sprawdza rolę prezesa, więc mieści się w „Zakresie
+#   autoryzacji” planu (istniejące testy tam, gdzie sprawdzają rolę prezesa); review PR #241.
 # - Migracja: tylko T69 (db_migracja: true).
 # - Typ: feature (T69..T71), docs (T72); stack [react, supabase].
 # - Design: design v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/: ui_kits,
@@ -60,11 +63,12 @@ zadania:
         kończy się błędem „Rola prezes nie istnieje. Wybierz Administrator.”, a jako postgres przechodzi
         (pgTAP supabase/tests/n17_jedna_rola.sql, testy pozytywne i negatywne)
       - >-
-        W-89/K2 i podpięcie: Given dwa konta z rolą admin (w tym konto z seeda dawnego prezesa), when
-        każde loguje się i otwiera panel /admin, then widzi wszystkie pozycje menu, w tym „Uprawnienia”
-        (/admin?widok=uprawnienia), a „Użytkownicy” pokazują rolę Administrator (e2e
-        e2e/admin/W-89-jedna-rola.spec.ts chromium i webkit wchodzi przez e2e/wspolne/menu.ts
-        otworzWidok; test komponentu PanelAdmina.test.tsx)
+        W-89/K2 i podpięcie: Given trzy konta z rolą admin, when każde otwiera panel administratora,
+        then widzi wszystkie pozycje menu, w tym „Uprawnienia” (test komponentu PanelAdmina.test.tsx dla
+        trzech kont); Given dwa konta z rolą admin (w tym konto z seeda dawnego prezesa), when każde
+        loguje się i otwiera /admin, then widzi „Uprawnienia” (/admin?widok=uprawnienia), a
+        „Użytkownicy” pokazują rolę Administrator (e2e e2e/admin/W-89-jedna-rola.spec.ts chromium i
+        webkit wchodzi przez e2e/wspolne/menu.ts otworzWidok)
       - >-
         W-89/K3 i W-89/K5: Given administrator dodaje albo edytuje użytkownika lub punkt sprzedaży, when
         otwiera listę ról, then nie ma na niej „Prezes” (testy komponentu AddUserModal i
@@ -83,8 +87,12 @@ zadania:
       - >-
         Migracje i całość: shctl db reset od zera przechodzi, shctl db test zielony, job CI baza
         zielony (db lint, db advisors), zgodność wstecz (enum i is_admin_or_ceo bez zmian); pnpm
-        lint:prog, pnpm typecheck, pnpm test i job e2e zielone; w kodzie src/ i e2e/ brak odwołań do
-        roli ceo poza src/integrations/supabase/types.ts (grep w raporcie)
+        lint:prog, pnpm typecheck, pnpm test, job integracja i job e2e zielone; w src/ i e2e/ brak
+        wartości roli ceo ani przycisku i etykiety „Prezes” poza src/integrations/supabase/types.ts
+        (grep w raporcie; komentarze z historią zmian mogą zostać); klucz SEED.prezes w
+        tests/integracja/fikstury/srodowisko.ts zostaje (to samo konto z seeda, teraz z rolą admin), więc
+        tests/integracja/archiwizacja-tras.test.ts przechodzi bez zmian; pgTAP w supabase/tests/
+        wstawiające ceo jako postgres przechodzą bez zmian (wyzwalacz przepuszcza postgres)
     pliki:
       - supabase/migrations/
       - supabase/tests/n17_jedna_rola.sql
@@ -122,7 +130,9 @@ zadania:
       - e2e/admin/W-69-uprawnienia.spec.ts
       - e2e/admin/W-63-panel-v2.spec.ts
       - e2e/admin/F-03-uzytkownicy.spec.ts
-      - e2e/instrukcja/
+      - e2e/instrukcja/W-82-menu.spec.ts
+      - e2e/instrukcja/W-82-strona.spec.ts
+      - e2e/qa/M23-M24-instrukcja-przeplyw.spec.ts
       - e2e/lancuch/lancuch.spec.ts
       - e2e/wyglad/W-88-przyciski.spec.ts
     testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
