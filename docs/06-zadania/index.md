@@ -91,6 +91,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | done | 1 | M27 Jedna rola, tablica i menu B2B | #247 merged | pass |
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | done | 1 | M27 Jedna rola, tablica i menu B2B | #252 merged | pass |
 | #250 | Tablica logistyki na całą szerokość ekranu | done | 1 | M27 Jedna rola, tablica i menu B2B | #251 merged | pass |
+| #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -186,4 +187,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T71 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | - |
 | T72 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | #242, #243, #244 |
 | T73 | #250 | Tablica logistyki na całą szerokość ekranu | - |
+| T74 | #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | - |
 <!-- shctl:mapa:end -->
