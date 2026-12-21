@@ -42,13 +42,15 @@ zmieniamy. Jedna migracja N18 (ADR-043 pkt 1–3, 7):
   `private.straz_zakladania_kont` (dla `session_user = 'supabase_auth_admin'` konto tylko ze zgodą,
   więc `signUp` odpada);
 - funkcja `private.sesja_zablokowana()` (przypadki brzegowe w ADR-043 pkt 2); RPC dla `authenticated`:
-  `public.stan_mojego_hasla()`, `public.czy_sesja_zablokowana()`; RPC tylko dla `service_role` (wołane
-  przez edge functions, schemat `private` nie jest w API): `public.konto_zgoda_zalozenia(text)`,
+  `public.stan_mojego_hasla()` (osobno `haslo_tymczasowe` i `token_aktualny`, także przy blokadzie),
+  `public.czy_sesja_zablokowana()`; RPC tylko dla `service_role` (wołane przez edge functions, schemat
+  `private` nie jest w API): `public.konto_zgoda_zalozenia(text)`, `public.konto_cofnij_zgode(text)`,
   `public.haslo_oznacz_tymczasowe(uuid)`, `public.haslo_zakoncz_zmiane(uuid)`,
   `public.konto_usun_sesje(uuid)`;
 - `create or replace` pomocników ról z tą samą sygnaturą (odmowa dla zablokowanej sesji wołającego);
 - polityki `AS RESTRICTIVE` na każdej tabeli `public` z RLS;
-- dane: `private.oznacz_istniejace_konta()` oznacza każde istniejące konto jako tymczasowe (W-93 R5).
+- dane: `private.oznacz_istniejace_konta()` oznacza każde istniejące konto jako tymczasowe (W-93 R5;
+  przy `db reset` to 8 kont technicznych bez hasła z migracji `20260423124558`, dowód K6 w pgTAP).
 
 Seed: konta testowe nietymczasowe z wyzwalacza (bez zmian w ich wierszach), jedno nowe konto testowe
 z hasłem tymczasowym (dane tylko w seedzie). Istniejące pliki pgTAP bez zmian (konta wstawiane jako
@@ -110,8 +112,8 @@ Zarys zadań (szczegóły w `06-zadania`), sekwencyjnie:
 | ID | Tytuł | Kamień | Kryteria | Zależy | db | Pliki (własne) |
 |---|---|---|---|---|---|---|
 | T75 | Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M28 | Pierwszy krok: próba wyzwalacza zgody na lokalnym Supabase (ADR-043 pkt 3, wynik w raporcie); W-93/K2, K6 (część bazy); W-92/K2; pgTAP pozytywne i negatywne dla każdej roli i grantów RPC; zakładanie kont przez `admin-users` działa po merge'u (istniejące testy `create_user` zielone); `shctl db reset` od zera, zgodność wstecz, `db lint` i `db advisors` | — | tak | `supabase/migrations/<ts>_n18_haslo_tymczasowe.sql`, `supabase/tests/n18_hasla.sql` (nowy), `supabase/tests/katalog.sql`, `supabase/seed.sql`, `supabase/functions/admin-users/index.ts` (tylko wywołanie `konto_zgoda_zalozenia` w `create_user`), `tests/integracja/fikstury/konta.ts`, `srodowisko.ts`, `tests/integracja/rejestracja.test.ts`, `edge-admin-users.test.ts` (tylko stan hasła kont z testów), `tests/integracja/n18-blokada.test.ts` (nowy), `e2e/fikstury/konta.ts`, `dane-admin.ts`, `dane-operacje.ts`, `dane-pos-b2b.ts`, `dane-lancuch.ts` (tylko zgoda i stan hasła), `src/integrations/supabase/types.ts` |
-| T76 | Konta i reset hasła przez administratora | M28 | W-92/K3–K5; W-93/K5, K7, K8; W-96 (serwer i okna) | T75 | nie | `supabase/functions/admin-users/index.ts`, `supabase/functions/update-b2b-order/index.ts` (tylko straż 403), `supabase/functions/_shared/haslo.ts` (nowy), `src/lib/haslo.ts` (nowy, + test), `src/components/admin/AddUserModal.tsx`, `ResetPasswordModal.tsx`, `UsersList.tsx` (+ testy), `tests/integracja/edge-admin-users.test.ts`, `edge-update-b2b-order.test.ts`, `e2e/admin/W-92-*.spec.ts`, `W-93-reset-*.spec.ts` (nowe) |
-| T77 | Logowanie bez rejestracji i „Ustaw własne hasło” | M28 | W-92/K1, K6; W-93/K1, K3, K4; W-95/K1–K2; trasa `/ustaw-haslo` w routingu | T76 | nie | `supabase/functions/konto-haslo/index.ts` (nowa), `src/pages/Login.tsx`, `src/pages/UstawHaslo.tsx` (nowa), `src/pages/PendingApproval.tsx`, `src/pages/ActivationSuccess.tsx` (usunięta), `src/App.tsx`, `src/contexts/AuthContext.tsx` (+ testy), `tests/integracja/edge-konto-haslo.test.ts` (nowy), `e2e/logowanie/F-01-logowanie.spec.ts`, `e2e/logowanie/W-93-*.spec.ts`, `W-95-*.spec.ts` (nowe) |
+| T76 | Konta i reset hasła przez administratora | M28 | W-92/K3–K5; W-93/K5, K7, K8; W-96 (serwer i okna) | T75 | nie | `supabase/functions/admin-users/index.ts`, `supabase/functions/update-b2b-order/index.ts` (tylko straż 403), `supabase/functions/_shared/haslo.ts` (nowy), `src/lib/haslo.ts` (nowy, + test), `src/components/admin/AddUserModal.tsx`, `ResetPasswordModal.tsx`, `UsersList.tsx` (+ testy), `tests/integracja/edge-admin-users.test.ts`, `edge-update-b2b-order.test.ts`, `edge-qa-usuniete.test.ts` (tylko lista katalogów `supabase/functions/`: `_shared`), `e2e/admin/W-92-*.spec.ts`, `W-93-reset-*.spec.ts` (nowe) |
+| T77 | Logowanie bez rejestracji i „Ustaw własne hasło” | M28 | W-92/K1, K6; W-93/K1, K3, K4; W-95/K1–K2; trasa `/ustaw-haslo` w routingu | T76 | nie | `supabase/functions/konto-haslo/index.ts` (nowa), `src/pages/Login.tsx`, `src/pages/UstawHaslo.tsx` (nowa), `src/pages/PendingApproval.tsx`, `src/pages/ActivationSuccess.tsx` (usunięta), `src/App.tsx`, `src/contexts/AuthContext.tsx` (+ testy), `tests/integracja/edge-konto-haslo.test.ts` (nowy), `edge-qa-usuniete.test.ts` (tylko lista katalogów: `konto-haslo`), `e2e/logowanie/F-01-logowanie.spec.ts`, `e2e/logowanie/W-93-*.spec.ts`, `W-95-*.spec.ts` (nowe) |
 | T78 | „Zmień hasło” w nagłówku każdego panelu | M28 | W-94/K1–K4 | T77 | nie | `src/components/konto/ZmianaHasla.tsx` (nowy, + test), `src/components/DashboardLayout.tsx`, `src/components/uklad/UkladDotykowy.tsx`, `src/components/uklad/uklad.test.tsx`, `src/pages/BrakWidokow.tsx`, `BrakWidokow.test.tsx`, `src/components/pos/PanelPunktu.test.tsx` (tylko przycisk), `e2e/logowanie/W-94-*.spec.ts` (nowy) |
 | T79 | Instrukcje, zrzuty i dokumentacja wydania N18 | M28 | wszystkie (granice); test pokrycia instrukcji; zrzuty z workflow `zrzuty` | T75–T78 | nie | `docs/uzytkownik/*.md`, `docs/uzytkownik/zrzuty/`, `e2e/zrzuty/` (logowanie, „Ustaw hasło”, „Zmień hasło”, okna administratora), `docs/techniczna/` (Auth, baza i RLS, funkcje brzegowe, N18 w tabeli), `docs/wydanie/techniczna/wydanie-N18.md`, `docs/wydanie/produktowa/N18.md`, `README.md` |
 
@@ -120,7 +122,8 @@ tylko T76; T77 i T78 go importują (zależność). `AuthContext.tsx` i `App.tsx`
 `UkladDotykowy.tsx`, `DashboardLayout.tsx` i `BrakWidokow.tsx` tylko T78. Fikstury kont
 (`e2e/fikstury/`, `tests/integracja/fikstury/`) tylko T75. `admin-users/index.ts` zmienia T75 (jedna
 linia zgody w `create_user`, żeby zakładanie kont działało po merge'u), potem T76 (reszta; zależność).
-`edge-admin-users.test.ts` zmienia T75 (stan hasła), potem T76. `konto-haslo` tworzy T77, a T78 tylko go woła. Zadania idą po
+`edge-admin-users.test.ts` zmienia T75 (stan hasła), potem T76. `edge-qa-usuniete.test.ts` (test B-212,
+lista katalogów `supabase/functions/`) zmienia T76 (`_shared`), potem T77 (`konto-haslo`). `konto-haslo` tworzy T77, a T78 tylko go woła. Zadania idą po
 kolei, bo każde następne korzysta z poprzedniego.
 
 ## Zadania właściciela
@@ -170,7 +173,8 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
   rejestrację, logowanie, zakładanie kont, reset hasła albo przyciski nagłówka, z opisem celowych zmian
   oczekiwań w raporcie; fikstury kont i testy zakładające konta przez Auth admin API albo `admin-users`
   (w tym istniejące pliki pgTAP z wstawieniem do `auth.users`, gdyby próba z T75 pokazała, że jednak
-  ich dotyczy) wyłącznie w zakresie zgody na założenie i stanu hasła; jedna nowa migracja N18; `supabase/seed.sql` tylko stan hasła kont testowych i
+  ich dotyczy) wyłącznie w zakresie zgody na założenie i stanu hasła; `tests/integracja/edge-qa-usuniete.test.ts`
+  wyłącznie lista katalogów `supabase/functions/` (nowe `_shared` i `konto-haslo`); jedna nowa migracja N18; `supabase/seed.sql` tylko stan hasła kont testowych i
   jedno nowe konto testowe z hasłem tymczasowym; edge functions `admin-users`, `update-b2b-order`
   (straż) i nowa `konto-haslo`; zrzuty PNG w `docs/uzytkownik/zrzuty/`; `docs/uzytkownik/`,
   `docs/techniczna/`, `docs/wydanie/*/N18*`, `README.md`, raporty `docs/07-realizacja/T-NR.md`. Bez

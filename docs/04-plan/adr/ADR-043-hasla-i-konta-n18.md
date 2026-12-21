@@ -65,14 +65,22 @@ ryzyka na `tak`: Auth i RLS, ustawienia Auth a ADR-002 i Lovable, migracje bazy 
      `private.sesja_zablokowana` z tokenem wołającego (klient z nagłówkiem `Authorization`, funkcja
      wystawiona przez RPC `public.czy_sesja_zablokowana()` tylko dla `authenticated`) i odpowiadają 403
      (W-93/K7, R11).
-   Wyjątek: `public.stan_mojego_hasla()` (SECURITY DEFINER, `authenticated`) zwraca `haslo_tymczasowe`
-   wołającego także przy blokadzie, żeby aplikacja wiedziała, czy pokazać „Ustaw własne hasło”.
+   Wyjątek: `public.stan_mojego_hasla()` (SECURITY DEFINER, `authenticated`) zwraca wołającemu także
+   przy blokadzie dwa pola osobno: `haslo_tymczasowe` (aplikacja wie, czy pokazać „Ustaw własne
+   hasło”) i `token_aktualny` (`iat` tokenu nie jest sprzed `sesje_wazne_od`, z tymi samymi
+   przypadkami brzegowymi). Z tego RPC, wołanego z tokenem użytkownika, `konto-haslo` bierze tryb i
+   świeżość tokenu (pkt 5); `czy_sesja_zablokowana()` nie wystarcza, bo dla konta tymczasowego zawsze
+   zwraca `true`. pgTAP: konto tymczasowe ze starym i ze świeżym `iat` daje `token_aktualny` odpowiednio
+   `false` i `true`.
 3. **Rejestracja wyłączona bez `[auth]`: jednorazowa zgoda na adres.** Znacznik w `app_metadata`
    odpada: Supabase Auth wstawia wiersz `auth.users` bez metadanych z żądania i dopisuje je osobnym
    `update`, więc wyzwalacz `BEFORE INSERT` by go nie zobaczył. Zamiast tego:
    - tabela `private.zgody_zalozenia` (`email` znormalizowany małymi literami, `wazna_do` = teraz + 5
      min), zapis tylko przez `public.konto_zgoda_zalozenia(email)` (`service_role`);
-   - `admin-users` (`create_user`) najpierw wydaje zgodę, potem woła Auth admin API;
+   - `admin-users` (`create_user`) najpierw wydaje zgodę, potem woła Auth admin API; po błędzie
+     `createUser` (adres zajęty, błąd sieci) usuwa niewykorzystaną zgodę przez
+     `public.konto_cofnij_zgode(text)` (`service_role`), żeby `signUp` na ten adres nie przeszedł w
+     oknie ważności;
    - wyzwalacz `BEFORE INSERT` `private.straz_zakladania_kont` (SECURITY DEFINER, `search_path = ''`)
      działa tylko dla `session_user = 'supabase_auth_admin'` (wstawienie przez Supabase Auth, także
      `signUp`): przepuszcza wiersz, gdy dla `NEW.email` jest ważna zgoda, i ją zużywa (`delete`);
@@ -83,7 +91,10 @@ ryzyka na `tak`: Auth i RLS, ustawienia Auth a ADR-002 i Lovable, migracje bazy 
      `konto_zgoda_zalozenia`.
    Pierwszy krok T75 to próba na lokalnym Supabase: `signUp` odrzucony, Auth admin API ze zgodą
    przechodzi, bez zgody odrzucone, `session_user` w wyzwalaczu dla wstawienia z Auth równa się
-   `supabase_auth_admin`. Gdy próba pokaże inną rolę, wariant zapasowy: warunek na `current_user` w
+   `supabase_auth_admin`. `supabase test db` łączy się jako `postgres`, który nie zmieni
+   `session_user`, więc odrzucenie bez zgody i zużycie zgody sprawdzają testy integracyjne (`signUp`,
+   Auth admin API ze zgodą i bez), a pgTAP tylko istnienie wyzwalacza, granty RPC i przepuszczenie
+   wstawienia `postgres`. Gdy próba pokaże inną rolę, wariant zapasowy: warunek na `current_user` w
    funkcji SECURITY INVOKER z `grant` na `private.zgody_zalozenia` tylko dla `supabase_auth_admin`;
    wynik próby w raporcie T75. ADR-002 pkt 3 bez zmian: `config.toml` dalej bez `[auth]`.
 4. **Zasada hasła (W-96).** Jeden moduł zasady w `supabase/functions/_shared/haslo.ts` (8–72 znaki,
@@ -97,8 +108,9 @@ ryzyka na `tak`: Auth i RLS, ustawienia Auth a ADR-002 i Lovable, migracje bazy 
 5. **Zmiana hasła przez użytkownika: edge function `konto-haslo`** (nowa, `verify_jwt` domyślnie).
    Jedna akcja dla „Ustaw własne hasło” (W-93) i „Zmień hasło” (W-94); tryb wybiera serwer wyłącznie
    ze stanu `haslo_tymczasowe` w bazie, nigdy z żądania:
-   1. sprawdza token; token z `iat` sprzed `sesje_wazne_od` → 401 (stare urządzenie po „Resetuj”
-      albo zmianie hasła nie ustawi hasła, także gdy usunięcie sesji się nie udało); zasada W-96;
+   1. sprawdza token i woła z nim `public.stan_mojego_hasla()` (pkt 2); `token_aktualny = false` → 401
+      (stare urządzenie po „Resetuj” albo zmianie hasła nie ustawi hasła, także gdy usunięcie sesji
+      się nie udało); zasada W-96;
    2. konto nie jest tymczasowe („Zmień hasło”): obecne hasło wymagane zawsze, weryfikacja logowaniem
       `signInWithPassword` klientem publicznym (sesja próbna od razu wylogowana); brak albo złe hasło
       → 400 „Obecne hasło jest nieprawidłowe”; limit Auth → 429. Konto tymczasowe („Ustaw własne
@@ -128,8 +140,10 @@ ryzyka na `tak`: Auth i RLS, ustawienia Auth a ADR-002 i Lovable, migracje bazy 
    Hasła nie trafiają do logów ani odpowiedzi; logi tylko z identyfikatorem konta i kodem błędu.
 7. **Istniejące konta (W-93 R5, K6) i kolejność wdrożenia.** Migracja woła
    `private.oznacz_istniejace_konta()`, która wstawia wiersz `haslo_tymczasowe = true` dla każdego
-   konta `auth.users` bez wiersza (`on conflict do nothing`); pgTAP sprawdza tę funkcję na koncie
-   wstawionym w teście z usuniętym wierszem stanu (przy `db reset` migracja działa na pustej tabeli kont).
+   konta `auth.users` bez wiersza (`on conflict do nothing`). Przy `db reset` migracja
+   `20260423124558_auth_users_reset_od_zera.sql` zakłada wcześniej 8 kont technicznych bez hasła; po
+   migracji N18 są tymczasowe, a pgTAP sprawdza to jako dowód W-93/K6 na prawdziwym przebiegu
+   migracji (konta z seeda powstają później i nie są tymczasowe, pkt 8).
    Stara wersja aplikacji nie ma ekranu „Ustaw własne hasło”, więc od migracji do publikacji nowej
    wersji nikt nie wejdzie do panelu. Przy produkcji (nowy projekt Supabase, ADR-002) migracja i
    publikacja idą jednym krokiem z właścicielem, przed udostępnieniem aplikacji pracownikom; dokument
@@ -160,10 +174,13 @@ ryzyka na `tak`: Auth i RLS, ustawienia Auth a ADR-002 i Lovable, migracje bazy 
       `public` i nie wykona RPC z kontrolą roli (próbka z `rls_macierz.sql` dla każdej roli), po
       `haslo_zakoncz_zmiane` dostęp wraca (pozytywny); token z `iat` sprzed `sesje_wazne_od` odmówiony,
       brak `iat` i brak wiersza stanu zgodnie z pkt 2; `has_role` o inne konto tymczasowe działa
-      (lista kierowców); `oznacz_istniejace_konta` oznacza konta bez stanu (K6); `authenticated` nie
-      zapisze `private.stan_hasla`; `anon` i `authenticated` nie wykonają RPC `service_role` (pkt 1);
-      wyzwalacz przy `session_user = 'supabase_auth_admin'` odrzuca konto bez zgody i zużywa zgodę.
-    - Testy integracyjne: `signUp` odrzucony (W-92/K2); `admin-users` (K3, K5, W-93/K5, K7, K8 z
+      (lista kierowców); 8 kont technicznych po migracji jest tymczasowych (K6); `stan_mojego_hasla`
+      dla konta tymczasowego ze starym i świeżym `iat`; `authenticated` nie zapisze
+      `private.stan_hasla`; `anon` i `authenticated` nie wykonają RPC `service_role` (pkt 1);
+      wyzwalacz istnieje i przepuszcza wstawienie `postgres` (odrzucenie bez zgody i zużycie zgody:
+      testy integracyjne, pkt 3).
+    - Testy integracyjne: `signUp` odrzucony (W-92/K2); Auth admin API bez zgody odrzucone, ze zgodą
+      przechodzi, a zgoda jest zużyta (drugie założenie na ten sam adres bez nowej zgody odrzucone); `admin-users` (K3, K5, W-93/K5, K7, K8 z
       atrapą błędu kroku); `update-b2b-order` 403 dla konta tymczasowego; `konto-haslo` (zasada, złe
       obecne hasło, to samo hasło, unieważnienie sesji drugiego klienta, W-94/K2–K4).
     - `shctl db reset` od zera, job `baza` (`db lint`, `db advisors` bez nowych ostrzeżeń).
