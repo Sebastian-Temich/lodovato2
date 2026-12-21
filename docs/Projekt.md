@@ -3,12 +3,12 @@ projekt: lodovato
 tryb: M
 cykl: "M18-n17-poprawki-przed-produkcja"
 etap_opis: "Odbiór i wydanie"
-postep_etapy: "4/6"
+postep_etapy: "5/6"
 postep_zadania: "5/5"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-21T14:31:09Z
+ostatnia_synchronizacja: 2026-12-21T15:25:00Z
 ---
 
 # lodovato
@@ -19,7 +19,7 @@ ostatnia_synchronizacja: 2026-12-21T14:31:09Z
 
 - **Etap:** Odbiór i wydanie
 - **Cykl:** M18-n17-poprawki-przed-produkcja (od 2026-12-20); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md), [M17-n16-dostawy-logistyka](cykle/M17-n16-dostawy-logistyka/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 5/5 w bieżącym zleceniu (łącznie 86)
+- **Postęp:** Etapy 5/6 · Zadania 5/5 w bieżącym zleceniu (łącznie 86)
 - **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
 - **Następny krok:** Start etapu odbiór i wydanie
 
@@ -56,6 +56,7 @@ Zamknięte (9): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Lista startowa](00-intake/lista-startowa.md)
 - [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
+- [Raport QA M27](08-qa/raport-M27.md)
 - Karty funkcji: [W-89](00-intake/funkcje/W-89.md), [W-90](00-intake/funkcje/W-90.md), [W-91](00-intake/funkcje/W-91.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md), [M17-n16-dostawy-logistyka](cykle/M17-n16-dostawy-logistyka/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

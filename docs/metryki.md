@@ -176,3 +176,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #248 (#242 Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja) | 2 | 1 | 0 | 0 | 0 |
 | review PR #246 (#243 Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok) | 1 | 0 | 1 | 0 | 0 |
 | review PR #252 (#245 Instrukcje, zrzuty i dokumentacja wydania N17) | 1 | 1 | 0 | 0 | 0 |
+| QA M27 | 0 | 0 | 2 | 0 | 0 |
