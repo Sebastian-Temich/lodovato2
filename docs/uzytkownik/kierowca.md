@@ -53,12 +53,19 @@ pasku.
 
 ## Kompletacja {#logistyka-kompletacja}
 
-Tablica wszystkich zamówień, taka sama jak u logistyka. Na telefonie kolumny „Do przyjęcia”, „Do spakowania”,
-„Do załadunku”, „W trasie” i „Dostarczone” są jedna pod drugą.
+Tablica wszystkich zamówień, taka sama jak u logistyka. Kolumny „Do przyjęcia”, „Do spakowania”, „Do załadunku”,
+„W trasie” i „Dostarczone” są obok siebie, w jednym rzędzie. Na telefonie widzisz jedną kolumnę na prawie cały
+ekran, a z prawej brzeg następnej. Na komputerze tablica zajmuje całą szerokość okna, a gdy kolumny się nie
+mieszczą, przewijasz ją w bok.
 
 **Jak wejść:** „Kompletacja” na pasku.
 
-![Kompletacja na telefonie kierowcy: kolumny zamówień jedna pod drugą z przyciskami Przyjmij zamówienie, Spakowane i Załaduj](zrzuty/logistyka/kompletacja-telefon.png)
+![Kompletacja na telefonie kierowcy: kolumna Do przyjęcia na prawie cały ekran z przyciskiem Przyjmij zamówienie, z prawej brzeg kolumny Do spakowania](zrzuty/logistyka/kompletacja-telefon.png)
+
+### Przejdź do innej kolumny
+
+1. Przesuń palcem po tablicy w lewo. Tablica zatrzyma się na początku następnej kolumny.
+2. Przesuń palcem w prawo, żeby wrócić do poprzedniej kolumny.
 
 ### Załaduj zamówienie hurtowe na auto
 
@@ -74,7 +81,7 @@ zapotrzebowań punktów robisz tak samo jak logistyk: opis jest w instrukcji [Lo
 
 ### Sprawdź, co czeka na odbiorcę
 
-1. Przewiń ekran do kolumny „W trasie”.
+1. Przesuń tablicę palcem w bok do kolumny „W trasie” (czwarta od lewej).
 2. Odczytaj numer zamówienia, „Kierowca:” i liczbę pozycji.
 3. Kafelek z napisem „Czeka na potwierdzenie odbiorcy od” z liczbą dni czeka co najmniej dwie pełne doby od
    załadunku. Przypomnij odbiorcy, żeby potwierdził dostawę, jeśli towar do niego dotarł.

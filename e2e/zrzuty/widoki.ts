@@ -77,12 +77,14 @@ export const OKNO_ZALADUNKU: Zrzut = {
 };
 
 /**
- * Dodatkowy zrzut całej tablicy Kompletacji (N16, W-87; issue #225): okno od 1536 px ma 5 kolumn w
- * jednym rzędzie, więc widać „W trasie” ze znacznikiem czekania i „Dostarczone”. Konto logistyka.
+ * Dodatkowy zrzut całej tablicy Kompletacji (N16, W-87; issue #225): pięć kolumn w jednym rzędzie, w tym
+ * „W trasie” ze znacznikiem czekania i „Dostarczone”. Konto logistyka. Okno 1920 px (N17, issue #245):
+ * Kompletacja ma treść na całą szerokość (T73, issue #250), a kontener przestaje przewijać się w bok od
+ * ok. 1720 px (5 × 280 px + odstępy + menu 232 px + marginesy); przy 1600 px „Dostarczone” byłoby ucięte.
  */
 export const TABLICA_KOMPLETACJI: Zrzut = {
   koncowka: "",
-  okno: { width: 1600, height: 1000 },
+  okno: { width: 1920, height: 1000 },
   konto: "logistics",
   widok: widokRejestru("logistyka.kompletacja"),
   plik: "docs/uzytkownik/zrzuty/logistyka/kompletacja_kolumny.png",

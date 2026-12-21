@@ -179,6 +179,16 @@ describe("W-89/K6: jedna instrukcja administratora", () => {
     expect(md).not.toMatch(/prezes/i);
     expect(czytaj(path.join(UZYTKOWNIK, "README.md"))).not.toMatch(/prezes/i);
   });
+
+  // Issue #245 (T72), kryterium 1: żaden plik docs/uzytkownik/ nie wspomina roli Prezes (także instrukcje
+  // innych ról, np. „widoczne u Prezesa”).
+  test.each(plikiMd(UZYTKOWNIK).map((p) => [path.basename(p), p]))("%s: bez wzmianki o roli Prezes", (_, plik) => {
+    expect(
+      czytaj(plik)
+        .split("\n")
+        .filter((l) => /prezes/i.test(l)),
+    ).toEqual([]);
+  });
 });
 
 describe("spójność docs/uzytkownik i docs/techniczna", () => {
