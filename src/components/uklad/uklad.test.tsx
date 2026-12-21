@@ -502,6 +502,95 @@ describe("W-82/K1: „Instrukcja” ostatnią pozycją w każdym wariancie nawig
   });
 });
 
+describe("W-91: limit pozycji paska układu dotykowego (ADR-042 pkt 1)", () => {
+  const KOSZYK = { nazwa: "koszyk", etykieta: "Koszyk", ikona: ShoppingCart, po: "b2b.katalog", onClick: () => {} };
+
+  test.each([360, 390, 768, 1280])(
+    "W-91/K1: klient B2B %i px z limitem 6: sześć pozycji w kolejności z R2, bez „Więcej” i bez listy",
+    (px) => {
+      ustawSzerokosc(px);
+      zRouterem(
+        <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={() => {}} pozycjePomocnicze={[KOSZYK]} limitPozycji={6}>
+          <p>Treść</p>
+        </UkladDotykowy>,
+      );
+      const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+      expect(within(pasek).getAllByRole("button").map((b) => b.getAttribute("data-etykieta"))).toEqual([
+        "Start",
+        "Katalog",
+        "Koszyk",
+        "Zamówienia",
+        "Dostawy",
+        "Instrukcja",
+      ]);
+      expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+    },
+  );
+
+  test("W-91/K2: „Dostawy” w pasku z limitem 6 wybiera b2b.dostawy jednym kliknięciem", () => {
+    ustawSzerokosc(390);
+    const onWybierz = vi.fn();
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={onWybierz} pozycjePomocnicze={[KOSZYK]} limitPozycji={6}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dostawy" }));
+    expect(onWybierz).toHaveBeenCalledWith("b2b.dostawy");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("W-91/K3: punkt sprzedaży 390 px bez limitu (domyślnie 5): 4 widoki i „Więcej”, etykiety bez zawijania", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("pos")} aktywny="pos.start" onWybierz={() => {}}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    const przyciski = within(pasek).getAllByRole("button");
+    expect(przyciski).toHaveLength(5);
+    expect(kluczeNawigacji(pasek)).toEqual(["pos.start", "pos.stan", "pos.inwentaryzacja", "pos.dostawy"]);
+    expect(przyciski[4]).toHaveAccessibleName("Więcej");
+    expect(pasek).not.toHaveAttribute("data-zawijanie");
+  });
+
+  test("W-91/K4: pasek z 6 pozycjami zawija etykiety (bez ucinania wielokropkiem)", () => {
+    ustawSzerokosc(360);
+    zRouterem(
+      <UkladDotykowy widoki={widokiPanelu("b2b")} aktywny="b2b.start" onWybierz={() => {}} pozycjePomocnicze={[KOSZYK]} limitPozycji={6}>
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    expect(pasek).toHaveAttribute("data-zawijanie");
+    expect(pasek.className).toMatch(/\[&>button>span:last-child\]:whitespace-normal/);
+    expect(pasek.className).toMatch(/\[&>button>span:last-child\]:\[overflow-wrap:anywhere\]/);
+  });
+
+  test("limit 6 przy 7 pozycjach: 5 pozycji i „Więcej” z resztą", () => {
+    ustawSzerokosc(390);
+    zRouterem(
+      <UkladDotykowy
+        widoki={widokiPanelu("b2b")}
+        aktywny="b2b.start"
+        onWybierz={() => {}}
+        pozycjePomocnicze={[KOSZYK, { nazwa: "inna", etykieta: "Inna", ikona: ShoppingCart, onClick: () => {} }]}
+        limitPozycji={6}
+      >
+        <p>Treść</p>
+      </UkladDotykowy>,
+    );
+    const pasek = screen.getByRole("navigation", { name: "Nawigacja panelu" });
+    expect(within(pasek).getAllByRole("button")).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    const lista = screen.getByRole("dialog", { name: "Więcej" });
+    expect(kluczeNawigacji(lista)).toEqual(["b2b.instrukcja"]);
+    expect(lista.querySelector('[data-pozycja="inna"]')).not.toBeNull();
+  });
+});
+
 describe("DuzyLicznik (ADR-032 pkt 6)", () => {
   test("plus i minus z etykietami i celem co najmniej 48 px; granice min i max", () => {
     const onZmiana = vi.fn();

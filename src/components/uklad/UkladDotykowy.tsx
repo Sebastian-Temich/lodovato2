@@ -3,6 +3,7 @@ import { Menu, type LucideIcon } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { GranicaBledow } from "@/components/wspolne/GranicaBledow";
 import type { Widok } from "@/lib/widoki";
+import { cn } from "@/lib/utils";
 import { ArkuszDolny } from "./ArkuszDolny";
 import { PozycjaMenu } from "./PozycjaMenu";
 
@@ -30,8 +31,21 @@ export interface UkladDotykowyProps {
   pozycjePomocnicze?: PozycjaPomocnicza[];
   /** Dodatkowa treść na końcu listy „Więcej” (np. Wyloguj). */
   stopkaWiecej?: ReactNode;
+  /**
+   * Najwięcej pozycji w pasku, razem z „Więcej” (ADR-042 pkt 1): domyślnie 5 jak dziś (Punkt sprzedaży);
+   * panel klienta B2B podaje 6, więc jego sześć pozycji mieści się bez „Więcej” (W-91).
+   */
+  limitPozycji?: number;
   children: ReactNode;
 }
+
+/**
+ * Etykiety paska z więcej niż 5 pozycjami (ok. 58 px na pozycję przy 360 px): zawijanie do kolejnej linii
+ * (także w środku słowa, z dzieleniem dla lang="pl", gdy przeglądarka je ma) zamiast ucinania wielokropkiem
+ * (W-91 R3, K4; ADR-042 Konsekwencje). Przez selektor rodzica, więc PozycjaMenu i pasek POS bez zmian.
+ */
+const ZAWIJANIE_ETYKIET =
+  "[&>button>span:last-child]:whitespace-normal [&>button>span:last-child]:[overflow-wrap:anywhere] [&>button>span:last-child]:hyphens-auto [&>button>span:last-child]:text-center [&>button>span:last-child]:leading-tight";
 
 type Pozycja = { rodzaj: "widok"; widok: Widok } | { rodzaj: "pomocnicza"; pozycja: PozycjaPomocnicza };
 
@@ -51,8 +65,8 @@ function ulozPozycje(widoki: Widok[], pomocnicze: PozycjaPomocnicza[]): Pozycja[
 /**
  * Układ do pracy palcem (Punkt sprzedaży, Klient B2B; ADR-032 pkt 6): dolny pasek do 767 px, szyna z
  * boku od 768 px (ta sama nawigacja, inny układ CSS, więc każdy klucz jest w niej raz). W pasku najwyżej
- * 5 pozycji, pozycje pomocnicze się wliczają; gdy zostają widoki poza paskiem, piąta pozycja to „Więcej”
- * z ArkuszDolny z resztą widoków.
+ * `limitPozycji` pozycji (domyślnie 5), pozycje pomocnicze się wliczają; gdy zostają widoki poza paskiem,
+ * ostatnia pozycja to „Więcej” z ArkuszDolny z resztą widoków.
  */
 export function UkladDotykowy({
   widoki,
@@ -61,13 +75,15 @@ export function UkladDotykowy({
   liczniki,
   pozycjePomocnicze = [],
   stopkaWiecej,
+  limitPozycji = POZYCJE_PASKA,
   children,
 }: UkladDotykowyProps) {
   const [wiecejOtwarte, ustawWiecejOtwarte] = useState(false);
   const pozycje = ulozPozycje(widoki, pozycjePomocnicze);
-  const sMiejscem = pozycje.length <= POZYCJE_PASKA;
-  const wPasku = sMiejscem ? pozycje : pozycje.slice(0, POZYCJE_PASKA - 1);
-  const wWiecej = sMiejscem ? [] : pozycje.slice(POZYCJE_PASKA - 1);
+  const sMiejscem = pozycje.length <= limitPozycji;
+  const wPasku = sMiejscem ? pozycje : pozycje.slice(0, limitPozycji - 1);
+  const wWiecej = sMiejscem ? [] : pozycje.slice(limitPozycji - 1);
+  const zawijanie = wPasku.length + (wWiecej.length > 0 ? 1 : 0) > POZYCJE_PASKA;
   const pomocniczaAktywna = pozycjePomocnicze.some((p) => p.aktywna);
   const czyAktywny = (p: Pozycja) =>
     p.rodzaj === "widok" ? !pomocniczaAktywna && p.widok.klucz === aktywny : Boolean(p.pozycja.aktywna);
@@ -109,7 +125,11 @@ export function UkladDotykowy({
       <div data-uklad="dotykowy" className="pb-24 md:flex md:items-start md:gap-6 md:pb-0">
         <nav
           aria-label="Nawigacja panelu"
-          className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-border bg-white px-1 pb-4 pt-1 md:sticky md:top-4 md:z-auto md:w-[104px] md:shrink-0 md:flex-col md:gap-1 md:rounded-xl md:border-2 md:px-0 md:py-3 md:[&>button]:min-h-[76px] md:[&>button]:w-full md:[&>button]:flex-none"
+          data-zawijanie={zawijanie ? "" : undefined}
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-border bg-white px-1 pb-4 pt-1 md:sticky md:top-4 md:z-auto md:w-[104px] md:shrink-0 md:flex-col md:gap-1 md:rounded-xl md:border-2 md:px-0 md:py-3 md:[&>button]:min-h-[76px] md:[&>button]:w-full md:[&>button]:flex-none",
+            zawijanie && ZAWIJANIE_ETYKIET,
+          )}
         >
           {wPasku.map((p) => pozycjaNawigacji(p, "pasek"))}
           {wWiecej.length > 0 && (
