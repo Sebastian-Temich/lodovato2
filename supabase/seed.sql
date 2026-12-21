@@ -5,8 +5,8 @@
 -- chmurze. Adresy e-mail tylko w domenie zarezerwowanej @example.test; nazwy osób, punktów i adresów
 -- są wymyślone (prefiks „Seed” / „Testow…”), bez danych z docs/00-analiza.
 --
--- Hasło testowe: jedno, wspólne dla wszystkich kont seeda, jawne, tylko dla lokalnej bazy (ADR-003
--- pkt 5). Ta sama wartość jest w e2e/fikstury/konta.ts (HASLO_TESTOWE).
+-- Hasło testowe: jedno, wspólne dla kont seeda (poza kontem z hasłem tymczasowym), jawne, tylko dla
+-- lokalnej bazy (ADR-003 pkt 5). Ta sama wartość jest w e2e/fikstury/konta.ts (HASLO_TESTOWE).
 --
 -- Konta (auth.users + auth.identities, potwierdzone, logowanie e-mailem i hasłem):
 --   admin@example.test          admin               → /admin
@@ -18,9 +18,11 @@
 --   punkt@example.test          pos_leader          → /pos (lider „Punkt Testowy Rynek”)
 --   klient-b2b@example.test     b2b_client          → /b2b (lider „Kawiarnia Testowa”, alokacje)
 --   bez-roli@example.test       (brak roli)         → /oczekiwanie
+--   haslo-tymczasowe@example.test  warehouse, hasło tymczasowe i inne niż wspólne (N18, W-93); bez dostępu
+--                               do danych do ustawienia własnego hasła
 --
 -- Karta → dane (stan po reset; „dziś” = dzień w Polsce, (now() at time zone 'Europe/Warsaw')::date, jak w aplikacji od N8):
---   F-01 logowanie         9 kont wyżej; alert „Nowa rejestracja” tylko dla konta bez roli
+--   F-01 logowanie         10 kont wyżej; alert „Nowa rejestracja” tylko dla konta bez roli
 --   F-02 pulpit            B2B submitted ×2 (O1, O2), accepted O3, in_route O4/O7/O8; POS aktywne
 --                          R1, R3, R4, R5; dostawy pending DP1–DP4; braki suche (raport Rynek);
 --                          nierozwiązane alerty: blokada partii B6 (error), konto bez roli (warning)
@@ -74,7 +76,8 @@ WITH konta (id, email, imie) AS (
     ('a0000000-0000-4000-8000-000000000006'::uuid, 'kierowca@example.test',   'Seed Kierowca'),
     ('a0000000-0000-4000-8000-000000000007'::uuid, 'punkt@example.test',      'Seed Kierownik Punktu'),
     ('a0000000-0000-4000-8000-000000000008'::uuid, 'klient-b2b@example.test', 'Seed Klient Hurtowy'),
-    ('a0000000-0000-4000-8000-000000000009'::uuid, 'bez-roli@example.test',   'Seed Bez Roli')
+    ('a0000000-0000-4000-8000-000000000009'::uuid, 'bez-roli@example.test',   'Seed Bez Roli'),
+    ('a0000000-0000-4000-8000-000000000010'::uuid, 'haslo-tymczasowe@example.test', 'Seed Hasło Tymczasowe')
 ),
 haslo (wartosc) AS (
   SELECT 'seed-lokalne-haslo-testowe'::text -- hasło testowe, tylko lokalnie (ADR-003 pkt 5)
@@ -108,7 +111,15 @@ INSERT INTO public.user_roles (user_id, role) VALUES
   ('a0000000-0000-4000-8000-000000000005', 'logistics'),
   ('a0000000-0000-4000-8000-000000000006', 'driver'),
   ('a0000000-0000-4000-8000-000000000007', 'pos_leader'),
-  ('a0000000-0000-4000-8000-000000000008', 'b2b_client');
+  ('a0000000-0000-4000-8000-000000000008', 'b2b_client'),
+  ('a0000000-0000-4000-8000-000000000010', 'warehouse');
+
+-- Konto z hasłem tymczasowym (N18, ADR-043 pkt 8, W-93): własne hasło testowe, tylko lokalnie. Pozostałe
+-- konta seeda mają stan „hasło własne” z wyzwalacza zaloz_stan_hasla (wstawienie jako postgres).
+UPDATE auth.users SET encrypted_password = extensions.crypt('seed-tymczasowe-haslo-1', extensions.gen_salt('bf'))
+WHERE id = 'a0000000-0000-4000-8000-000000000010';
+UPDATE private.stan_hasla SET haslo_tymczasowe = true
+WHERE user_id = 'a0000000-0000-4000-8000-000000000010';
 
 -- Alerty „Nowa rejestracja” z triggera: konta z rolą nie czekają na rolę (zamknięte), zostaje
 -- nierozwiązany alert konta bez roli.

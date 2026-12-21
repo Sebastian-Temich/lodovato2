@@ -161,12 +161,15 @@ export async function zalozKonto(
   const znacznik = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const email = `${opcje.prefiks}-${znacznik}@example.test`;
   const imie = `Seed Test ${opcje.prefiks} ${znacznik}`;
+  // N18 (ADR-043 pkt 3 i 8): zgoda na adres przed założeniem i stan „hasło własne” po nim.
+  await rpc("konto_zgoda_zalozenia", { _email: email });
   const uzytkownik = await zapytanie<{ id: string }>("POST", "/auth/v1/admin/users", {
     email,
     password: HASLO_TESTOWE,
     email_confirm: true,
     user_metadata: { name: imie },
   });
+  await rpc("haslo_zakoncz_zmiane", { _user_id: uzytkownik.id });
   if (opcje.rola) {
     await wstaw("user_roles", { user_id: uzytkownik.id, role: opcje.rola });
   }

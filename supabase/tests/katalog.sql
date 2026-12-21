@@ -131,8 +131,65 @@
 -- straz_roli_bez_prezesa (INVOKER, pusty search_path), user_roles trigger straz_roli_bez_prezesa (BEFORE INSERT OR UPDATE OF role); nowe wiersze
 -- w listach funkcji private, sum straży i triggerów straży. Typ app_role, is_admin_or_ceo, polityki,
 -- funkcje public i tabele bez zmian (ADR-041 pkt 3); zachowanie sprawdza n17_jedna_rola.sql.
+--
+-- N18 (issue #260, T75; ADR-043 pkt 1–3): polityka restrykcyjna „Blokada sesji (N18)” na każdej tabeli public
+-- z RLS (osobna asercja; lista i suma „reszty” polityk liczone bez tej nazwy, wartości bez zmian); has_role i
+-- is_admin_or_ceo (create or replace) poza sumą „reszty” funkcji, z osobną asercją md5; siedem nowych RPC
+-- (sześć DEFINER, czy_sesja_zablokowana INVOKER) i dziesięć funkcji private; 31 funkcji DEFINER w public, 20 z
+-- authenticated i service_role. Granty, wyzwalacze auth.users i zachowanie sprawdza n18_hasla.sql.
 begin;
-select plan(57);
+select plan(60);
+
+-- N18, ADR-043 pkt 2: każda tabela public z RLS ma tę samą politykę restrykcyjną (nowa tabela bez niej
+-- czerwieni test).
+select set_eq(
+  $$select tablename::text from pg_policies
+    where schemaname = 'public' and policyname = 'Blokada sesji (N18)' and permissive = 'RESTRICTIVE' and cmd = 'ALL'
+      and roles = '{authenticated}'
+      and qual = '(NOT ( SELECT private.sesja_zablokowana() AS sesja_zablokowana))' and with_check = qual$$,
+  $$select relname::text from pg_class
+    where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and relrowsecurity$$,
+  'N18, ADR-043 pkt 2: polityka restrykcyjna „Blokada sesji (N18)” na każdej tabeli public z RLS (ALL, authenticated)'
+);
+-- N18, ADR-043 pkt 1–3: treść pomocników z blokadą i nowych funkcji (md5 pg_get_functiondef). Straż
+-- straz_zakladania_kont jest w sumach straży niżej.
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid)) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('has_role', 'is_admin_or_ceo', 'stan_mojego_hasla', 'czy_sesja_zablokowana',
+                        'haslo_oznacz_tymczasowe', 'haslo_zakoncz_zmiane', 'konto_usun_sesje',
+                        'konto_zgoda_zalozenia', 'konto_cofnij_zgode')$$,
+  $$values
+    ('has_role', '00e4ce2c1fc8804bea38609e43471111'),
+    ('is_admin_or_ceo', '470cde1247ec520dd6316ea1643fd8b0'),
+    ('stan_mojego_hasla', '66b5011397ca1b1440954bcfb6b4846b'),
+    ('czy_sesja_zablokowana', '1349292295266581c8d44472f9e53829'),
+    ('haslo_oznacz_tymczasowe', '000bed5791c4b38305c41434b111c3d4'),
+    ('haslo_zakoncz_zmiane', 'f8862ac15950e23e813c9e142acbfe04'),
+    ('konto_usun_sesje', '8cf35712937710aa6d822a4b68f6e05d'),
+    ('konto_zgoda_zalozenia', '09b8de7a2bf76f88f552d74fdfe9f872'),
+    ('konto_cofnij_zgode', 'f575fc35494a71e7a8ee606a96e2ea4e')$$,
+  'N18, ADR-043: definicje has_role, is_admin_or_ceo i siedmiu RPC N18 (md5)'
+);
+select set_eq(
+  $$select p.proname::text, md5(pg_get_functiondef(p.oid)) from pg_proc p
+    where p.pronamespace = 'private'::regnamespace
+      and p.proname in ('has_any_role', 'sesja_zablokowana', 'iat_aktualny', 'zaloz_stan_hasla',
+                        'haslo_oznacz_tymczasowe', 'haslo_zakoncz_zmiane', 'konto_usun_sesje',
+                        'konto_zgoda_zalozenia', 'konto_cofnij_zgode', 'oznacz_istniejace_konta')$$,
+  $$values
+    ('has_any_role', '1c397e297c24e949339e2eee1f262214'),
+    ('sesja_zablokowana', 'f1bc9caab8d8f444a5563cef2bda8e03'),
+    ('iat_aktualny', 'bcf095e8d2f55d03a0bdbe089749e6cd'),
+    ('zaloz_stan_hasla', '067707364caa1135e8ab39abc7352a4a'),
+    ('haslo_oznacz_tymczasowe', '7e4bc476989bc935a25dae9869972e2c'),
+    ('haslo_zakoncz_zmiane', '087a2d568330fd93405f6c965e6bda85'),
+    ('konto_usun_sesje', '3f6d8452de4785242797c1f587a4c360'),
+    ('konto_zgoda_zalozenia', '5111bfb5d7ec8b49b64c9fd6e3962a95'),
+    ('konto_cofnij_zgode', '27d77eebb6e5654964a977af9b286edb'),
+    ('oznacz_istniejace_konta', '2a73e1b89960222c97891081e3329b52')$$,
+  'N18, ADR-043: definicje has_any_role i dziewięciu funkcji private N18 (md5)'
+);
 
 -- N14, ADR-035 pkt 1: kolumny współrzędnych pos_locations (nazwa, typ, NULL, wartość domyślna).
 select is(
@@ -187,7 +244,8 @@ select set_eq(
 
 -- Lista polityk (tabela, nazwa, operacja, role).
 select set_eq(
-  $$select tablename::text, policyname::text, cmd::text, roles::text from pg_policies where schemaname = 'public'$$,
+  $$select tablename::text, policyname::text, cmd::text, roles::text from pg_policies where schemaname = 'public'
+      and policyname <> 'Blokada sesji (N18)'$$, -- N18: osobna asercja wyżej
   $$values
     ('alerts', 'Admins can delete alerts', 'DELETE', '{authenticated}'),
     ('alerts', 'Admins can manage alerts', 'INSERT', '{authenticated}'),
@@ -464,6 +522,7 @@ select is(
      -- N12, ADR-031: nowe polityki poza sumą (wartość bez zmian względem stanu sprzed N12).
      and not exists (select 1 from polityki_n12 n where n.tablename = p.tablename and n.policyname = p.policyname)
      and not exists (select 1 from polityki_n13 n where n.tablename = p.tablename and n.policyname = p.policyname)
+     and p.policyname <> 'Blokada sesji (N18)' -- N18: osobna asercja (wartość bez zmian)
      -- N16, ADR-040 (issue #223): polityki zmienione i nowa poza sumą (wartość bez zmian względem stanu sprzed N16).
      and not exists (select 1 from polityki_n16 n where n.tablename = p.tablename and n.policyname = p.policyname)),
   -- N16 (issue #223): zbiór traci 12 polityk zmienionych w N16 (liczone osobno wyżej); ta sama wartość
@@ -654,7 +713,15 @@ select set_eq(
     ('zaladuj_z_kierowca', '_typ text, _id uuid, _driver_id uuid', true, '{"search_path=\"\""}'),
     ('potwierdz_dostawe_odbiorcy', '_point_id uuid', true, '{"search_path=\"\""}'),
     -- N7, ADR-022 pkt 3 (T19): zamiana pozycji zamówienia hurtowego (DEFINER).
-    ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}')$$,
+    ('zamien_pozycje_zamowienia_b2b', '_order_id uuid, _items jsonb', true, '{"search_path=\"\""}'),
+    -- N18, ADR-043 pkt 1–3 (issue #260): odczyt stanu wołającego i pięć RPC tylko dla service_role.
+    ('stan_mojego_hasla', '', true, '{"search_path=\"\""}'),
+    ('czy_sesja_zablokowana', '', false, '{"search_path=\"\""}'),
+    ('haslo_oznacz_tymczasowe', '_user_id uuid', true, '{"search_path=\"\""}'),
+    ('haslo_zakoncz_zmiane', '_user_id uuid', true, '{"search_path=\"\""}'),
+    ('konto_usun_sesje', '_user_id uuid', true, '{"search_path=\"\""}'),
+    ('konto_zgoda_zalozenia', '_email text', true, '{"search_path=\"\""}'),
+    ('konto_cofnij_zgode', '_email text', true, '{"search_path=\"\""}')$$,
   'pg_proc: funkcje public, SECURITY DEFINER i search_path (N3: check_negative_stock; N4: trzy RPC; N7: osiem funkcji INVOKER, lista_kierowcow i zamien_pozycje_zamowienia_b2b; N12: dwie funkcje matrycy uprawnień; N13: archiwizuj_rekord i is_pos_leader_for_location)'
 );
 
@@ -732,7 +799,12 @@ select is(
                            'archiwizuj_rekord', 'is_pos_leader_for_location',
                            -- N16, ADR-039 (issue #220): nowe funkcje poza sumą (wartość bez zmian);
                            -- ich treść i granty sprawdza n16_dostawa_odbiorcy.sql.
-                           'zaladuj_z_kierowca', 'potwierdz_dostawe_odbiorcy')
+                           'zaladuj_z_kierowca', 'potwierdz_dostawe_odbiorcy',
+                           -- N18, ADR-043 (issue #260): pomocniki z blokadą i nowe RPC poza sumą; ich
+                           -- treść sprawdza asercja N18 wyżej.
+                           'has_role', 'is_admin_or_ceo', 'stan_mojego_hasla', 'czy_sesja_zablokowana',
+                           'haslo_oznacz_tymczasowe', 'haslo_zakoncz_zmiane', 'konto_usun_sesje',
+                           'konto_zgoda_zalozenia', 'konto_cofnij_zgode')
      -- N9, ADR-027: sześcioargumentowe submit_pos_inventory_v2 poza sumą (nowa treść w N9). Wartość
      -- taka sama na origin/main z tym wyłączeniem i po migracji N9; poprzednia wartość (bez wyłączenia,
      -- do N9): bcba4e685b500a1e2aba4f3a0a3cb4fa.
@@ -742,7 +814,10 @@ select is(
   -- przed N13 (z is_pos_leader_for_location w sumie): 615699cd8ecad8b0c48bf8052f4e44d5.
   -- N13 porządki (issue #150, W-77/K5): suma bez usuniętych submit_pos_inventory i pięcioargumentowej
   -- submit_pos_inventory_v2. Wartość po #143, przed #150: 424ddd6b7ef37c97a8cb4889e36dcde1.
-  '4a7083ec8c5edb9555bdcadcb9710ad7',
+  -- N18 (issue #260): suma bez has_role i is_admin_or_ceo (wyłączone wyżej); pozostałe funkcje bez zmian
+  -- (suma z ich treścią sprzed N18, policzona lokalnie po migracji N18, daje wartość sprzed N18:
+  -- 4a7083ec8c5edb9555bdcadcb9710ad7).
+  '768c6b9afe509870eb08839a503df2e0',
   'pg_proc: definicje funkcji public spoza N2, N3, N4 i N7 bez zmian (md5)'
 );
 
@@ -914,7 +989,18 @@ select set_eq(
            -- N17, ADR-041 pkt 1–2 (issue #242): jednorazowa zamiana kont ceo → admin (INVOKER, bez EXECUTE
            -- dla ról API) i straż roli bez prezesa (INVOKER).
            ('n17_zamien_prezesa_na_administratora', '', false, '{"search_path=\"\""}'),
-           ('straz_roli_bez_prezesa', '', false, '{"search_path=\"\""}')$$,
+           ('straz_roli_bez_prezesa', '', false, '{"search_path=\"\""}'),
+           -- N18, ADR-043 pkt 1–3, 7 (issue #260): stan hasła, blokada sesji i zgody na założenie konta.
+           ('zaloz_stan_hasla', '', true, '{"search_path=\"\""}'),
+           ('iat_aktualny', '_sesje_wazne_od timestamp with time zone', false, '{"search_path=\"\""}'),
+           ('sesja_zablokowana', '', true, '{"search_path=\"\""}'),
+           ('straz_zakladania_kont', '', true, '{"search_path=\"\""}'),
+           ('haslo_oznacz_tymczasowe', '_user_id uuid', true, '{"search_path=\"\""}'),
+           ('haslo_zakoncz_zmiane', '_user_id uuid', true, '{"search_path=\"\""}'),
+           ('konto_usun_sesje', '_user_id uuid', true, '{"search_path=\"\""}'),
+           ('konto_zgoda_zalozenia', '_email text', true, '{"search_path=\"\""}'),
+           ('konto_cofnij_zgode', '_email text', true, '{"search_path=\"\""}'),
+           ('oznacz_istniejace_konta', '', false, '{"search_path=\"\""}')$$,
   'pg_proc: schemat private ma has_any_role() (N2), dwie funkcje strażników N3, dwie funkcje N5, trzy funkcje N6, dwie funkcje N7, jedną N10, cztery N12, cztery N16 i dwie N17 (search_path pusty)'
 );
 
@@ -1095,7 +1181,9 @@ select set_eq(
     -- N16, ADR-039 pkt 4 (issue #220): straż statusu przystanku.
     ('straz_statusu_przystanku', '3511c143872c811c9d9fa647436c5198'),
     -- N17, ADR-041 pkt 2 (issue #242): straż roli bez prezesa.
-    ('straz_roli_bez_prezesa', '1dac94132a706962023965b178d71e77')$$,
+    ('straz_roli_bez_prezesa', '1dac94132a706962023965b178d71e77'),
+    -- N18, ADR-043 pkt 3 (issue #260): straż zakładania kont (wyzwalacz na auth.users).
+    ('straz_zakladania_kont', '1b9a041be8d825628ba9f3d841483359')$$,
   'pg_proc: definicje funkcji strażników N3, N5, N6, N16 i N17 (ADR-010, ADR-017, ADR-019, ADR-020, ADR-039, ADR-041, md5)'
 );
 select set_eq(
@@ -1225,8 +1313,10 @@ select is(
      count(*) filter (where has_function_privilege('authenticated', p.oid, 'EXECUTE')
                         and has_function_privilege('service_role', p.oid, 'EXECUTE'))::int]
    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef),
-  array[25, 20],
-  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034, W-77/K5 i N16 ADR-039: 25 funkcji SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, archiwizuj_rekord i trzech funkcji N16)'
+  -- N18, ADR-043 (issue #260): 26.–31. funkcja DEFINER: stan_mojego_hasla (tylko authenticated) i pięć RPC
+  -- tylko dla service_role; do N18: [25, 20].
+  array[31, 20],
+  'N4, ADR-013/ADR-014, N7 ADR-022, N12 ADR-031, N13 ADR-034, W-77/K5, N16 ADR-039 i N18 ADR-043: 31 funkcji SECURITY DEFINER, 20 z EXECUTE dla authenticated i service_role (bez zamien_pozycje_zamowienia_b2b, archiwizuj_rekord, trzech funkcji N16 i sześciu N18)'
 );
 
 select * from finish();

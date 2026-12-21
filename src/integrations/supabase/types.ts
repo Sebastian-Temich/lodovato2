@@ -1919,6 +1919,19 @@ export type Database = {
         }
         Returns: Json
       }
+      czy_sesja_zablokowana: { Args: never; Returns: boolean }
+      haslo_oznacz_tymczasowe: { Args: { _user_id: string }; Returns: undefined }
+      haslo_zakoncz_zmiane: { Args: { _user_id: string }; Returns: undefined }
+      konto_cofnij_zgode: { Args: { _email: string }; Returns: undefined }
+      konto_usun_sesje: { Args: { _user_id: string }; Returns: undefined }
+      konto_zgoda_zalozenia: { Args: { _email: string }; Returns: undefined }
+      stan_mojego_hasla: {
+        Args: never
+        Returns: {
+          haslo_tymczasowe: boolean
+          token_aktualny: boolean
+        }[]
+      }
     }
     Enums: {
       app_role:

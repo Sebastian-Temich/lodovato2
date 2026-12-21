@@ -70,6 +70,8 @@ select is(
   (select array_agg(policyname::text || '|' || cmd order by policyname) from pg_policies
    where schemaname = 'public' and tablename = 'profiles'),
   array['Admins can manage all profiles|ALL',
+        -- N18, ADR-043 pkt 2 (issue #260): polityka restrykcyjna na każdej tabeli public.
+        'Blokada sesji (N18)|ALL',
         'Users can update own profile|UPDATE',
         'Users read own profile, operational roles read all (N13)|SELECT'],
   'profiles: polityki po porządkach N13 (bez zdublowanej „Admins can view all profiles”)'

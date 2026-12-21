@@ -108,6 +108,9 @@ export async function zalozKonto(
   const wzor = rola === "pos_leader" ? KONTA.pos_leader : KONTA.b2b_client;
   const email = `e2e-${rola === "pos_leader" ? "punkt" : "klient"}-${randomUUID().slice(0, 8)}@example.test`;
   const imie = rola === "pos_leader" ? "E2E Kierownik Punktu" : "E2E Klient Hurtowy";
+  // N18 (ADR-043 pkt 3 i 8): zgoda na adres przed założeniem i stan „hasło własne” po nim.
+  const zgoda = await scena.db.rpc("konto_zgoda_zalozenia", { _email: email });
+  if (zgoda.error) throw new Error(`Fikstura pos-b2b: zgoda ${rola}: ${zgoda.error.message}`);
   const { data, error } = await scena.db.auth.admin.createUser({
     email,
     password: HASLO_TESTOWE,
@@ -125,6 +128,8 @@ export async function zalozKonto(
       await scena.db.from("alerts").delete().like("message", `%(${email})%`);
     },
   });
+  const stan = await scena.db.rpc("haslo_zakoncz_zmiane", { _user_id: userId });
+  if (stan.error) throw new Error(`Fikstura pos-b2b: stan hasła ${rola}: ${stan.error.message}`);
   sprawdz(await scena.db.from("user_roles").insert({ user_id: userId, role: rola }).select("id"), "rola");
   await scena.db.from("alerts").delete().like("message", `%(${email})%`);
   return {
