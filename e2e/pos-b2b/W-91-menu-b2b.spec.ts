@@ -150,8 +150,9 @@ test.describe("T74 punkt sprzedaży na telefonie 390 px: „Historia” jednym k
 
 /**
  * Pomiar napisów pozycji menu (metoda W-88): napis to ostatni <span> pozycji (PozycjaMenu, wariant „pasek”).
- * Linie liczone z położenia kolejnych znaków; złamanie między dwoma widocznymi znakami bez spacji albo
- * miękkiego łącznika (U+00AD) między nimi to złamanie w dowolnym miejscu słowa.
+ * Linie liczone z położenia kolejnych znaków (ostatni niepusty prostokąt znaku). Złamanie między dwoma
+ * widocznymi znakami jest dobre tylko na spacji albo na miękkim łączniku (U+00AD), który jest wtedy
+ * narysowany; inne złamanie to złamanie w dowolnym miejscu słowa.
  */
 async function zmierzNapisy(pasek: Locator) {
   return pasek.getByRole("button").evaluateAll((przyciski) =>
@@ -165,17 +166,41 @@ async function zmierzNapisy(pasek: Locator) {
         if (/\s|\u00AD/.test(tresc[i])) continue;
         zakres.setStart(tekst!, i);
         zakres.setEnd(tekst!, i + 1);
-        znaki.push({ i, top: zakres.getBoundingClientRect().top });
+        // Znak zaraz po złamaniu linii ma w Chromium także pusty prostokąt (szerokość 0) na końcu poprzedniej
+        // linii, więc getBoundingClientRect daje górę poprzedniej linii (CI run 50889290352). Liczy się
+        // ostatni prostokąt z niezerową szerokością, czyli miejsce, gdzie znak jest narysowany.
+        const prostokaty = [...zakres.getClientRects()].filter((r) => r.width > 0);
+        const top = prostokaty.length > 0 ? prostokaty[prostokaty.length - 1].top : zakres.getBoundingClientRect().top;
+        znaki.push({ i, top });
       }
+      /** Czy miękki łącznik na pozycji `i` jest narysowany (przeglądarka złamała linię w tym miejscu). */
+      const lacznikNarysowany = (i: number) => {
+        zakres.setStart(tekst!, i);
+        zakres.setEnd(tekst!, i + 1);
+        return [...zakres.getClientRects()].some((r) => r.width > 0);
+      };
       const gorneKrawedzie: number[] = [];
       const zleZlamania: string[] = [];
       for (let k = 0; k < znaki.length; k++) {
         const z = znaki[k];
         if (!gorneKrawedzie.some((t) => Math.abs(t - z.top) <= 2)) gorneKrawedzie.push(z.top);
         const poprzedni = znaki[k - 1];
-        if (poprzedni && z.top > poprzedni.top + 2 && z.i === poprzedni.i + 1) {
-          zleZlamania.push(`${tresc.slice(0, z.i)}|${tresc.slice(z.i)}`);
-        }
+        if (!poprzedni || z.top <= poprzedni.top + 2) continue;
+        // Złamanie linii między dwoma widocznymi znakami: dozwolone tylko na spacji albo na miękkim łączniku,
+        // który wtedy musi być widoczny (narysowany łącznik). Złamanie w środku słowa bez łącznika
+        // (np. „Inwentar|yzacja”) zostawia U+00AD nienarysowany albo nie ma między znakami separatora.
+        const miedzy = tresc.slice(poprzedni.i + 1, z.i);
+        const spacja = /\s/.test(miedzy);
+        const lacznik = miedzy.indexOf("\u00AD");
+        const dobre = spacja || (lacznik >= 0 && lacznikNarysowany(poprzedni.i + 1 + lacznik));
+        if (!dobre) zleZlamania.push(`${tresc.slice(0, z.i)}|${tresc.slice(z.i)}`);
+      }
+      // Narysowany miękki łącznik bez złamania linii w tym miejscu też jest błędem (łącznik w środku linii).
+      for (let i = 0; i < tresc.length; i++) {
+        if (tresc[i] !== "\u00AD" || !lacznikNarysowany(i)) continue;
+        const przed = znaki.filter((z) => z.i < i).at(-1);
+        const po = znaki.find((z) => z.i > i);
+        if (przed && po && po.top <= przed.top + 2) zleZlamania.push(`łącznik bez złamania: ${tresc}`);
       }
       return {
         napis: p.getAttribute("data-etykieta"),
