@@ -12,7 +12,7 @@ pierwszym logowaniu trzeba zmienić hasło nadane przez administratora (decyzje 
 
 Stan w kodzie (przegląd 2026-12-21):
 
-- ekran logowania ma „Zarejestruj się” (samodzielna rejestracja, konto trafia na „Brak roli”), a
+- ekran logowania ma „Zarejestruj się” (samodzielna rejestracja, konto trafia na „Oczekiwanie na rolę”), a
   rejestracja jest włączona w ustawieniach Auth (domyślne, brak `[auth]` w `supabase/config.toml`);
 - administrator zakłada konto i „Resetuj” ustawia hasło (min. 6 znaków) przez edge function
   `admin-users`; hasło działa bez końca;
@@ -40,7 +40,9 @@ W zakresie:
 - W-94: „Zmień hasło” dla każdego użytkownika;
 - W-95: „Zapomniałeś hasła?” bez e-maila, z informacją o kontakcie z administratorem;
 - W-96: zasada hasła w aplikacji i na serwerze;
-- instrukcje ról (`docs/uzytkownik/`, rozdziały o logowaniu i haśle), zrzuty i dokumentacja techniczna.
+- instrukcje ról (`docs/uzytkownik/`, rozdziały o logowaniu i haśle), zrzuty i dokumentacja techniczna;
+- odnośniki do dokumentów wydania N17 w `docs/techniczna/` i `README.md` po przeniesieniu cyklu do
+  archiwum (zrobione w PR tej specyfikacji, bez zadania w planie).
 
 Poza zakresem:
 
@@ -97,7 +99,7 @@ Jako właściciel chcę jednej zasady hasła, aby hasła nie były zbyt proste.
   hasło ma mniej niż 8 znaków albo nie ma litery albo cyfry, then zapis jest odrzucony z komunikatem
   „Hasło musi mieć co najmniej 8 znaków, literę i cyfrę”.
 - Given takie hasło wysłane z pominięciem ekranu, when trafi na serwer, then serwer je odrzuca (ustawienia
-  Auth w `supabase/config.toml` i walidacja `admin-users`).
+  Auth albo wyzwalacz w bazie według ADR w 04-plan i walidacja `admin-users`).
 - Given „Ustaw własne hasło” albo „Zmień hasło”, when nowe hasło jest równe tymczasowemu albo obecnemu,
   then zapis jest odrzucony.
 
@@ -131,7 +133,7 @@ Web (przejęta SPA z Lovable, backend Supabase), bez zmian.
 
 | | Wybór | Uzasadnienie |
 |---|---|---|
-| Rekomendacja | Kontrakt bez zmian: Supabase Auth (ustawienia w `supabase/config.toml`: wyłączona rejestracja, zasada hasła), stan „hasło tymczasowe” w bazie z blokadą w politykach, edge function `admin-users`, ekrany React; bez nowych zależności | Wzór N12–N17; Supabase Auth ma wbudowane wyłączenie rejestracji i wymagania hasła |
+| Rekomendacja | Kontrakt bez zmian: Supabase Auth (wyłączona rejestracja i zasada hasła na serwerze; miejsce ustawień rozstrzyga ADR, patrz ryzyko „Ustawienia Auth a ADR-002”), stan „hasło tymczasowe” w bazie z blokadą w politykach, edge function `admin-users`, ekrany React; bez nowych zależności | Wzór N12–N17; Supabase Auth ma wbudowane wyłączenie rejestracji i wymagania hasła |
 | Alternatywa | Wymuszenie zmiany tylko w aplikacji (bez blokady na serwerze) | Prostsze, ale konto z hasłem tymczasowym czytałoby dane z pominięciem ekranu; właściciel chce zmiany „przed zalogowaniem” |
 
 ## Hosting
@@ -158,11 +160,12 @@ kartach W-93 i W-94). Właściciel niczego nie dostarcza do `docs/00-intake/zrod
 
 | Obszar | Ocena (tak, nie, do ustalenia) | Skutek |
 |---|---|---|
-| Auth i RLS, role użytkowników | tak | ADR w 04-plan: hasła i konta. Wiadomo: rejestracja wyłączona w Auth; hasło nadane przez administratora jest tymczasowe; konto tymczasowe bez dostępu do danych do zmiany hasła; „Resetuj” i zmiana hasła unieważniają inne sesje; zmiana wymaga obecnego hasła. Plan rozstrzyga: miejsce stanu „hasło tymczasowe” (tabela czy metadane Auth, kto może go zmienić), blokada w politykach i RPC (pomocnik w RLS), sposób sprawdzenia obecnego hasła, wylogowanie sesji, testy pozytywne i negatywne dla każdej roli |
+| Auth i RLS, role użytkowników | tak | ADR w 04-plan: hasła i konta. Wiadomo: rejestracja wyłączona w Auth; hasło nadane przez administratora jest tymczasowe; konto tymczasowe bez dostępu do danych do zmiany hasła, natychmiast po „Resetuj”; „Resetuj” i zmiana hasła unieważniają inne sesje; zmiana wymaga obecnego hasła. Plan rozstrzyga: miejsce stanu „hasło tymczasowe” (tabela czy metadane Auth, kto może go zmienić); blokada w politykach, RPC i edge functions z kluczem service_role (`admin-users`, `update-b2b-order`, które omijają RLS i muszą same odmawiać kontu tymczasowemu); sposób sprawdzenia obecnego hasła; wylogowanie sesji i czas utraty dostępu z wydanym tokenem (W-93/K5 natychmiast przez stan w bazie, W-94/K4 najpóźniej do wygaśnięcia tokenu); kolejność kroków „Resetuj” (W-93 R9); testy pozytywne i negatywne dla każdej roli |
+| Ustawienia Auth a ADR-002 i Lovable | tak | ADR w 04-plan: gdzie egzekwować wyłączenie rejestracji i zasadę hasła na serwerze. Wiadomo: ADR-002 pkt 3 i komentarz w `supabase/config.toml` celowo wykluczają sekcję `[auth]`, bo synchronizacja Lovable mogłaby zastosować ją do starej bazy w chmurze, a właściciel zdecydował nie zmieniać starego Supabase (`docs/decyzje.md`, 2026-12-05). Plan rozstrzyga: sekcja `[auth]` (zmiana ADR-002 pkt 3 z oceną, czy Lovable stosuje `config.toml` do działającej bazy, i decyzją właściciela w checkpoincie planu) albo egzekwowanie bez `[auth]` (wyzwalacz lub hak Auth w migracji, walidacja w `admin-users`) z ustawieniami chmury tylko jako krok właściciela |
 | Płatności | nie | — |
 | Dane osobowe | nie | Dane kont bez zmian (imię, e-mail); hasła tylko w Supabase Auth, nigdy w logach, tabelach aplikacji, dokumentach i zrzutach |
 | AI przetwarzające dane użytkowników | nie | — |
-| Migracje bazy produkcyjnej | tak | ADR w 04-plan: migracja stanu kont zgodna wstecz. Wiadomo: przy wdrożeniu wszystkie istniejące konta dostają stan „hasło tymczasowe”; stara wersja aplikacji nie zna tego stanu, więc blokada na serwerze jest jedyną ochroną w otwartych kartach. Plan rozstrzyga: kształt migracji (expand), kolejność baza → aplikacja, `supabase db reset` od zera, seed i fikstury e2e (konta testów z ustawionym hasłem) |
+| Migracje bazy produkcyjnej | tak | ADR w 04-plan: migracja stanu kont zgodna wstecz. Wiadomo: przy wdrożeniu wszystkie istniejące konta dostają stan „hasło tymczasowe”; stara wersja aplikacji nie zna tego stanu, więc blokada na serwerze jest jedyną ochroną w otwartych kartach. Ryzyko niedostępności: stara wersja aplikacji nie ma ekranu „Ustaw własne hasło”, więc między ustawieniem stanu kont a publikacją nowej wersji nikt nie wejdzie do panelu. Plan rozstrzyga: kształt migracji (expand) i oddzielenie schematu od ustawienia stanu kont (osobna migracja albo krok tuż przed publikacją), kolejność baza → aplikacja bez okna niedostępności, `supabase db reset` od zera, seed i fikstury e2e (konta testów z ustawionym hasłem) |
 | Upload plików, integracje zewnętrzne | nie | Bez e-maili i SMTP w N18 |
 | Płatne usługi, sekrety, nowe konta | nie | Kroki w chmurze robi właściciel bez nowych kont i opłat |
 
@@ -190,5 +193,6 @@ bez pytania:
 | Z2 | W-93 | Lider punktu i kierowca na wspólnym telefonie po „Resetuj” | Wylogowani jak wszyscy; logują się hasłem tymczasowym i ustawiają własne | luka bez pytania |
 | Z3 | W-93 | Konto administratora przy wdrożeniu | Też ustawia własne hasło przy pierwszym logowaniu po wdrożeniu | luka bez pytania |
 | Z4 | W-94 | „Zmień hasło” w wąskim nagłówku telefonu (punkt sprzedaży, klient B2B) | Ikona kłódki z napisem dla czytnika ekranu, obok „Wyloguj” | luka bez pytania |
-| Z5 | W-94 | Ekran „Brak roli” | Bez „Zmień hasło”, tylko „Wyloguj” | luka bez pytania |
+| Z5 | W-94 | Ekran „Oczekiwanie na rolę” (konto bez roli) i „Brak widoków” (rola bez widoków) | Pierwszy bez „Zmień hasło”, tylko „Wyloguj”; drugi z „Zmień hasło” | luka bez pytania |
+| Z7 | W-94 | Jak szybko inne urządzenia tracą dostęp po zmianie hasła przez użytkownika | Najpóźniej po godzinie (czas jednego logowania); natychmiast tylko przy „Resetuj” | luka po review (wynik techniczny Supabase Auth) |
 | Z6 | W-95 | Dane kontaktowe administratora w informacji | Ogólny tekst bez numeru i adresu | luka bez pytania |
