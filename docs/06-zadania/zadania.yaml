@@ -1,0 +1,274 @@
+# Plan: rewizja 85b5967 (docs/04-plan/plan.md, ADR-041, ADR-042; PR #240), rozpisano 2026-12-21T10:22Z (UTC)
+#
+# Cykl N17 (poprawki przed produkcją), tryb M. Specyfikacja: docs/00-intake/specyfikacja.md
+# (rewizja 7a3139f, PR #239), karty docs/00-intake/funkcje/W-89.md (pełna), W-90.md, W-91.md
+# (skrócone). Scenariusze odbioru O-1..O-7 w planie. Akceptacja planu: docs/decyzje.md, 2026-12-21
+# (zakres autoryzacji: pliki z kolumny „Pliki (własne)” zarysu zadań i nowe pliki testów kryteriów
+# zadania; wartość ceo zostaje w bazie do kontrakcji w kolejnym wydaniu).
+#
+# Konwencje:
+# - ID dalej od T69 (cykl M17-n16-dostawy-logistyka skończył na T68 i T66.1); kamień M27.
+# - Szkielet T1 (#7) zamknięty w cyklu M1: zadania bez zależności od T1 (jak w N7..N16).
+# - Pole pliki to pliki zadania z „Zakresu autoryzacji” planu; raport docs/07-realizacja/T-NR.md
+#   (NR = numer issue) jest poza listą. Nowe pliki testów kryteriów zadania są dozwolone (nazwa w
+#   raporcie). Inny plik albo zmiana oczekiwań istniejącego testu poza miejscami z kryteriów: eskalacja.
+# - Pliki wspólne (plan, „Pliki wspólne”): e2e/wyglad/W-88-przyciski.spec.ts zmienia tylko T69
+#   (odwołania do prezesa); src/components/logistics/LogisticsPickingQueue.tsx tylko T70;
+#   src/components/uklad/UkladDotykowy.tsx i uklad.test.tsx tylko T71; docs/uzytkownik/ najpierw T69
+#   (administrator.md, prezes.md, README.md), potem T72 (zależność); docs/techniczna/, docs/wydanie/,
+#   README.md tylko T72. T70 i T71 nie dotykają plików T69 i idą równolegle z nim.
+# - T69 ma w pliki także e2e/qa/M23-M24-instrukcja-przeplyw.spec.ts (przełącza instrukcję na „Prezes”),
+#   którego zarys planu nie wymienia: test sprawdza rolę prezesa, więc mieści się w „Zakresie
+#   autoryzacji” planu (istniejące testy tam, gdzie sprawdzają rolę prezesa); review PR #241.
+# - Migracja: tylko T69 (db_migracja: true).
+# - Typ: feature (T69..T71), docs (T72); stack [react, supabase].
+# - Design: design v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/: ui_kits,
+#   components, guidelines) i istniejące komponenty; nowych ekranów brak, a układ rozstrzygają karty
+#   (W-90 Z3: kolumny min 280 px rozciągane, telefon 85%; W-91 R2: kolejność pozycji) i ADR-042.
+# - Kryteria do potwierdzenia: brak (wszystkie kryteria sprawdzalne testem albo komendą w CI; odbiór
+#   M27 przez właściciela jest zadaniem właściciela w planie).
+#   Repo publiczne: w testach, raportach, dokumentacji i na zrzutach bez haseł, PIN-ów, e-maili kont i
+#   loginów z seeda.
+# - Doświadczenie N2..N16: e2e F-09/K3 i F-15/K3 bywają niestabilne (ponowić joba e2e, opisać w
+#   raporcie); e2e, integracja i zrzuty tylko w CI; lokalna baza przez shctl db.
+zadania:
+  - id: T69
+    tytul: "Jedna rola administratora: migracja ceo → admin, blokada roli prezes, ekrany i instrukcja"
+    cel: >-
+      Rola prezes znika: konta prezesa stają się administratorami, wiele kont może mieć rolę
+      Administrator, roli prezes nie da się nadać ani na ekranie, ani z pominięciem formularza, a
+      „Uprawnienia” i „Instrukcja” nie pokazują prezesa (W-89). Karta: docs/00-intake/funkcje/W-89.md,
+      kryteria W-89/K1–K7; stany ekranu z karty (lista ról bez „Prezes”, komunikat „Rola prezes nie
+      istnieje. Wybierz Administrator.”, „Nie można usunąć ostatniego administratora”). Decyzja:
+      ADR-041 w całości: jedna migracja supabase/migrations/<ts>_n17_jedna_rola_administratora.sql
+      (najpierw usunięcie wiersza ceo u kont, które mają już admin, potem update ceo → admin; wyzwalacz
+      private.straz_roli_bez_prezesa BEFORE INSERT OR UPDATE OF role na user_roles odrzuca 'ceo' dla
+      authenticated i service_role, a przepuszcza postgres; wołającego rozpoznaje przez auth.role() albo
+      funkcja bez SECURITY DEFINER, bo current_user w SECURITY DEFINER to właściciel funkcji — uwaga z
+      review PR #240 w backlog-drobne.md); enum ceo, is_admin_or_ceo i wiersze ceo matrycy zostają
+      (kontrakcja w kolejnym wydaniu); seed: konto prezesa z rolą admin; admin-users: validRoles bez
+      ceo, ochrona ostatniego administratora liczy tylko admin; UI bez ceo (src/types/auth.ts,
+      AddUserModal, UsersList, EditLocationModal, AdminUprawnienia, przełącznik ról instrukcji);
+      docs/uzytkownik/prezes.md scalony z administrator.md i usunięty. Design: istniejące ekrany
+      „Użytkownicy”, „Uprawnienia”, „Instrukcja” (design v2). Fikstury i testy zakładające konto
+      prezesa zmieniasz w zakresie, z listą celowych zmian oczekiwań (plik, linia, powód) w raporcie.
+      Poza zakresem: usunięcie wartości ceo z enum i zmiana nazwy is_admin_or_ceo, tablica logistyki
+      (T70), menu klienta B2B (T71), zrzuty i dokumentacja techniczna (T72).
+    kryteria:
+      - >-
+        W-89/K1 i W-89/K7: Given konta z rolą ceo oraz z rolami admin i ceo przed migracją, when
+        migracja N17 się wykona, then każde ma dokładnie jedną rolę admin i żadnej ceo; konto byłego
+        prezesa woła polityki i RPC administratora z tym samym wynikiem co administrator, a role inne
+        niż admin nie zyskują dostępu; INSERT i UPDATE roli na ceo jako authenticated i service_role
+        kończy się błędem „Rola prezes nie istnieje. Wybierz Administrator.”, a jako postgres przechodzi
+        (pgTAP supabase/tests/n17_jedna_rola.sql, testy pozytywne i negatywne)
+      - >-
+        W-89/K2 i podpięcie: Given trzy konta z rolą admin, when każde otwiera panel administratora,
+        then widzi wszystkie pozycje menu, w tym „Uprawnienia” (test komponentu PanelAdmina.test.tsx dla
+        trzech kont); Given dwa konta z rolą admin (w tym konto z seeda dawnego prezesa), when każde
+        loguje się i otwiera /admin, then widzi „Uprawnienia” (/admin?widok=uprawnienia), a
+        „Użytkownicy” pokazują rolę Administrator (e2e e2e/admin/W-89-jedna-rola.spec.ts chromium i
+        webkit wchodzi przez e2e/wspolne/menu.ts otworzWidok)
+      - >-
+        W-89/K3 i W-89/K5: Given administrator dodaje albo edytuje użytkownika lub punkt sprzedaży, when
+        otwiera listę ról, then nie ma na niej „Prezes” (testy komponentu AddUserModal i
+        EditLocationModal); wywołanie admin-users z rolą ceo kończy się odmową „Nieprawidłowa rola”,
+        a zmiana roli jedynego administratora odrzuceniem „Nie można usunąć ostatniego administratora”
+        (test integracyjny tests/integracja/edge-admin-users.test.ts)
+      - >-
+        W-89/K4: Given administrator na „Uprawnieniach”, when ekran się wczyta, then nie ma kolumny
+        „Prezes”, a kolumny pozostałych ról zapisują zmiany jak dziś (AdminUprawnienia.test.tsx; e2e
+        W-69-uprawnienia.spec.ts bez kolumny Prezes)
+      - >-
+        W-89/K6: Given instrukcja panelu administratora, when administrator ją otwiera, then zawiera
+        treść dawnej instrukcji prezesa bez rozdziału o roli Prezes, przełącznik ról nie ma „Prezes”,
+        a pliku docs/uzytkownik/prezes.md nie ma (tests/jednostkowe/instrukcja-pokrycie.test.ts,
+        tresc.test.ts, StronaInstrukcji.test.tsx)
+      - >-
+        Migracje i całość: shctl db reset od zera przechodzi, shctl db test zielony, job CI baza
+        zielony (db lint, db advisors), zgodność wstecz (enum i is_admin_or_ceo bez zmian); pnpm
+        lint:prog, pnpm typecheck, pnpm test, job integracja i job e2e zielone; w src/ i e2e/ brak
+        wartości roli ceo ani przycisku i etykiety „Prezes” poza src/integrations/supabase/types.ts
+        (grep w raporcie; komentarze z historią zmian mogą zostać); klucz SEED.prezes w
+        tests/integracja/fikstury/srodowisko.ts zostaje (to samo konto z seeda, teraz z rolą admin), więc
+        tests/integracja/archiwizacja-tras.test.ts przechodzi bez zmian; pgTAP w supabase/tests/
+        wstawiające ceo jako postgres przechodzą bez zmian (wyzwalacz przepuszcza postgres)
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/n17_jedna_rola.sql
+      - supabase/tests/katalog.sql
+      - supabase/seed.sql
+      - supabase/functions/admin-users/index.ts
+      - tests/integracja/edge-admin-users.test.ts
+      - tests/integracja/fikstury/srodowisko.ts
+      - src/types/auth.ts
+      - src/components/admin/AddUserModal.tsx
+      - src/components/admin/UsersList.tsx
+      - src/components/admin/EditLocationModal.tsx
+      - src/components/admin/AdminUprawnienia.tsx
+      - src/components/admin/AdminUprawnienia.test.tsx
+      - src/components/admin/pulpit/PanelAdmina.test.tsx
+      - src/components/instrukcja/tresc.ts
+      - src/components/instrukcja/tresc.test.ts
+      - src/components/instrukcja/StronaInstrukcji.tsx
+      - src/components/instrukcja/StronaInstrukcji.test.tsx
+      - src/lib/widoki.ts
+      - src/hooks/useWidokiRoli.test.tsx
+      - src/integrations/supabase/types.ts
+      - docs/uzytkownik/administrator.md
+      - docs/uzytkownik/prezes.md
+      - docs/uzytkownik/README.md
+      - tests/jednostkowe/instrukcja-pokrycie.test.ts
+      - tests/jednostkowe/widoki.test.ts
+      - tests/jednostkowe/widoki-rejestr.test.ts
+      - tests/jednostkowe/w81-mapa-punktow.test.tsx
+      - e2e/fikstury/konta.ts
+      - e2e/fikstury/dane-admin.ts
+      - e2e/fikstury/dane-operacje.ts
+      - e2e/fikstury/dane-lancuch.ts
+      - e2e/admin/W-89-jedna-rola.spec.ts
+      - e2e/admin/W-69-uprawnienia.spec.ts
+      - e2e/admin/W-63-panel-v2.spec.ts
+      - e2e/admin/F-03-uzytkownicy.spec.ts
+      - e2e/instrukcja/W-82-menu.spec.ts
+      - e2e/instrukcja/W-82-strona.spec.ts
+      - e2e/qa/M23-M24-instrukcja-przeplyw.spec.ts
+      - e2e/lancuch/lancuch.spec.ts
+      - e2e/wyglad/W-88-przyciski.spec.ts
+    testy: shctl db reset --projekt lodovato && shctl db test --projekt lodovato && pnpm typecheck && pnpm test
+    zaleznosci: []
+    milestone: M27 Jedna rola, tablica i menu B2B
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react, supabase]
+    db_migracja: true
+
+  - id: T70
+    tytul: "Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok"
+    cel: >-
+      Logistyk i kierowca widzą tablicę „Kompletacja” zawsze jako pięć kolumn w jednym rzędzie (Do
+      przyjęcia, Do spakowania, Do załadunku, W trasie, Dostarczone), czytelnych na każdym ekranie:
+      kolumny mają co najmniej 280 px i rozciągają się na szerokim ekranie, a gdy się nie mieszczą,
+      tablica przewija się w bok; na telefonie (poniżej 768 px) kolumna ma 85% szerokości ekranu i
+      przyciąga się przy przewijaniu (W-90). Karta: docs/00-intake/funkcje/W-90.md, kryteria
+      W-90/K1–K4. Decyzja: ADR-042 pkt tablicy (kontener overflow-x-auto z role="region",
+      aria-label „Tablica zamówień” i tabIndex 0; siatka grid-flow-col z kolumnami minmax(280px, 1fr);
+      poniżej md auto-cols 85% ze scroll-snap). Zastępuje decyzję 3+2 z 2026-12-18. Design: kanban v2
+      (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/) i istniejące
+      karty tablicy; zmieniasz tylko układ, nie karty. Poza zakresem: treść i przyciski kart, inne
+      widoki logistyki, menu (T71).
+    kryteria:
+      - >-
+        Podpięcie i W-90/K1: Given tablica z kartami we wszystkich kolumnach, when logistyk otwiera
+        /logistics?widok=kompletacja na 390, 768, 1024, 1280, 1536 i 1920 px, then górne krawędzie
+        pięciu kolumn są na tej samej wysokości w kolejności z R1 (e2e e2e/operacje/W-90-tablica.spec.ts
+        chromium i webkit wchodzi przez e2e/wspolne/menu.ts otworzWidok)
+      - >-
+        W-90/K2: Given szerokość 1024 px, when tablica się wczyta, then kontener „Tablica zamówień”
+        przewija się w bok (scrollWidth większy niż clientWidth), a nagłówek strony i menu zostają na
+        miejscu po przewinięciu (e2e)
+      - >-
+        W-90/K3: Given każda szerokość z K1, when tablica się wczyta, then kolumny mają równą szerokość
+        nie mniejszą niż 280 px, poniżej 768 px 85% szerokości okna (±2 px), na 1920 px kolumny
+        wypełniają szerokość kontenera, a tytuł karty, numer zamówienia i przyciski nie są ucięte
+        (e2e, metoda W-88: scrollWidth ≤ clientWidth elementu)
+      - >-
+        W-90/K4: Given fokus na kontenerze „Tablica zamówień”, when użytkownik naciska strzałkę w prawo,
+        then scrollLeft rośnie (e2e); kontener ma rolę region i dostępną nazwę „Tablica zamówień” (test
+        komponentu LogisticsPickingQueue.test.tsx)
+      - pnpm lint:prog, pnpm typecheck i pnpm test przechodzą; job e2e zielony
+    pliki:
+      - src/components/logistics/LogisticsPickingQueue.tsx
+      - src/components/logistics/LogisticsPickingQueue.test.tsx
+      - e2e/operacje/W-90-tablica.spec.ts
+    testy: pnpm typecheck && pnpm test src/components/logistics
+    zaleznosci: []
+    milestone: M27 Jedna rola, tablica i menu B2B
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T71
+    tytul: "Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu"
+    cel: >-
+      Klient B2B ma wszystkie sześć pozycji (kolejność z R2 karty) w głównym menu, bez „Więcej”, na
+      telefonie i na komputerze; „Dostawy” otwiera jednym kliknięciem; punkt sprzedaży zostaje z
+      „Więcej” jak dziś (W-91). Karta: docs/00-intake/funkcje/W-91.md, kryteria W-91/K1–K4. Decyzja:
+      ADR-042 pkt menu (UkladDotykowy z opcjonalnym parametrem limitu pozycji paska, domyślnie 5 jak
+      dziś; B2BDashboard przekazuje 6; etykiety mogą zawijać się do dwóch linii). Design: pasek dolny
+      i menu v2 (docs/cykle/M13-n12-id-design-uprawnienia/00-intake/zrodla/design-v2/ui_kits/,
+      components/) i istniejący UkladDotykowy. Poza zakresem: menu punktu sprzedaży i innych ról,
+      zmiana listy widoków w src/lib/widoki.ts, tablica logistyki (T70).
+    kryteria:
+      - >-
+        Podpięcie i W-91/K1: Given klient B2B z domyślną matrycą, when otwiera /b2b na 360, 390, 768
+        i 1280 px, then menu ma sześć pozycji w kolejności z R2 i nie ma pozycji „Więcej” (test
+        komponentu uklad.test.tsx i PanelKlienta.test.tsx; e2e e2e/pos-b2b/W-91-menu-b2b.spec.ts
+        chromium i webkit)
+      - >-
+        W-91/K2: Given klient B2B na 390 px, when klika „Dostawy” w dolnym pasku, then otwiera się
+        /b2b?widok=dostawy jednym kliknięciem, bez otwierania arkusza (e2e)
+      - >-
+        W-91/K3: Given punkt sprzedaży na 390 px, when otwiera panel /pos, then pasek ma jak dziś 4
+        pozycje i „Więcej” (test komponentu uklad.test.tsx z domyślnym limitem; regresja e2e W-67)
+      - >-
+        W-91/K4: Given szerokość 360 px, when menu klienta B2B się wyświetli, then żadna etykieta nie
+        jest ucięta (e2e, metoda W-88: scrollWidth ≤ clientWidth etykiety)
+      - pnpm lint:prog, pnpm typecheck i pnpm test przechodzą; job e2e zielony
+    pliki:
+      - src/components/uklad/UkladDotykowy.tsx
+      - src/components/uklad/uklad.test.tsx
+      - src/pages/B2BDashboard.tsx
+      - src/components/b2b/PanelKlienta.test.tsx
+      - e2e/pos-b2b/W-91-menu-b2b.spec.ts
+    testy: pnpm typecheck && pnpm test src/components/uklad src/components/b2b
+    zaleznosci: []
+    milestone: M27 Jedna rola, tablica i menu B2B
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T72
+    tytul: "Instrukcje, zrzuty i dokumentacja wydania N17"
+    cel: >-
+      Użytkownicy i właściciel mają aktualne instrukcje i zrzuty po N17 (jedna rola administratora,
+      tablica w jednym rzędzie, menu klienta B2B), a dokumentacja techniczna i wydania opisuje zmiany i
+      kolejność kroków przy produkcji (W-89–W-91, scenariusz O-7). Pliki: instrukcje logistyka,
+      kierowcy i klienta B2B (opis tablicy i menu), README instrukcji; zrzuty z workflow zrzuty
+      (artefakt zrzuty-dokumentacji → docs/uzytkownik/zrzuty/, maski danych kont); docs/techniczna/
+      (role i matryca bez prezesa, funkcja admin-users, wyzwalacz roli, N17 w tabeli wydań);
+      docs/wydanie/techniczna/wydanie-N17.md (migracja N17 przed wdrożeniem aplikacji, kontrakcja ceo
+      w kolejnym wydaniu, granice z git diff) i docs/wydanie/produktowa/N17.md prostym językiem;
+      README.md (stan po N17). Czeka na T69–T71. Poza zakresem: kod aplikacji, migracje,
+      administrator.md poza poprawkami po T69, produkcja.
+    kryteria:
+      - >-
+        tests/jednostkowe/instrukcja-pokrycie.test.ts przechodzi: każda rola ma rozdział na każdy
+        widok, a w docs/uzytkownik/ nie ma pliku ani wzmianki o roli Prezes
+      - >-
+        Zrzuty: workflow zrzuty na gałęzi zadania zielony, zmienione PNG tablicy, menu klienta B2B i
+        „Uprawnień” w docs/uzytkownik/zrzuty/ pochodzą z artefaktu zrzuty-dokumentacji (numer biegu
+        w raporcie), bez danych kont
+      - >-
+        docs/wydanie/techniczna/wydanie-N17.md ma sekcje „Co zmieniono”, „Migracje i kolejność przy
+        produkcji”, „Testy i CI” (wyniki jobów PR T69–T71 i QA M27) i „Granice” z wynikiem git diff
+        --stat od początku cyklu (O-7); docs/techniczna/README.md ma wiersz N17 z działającymi
+        odnośnikami
+      - bash scripts/check-dod.sh i pnpm test przechodzą
+    pliki:
+      - docs/uzytkownik/
+      - docs/uzytkownik/zrzuty/
+      - e2e/zrzuty/
+      - docs/techniczna/
+      - docs/wydanie/techniczna/wydanie-N17.md
+      - docs/wydanie/produktowa/N17.md
+      - README.md
+    testy: pnpm test tests/jednostkowe/instrukcja-pokrycie.test.ts && bash scripts/check-dod.sh
+    zaleznosci: [T69, T70, T71]
+    milestone: M27 Jedna rola, tablica i menu B2B
+    typ: docs
+    kategoria: testy
+    stack: [react, supabase]
+    db_migracja: false
