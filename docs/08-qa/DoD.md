@@ -9,18 +9,18 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] Raport QA powstał dla każdego kamienia milowego
+- [x] Raport QA powstał dla każdego kamienia milowego (M27, jedyny kamień planu N17: `raport-M27.md`)
 
 ## Funkcjonalność
 
-- [ ] Testy E2E przechodzą (chromium + webkit)
-- [ ] Integracja i zgodność z wymaganiami są sprawdzone
-- [ ] Błędy z QA są issue i zostały zamknięte
+- [x] Testy E2E przechodzą (chromium + webkit)
+- [x] Integracja i zgodność z wymaganiami są sprawdzone
+- [x] Błędy z QA są issue i zostały zamknięte (QA M27 bez błędów 🔴 i 🟡)
 
 ## Checklisty jakości
 
-- [ ] Nie ma otwartych zgłoszeń krytycznych ani istotnych
-- [ ] Bezpieczeństwo i sekrety są sprawdzone
+- [x] Nie ma otwartych zgłoszeń krytycznych ani istotnych
+- [x] Bezpieczeństwo i sekrety są sprawdzone
 
 ## Checkpoint
 
