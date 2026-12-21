@@ -98,8 +98,8 @@ function NaglowekKolumny({ id, etykieta, kropka, liczba }: { id: string; etykiet
   );
 }
 
-/** Klasy kolumny tablicy (wspólne dla pięciu kolumn). */
-const KLASY_KOLUMNY = 'flex min-h-[200px] min-w-0 flex-col gap-2.5 rounded-xl bg-muted p-2.5';
+/** Klasy kolumny tablicy (wspólne dla pięciu kolumn); snap-start: przyciąganie na telefonie (W-90). */
+const KLASY_KOLUMNY = 'flex min-h-[200px] min-w-0 snap-start flex-col gap-2.5 rounded-xl bg-muted p-2.5';
 
 /**
  * Klucz odbiorcy zlecenia w mapie useMiejscaOdbiorcow (W-80/K6): punkt sprzedaży po `location_id`, klient
@@ -292,53 +292,62 @@ export function LogisticsPickingQueue() {
   return (
     <div className="space-y-4">
       {/*
-        Pięć kolumn (W-87, W-88/K3): na telefonie jedna pod drugą (Z7), od md dwie, od xl trzy (dwa rzędy:
-        3 + 2), od 2xl pięć w rzędzie. Pięć w rzędzie przy 1280 px dawało kolumnę ok. 185 px, w której
-        „Przyjmij zamówienie” łamało słowo w środku.
+        Pięć kolumn zawsze w jednym rzędzie (W-90, ADR-042 pkt 2; zastępuje układ 3 + 2): kontener
+        „Tablica zamówień” przewija się w bok (nagłówek strony i menu zostają na miejscu, R3) i przyjmuje
+        fokus, więc strzałki przewijają go z klawiatury. Od md kolumny minmax(280px, 1fr): równe, nigdy
+        węższe niż 280 px (W-88: „Przyjmij zamówienie” bez łamania słowa), na szerokim ekranie rozciągnięte.
+        Poniżej md kolumna ma 85% szerokości okna (widać początek następnej) i przyciąga się do krawędzi.
       */}
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-        {KOLUMNY_KOMPLETACJI.map((kolumna) => {
-          const zamowienia = allOrders.filter((o) => o.status === kolumna.status);
-          const idNaglowka = `kolumna-${kolumna.status}`;
-          return (
-            <section key={kolumna.status} aria-labelledby={idNaglowka} className={KLASY_KOLUMNY}>
-              <NaglowekKolumny id={idNaglowka} etykieta={kolumna.etykieta} kropka={kolumna.kropka} liczba={zamowienia.length} />
-              {zamowienia.length === 0 ? (
-                <p className="py-4 text-center text-xs text-muted-foreground">Brak zamówień</p>
-              ) : (
-                zamowienia.map((order) => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    odbiorca={odbiorcaZlecenia(order)}
-                    ripeningInfo={ripeningInfo}
-                    nazwySuchych={nazwySuchych}
-                    onAccept={handleAccept}
-                    onMarkReady={handleMarkReady}
-                    onDispatch={handleDispatch}
-                    onAssignDriver={setAssignOrder}
-                    isUpdating={updateStatus.isPending}
-                    isDispatching={dispatch.isPending}
-                    isAssigning={assignToDriver.isPending}
-                  />
-                ))
-              )}
-            </section>
-          );
-        })}
-        <section aria-labelledby={`kolumna-${KOLUMNA_DOSTARCZONE.status}`} className={KLASY_KOLUMNY}>
-          <NaglowekKolumny
-            id={`kolumna-${KOLUMNA_DOSTARCZONE.status}`}
-            etykieta={KOLUMNA_DOSTARCZONE.etykieta}
-            kropka={KOLUMNA_DOSTARCZONE.kropka}
-            liczba={dostarczone.length}
-          />
-          {dostarczone.length === 0 ? (
-            <p className="py-4 text-center text-xs text-muted-foreground">Brak dostarczonych z ostatnich 7 dni</p>
-          ) : (
-            dostarczone.map((dostawa) => <KartaDostarczona key={dostawa.id} dostawa={dostawa} />)
-          )}
-        </section>
+      <div
+        role="region"
+        aria-label="Tablica zamówień"
+        tabIndex={0}
+        className="snap-x snap-mandatory overflow-x-auto rounded-xl pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:snap-none"
+      >
+        <div className="grid auto-cols-[85vw] grid-flow-col gap-3 md:auto-cols-[minmax(280px,1fr)]">
+          {KOLUMNY_KOMPLETACJI.map((kolumna) => {
+            const zamowienia = allOrders.filter((o) => o.status === kolumna.status);
+            const idNaglowka = `kolumna-${kolumna.status}`;
+            return (
+              <section key={kolumna.status} aria-labelledby={idNaglowka} className={KLASY_KOLUMNY}>
+                <NaglowekKolumny id={idNaglowka} etykieta={kolumna.etykieta} kropka={kolumna.kropka} liczba={zamowienia.length} />
+                {zamowienia.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-muted-foreground">Brak zamówień</p>
+                ) : (
+                  zamowienia.map((order) => (
+                    <OrderCard
+                      key={order.id}
+                      order={order}
+                      odbiorca={odbiorcaZlecenia(order)}
+                      ripeningInfo={ripeningInfo}
+                      nazwySuchych={nazwySuchych}
+                      onAccept={handleAccept}
+                      onMarkReady={handleMarkReady}
+                      onDispatch={handleDispatch}
+                      onAssignDriver={setAssignOrder}
+                      isUpdating={updateStatus.isPending}
+                      isDispatching={dispatch.isPending}
+                      isAssigning={assignToDriver.isPending}
+                    />
+                  ))
+                )}
+              </section>
+            );
+          })}
+          <section aria-labelledby={`kolumna-${KOLUMNA_DOSTARCZONE.status}`} className={KLASY_KOLUMNY}>
+            <NaglowekKolumny
+              id={`kolumna-${KOLUMNA_DOSTARCZONE.status}`}
+              etykieta={KOLUMNA_DOSTARCZONE.etykieta}
+              kropka={KOLUMNA_DOSTARCZONE.kropka}
+              liczba={dostarczone.length}
+            />
+            {dostarczone.length === 0 ? (
+              <p className="py-4 text-center text-xs text-muted-foreground">Brak dostarczonych z ostatnich 7 dni</p>
+            ) : (
+              dostarczone.map((dostawa) => <KartaDostarczona key={dostawa.id} dostawa={dostawa} />)
+            )}
+          </section>
+        </div>
       </div>
 
       {/* Okno montowane tylko przy otwarciu: lista kierowców pobiera się dopiero wtedy. */}
