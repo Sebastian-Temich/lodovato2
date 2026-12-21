@@ -17,7 +17,11 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 vi.mock("@/components/DashboardLayout", () => ({
-  DashboardLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
+  // Atrapa pokazuje parametr pełnej szerokości treści (issue #250); klasę kontenera sprawdza
+  // src/components/DashboardLayout.test.tsx.
+  DashboardLayout: ({ children, pelnaSzerokosc }: { children: ReactNode; pelnaSzerokosc?: boolean }) => (
+    <main data-pelna-szerokosc={String(Boolean(pelnaSzerokosc))}>{children}</main>
+  ),
 }));
 vi.mock("@/hooks/useLogistics", () => ({
   useAcceptedOrders: () => ({
@@ -183,6 +187,38 @@ describe("W-65/K1: panel Logistyki w układzie biurowym", () => {
     expect(screen.getByTestId("adres").textContent).toBe("?widok=instrukcja");
     expect(screen.getByText("atrapa: WidokInstrukcji")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  });
+});
+
+// Issue #250 (T73; W-90/K3): tablica Kompletacji na całą szerokość okna, inne widoki z limitem jak dziś.
+describe("W-90/K3: pełna szerokość treści tylko w widoku Kompletacja", () => {
+  test("?widok=kompletacja: DashboardLayout z pelnaSzerokosc", () => {
+    ustawSzerokosc(1920);
+    const { container } = renderuj("/logistics?widok=kompletacja");
+
+    expect(screen.getByText("atrapa: LogisticsPickingQueue")).toBeInTheDocument();
+    expect(container.querySelector("main")?.getAttribute("data-pelna-szerokosc")).toBe("true");
+  });
+
+  test.each(["pulpit", "auto", "trasy", "zwroty", "mroznia", "instrukcja"])(
+    "?widok=%s: DashboardLayout bez pelnaSzerokosc (limit szerokości jak dziś)",
+    (zakladka) => {
+      ustawSzerokosc(1920);
+      const { container } = renderuj(`/logistics?widok=${zakladka}`);
+
+      expect(screen.getByTestId("adres").textContent).toBe(`?widok=${zakladka}`);
+      expect(container.querySelector("main")?.getAttribute("data-pelna-szerokosc")).toBe("false");
+    },
+  );
+
+  test("przejście z Kompletacji do innego widoku wraca do limitu szerokości", () => {
+    ustawSzerokosc(1920);
+    const { container } = renderuj("/logistics?widok=kompletacja");
+
+    fireEvent.click(document.querySelector('[data-widok="logistyka.auto"]') as HTMLElement);
+
+    expect(screen.getByText("atrapa: LogisticsVehicle")).toBeInTheDocument();
+    expect(container.querySelector("main")?.getAttribute("data-pelna-szerokosc")).toBe("false");
   });
 });
 

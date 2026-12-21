@@ -18,6 +18,8 @@ export interface UkladBiurowyProps {
   liczniki?: Partial<Record<string, number>>;
   /** Logistyka i kierowca: na telefonie (do 767 px) dolny pasek zamiast przycisku „Menu” (W-65 Z3). */
   pasekNaTelefonie?: boolean;
+  /** Treść na całą szerokość okna (DashboardLayout `pelnaSzerokosc`); tylko Kompletacja, issue #250. */
+  pelnaSzerokosc?: boolean;
   children: ReactNode;
 }
 
@@ -30,7 +32,15 @@ export interface UkladBiurowyProps {
  * wszystkich wariantach w tym samym miejscu drzewa, więc zmiana szerokości przełącza tylko nawigację i
  * nie odmontowuje treści (stan formularzy zostaje; review iteracji 1).
  */
-export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTelefonie = false, children }: UkladBiurowyProps) {
+export function UkladBiurowy({
+  widoki,
+  aktywny,
+  onWybierz,
+  liczniki,
+  pasekNaTelefonie = false,
+  pelnaSzerokosc = false,
+  children,
+}: UkladBiurowyProps) {
   const odBiurka = useZapytanieMedialne(OD_BIURKA);
   const telefon = useZapytanieMedialne(DO_TELEFONU);
   const [menuOtwarte, ustawMenuOtwarte] = useState(false);
@@ -108,7 +118,7 @@ export function UkladBiurowy({ widoki, aktywny, onWybierz, liczniki, pasekNaTele
   }
 
   return (
-    <DashboardLayout>
+    <DashboardLayout pelnaSzerokosc={pelnaSzerokosc}>
       <div
         data-uklad="biurowy"
         className={

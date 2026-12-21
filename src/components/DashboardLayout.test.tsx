@@ -138,6 +138,44 @@ describe("DashboardLayout montuje useOdswiezanieNaZywo", () => {
   });
 });
 
+// Issue #250 (T73; W-90/K3, decyzja właściciela 2026-12-21): pełna szerokość treści tylko na żądanie.
+describe("DashboardLayout: limit szerokości treści", () => {
+  test("bez parametru treść ma limit klasy container (jak dotąd, każdy panel i widok)", () => {
+    const { container } = renderuj(<DashboardLayout>treść</DashboardLayout>);
+
+    const main = container.querySelector("main") as HTMLElement;
+    expect(main.className.split(" ")).toContain("container");
+    expect(main.className.split(" ")).not.toContain("w-full");
+  });
+
+  test("pelnaSzerokosc: treść bez klasy container, na całą szerokość okna; nagłówek bez zmian", () => {
+    const { container } = renderuj(<DashboardLayout pelnaSzerokosc>treść</DashboardLayout>);
+
+    const main = container.querySelector("main") as HTMLElement;
+    expect(main.className.split(" ")).not.toContain("container");
+    expect(main.className.split(" ")).toContain("w-full");
+    expect((container.querySelector("header > div") as HTMLElement).className.split(" ")).toContain("container");
+  });
+
+  test("UkladBiurowy przekazuje pelnaSzerokosc do DashboardLayout, a bez niego zostaje container", () => {
+    const widoki = widokiPanelu("admin");
+    const { container, unmount } = renderuj(
+      <UkladBiurowy widoki={widoki} aktywny={widoki[0]?.klucz} onWybierz={() => {}}>
+        treść
+      </UkladBiurowy>,
+    );
+    expect((container.querySelector("main") as HTMLElement).className.split(" ")).toContain("container");
+    unmount();
+
+    const pelny = renderuj(
+      <UkladBiurowy widoki={widoki} aktywny={widoki[0]?.klucz} onWybierz={() => {}} pelnaSzerokosc>
+        treść
+      </UkladBiurowy>,
+    );
+    expect((pelny.container.querySelector("main") as HTMLElement).className.split(" ")).not.toContain("container");
+  });
+});
+
 describe("każdy panel z src/lib/widoki.ts przechodzi przez DashboardLayout: jeden kanał na panel", () => {
   test.each(Object.keys(PANELE) as PanelWidokow[])("panel %s", (panel) => {
     const { strona, zrodlo, uklad } = STRONY[panel];
