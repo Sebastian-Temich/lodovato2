@@ -158,13 +158,16 @@ test.describe(() => {
 
     await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
     // Pięć kolumn w jednym rzędzie kontenera „Tablica zamówień”: „Dostarczone” na tej samej wysokości co
-    // „Do przyjęcia”. Kontener może przewijać się w bok (ADR-042 pkt 2), więc bez wymogu, by „Dostarczone”
-    // było w oknie bez przewinięcia (issue #250, uwaga z review PR #246).
+    // „Do przyjęcia”. Na 1920 px kontener się nie przewija (T73, issue #250), więc zrzut pokazuje całą
+    // tablicę, a „Dostarczone” jest w oknie (N17, issue #245).
     const tablica = page.getByRole("region", { name: "Tablica zamówień" });
     const doPrzyjecia = tablica.getByRole("region", { name: "Do przyjęcia" });
     const dostarczone = tablica.getByRole("region", { name: "Dostarczone" });
     await expect(doPrzyjecia).toBeVisible();
     await expect(dostarczone).toBeVisible();
+    const przewijanie = await tablica.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(przewijanie, "tablica bez przewijania w bok na 1920 px").toBeLessThanOrEqual(0);
+    await expect(dostarczone).toBeInViewport();
     const [gora1, gora5] = await Promise.all([doPrzyjecia.boundingBox(), dostarczone.boundingBox()]);
     expect(Math.abs((gora5?.y ?? NaN) - (gora1?.y ?? NaN)), "górne krawędzie kolumn w jednym rzędzie").toBeLessThanOrEqual(1);
     await expect(dostarczone.getByText(/^Potwierdzono/).first()).toBeVisible();

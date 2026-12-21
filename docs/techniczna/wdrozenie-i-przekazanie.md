@@ -21,6 +21,11 @@ zapasowego. Aplikacja z N16 opublikowana na starej bazie nie załaduje zamówien
 potwierdzi dostawy. Publikacja tej wersji wymaga najpierw migracji w bazie docelowej
 ([wydanie N16](../cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md)).
 
+Od N17 aplikacja nie zna roli `ceo` (Prezes). Opublikowana na bazie bez migracji N17 wpuściłaby konta
+prezesa tylko na „Brak dostępnych widoków”, bo rejestr widoków nie daje tej roli żadnego panelu. Kolejność
+przy produkcji: migracje N16, potem migracja N17 (zamiana `ceo` → `admin`), dopiero potem publikacja
+aplikacji ([wydanie N17](../wydanie/techniczna/wydanie-N17.md#migracje-i-kolejność-przy-produkcji)).
+
 ## Kto co może
 
 - Produkcję wdraża wyłącznie właściciel, ze swojego urządzenia.
@@ -44,7 +49,8 @@ Plan do osobnego zlecenia. Kolejność ma znaczenie.
 5. **Auth**: adres aplikacji oraz dozwolone przekierowania `/aktywacja` (rejestracja) i `/login` (reset
    hasła), wysyłka e-maili i decyzja, czy samodzielna rejestracja zostaje włączona.
 6. **Pierwszy administrator**: konto założone w panelu Supabase i wiersz `admin` w `user_roles`. Kolejne
-   konta zakłada się już w aplikacji, bo `admin-users` wymaga osoby z zarządu.
+   konta zakłada się już w aplikacji, bo `admin-users` wymaga roli `admin`. Administratorów może być
+   kilku; roli Prezes (`ceo`) od N17 nie da się nadać.
 7. **Edge functions**: tylko `admin-users` i `update-b2b-order`.
 8. **Aplikacja**: trzy zmienne `VITE_SUPABASE_*` wskazujące nowy projekt.
 9. **Kontrola**: lista niżej.
@@ -126,14 +132,16 @@ Skrypt nie wdraża edge functions. Gdy wydanie je zmienia, właściciel robi to 
 
 1. Usunąć zapis zapasowy (`PGRST202`) z hooków i z `update-b2b-order`.
 2. Uzupełnić pinezki punktów i klientów.
-3. Wykonać etap porządkowania schematu (contract), gdy nic nie czyta starych obiektów.
+3. Wykonać etap porządkowania schematu (contract), gdy nic nie czyta starych obiektów; z N17: wartość
+   `ceo` w `app_role`, nazwa `is_admin_or_ceo` i pary `ceo` w `uprawnienia_widokow` (decyzja właściciela,
+   ADR-041).
 4. Wyłączyć starą bazę po decyzji właściciela.
 
 ## Co przejmuje osoba utrzymująca
 
 - Repozytorium z historią, dokumentacją i CI.
 - Tę dokumentację i [instrukcje użytkownika](../uzytkownik/README.md).
-- [Decyzje architektoniczne](../04-plan/adr/ADR-001-menedzer-pakietow.md) (`docs/04-plan/adr/`, 38
-  plików) i [rejestr decyzji](../decyzje.md).
+- [Decyzje architektoniczne](../04-plan/adr/ADR-001-menedzer-pakietow.md) (`docs/04-plan/adr/`, 42
+  pliki) i [rejestr decyzji](../decyzje.md).
 - [Listę drobnych prac](../backlog-drobne.md).
 - Dostępy do Supabase, hostingu, domeny i Lovable: wyłącznie od właściciela, poza repo.

@@ -68,13 +68,15 @@ Każda rola ma swój panel z menu. Są dwa rodzaje paneli:
   Logistyce i u Kierowcy na telefonie zamiast przycisku jest pasek na dole ekranu: cztery pierwsze
   widoki i „Więcej” z pozostałymi.
 - **Panele dotykowe** (Punkt sprzedaży, Klient B2B): na telefonie pasek na dole ekranu, na tablecie
-  pionowy pasek z boku. Cztery pierwsze pozycje są na pasku, a reszta pod przyciskiem „Więcej”.
+  pionowy pasek z boku. W Punkcie sprzedaży cztery pierwsze pozycje są na pasku, a reszta pod
+  przyciskiem „Więcej”. Klient B2B ma wszystkie sześć pozycji na pasku, bez „Więcej”.
 
 Liczba przy pozycji menu pokazuje, ile spraw czeka w tym widoku.
 
 ### Instrukcja w aplikacji
 
-1. Otwórz „Instrukcja” na końcu menu (na pasku telefonu: „Więcej”, potem „Instrukcja”).
+1. Otwórz „Instrukcja” na końcu menu (na pasku telefonu w Logistyce, u Kierowcy i w Punkcie sprzedaży:
+   „Więcej”, potem „Instrukcja”; Klient B2B ma „Instrukcję” na pasku).
 2. W spisie rozdziałów kliknij nazwę widoku, żeby przejść do jego opisu.
 
 Widzisz instrukcję swojej roli. Administrator ma nad nią przełącznik „Pokaż instrukcję roli”, który

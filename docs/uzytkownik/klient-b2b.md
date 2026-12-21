@@ -17,11 +17,12 @@ paskiem z boku.
 | Pasek | [Katalog](#b2b-katalog) | Smaki do zamówienia |
 | Pasek | Koszyk | Wybrane smaki, data dostawy i złożenie zamówienia (opis w rozdziale Katalog) |
 | Pasek | [Zamówienia](#b2b-zamowienia) | Twoje zamówienia i ich etapy |
-| Więcej | [Dostawy](#b2b-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
-| Więcej | Instrukcja | Ta instrukcja |
+| Pasek | [Dostawy](#b2b-dostawy) | Dostawy w drodze z potwierdzeniem i historia potwierdzonych |
+| Pasek | Instrukcja | Ta instrukcja |
 
-Ostatni przycisk paska, „Więcej”, wysuwa listę pozostałych widoków. Liczba przy pozycji „Koszyk” pokazuje, ile kuwet
-jest w koszyku.
+Wszystkie sześć pozycji jest zawsze na pasku, także na małym telefonie: nie ma przycisku „Więcej”, więc każdy widok
+otwierasz jednym dotknięciem. Na wąskim ekranie dłuższa nazwa pozycji zawija się do drugiej linii. Liczba przy
+pozycji „Koszyk” pokazuje, ile kuwet jest w koszyku.
 
 ## Start {#b2b-start}
 
@@ -128,7 +129,7 @@ złożysz w widoku [Katalog](#b2b-katalog).
 Tu widzisz zamówienia w drodze i potwierdzasz, że towar do ciebie dotarł. Dostawa pojawia się w sekcji „W drodze”
 od chwili, gdy Logistyka załaduje zamówienie na auto kierowcy.
 
-**Jak wejść:** „Więcej” na pasku, potem „Dostawy”.
+**Jak wejść:** „Dostawy” na pasku.
 
 ![Widok Dostawy na telefonie: sekcja W drodze z kartą Dostawa od i przyciskiem Potwierdzam dostawę, pod nią Historia](zrzuty/b2b/dostawy-telefon.png)
 

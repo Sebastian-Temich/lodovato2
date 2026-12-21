@@ -41,7 +41,8 @@ produkcję do innego miejsca.
 Każda polityka działa dla `authenticated`. Użytkownik niezalogowany (`anon`) nie ma dostępu do żadnej
 tabeli, a konto bez roli widzi tylko własny profil.
 
-Skróty: **Z** zarząd (`admin`, `ceo`), **PR** `production_manager`, **MG** `warehouse`,
+Skróty: **Z** zarząd, czyli `admin` (polityki pytają `is_admin_or_ceo`, więc obejmują też wartość `ceo`, której
+od N17 nikt nie ma i nie da się nadać), **PR** `production_manager`, **MG** `warehouse`,
 **LO** `logistics`, **KI** `driver`, **PU** `pos_leader`, **KL** `b2b_client`. „Wszystkie” to każda
 rola. Wpis znaczy, że rola może wykonać operację na co najmniej części wierszy; większość ról widzi i
 zmienia tylko wiersze powiązane ze swoim punktem, zamówieniem albo trasą.
@@ -102,7 +103,7 @@ czerwieni CI.
 | Funkcja | Odpowiada na pytanie |
 |---|---|
 | `public.has_role(uuid, app_role)` | Czy osoba ma daną rolę |
-| `public.is_admin_or_ceo(uuid)` | Czy osoba jest w zarządzie |
+| `public.is_admin_or_ceo(uuid)` | Czy osoba jest w zarządzie (`admin`; nazwa i warunek na `ceo` zostają do kontrakcji po N17) |
 | `public.is_pos_leader_for_location(uuid, uuid)` | Czy osoba ma rolę `pos_leader` i prowadzi ten punkt |
 | `public.is_b2b_client_for_location(uuid, uuid)` | Czy osoba jest klientem tej lokalizacji |
 | `private.has_any_role()` | Czy zalogowana osoba ma jakąkolwiek rolę |
@@ -191,6 +192,7 @@ w ten sposób” sprawdzają triggery.
 | `straz_n16_statusu_przystanku` | `delivery_points` | Status, `delivered_at` i potwierdzenie przystanku zmieniają tylko funkcje bazy (N16) |
 | `straz_zapotrzebowan_punktu` | `pos_requests` | Punkt domyka tylko dostarczone zapotrzebowanie; logistyka i kierowca nie ustawiają `delivered` (N16) |
 | `guard_archive_*` | Tabele z archiwum | Pola archiwum zmienia tylko zarząd |
+| `straz_roli_bez_prezesa` | `user_roles` | `INSERT` i `UPDATE` ustawiający rolę `ceo` przez `authenticated`, `anon` albo `service_role` kończy się błędem „Rola prezes nie istnieje. Wybierz Administrator.” (N17, funkcja `private.straz_roli_bez_prezesa`, `SECURITY INVOKER`) |
 
 ## Widoki bazy
 

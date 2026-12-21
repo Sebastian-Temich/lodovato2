@@ -2,7 +2,7 @@
 
 Panel Produkcji służy osobie, która wytwarza lody. Rejestrujesz w nim każdą partię, która trafia do mroźni
 centralnej, dodajesz nowe smaki do katalogu i przeglądasz stan mroźni oraz historię partii. Zarejestrowana
-partia od razu staje się widoczna dla Magazynu, Logistyki, Prezesa i klientów hurtowych.
+partia od razu staje się widoczna dla Magazynu, Logistyki, Administratora i klientów hurtowych.
 
 Logowanie i zasady wspólne dla wszystkich ról są w [spisie treści](README.md).
 
@@ -132,8 +132,8 @@ Nie musisz odświeżać strony. Po kilku sekundach widzisz:
 - w widoku „Mroźnia”: także zamówienia hurtowe klientów, które rezerwują towar;
 - na kafelkach w widoku „Zasilenie”: nowe smaki dodane przez inną osobę.
 
-Twoja partia pojawia się na żywo u Magazynu (Stan magazynu), Logistyki (Stan mroźni), Prezesa (Mroźnia, Stan
-globalny, Pulpit) i w katalogu klienta hurtowego.
+Twoja partia pojawia się na żywo u Magazynu (Stan magazynu), Logistyki (Stan mroźni), Administratora (Mroźnia,
+Stan globalny, Pulpit) i w katalogu klienta hurtowego.
 
 ## Typowe błędy i komunikaty
 

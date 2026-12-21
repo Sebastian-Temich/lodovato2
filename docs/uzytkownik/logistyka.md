@@ -60,12 +60,25 @@ Kafelek „Alerty” na razie zawsze pokazuje 0 i też otwiera widok „Kompleta
 ## Kompletacja {#logistyka-kompletacja}
 
 Tablica wszystkich zamówień do obsługi: klientów hurtowych i punktów sprzedaży. Ma pięć kolumn: „Do przyjęcia”,
-„Do spakowania”, „Do załadunku”, „W trasie” i „Dostarczone”. Na komputerze kolumny układają się w dwóch rzędach
-(trzy i dwie), na szerokim ekranie w jednym, a na telefonie jedna pod drugą.
+„Do spakowania”, „Do załadunku”, „W trasie” i „Dostarczone”. Kolumny są zawsze w jednym rzędzie, w tej
+kolejności od lewej, a tablica zajmuje całą szerokość okna obok menu.
+
+- Szeroki ekran (od ok. 1720 px szerokości okna): widać wszystkie pięć kolumn, rozciągniętych na całą szerokość.
+- Laptop i węższe okno: każda kolumna ma co najmniej 280 px, więc ostatnie kolumny są po prawej, poza ekranem.
+  Na krawędzi widać początek następnej kolumny.
+- Telefon: kolumna zajmuje prawie cały ekran, a przesunięcie palcem w bok przeskakuje do następnej.
 
 **Jak wejść:** menu, grupa „Dzień”, „Kompletacja” albo kafelek „Zamówienia B2B” na Pulpicie.
 
-![Widok Kompletacja: tablica z kolumnami Do przyjęcia, Do spakowania, Do załadunku, W trasie i Dostarczone](zrzuty/logistyka/kompletacja.png)
+![Widok Kompletacja na laptopie: tablica z kolumnami Do przyjęcia, Do spakowania i Do załadunku, a z prawej początek kolumny W trasie](zrzuty/logistyka/kompletacja.png)
+
+### Przewiń tablicę w bok
+
+1. Przewiń tablicę w prawo: kółkiem myszy z klawiszem Shift, gestem w bok na gładziku albo paskiem przewijania
+   pod tablicą. Nagłówek strony i menu zostają na miejscu.
+2. Z klawiatury: przejdź klawiszem Tab na tablicę (pojawi się wokół niej obramowanie) i naciskaj strzałkę w prawo
+   albo w lewo.
+3. Na telefonie przesuń palcem w bok: tablica zatrzymuje się na początku każdej kolumny.
 
 Kafelek z oznaczeniem „B2B” to zamówienie klienta hurtowego (numer zamówienia i data dostawy), a „POS” to
 zapotrzebowanie punktu (braki, np. „brak 2 szt.”). Po kliknięciu przycisku kafelek przechodzi do kolejnej kolumny.
@@ -137,7 +150,7 @@ ostatnich 7 dni, najnowsze na górze. Kafelek ma odbiorcę, oznaczenie „B2B”
 „Potwierdzono” z dniem i godziną oraz pozycje. Nie ma na nim przycisków. Bez potwierdzeń z ostatnich 7 dni kolumna
 pokazuje „Brak dostarczonych z ostatnich 7 dni”.
 
-![Tablica Kompletacja na szerokim ekranie: pięć kolumn w jednym rzędzie, w kolumnie W trasie kafelek z napisem Czeka na potwierdzenie odbiorcy od 3 dni, w kolumnie Dostarczone kafelki z napisem Potwierdzono](zrzuty/logistyka/kompletacja_kolumny.png)
+![Tablica Kompletacja na szerokim ekranie: pięć kolumn w jednym rzędzie na całą szerokość okna, w kolumnie W trasie kafelek z napisem Czeka na potwierdzenie odbiorcy od 3 dni, w kolumnie Dostarczone kafelki z napisem Potwierdzono](zrzuty/logistyka/kompletacja_kolumny.png)
 
 ### Zobacz odbiorcę na mapie
 
