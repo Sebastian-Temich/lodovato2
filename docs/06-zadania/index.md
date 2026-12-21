@@ -92,6 +92,11 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | done | 1 | M27 Jedna rola, tablica i menu B2B | #252 merged | pass |
 | #250 | Tablica logistyki na całą szerokość ekranu | done | 1 | M27 Jedna rola, tablica i menu B2B | #251 merged | pass |
 | #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | done | 1 | M27 Jedna rola, tablica i menu B2B | #256 merged | pass |
+| #260 | Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | todo | 0 | M28 Hasła i konta | - | - |
+| #261 | Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | todo | 0 | M28 Hasła i konta | - | - |
+| #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | todo | 0 | M28 Hasła i konta | - | - |
+| #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | todo | 0 | M28 Hasła i konta | - | - |
+| #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | todo | 0 | M28 Hasła i konta | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -188,4 +193,9 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T72 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | #242, #243, #244 |
 | T73 | #250 | Tablica logistyki na całą szerokość ekranu | - |
 | T74 | #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | - |
+| T75 | #260 | Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | - |
+| T76 | #261 | Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | #260 |
+| T77 | #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | #261 |
+| T78 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | #262 |
+| T79 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | #260, #261, #262, #263 |
 <!-- shctl:mapa:end -->
