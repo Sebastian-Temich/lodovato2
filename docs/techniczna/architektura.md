@@ -49,7 +49,7 @@ Dokładne wersje podają `package.json` i `pnpm-lock.yaml`.
 |---|---|
 | `src/pages/` | Strony: logowanie, oczekiwanie na rolę, sześć paneli |
 | `src/components/<panel>/` | Widoki paneli: `admin`, `production`, `warehouse`, `logistics`, `driver`, `pos`, `b2b` |
-| `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”). `UkladDotykowy` ma parametr `limitPozycji` (klient B2B: 6, bez „Więcej”; N17), `UkladBiurowy` przekazuje `pelnaSzerokosc` do `DashboardLayout` |
+| `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”). `UkladDotykowy` ma parametr `limitPozycji` (klient B2B: 6, punkt sprzedaży: wszystkie 8, oba bez „Więcej”; N17, T74), `UkladBiurowy` przekazuje `pelnaSzerokosc` do `DashboardLayout` |
 | `src/components/DashboardLayout.tsx` | Nagłówek i obszar treści paneli biurowych; treść w `container` (maks. 1400 px), a z `pelnaSzerokosc` na całą szerokość okna. Od N17 włącza go tylko widok `logistyka.kompletacja` (`LogisticsDashboard.tsx`) |
 | `src/components/mapa/` | Wspólny moduł mapy ([Mapy](mapy.md)) |
 | `src/components/instrukcja/` | Strona „Instrukcja” ([Role i matryca](role-i-matryca.md)) |

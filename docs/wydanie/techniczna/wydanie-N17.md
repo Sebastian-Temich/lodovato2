@@ -1,6 +1,6 @@
 # Wydanie N17: Jedna rola administratora, tablica w jednym rzędzie, menu klienta B2B (techniczne)
 
-Zlecenie N17 „Poprawki przed produkcją”, kamień M27, zadania T69–T73 (issue #242–#245, #250); ADR-041,
+Zlecenie N17 „Poprawki przed produkcją”, kamień M27, zadania T69–T74 (issue #242–#245, #250, #255); ADR-041,
 ADR-042. Wymagania W-89–W-91 (`docs/00-intake/specyfikacja.md`, karty `docs/00-intake/funkcje/W-89.md`–`W-91.md`).
 Plan: `docs/04-plan/plan.md`. Raporty zadań: `docs/07-realizacja/T-242.md`–`T-245.md` i `T-250.md`. Po
 zamknięciu cyklu specyfikacja, karty, plan i ten dokument przechodzą do
@@ -22,6 +22,7 @@ N17”: `e11a4da` (rodzic `0ec34e8`, pierwszego commita cyklu).
 | T70 (#243), PR #246, `677f18a` | W-90 | Tablica „Kompletacja” w jednym rzędzie: kontener „Tablica zamówień” przewijany w bok, kolumny `minmax(280px, 1fr)`, poniżej 768 px `85vw` z przyciąganiem; tytuły kart zawijane zamiast ucinane (decyzja orkiestratora) |
 | T73 (#250), PR #251, `710e0f6` | W-90/K3 | Widok „Kompletacja” na całą szerokość okna (`pelnaSzerokosc` w `DashboardLayout`, tylko ten widok): pięć kolumn bez przewijania od ok. 1720 px (decyzja właściciela 2026-12-21) |
 | T72 (#245) | O-7 | Instrukcje ról, zrzuty, dokumentacja techniczna, ten dokument i dokument produktowy |
+| T74 (#255), PR #256, `fe13274` | W-91 (zmiana R5, K4) | Punkt sprzedaży bez „Więcej”: 8 pozycji w pasku i w szynie, napisy bez ucinania, łamane tylko między wyrazami albo na miękkim łączniku (`MIEJSCA_PODZIALU` w `widoki.ts`), także u klienta B2B; instrukcja i zrzuty punktu; dopisek w ADR-042 (decyzja właściciela 2026-12-21 przy odbiorze) |
 
 ### Jedna rola administratora (W-89, ADR-041)
 
@@ -52,7 +53,8 @@ N17”: `e11a4da` (rodzic `0ec34e8`, pierwszego commita cyklu).
 |---|---|---|
 | Pasek telefonu i szyna tabletu | 4 pozycje i „Więcej” (Dostawy, Instrukcja pod „Więcej”) | 6 pozycji: Start, Katalog, Koszyk, Zamówienia, Dostawy, Instrukcja; bez „Więcej” |
 | Etykiety | Ucinane | Przy ponad 5 pozycjach `nav` ma `data-zawijanie`: etykieta do dwóch linii, `hyphens-auto` |
-| Punkt sprzedaży | 4 pozycje i „Więcej” | Bez zmian (domyślny limit 5) |
+| Punkt sprzedaży (T74) | 4 pozycje i „Więcej” (z „Wyloguj” w stopce) | 8 pozycji bez „Więcej” (`limitPozycji={widoki.length}` w `POSDashboard.tsx`), wylogowanie w nagłówku |
+| Łamanie napisów (T74) | `overflow-wrap:anywhere`, `hyphens-auto`: słowa dzielone w dowolnym miejscu | Tylko między wyrazami albo na miękkim łączniku z widocznym „-”; napis do dwóch linii, w gęstym pasku mniejsza czcionka; także pasek klienta B2B |
 
 ## Instrukcje i zrzuty (T72)
 
@@ -187,6 +189,7 @@ nie czyta tych obiektów.
 | T70 (#243) | #246 | `732dfc2` | 50804205644 zielony, `baza` pominięta | 50804205512 | nie dotyczy |
 | T73 (#250) | #251 | `05d94a1` | 50809744659 zielony, `baza` pominięta | 50809744682 | 50809744852 zielony |
 | T72 (#245) | #252 | wynik w raporcie `T-245.md` | — | — | 50814671317 zielony, artefakt pobrany |
+| T74 (#255) | #256 | `ae67137` | 50901435860 zielony (po dwóch naprawach CI testu napisów), `baza` pominięta | — | 50901435862 zielony, zrzuty punktu z 50897513453 |
 
 „Zielony” oznacza joby `lint`, `typecheck`, `test`, `build`, `audit`, `integracja` i `e2e`. Job `baza` działał w
 PR z migracją (T69): reset od zera, pgTAP, `db lint`, typy.
@@ -209,6 +212,10 @@ Wcześniejsze przebiegi z czerwonym jobem (opis w raportach zadań):
 - gitleaks na commitach N17 nie znalazł wycieków.
 
 Job `e2e` po commicie raportu padł raz przy pobieraniu obrazów Supabase (`toomanyrequests`) i przeszedł w powtórce.
+
+T74 doszło po QA M27, z odbioru właściciela. Sprawdza je pełny job `e2e` na PR #256: 445 testów w chromium,
+webkit i `lancuch`, razem z `e2e/qa/M27-tablica-menu-b2b-przeplyw.spec.ts`. Review dało PASS. Osobnego QA
+kamienia nie powtarzano.
 
 **Baza:** `shctl db test` po T69: 30 plików, 2808 asercji (`T-242.md`), w tym `n17_jedna_rola.sql` (21).
 
@@ -239,6 +246,7 @@ migracji cofającej nie uruchamiano.
 
 | Co cofnąć | Jak | Baza |
 |---|---|---|
+| Menu punktu bez „Więcej” (T74) | `git revert fe13274` | Bez bazy. Punkt wraca do 4 pozycji i „Więcej” z „Wyloguj” w stopce, napisy znów łamią się w dowolnym miejscu; zrzuty punktu z workflow „Zrzuty” |
 | Tablica na całą szerokość (T73) | `git revert 710e0f6` | Bez bazy. Wraca limit 1400 px: tablica przewija się w bok także na 1920 px. Zrzut `kompletacja_kolumny.png` (okno 1920 px) pokaże wtedy tylko część tablicy |
 | Tablica w jednym rzędzie (T70) | Po T73: `git revert 677f18a` (T73 zmienia ten sam `W-90-tablica.spec.ts`) | Bez bazy. Wraca układ 3 + 2 i ucinanie tytułów |
 | Menu klienta B2B (T71) | `git revert 12a3b99` | Bez bazy. Wraca „Więcej” |

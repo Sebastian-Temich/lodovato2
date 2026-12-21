@@ -112,9 +112,12 @@ przepuszcza surowego HTML. Zmiana pliku jest widoczna dla użytkowników po kole
 Na telefonie dolny pasek mieści domyślnie 5 pozycji. Przy większej liczbie ostatnią pozycją jest „Więcej”,
 a „Instrukcja” jest w tym menu na końcu. Wyjątek od N17: `UkladDotykowy` przyjmuje limit pozycji jako
 parametr `limitPozycji`, a panel klienta B2B (`B2BDashboard.tsx`) podaje 6, więc Start, Katalog, Koszyk,
-Zamówienia, Dostawy i Instrukcja są na pasku i w szynie tabletu bez „Więcej”; przy ponad 5 pozycjach etykiety
-zawijają się do dwóch linii. Punkt sprzedaży zostaje przy 5 z „Więcej”
-([ADR-042](../04-plan/adr/ADR-042-menu-b2b-i-tablica-w-jednym-rzedzie-n17.md)).
+Zamówienia, Dostawy i Instrukcja są na pasku i w szynie tabletu bez „Więcej”. Od T74 (#255, decyzja
+właściciela 2026-12-21) punkt sprzedaży (`POSDashboard.tsx`) podaje `limitPozycji` równy liczbie swoich
+widoków. Jego 8 pozycji jest więc w pasku telefonu i w szynie, bez „Więcej”, a wylogowanie zostaje w nagłówku.
+Przy ponad 5 pozycjach napis ma do dwóch linii i nie jest ucinany. Słowa łamią się tylko między wyrazami albo
+na miękkim łączniku („Inwenta-ryzacja”), w pasku klienta B2B także
+([ADR-042](../04-plan/adr/ADR-042-menu-b2b-i-tablica-w-jednym-rzedzie-n17.md), zmiana 2026-12-21).
 
 Powody: [ADR-037](../04-plan/adr/ADR-037-instrukcja-poza-matryca-widokow-n15.md) i
 [ADR-038](../04-plan/adr/ADR-038-jedna-tresc-instrukcji-i-zrzuty-z-ci-n15.md).

@@ -14,7 +14,7 @@ akceptacja_wlasciciela: true
 <!-- tylko-tryb:L -->
 - [ ] `architektoniczna/` zawiera dokumentację
 <!-- /tylko-tryb -->
-- [x] `CHANGELOG.md` obejmuje wszystkie zadania (T69–T73, #242–#245, #250)
+- [x] `CHANGELOG.md` obejmuje wszystkie zadania (T69–T74, #242–#245, #250, #255)
 - [x] `techniczna/` zawiera listę migracji i plan rollbacku (migracja `20261221120000_n17_jedna_rola_administratora.sql` w „Migracjach i kolejności przy produkcji” `wydanie-N17.md` i w `docs/techniczna/migracje.md`; „Cofnięcie” w `wydanie-N17.md`)
 
 ## Funkcjonalność
@@ -24,7 +24,7 @@ akceptacja_wlasciciela: true
 
 ## Checklisty jakości
 
-- [x] `metryki.md` jest uzupełniony (zadania #242–#245 i #250, przyczyny review i QA M27)
+- [x] `metryki.md` jest uzupełniony (zadania #242–#245, #250 i #255, przyczyny review i QA M27)
 - [x] Przekazanie do eksploatacji jest opisane w dokumentacji wydania (`wydanie-N17.md`, „Uruchomienie i wdrożenie” i „Znany stan”; `docs/techniczna/wdrozenie-i-przekazanie.md`)
 
 ## Checkpoint
