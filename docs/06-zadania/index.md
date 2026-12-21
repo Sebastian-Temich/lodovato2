@@ -90,6 +90,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #243 | Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | done | 1 | M27 Jedna rola, tablica i menu B2B | #246 merged | pass |
 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | done | 1 | M27 Jedna rola, tablica i menu B2B | #247 merged | pass |
 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | todo | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
+| #250 | Tablica logistyki na całą szerokość ekranu | in-progress | 0 | M27 Jedna rola, tablica i menu B2B | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -184,4 +185,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T70 | #243 | Tablica logistyki w jednym rzędzie: pięć kolumn min 280 px z przewijaniem w bok | - |
 | T71 | #244 | Menu klienta B2B bez „Więcej”: sześć pozycji w pasku i w menu | - |
 | T72 | #245 | Instrukcje, zrzuty i dokumentacja wydania N17 | #242, #243, #244 |
+| T73 | #250 | Tablica logistyki na całą szerokość ekranu | - |
 <!-- shctl:mapa:end -->
