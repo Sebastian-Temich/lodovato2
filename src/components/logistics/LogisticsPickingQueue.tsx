@@ -443,7 +443,8 @@ function OrderCard({
     <Card className="border-2 bg-white">
       <CardHeader className="space-y-1 p-3.5 pb-2">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="min-w-0 truncate text-sm font-bold">{order.client_name}</CardTitle>
+          {/* W-90/K3 (decyzja orkiestratora 2026-12-21): tytuł zawija się zamiast ucinać. */}
+          <CardTitle className="min-w-0 break-words text-sm font-bold">{order.client_name}</CardTitle>
           <Badge
             variant={order.source === 'b2b' ? 'default' : 'secondary'}
             className="shrink-0 text-[10px] px-1.5 py-0"
@@ -614,7 +615,7 @@ function KartaDostarczona({ dostawa }: { dostawa: ZamowienieDostarczone }) {
     <Card className="border-2 bg-white">
       <CardHeader className="space-y-1 p-3.5 pb-2">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="min-w-0 truncate text-sm font-bold">{dostawa.odbiorca}</CardTitle>
+          <CardTitle className="min-w-0 break-words text-sm font-bold">{dostawa.odbiorca}</CardTitle>
           <Badge
             variant={dostawa.source === 'b2b' ? 'default' : 'secondary'}
             className="shrink-0 text-[10px] px-1.5 py-0"
