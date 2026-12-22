@@ -94,3 +94,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #260: Hasło tymczasowe i blokada w bazie, rejestracja wyłączona (PR #265)
 - #261: Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions (PR #266)
 - #262: Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila (PR #267)
+- #263: „Zmień hasło” obok „Wyloguj” w każdym panelu (PR #268)

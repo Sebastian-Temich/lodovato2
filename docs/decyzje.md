@@ -926,3 +926,9 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-22 | T-262 | Co widzi użytkownik, gdy hasło się zapisało, a konto dalej jest tymczasowe? | „Nie udało się ustawić hasła. Spróbuj ponownie.”: karta W-93 nie przewiduje częściowego sukcesu na tym ekranie. |
 | 2026-12-22 | T-262 | Tytuł `/oczekiwanie`? | zostaje „Oczekiwanie na nadanie roli” (design i fikstury e2e); R5 zmienia tylko tekst pod nim. |
 | 2026-12-22 | T-262 | `F-01/K5` (rejestracja z krótkim hasłem) | zastąpiony testem W-92/K1, bo formularza nie ma. Odmowę serwera dla `signUp` sprawdza `n18-blokada.test.ts`. |
+| 2026-12-22 | T-263 | Gdzie pokazać wynik, gdy okno zamknięto w trakcie zapisu? | w komunikacie poza oknem, także błąd (karta W-94, „Przypadki brzegowe”). Ponownie otwarte okno ma przycisk zablokowany do końca zapisu. |
+| 2026-12-22 | T-263 | Gdzie pokazać „Sesja wygasła. Zaloguj się ponownie.” (401)? | w komunikacie poza oknem, bo aplikacja wylogowuje urządzenie i okno znika razem z panelem. |
+| 2026-12-22 | T-263 | Jaki komunikat przy pustym obecnym haśle? | „Obecne hasło jest nieprawidłowe”: tak samo odpowiada serwer, a karta nie ma osobnego tekstu. |
+| 2026-12-22 | T-263 | Od jakiej szerokości napis zamiast samej kłódki? | od 640 px, jak imię użytkownika w tym nagłówku. |
+| 2026-12-22 | T-263 | Jak rozumieć „żądania danych kończą się odmową” przy odczycie? | 0 wierszy bez błędu: tak odmawia RLS. Zapis dostaje błąd 42501. |
+| 2026-12-22 | T-263 | - | Dodatkowo przeczytane źródła: ADR-043, raport T-262, `AuthContext.tsx`, `UstawHaslo.tsx`, `ResetPasswordModal.tsx`, fikstury testów i `W-88-przyciski.spec.ts`. W `AdminV2.jsx` nie ma okna `ResetPasswordModal`, więc wzorem jest istniejący komponent. |

@@ -94,6 +94,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M | 6h 28min | 1 | 1 | 0 | PR #265 |
 | #261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | M | 36min | 1 | 1 | 0 | PR #266 |
 | #262 Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | M | 1h 21min | 1 | 2 | 0 | PR #267 |
+| #263 „Zmień hasło” obok „Wyloguj” w każdym panelu | M | 1h 3min | 1 | 1 | 0 | PR #268 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -185,3 +186,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #265 (#260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona) | 0 | 2 | 2 | 0 | 0 |
 | review PR #266 (#261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions) | 1 | 3 | 0 | 0 | 0 |
 | review PR #267 (#262 Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila) | 1 | 5 | 1 | 0 | 0 |
+| review PR #268 (#263 „Zmień hasło” obok „Wyloguj” w każdym panelu) | 0 | 2 | 0 | 1 | 0 |
