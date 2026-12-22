@@ -21,7 +21,7 @@ Kolejność według merge'a na `main`. Commity zadań to squash-merge PR. Punkt 
 | T76 (#261), PR #266, `b09f788` | W-92, W-93, W-96 | „Nowy Użytkownik” i „Resetuj Hasło” z hasłem tymczasowym i „Wygeneruj”; zasada hasła na serwerze i w oknach; 403 dla zablokowanej sesji w `admin-users` i `update-b2b-order` |
 | T77 (#262), PR #267, `d718d9a` | W-92, W-93, W-95 | Logowanie bez rejestracji, strona `/ustaw-haslo`, funkcja `konto-haslo`, „Zapomniałeś hasła?” bez e-maila; `/aktywacja` usunięta |
 | T78 (#263), PR #268, `92b17ed` | W-94 | „Zmień hasło” obok „Wyloguj” w każdym panelu i na `/brak-widokow` |
-| T79 (#264), PR #269 | O-9 | Instrukcje, zrzuty, dokumentacja techniczna, ten dokument i dokument produktowy |
+| T79 (#264), PR #269, `b9c7d85` | O-9 | Instrukcje, zrzuty, dokumentacja techniczna, ten dokument i dokument produktowy |
 
 ### Konta i logowanie
 
@@ -131,8 +131,18 @@ Wcześniejsze czerwone przebiegi:
 
 Wyniki po T79 są w `docs/07-realizacja/T-264.md`.
 
-**QA M28 jeszcze się nie odbyło.** Zaczyna się po zamknięciu T79, więc ten dokument nie ma jego wyniku. Raport
-powstanie w `docs/08-qa/raport-M28.md`, a wynik trzeba tu dopisać w etapie wydania, przed decyzją o publikacji.
+**QA M28:** PASS (`docs/08-qa/raport-M28.md`, PR #270, testowany `cfb724f`). Run 51020459780:
+
+- E2E: chromium 236/236, webkit 236/236, `lancuch` 1/1. W webkit W-90/K2 (z N17) padł raz na błędzie
+  przeglądarki przy `page.goto` („WebKit encountered an internal error”) i przeszedł w powtórce.
+- Integracja: 132/132 w 16 plikach.
+- Nowy test `e2e/qa/M28-cykl-hasla-konta.spec.ts` przeszedł za pierwszym razem w obu przeglądarkach. Sprawdza dwa
+  przepływy. Pierwszy: „Dodaj użytkownika” z „Wygeneruj”, potem „Ustaw własne hasło” i drugie urządzenie, które
+  traci dostęp po „Zmień hasło”. Drugi: „Zapomniałeś hasła?”, potem „Resetuj” i własne hasło; stare hasła nie działają.
+- W-92–W-96 są spełnione, O-1–O-9 sprawdzone. Nie ma zgłoszeń 🔴 ani 🟡.
+- gitleaks: 934 commity, bez wycieków.
+
+pgTAP w QA pochodzi z joba `baza` na PR #265–#267, bo na PR QA ten job się nie uruchamia (`supabase/` bez zmian).
 
 ## Granice
 
@@ -147,6 +157,10 @@ Scenariusz O-9. Sprawdzenie: `git diff --stat a391f78 b941c07` (`b941c07` = `mai
 
 Samo T79 zmienia `docs/uzytkownik/`, `docs/techniczna/`, `docs/wydanie/`, `e2e/zrzuty/`, `README.md`,
 `tests/jednostkowe/instrukcja-pokrycie.test.ts` i dodaje raport `T-264.md`. Nie zmienia `src/` ani `supabase/`.
+
+Po T79: QA M28 (PR #270) dodało `e2e/qa/M28-cykl-hasla-konta.spec.ts`, `docs/08-qa/raport-M28.md` i pola
+`docs/08-qa/DoD.md`. PR wydania dodaje wynik QA w obu dokumentach wydania oraz dopisek o ikonie kłódki na
+telefonie w `docs/uzytkownik/magazyn.md` i `produkcja.md` (uwaga z review PR #269).
 
 ### Porównanie z „Zakresem autoryzacji” planu
 
