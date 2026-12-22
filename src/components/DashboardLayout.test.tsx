@@ -2,7 +2,7 @@
 // ADR-033 pkt 2, 6). Każdy panel z src/lib/widoki.ts przechodzi przez DashboardLayout (UkladBiurowy,
 // UkladDotykowy albo wprost), ma jeden kanał Realtime, a wylogowanie i zmiana roli go zamykają.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
@@ -173,6 +173,26 @@ describe("DashboardLayout: limit szerokości treści", () => {
       </UkladBiurowy>,
     );
     expect((pelny.container.querySelector("main") as HTMLElement).className.split(" ")).not.toContain("container");
+  });
+});
+
+// Issue #263 (T78; W-94/K1, ADR-043 pkt 9): UkladDotykowy jest wewnątrz DashboardLayout, więc przycisk jest jeden.
+describe("W-94/K1: „Zmień hasło” obok „Wyloguj” w nagłówku", () => {
+  test.each(Object.keys(PANELE) as PanelWidokow[])("panel %s: dokładnie jeden przycisk, otwiera okno", (panel) => {
+    const Uklad = STRONY[panel].uklad === "biurowy" ? UkladBiurowy : UkladDotykowy;
+    renderuj(
+      <Uklad widoki={widokiPanelu(panel)} aktywny={widokiPanelu(panel)[0]?.klucz} onWybierz={() => {}}>
+        treść panelu
+      </Uklad>,
+    );
+
+    const przyciski = screen.getAllByRole("button", { name: "Zmień hasło" });
+    expect(przyciski).toHaveLength(1);
+    expect(przyciski[0].closest("header")).not.toBeNull();
+    expect(przyciski[0].nextElementSibling).toBe(screen.getByRole("button", { name: "Wyloguj" }));
+
+    fireEvent.click(przyciski[0]);
+    expect(screen.getByRole("dialog", { name: "Zmień hasło" })).toBeInTheDocument();
   });
 });
 

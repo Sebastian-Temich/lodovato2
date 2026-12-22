@@ -37,6 +37,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import BrakWidokow from "@/pages/BrakWidokow";
 import Login from "@/pages/Login";
+import PendingApproval from "@/pages/PendingApproval";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MatrycaWidokowProvider } from "@/hooks/useUprawnieniaWidokow";
 import { widokiPanelu, wMatrycy } from "@/lib/widoki";
@@ -113,6 +114,29 @@ describe("W-69/K9: rola bez włączonych widoków", () => {
 
     await waitFor(() => expect(stan.logout).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByTestId("adres").textContent).toBe("/login"));
+  });
+
+  // Issue #263 (T78; W-94 Z5): rola bez widoków zmienia hasło, konto bez roli (/oczekiwanie) nie.
+  test("W-94/K1: dokładnie jeden „Zmień hasło” obok „Wyloguj”, otwiera okno", async () => {
+    stan.wiersze = wszystkieWylaczone();
+    renderuj("/brak-widokow");
+    await screen.findByText(TEKST);
+
+    const przycisk = screen.getByRole("button", { name: "Zmień hasło" });
+    expect(przycisk.nextElementSibling).toBe(screen.getByRole("button", { name: "Wyloguj" }));
+    fireEvent.click(przycisk);
+    expect(screen.getByRole("dialog", { name: "Zmień hasło" })).toBeInTheDocument();
+  });
+
+  test("W-94/K1: /oczekiwanie ma „Wyloguj”, ale nie ma „Zmień hasło”", () => {
+    stan.rola = ""; // konto bez roli
+    render(
+      <MemoryRouter>
+        <PendingApproval />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: /wyloguj/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /zmień hasło/i })).toBeNull();
   });
 });
 
