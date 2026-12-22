@@ -18,7 +18,7 @@ flowchart LR
   U -- logowanie --> A
   U -- "zapytania i RPC z tokenem użytkownika" --> P
   U -- "sygnał o zmianie" --> R
-  U -- "konta, edycja zamówienia B2B" --> F
+  U -- "konta, zmiana hasła, edycja zamówienia B2B" --> F
   U -- "mapa, wyszukanie adresu" --> O
   P --> D
   R --> D
@@ -47,16 +47,17 @@ Dokładne wersje podają `package.json` i `pnpm-lock.yaml`.
 
 | Ścieżka | Zawartość |
 |---|---|
-| `src/pages/` | Strony: logowanie, oczekiwanie na rolę, sześć paneli |
+| `src/pages/` | Strony: logowanie, „Ustaw własne hasło”, oczekiwanie na rolę, sześć paneli |
 | `src/components/<panel>/` | Widoki paneli: `admin`, `production`, `warehouse`, `logistics`, `driver`, `pos`, `b2b` |
 | `src/components/uklad/` | Układy paneli (menu boczne, dolny pasek, „Więcej”). `UkladDotykowy` ma parametr `limitPozycji` (klient B2B: 6, punkt sprzedaży: wszystkie 8, oba bez „Więcej”; N17, T74), `UkladBiurowy` przekazuje `pelnaSzerokosc` do `DashboardLayout` |
 | `src/components/DashboardLayout.tsx` | Nagłówek i obszar treści paneli biurowych; treść w `container` (maks. 1400 px), a z `pelnaSzerokosc` na całą szerokość okna. Od N17 włącza go tylko widok `logistyka.kompletacja` (`LogisticsDashboard.tsx`) |
 | `src/components/mapa/` | Wspólny moduł mapy ([Mapy](mapy.md)) |
 | `src/components/instrukcja/` | Strona „Instrukcja” ([Role i matryca](role-i-matryca.md)) |
+| `src/components/konto/` | Przycisk i okno „Zmień hasło” (N18), w nagłówku każdego panelu i na `/brak-widokow` |
 | `src/components/ui/` | Komponenty shadcn/ui |
 | `src/hooks/` | Odczyt i zapis danych: zapytania, mutacje, wywołania RPC |
-| `src/lib/` | Logika bez interfejsu: rejestr widoków, mapa zmian na żywo, daty, renderer Markdown |
-| `src/contexts/AuthContext.tsx` | Sesja, profil i rola zalogowanej osoby |
+| `src/lib/` | Logika bez interfejsu: rejestr widoków, mapa zmian na żywo, daty, renderer Markdown, zasada hasła (`haslo.ts`) |
+| `src/contexts/AuthContext.tsx` | Sesja, stan hasła, profil i rola zalogowanej osoby |
 | `src/integrations/supabase/` | Klient Supabase i typy bazy |
 | `supabase/migrations/` | Schemat bazy ([Migracje](migracje.md)) |
 | `supabase/functions/` | Edge functions ([Funkcje brzegowe](funkcje-brzegowe.md)) |
@@ -69,7 +70,8 @@ Dokładne wersje podają `package.json` i `pnpm-lock.yaml`.
 | Trasa | Strona | Dostęp |
 |---|---|---|
 | `/` | Przekierowanie na `/login` | Publiczny |
-| `/login`, `/aktywacja` | Logowanie, potwierdzenie aktywacji konta | Publiczny |
+| `/login` | Logowanie i informacja „Zapomniałeś hasła?”; bez rejestracji (N18) | Publiczny |
+| `/ustaw-haslo` | „Ustaw własne hasło” (N18) | Konto z hasłem tymczasowym; `StrazHasla` w `src/App.tsx` kieruje je tu z każdej innej trasy |
 | `/oczekiwanie` | Konto bez przypisanej roli | Publiczny |
 | `/brak-widokow` | Rola bez włączonych widoków | Publiczny |
 | `/admin`, `/production`, `/warehouse`, `/logistics`, `/pos`, `/b2b` | Panele | `ProtectedRoute` z kluczem panelu |
@@ -79,11 +81,13 @@ otwiera pierwszy dostępny widok. Trasy definiuje `src/App.tsx`, a widoki `src/l
 
 ## Logowanie i wejście do panelu
 
-1. `AuthContext` loguje przez Supabase Auth i czyta profil (`profiles`) oraz rolę (`user_roles`).
-2. Konto bez roli trafia na `/oczekiwanie`.
-3. `MatrycaWidokowProvider` czyta matrycę uprawnień roli.
-4. `sciezkaStartowa` (`src/types/auth.ts`) wskazuje pierwszy włączony widok roli.
-5. `ProtectedRoute` wpuszcza do panelu, gdy rola ma w nim co najmniej jeden włączony widok z matrycy.
+1. `AuthContext` loguje przez Supabase Auth i pyta bazę o stan hasła (RPC `stan_mojego_hasla`).
+2. Konto z hasłem tymczasowym trafia na `/ustaw-haslo` i nie wychodzi stamtąd, dopóki nie ustawi własnego
+   hasła ([niżej](#hasła-i-konta-n18)).
+3. `AuthContext` czyta profil (`profiles`) i rolę (`user_roles`). Konto bez roli trafia na `/oczekiwanie`.
+4. `MatrycaWidokowProvider` czyta matrycę uprawnień roli.
+5. `sciezkaStartowa` (`src/types/auth.ts`) wskazuje pierwszy włączony widok roli.
+6. `ProtectedRoute` wpuszcza do panelu, gdy rola ma w nim co najmniej jeden włączony widok z matrycy.
    W przeciwnym razie przekierowuje na ścieżkę startową.
 
 Ukrycie widoku w menu nie jest zabezpieczeniem danych. Dostęp do danych wyznacza RLS.
@@ -91,6 +95,22 @@ Ukrycie widoku w menu nie jest zabezpieczeniem danych. Dostęp do danych wyznacz
 Od N17 rola `ceo` nie ma panelu w rejestrze widoków: konto z tą rolą (tylko na bazie bez migracji N17)
 trafiłoby na `/brak-widokow`. Migracja N17 zamienia takie konta na `admin`
 ([Role i matryca](role-i-matryca.md#jedna-rola-administratora-n17)).
+
+### Hasła i konta (N18)
+
+Powody i odrzucone warianty: [ADR-043](../04-plan/adr/ADR-043-hasla-i-konta-n18.md).
+
+| Zdarzenie | Co się dzieje |
+|---|---|
+| Nowe konto | Tylko administrator, przez `admin-users`: zgoda na adres, konto, rola. Hasło jest tymczasowe. `signUp` z pominięciem aplikacji odrzuca wyzwalacz bazy |
+| Pierwsze logowanie | `/ustaw-haslo` wysyła nowe hasło do `konto-haslo`, a potem aplikacja loguje się nim od nowa |
+| „Zmień hasło” | Ta sama funkcja `konto-haslo`, z obecnym hasłem. To urządzenie loguje się od nowa, inne tracą dostęp do danych od razu |
+| „Resetuj” | `admin-users` oznacza hasło jako tymczasowe, zmienia je i usuwa sesje konta. Otwarty panel pracownika pokazuje puste dane, a po odświeżeniu ekran logowania |
+| „Zapomniałeś hasła?” | Sama informacja o kontakcie z administratorem, bez wywołania serwera i bez e-maila |
+
+Ekran jest tylko wygodą. Dostęp do danych odbiera baza ([Blokada sesji](baza-i-rls.md#blokada-sesji-n18)), więc
+konto z hasłem tymczasowym nie przeczyta danych także z pominięciem aplikacji. Funkcje serwera opisują
+[Funkcje brzegowe](funkcje-brzegowe.md).
 
 ### Tablica „Kompletacja” (N17)
 

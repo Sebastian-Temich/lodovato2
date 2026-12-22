@@ -10,8 +10,8 @@ migracji albo testów pgTAP, obowiązują migracje i testy.
 | Schemat | Przeznaczenie |
 |---|---|
 | `public` | Tabele, widoki i funkcje dostępne przez Data API; każda tabela ma RLS |
-| `private` | Funkcje pomocnicze polityk i triggerów; niedostępny przez Data API |
-| `auth` | Konta Supabase Auth; trigger `on_auth_user_created` zakłada profil i alert dla administratora |
+| `private` | Funkcje pomocnicze polityk i triggerów oraz tabele stanu haseł i zgód (N18); niedostępny przez Data API |
+| `auth` | Konta Supabase Auth; trigger `on_auth_user_created` zakłada profil i alert dla administratora, a triggery N18 pilnują zgody na konto i zakładają stan hasła |
 
 ## Tabele
 
@@ -98,6 +98,32 @@ czerwieni CI.
 „Brak” przy zapisie nie znaczy, że danych nie da się zmienić: część zapisów idzie przez funkcje
 `SECURITY DEFINER` opisane niżej.
 
+## Blokada sesji (N18)
+
+Tabela dostępu wyżej dotyczy konta z własnym hasłem i aktualnym tokenem. Funkcja
+`private.sesja_zablokowana()` zwraca `true`, gdy zalogowana osoba:
+
+- ma hasło tymczasowe (`private.stan_hasla.haslo_tymczasowe`);
+- używa tokenu wydanego przed `sesje_wazne_od`, czyli sprzed zmiany hasła albo „Resetuj”;
+- nie ma wiersza w `private.stan_hasla` (błąd danych, więc odmowa).
+
+Dla `anon` i `service_role` zwraca `false`. Blokada działa w trzech miejscach:
+
+1. Pomocniki `has_role`, `is_admin_or_ceo` i `has_any_role` zwracają zablokowanej osobie `false`, gdy pyta o
+   siebie. `is_pos_leader_for_location` i `ma_uprawnienia_logistyki` dziedziczą to po `has_role`. Pytanie o inne
+   konto, np. lista kierowców, działa bez zmian.
+2. Każda z 35 tabel `public` ma politykę `AS RESTRICTIVE` „Blokada sesji (N18)” dla `authenticated`. **Nowa
+   tabela wymaga własnej takiej polityki**; pilnuje tego `katalog.sql`.
+3. Edge functions `admin-users` i `update-b2b-order` pytają RPC `czy_sesja_zablokowana` i odpowiadają 403.
+
+| Tabela w `private` | Zawartość |
+|---|---|
+| `stan_hasla` | Dla każdego konta: czy hasło jest tymczasowe, od kiedy tokeny są ważne, kiedy zmieniono hasło. Samego hasła tu nie ma |
+| `zgody_zalozenia` | Jednorazowe zgody na założenie konta: adres i ważność 5 minut |
+
+Konto założone przez Supabase Auth jest tymczasowe. Konto wstawione wprost do bazy jako `postgres` (seed,
+pgTAP) nie jest. Konta istniejące w chwili migracji N18 dostały hasło tymczasowe.
+
 ## Funkcje ról
 
 | Funkcja | Odpowiada na pytanie |
@@ -108,6 +134,7 @@ czerwieni CI.
 | `public.is_b2b_client_for_location(uuid, uuid)` | Czy osoba jest klientem tej lokalizacji |
 | `private.has_any_role()` | Czy zalogowana osoba ma jakąkolwiek rolę |
 | `private.ma_uprawnienia_logistyki(uuid)` | Czy osoba ma uprawnienia panelu logistyki (`logistics` albo `driver`, N16) |
+| `private.sesja_zablokowana()` | Czy zalogowana osoba ma hasło tymczasowe albo nieaktualny token (N18) |
 | `private.zamowienia_kierowcy()` | Zamówienia z tras zalogowanego kierowcy |
 | `private.zamowienia_odbiorcy(text)` | Dostarczone zamówienia albo zapotrzebowania zalogowanego odbiorcy |
 
@@ -136,6 +163,12 @@ czerwieni CI.
 | `verify_employee_pin` | Sprawdzenie PIN-u pracownika punktu | `usePOS.ts` |
 | `archiwizuj_rekord` | Archiwizacja i przywrócenie rekordu (zarząd) | `useArchive.ts` |
 | `zapisz_uprawnienia_widokow`, `wersja_uprawnien_widokow` | Zapis i wersja matrycy widoków | `useUprawnieniaWidokow.ts` |
+| `stan_mojego_hasla` | Czy hasło wołającego jest tymczasowe i czy jego token jest aktualny; działa także przy blokadzie (N18) | `AuthContext.tsx`, `konto-haslo` |
+| `czy_sesja_zablokowana` | Blokada wołającego (N18) | `admin-users`, `update-b2b-order` |
+| `konto_zgoda_zalozenia`, `konto_cofnij_zgode` | Zgoda na założenie konta i jej wycofanie; tylko `service_role` (N18) | `admin-users` |
+| `haslo_oznacz_tymczasowe` | Hasło tymczasowe i unieważnienie wydanych tokenów; tylko `service_role` (N18) | `admin-users` |
+| `haslo_zakoncz_zmiane` | Hasło własne i unieważnienie wydanych tokenów; tylko `service_role` (N18) | `konto-haslo` |
+| `konto_usun_sesje` | Usunięcie sesji konta w Supabase Auth; tylko `service_role` (N18) | `admin-users`, `konto-haslo` |
 
 `archiwizuj_rekord` obsługuje tylko `delivery_points`, `b2b_orders`, `pos_requests` i
 `transfer_orders`. Gdy rekord nie istnieje albo jest już w żądanym stanie, zwraca błąd.
@@ -193,6 +226,8 @@ w ten sposób” sprawdzają triggery.
 | `straz_zapotrzebowan_punktu` | `pos_requests` | Punkt domyka tylko dostarczone zapotrzebowanie; logistyka i kierowca nie ustawiają `delivered` (N16) |
 | `guard_archive_*` | Tabele z archiwum | Pola archiwum zmienia tylko zarząd |
 | `straz_roli_bez_prezesa` | `user_roles` | `INSERT` i `UPDATE` ustawiający rolę `ceo` przez `authenticated`, `anon` albo `service_role` kończy się błędem „Rola prezes nie istnieje. Wybierz Administrator.” (N17, funkcja `private.straz_roli_bez_prezesa`, `SECURITY INVOKER`) |
+| `straz_zakladania_kont` | `auth.users` | Supabase Auth zakłada konto tylko na adres z ważną zgodą i ją zużywa; bez zgody „Konto zakłada tylko administrator.” (N18) |
+| `zaloz_stan_hasla` | `auth.users` | Każde nowe konto ma wiersz w `private.stan_hasla` (N18) |
 
 ## Widoki bazy
 
@@ -211,8 +246,10 @@ Widoki mają `security_invoker`, więc stosują RLS osoby, która je czyta.
 1. Załóż nowy plik `supabase/migrations/RRRRMMDDGGMMSS_opis.sql`. Istniejących nie zmieniaj.
 2. Zachowaj zgodność wstecz: poprzednia wersja aplikacji musi działać na nowym schemacie.
 3. Wpisz w nagłówku migracji sposób cofnięcia.
-4. Dopisz testy: nową tabelę w `rls_macierz.sql`, obiekty w `katalog.sql`, zachowanie w osobnym pliku.
-5. Sprawdź lokalnie: `shctl db reset --projekt lodovato`, potem `shctl db test --projekt lodovato`.
-6. Dla tabeli z łańcucha zamówień dodaj wpis w publikacji i w mapie ([Zmiany na żywo](zmiany-na-zywo.md)).
-7. Porównaj `src/integrations/supabase/types.ts` z artefaktem CI `typy-lokalne`.
-8. Dodaj wiersz w [Migracjach](migracje.md).
+4. Nowej tabeli w `public` dodaj RLS i politykę „Blokada sesji (N18)”, taką samą jak w migracji
+   `20261221230500_n18_haslo_tymczasowe.sql`.
+5. Dopisz testy: nową tabelę w `rls_macierz.sql`, obiekty w `katalog.sql`, zachowanie w osobnym pliku.
+6. Sprawdź lokalnie: `shctl db reset --projekt lodovato`, potem `shctl db test --projekt lodovato`.
+7. Dla tabeli z łańcucha zamówień dodaj wpis w publikacji i w mapie ([Zmiany na żywo](zmiany-na-zywo.md)).
+8. Porównaj `src/integrations/supabase/types.ts` z artefaktem CI `typy-lokalne`.
+9. Dodaj wiersz w [Migracjach](migracje.md).

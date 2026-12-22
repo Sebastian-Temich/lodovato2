@@ -27,36 +27,61 @@ Dalej w tym pliku: [Logowanie](#logowanie), [Menu i nawigacja](#menu-i-nawigacja
 2. Wpisz swój adres w polu „Adres Email” i hasło w polu „Hasło” (ikona oka pokazuje hasło).
 3. Kliknij „ZALOGUJ SIĘ”.
 4. Aplikacja otworzy pierwszy widok twojej roli. W nagłówku widzisz „LODOWATO”, nazwę roli, swoje imię
-   i przycisk „Wyloguj”.
+   i przyciski „Zmień hasło” i „Wyloguj” (na telefonie bez imienia, a zamiast „Zmień hasło” ikonę kłódki).
 
-Hasło dostajesz od administratora. Nie zapisuj go w widocznym miejscu i nie przekazuj innym.
+![Ekran logowania: pola Adres Email i Hasło, przycisk ZALOGUJ SIĘ i odnośnik Zapomniałeś hasła](zrzuty/konto/logowanie.png)
 
-### Nowe konto
+Nie zapisuj hasła w widocznym miejscu i nie przekazuj go innym.
 
-1. Na ekranie logowania kliknij „Zarejestruj się”.
-2. Wypełnij „Imię i Nazwisko”, „Adres Email”, „Hasło” i „Powtórz Hasło” (hasło co najmniej 6 znaków).
-3. Kliknij „ZAREJESTRUJ SIĘ”, a potem potwierdź konto linkiem z wiadomości e-mail. Po kliknięciu linku
-   zobaczysz „Twoje konto zostało aktywowane, możesz się zalogować.” i przycisk „PRZEJDŹ DO
-   LOGOWANIA”.
-4. Po pierwszym zalogowaniu zobaczysz „Oczekiwanie na nadanie roli”. Administrator musi nadać ci
-   rolę. Kliknij „SPRAWDŹ STATUS”, żeby sprawdzić, czy rola już jest; aplikacja przeniesie cię wtedy do
-   twojego panelu.
+### Pierwsze logowanie
+
+Konto zakłada administrator. Dostajesz od niego adres do logowania i hasło tymczasowe.
+
+1. Zaloguj się hasłem tymczasowym. Otworzy się ekran „Ustaw własne hasło”.
+2. Wpisz „Nowe hasło” i jeszcze raz to samo w polu „Powtórz nowe hasło”.
+3. Kliknij „Ustaw hasło”. Pojawi się komunikat „Hasło ustawione” i otworzy się twój panel.
+
+![Ekran Ustaw własne hasło, pola Nowe hasło i Powtórz nowe hasło, przycisk Ustaw hasło](zrzuty/konto/ustaw_haslo.png)
+
+Hasło ma co najmniej 8 znaków, w tym literę i cyfrę, i musi być inne niż tymczasowe. Dopóki go nie ustawisz, nie
+otworzysz żadnego widoku.
+
+Gdy zamiast panelu widzisz „Oczekiwanie na nadanie roli”, konto nie ma jeszcze roli. Poproś o nią administratora i
+kliknij „SPRAWDŹ STATUS”: gdy rola już jest, otworzy się twój panel.
+
+### Zmiana hasła
+
+1. Kliknij „Zmień hasło” w nagłówku, obok „Wyloguj” (na telefonie ikona kłódki).
+2. Wpisz „Obecne hasło”, „Nowe hasło” i „Powtórz nowe hasło”.
+3. Kliknij „Zmień hasło” pod polami. Pojawi się komunikat „Hasło zmienione”.
+
+![Okno Zmień hasło, pola Obecne hasło, Nowe hasło i Powtórz nowe hasło](zrzuty/konto/zmien_haslo.png)
+
+Na tym urządzeniu pracujesz dalej. Na innych urządzeniach zaloguj się nowym hasłem.
 
 ### Nie pamiętasz hasła
 
-1. Na ekranie logowania kliknij „Zapomniałeś hasła?”.
-2. Wpisz swój adres i kliknij „WYŚLIJ LINK”.
-3. Zobaczysz „Link do resetowania hasła został wysłany na podany adres email.” Postępuj według
-   wiadomości. Możesz też poprosić administratora o nowe hasło.
+Poproś administratora o nowe hasło tymczasowe, a potem ustaw własne jak przy pierwszym logowaniu. To samo mówi
+„Zapomniałeś hasła?” na ekranie logowania. Aplikacja nie wysyła wiadomości e-mail z hasłem ani linkiem.
 
-### Komunikaty przy logowaniu
+![Informacja Zapomniałeś hasła na ekranie logowania: kontakt z administratorem i przycisk Wróć do logowania](zrzuty/konto/logowanie_zapomniane.png)
+
+### Komunikaty o logowaniu i haśle
 
 | Komunikat | Co zrobić |
 |---|---|
-| „Nieprawidłowy email lub hasło” | Sprawdź adres i hasło (wielkie litery) |
-| „Email nie został potwierdzony” | Kliknij link z wiadomości aktywacyjnej |
+| „Nieprawidłowy email lub hasło” | Sprawdź adres i hasło (wielkie litery). Po resecie działa tylko nowe hasło tymczasowe |
 | „Nie udało się załadować profilu użytkownika” | Odśwież stronę i zaloguj się ponownie |
 | „Wystąpił błąd podczas logowania” | Spróbuj za chwilę; gdy się powtarza, zgłoś administratorowi |
+| „Hasło musi mieć co najmniej 8 znaków, literę i cyfrę” | Wpisz dłuższe hasło z literą i cyfrą |
+| „Hasła nie są takie same” | Wpisz to samo hasło w obu polach |
+| „Nowe hasło musi być inne niż tymczasowe” albo „Nowe hasło musi być inne niż obecne” | Wymyśl inne hasło |
+| „Obecne hasło jest nieprawidłowe” | Wpisz hasło, którym się logujesz; gdy go nie pamiętasz, poproś administratora |
+| „Za dużo prób. Spróbuj ponownie za kilka minut.” | Odczekaj kilka minut |
+| „Nie udało się ustawić hasła. Spróbuj ponownie.” | Spróbuj jeszcze raz; gdy zobaczysz, że hasło musi być inne niż tymczasowe, wpisz inne |
+| „Nie udało się zmienić hasła. Spróbuj ponownie.” | Spróbuj jeszcze raz |
+| „Hasło zmienione. Nie udało się wylogować innych urządzeń: wyloguj się na nich ręcznie.” | Nowe hasło działa; wyloguj się na pozostałych urządzeniach |
+| „Sesja wygasła. Zaloguj się ponownie.” | Zaloguj się nowym hasłem, a gdy nie działa, poprzednim |
 | „Brak dostępnych widoków. Skontaktuj się z administratorem.” | Twoja rola nie ma żadnego widoku; administrator musi go włączyć |
 
 ## Menu i nawigacja

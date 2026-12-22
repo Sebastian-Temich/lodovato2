@@ -24,6 +24,37 @@ Wszystkie sześć pozycji jest zawsze na pasku, także na małym telefonie: nie 
 otwierasz jednym dotknięciem. Na wąskim ekranie dłuższa nazwa pozycji zawija się do drugiej linii. Liczba przy
 pozycji „Koszyk” pokazuje, ile kuwet jest w koszyku.
 
+## Hasło i pierwsze logowanie {#haslo}
+
+Konto i hasło tymczasowe dostajesz od administratora. Własne hasło ustawiasz przy pierwszym logowaniu.
+
+### Ustaw własne hasło
+
+1. Na ekranie logowania wpisz swój adres i hasło tymczasowe. Dotknij „ZALOGUJ SIĘ”.
+2. Na ekranie „Ustaw własne hasło” wpisz „Nowe hasło” i jeszcze raz to samo w polu „Powtórz nowe hasło”.
+3. Dotknij „Ustaw hasło”. Pojawi się komunikat „Hasło ustawione” i otworzy się twój panel.
+
+![Ekran Ustaw własne hasło na telefonie: pola Nowe hasło i Powtórz nowe hasło, przycisk Ustaw hasło](zrzuty/konto/ustaw_haslo-telefon.png)
+
+Hasło ma co najmniej 8 znaków, w tym literę i cyfrę, i musi być inne niż tymczasowe. Dopóki go nie ustawisz, nie
+otworzysz żadnego widoku.
+
+### Zmień hasło
+
+1. Dotknij ikony kłódki w nagłówku, obok „Wyloguj”. Na tablecie i komputerze to przycisk „Zmień hasło”.
+2. Wpisz „Obecne hasło”, „Nowe hasło” i „Powtórz nowe hasło”.
+3. Dotknij „Zmień hasło” pod polami. Pojawi się komunikat „Hasło zmienione”.
+
+![Okno Zmień hasło na telefonie: pola Obecne hasło, Nowe hasło i Powtórz nowe hasło](zrzuty/konto/zmien_haslo-telefon.png)
+
+Na tym urządzeniu pracujesz dalej. Na innych urządzeniach zaloguj się nowym hasłem.
+
+### Gdy nie pamiętasz hasła
+
+Poproś administratora o nowe hasło tymczasowe i ustaw własne jak przy pierwszym logowaniu. „Zapomniałeś hasła?” na
+ekranie logowania mówi to samo: aplikacja nie wysyła wiadomości e-mail. Komunikaty o haśle wyjaśnia
+[spis treści](README.md).
+
 ## Start {#b2b-start}
 
 Skróty do zamawiania i twoje ostatnie zamówienia.

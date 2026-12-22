@@ -38,6 +38,37 @@ pokazuje, ile zamówień czeka na obsługę.
 
 ![Panel Logistyki na telefonie: dolny pasek z pozycjami Pulpit, Kompletacja, Auto, Trasy i Więcej](zrzuty/logistyka/pulpit-telefon.png)
 
+## Hasło i pierwsze logowanie {#haslo}
+
+Konto i hasło tymczasowe dostajesz od administratora. Własne hasło ustawiasz przy pierwszym logowaniu.
+
+### Ustaw własne hasło
+
+1. Na ekranie logowania wpisz swój adres i hasło tymczasowe. Kliknij „ZALOGUJ SIĘ”.
+2. Na ekranie „Ustaw własne hasło” wpisz „Nowe hasło” i jeszcze raz to samo w polu „Powtórz nowe hasło”.
+3. Kliknij „Ustaw hasło”. Pojawi się komunikat „Hasło ustawione” i otworzy się twój panel.
+
+![Ekran Ustaw własne hasło, pola Nowe hasło i Powtórz nowe hasło, przycisk Ustaw hasło](zrzuty/konto/ustaw_haslo.png)
+
+Hasło ma co najmniej 8 znaków, w tym literę i cyfrę, i musi być inne niż tymczasowe. Dopóki go nie ustawisz, nie
+otworzysz żadnego widoku.
+
+### Zmień hasło
+
+1. Kliknij „Zmień hasło” w nagłówku, obok „Wyloguj” (na telefonie sama ikona kłódki).
+2. Wpisz „Obecne hasło”, „Nowe hasło” i „Powtórz nowe hasło”.
+3. Kliknij „Zmień hasło” pod polami. Pojawi się komunikat „Hasło zmienione”.
+
+![Okno Zmień hasło, pola Obecne hasło, Nowe hasło i Powtórz nowe hasło](zrzuty/konto/zmien_haslo.png)
+
+Na tym urządzeniu pracujesz dalej. Na innych urządzeniach zaloguj się nowym hasłem.
+
+### Gdy nie pamiętasz hasła
+
+Poproś administratora o nowe hasło tymczasowe i ustaw własne jak przy pierwszym logowaniu. „Zapomniałeś hasła?” na
+ekranie logowania mówi to samo: aplikacja nie wysyła wiadomości e-mail. Komunikaty o haśle wyjaśnia
+[spis treści](README.md).
+
 ## Pulpit {#logistyka-pulpit}
 
 Cztery liczby na początek dnia. Każdy kafelek prowadzi do widoku.

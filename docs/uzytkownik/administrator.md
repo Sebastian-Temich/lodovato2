@@ -35,6 +35,38 @@ je przyciskiem „Menu”. Przy pozycjach „Zamówienia B2B” i „Zamówienia
 | System | [Uprawnienia](#admin-uprawnienia) | Kto widzi które widoki (tylko administrator) |
 | Pomoc | Instrukcja | Ta instrukcja i instrukcje innych ról |
 
+## Hasło i pierwsze logowanie {#haslo}
+
+Konto i hasło tymczasowe dostajesz od innego administratora. Własne hasło ustawiasz przy pierwszym logowaniu. Kontami i
+hasłami innych osób zajmujesz się w widoku [Użytkownicy](#admin-uzytkownicy).
+
+### Ustaw własne hasło
+
+1. Na ekranie logowania wpisz swój adres i hasło tymczasowe. Kliknij „ZALOGUJ SIĘ”.
+2. Na ekranie „Ustaw własne hasło” wpisz „Nowe hasło” i jeszcze raz to samo w polu „Powtórz nowe hasło”.
+3. Kliknij „Ustaw hasło”. Pojawi się komunikat „Hasło ustawione” i otworzy się twój panel.
+
+![Ekran Ustaw własne hasło, pola Nowe hasło i Powtórz nowe hasło, przycisk Ustaw hasło](zrzuty/konto/ustaw_haslo.png)
+
+Hasło ma co najmniej 8 znaków, w tym literę i cyfrę, i musi być inne niż tymczasowe. Dopóki go nie ustawisz, nie
+otworzysz żadnego widoku.
+
+### Zmień hasło
+
+1. Kliknij „Zmień hasło” w nagłówku, obok „Wyloguj” (na telefonie sama ikona kłódki).
+2. Wpisz „Obecne hasło”, „Nowe hasło” i „Powtórz nowe hasło”.
+3. Kliknij „Zmień hasło” pod polami. Pojawi się komunikat „Hasło zmienione”.
+
+![Okno Zmień hasło, pola Obecne hasło, Nowe hasło i Powtórz nowe hasło](zrzuty/konto/zmien_haslo.png)
+
+Na tym urządzeniu pracujesz dalej. Na innych urządzeniach zaloguj się nowym hasłem.
+
+### Gdy nie pamiętasz hasła
+
+Poproś innego administratora o nowe hasło tymczasowe i ustaw własne jak przy pierwszym logowaniu. „Zapomniałeś hasła?”
+na ekranie logowania nie wysyła wiadomości e-mail, tylko odsyła do administratora. Dlatego warto mieć co najmniej dwa
+konta administratora. Komunikaty o haśle wyjaśnia [spis treści](README.md).
+
 ## Śledź łańcuch dostaw na żywo
 
 Tu nie klikasz, tylko patrzysz. Otwórz potrzebne widoki (możesz w kilku kartach przeglądarki) i nie odświeżaj ich:
@@ -475,7 +507,8 @@ Gdy nic nie ma: „Brak podejrzanych rekordów ✓”.
 
 ## Użytkownicy {#admin-uzytkownicy}
 
-„Lista Użytkowników”: konta, role i hasła. Konta czekające na rolę są na górze.
+„Lista Użytkowników”: konta, role i hasła tymczasowe. Konta zakładasz tylko ty i inni administratorzy: nikt nie
+zarejestruje się sam. Konta bez roli są na górze.
 
 **Jak wejść:** menu, grupa „System”, „Użytkownicy”.
 
@@ -483,7 +516,34 @@ Gdy nic nie ma: „Brak podejrzanych rekordów ✓”.
 
 Lista nie odświeża się na żywo: użyj przycisku odświeżania.
 
-### Nadaj rolę nowemu kontu
+### Dodaj użytkownika
+
+1. Kliknij „DODAJ UŻYTKOWNIKA”.
+2. W oknie „Nowy Użytkownik” wypełnij „Email” oraz „Imię i nazwisko”.
+3. Przy polu „Hasło tymczasowe” kliknij „Wygeneruj” albo wpisz własne: co najmniej 8 znaków, w tym litera i cyfra.
+4. Zapisz hasło, żeby je przekazać. Po dodaniu konta okno się zamknie i hasła już nie zobaczysz.
+5. Wybierz „Rola” i kliknij „Dodaj”. Pojawi się komunikat „Użytkownik dodany”.
+6. Przekaż osobie adres i hasło tymczasowe, najlepiej osobiście. Przy pierwszym logowaniu ustawi własne hasło.
+
+![Okno Nowy Użytkownik: pola Email, Imię i nazwisko, Hasło tymczasowe z przyciskiem Wygeneruj i Rola](zrzuty/admin/uzytkownicy_dodaj.png)
+
+Gdy coś się nie uda, okno zostaje otwarte z wpisanymi danymi, a konto nie powstaje.
+
+### Zresetuj hasło
+
+Użyj tego, gdy ktoś zapomni hasła albo zgubi telefon.
+
+1. Kliknij „Resetuj” w wierszu osoby.
+2. W oknie „Resetuj Hasło” kliknij „Wygeneruj” albo wpisz „Hasło tymczasowe”.
+3. Kliknij „Zapisz”. Pojawi się tekst „Hasło tymczasowe nadane. Przekaż je pracownikowi: przy logowaniu ustawi własne.”
+4. Zapisz hasło, żeby je przekazać, i dopiero wtedy kliknij „Zamknij”. Potem już go nie zobaczysz.
+
+![Okno Resetuj Hasło, zasłonięty adres osoby, pole Hasło tymczasowe z przyciskiem Wygeneruj](zrzuty/admin/uzytkownicy_resetuj.png)
+
+Od tej chwili osoba nie widzi danych na żadnym urządzeniu, dopóki nie zaloguje się hasłem tymczasowym i nie ustawi
+własnego. Własnego hasła pracownika nie zobaczysz. Swoje zmieniasz przyciskiem „Zmień hasło” w nagłówku.
+
+### Nadaj rolę kontu bez roli
 
 1. W wierszu ze znacznikiem „Brak roli” otwórz listę „Przypisz rolę” i wybierz rolę.
 2. W oknie „Przypisać rolę użytkownikowi?” kliknij „Przypisz rolę”. Pojawi się komunikat „Rola przypisana”.
@@ -492,18 +552,6 @@ Lista nie odświeża się na żywo: użyj przycisku odświeżania.
 
 1. W kolumnie „Rola” wybierz nową rolę z listy.
 2. W oknie „Zmienić rolę użytkownika?” kliknij „Zmień rolę”. Pojawi się komunikat „Rola zmieniona”.
-
-### Dodaj użytkownika
-
-1. Kliknij „DODAJ UŻYTKOWNIKA”.
-2. W oknie „Nowy Użytkownik” wypełnij „Email”, „Imię i nazwisko”, „Hasło” (co najmniej 6 znaków) i „Rola”.
-3. Kliknij „Dodaj”. Pojawi się komunikat „Użytkownik dodany”.
-
-### Zmień hasło
-
-1. Kliknij „Resetuj” w wierszu osoby.
-2. W oknie „Resetuj Hasło” wpisz „Nowe hasło” (co najmniej 6 znaków) i kliknij „Zapisz”.
-3. Pojawi się komunikat „Hasło zmienione”. Nowe hasło przekaż osobie osobiście.
 
 ### Usuń konto
 
@@ -635,6 +683,9 @@ konfiguracji zmiany innych osób zobaczysz po odświeżeniu strony.
 | „Zablokowano usunięcie” | Smak ma historię | Ustaw status „Nieaktywny” |
 | „Nie można usunąć lokalizacji” | Lokalizacja ma historię | Zostaw lokalizację |
 | „Użytkownik z tym adresem email już istnieje” | Konto już jest | Znajdź je na liście i zmień rolę |
+| „Hasło musi mieć co najmniej 8 znaków, literę i cyfrę” | Hasło tymczasowe nie spełnia zasady | Kliknij „Wygeneruj” albo wpisz inne |
+| „Nie udało się zresetować hasła. Spróbuj ponownie.” | Reset się nie dokończył; osoba może już nie widzieć danych | Kliknij „Zapisz” jeszcze raz, aż zobaczysz „Hasło tymczasowe nadane” |
+| „Hasło tymczasowe nadane, ale nie udało się wylogować pracownika na jego urządzeniach. Do czasu zmiany hasła i tak nie zobaczy danych.” | Hasło działa, a dane są zablokowane | Przekaż hasło jak zwykle |
 | „Nie można usunąć ostatniego administratora” | Zmieniasz rolę ostatniego konta administratora | Najpierw nadaj tę rolę innej osobie |
 | „Przeterminowana inwentaryzacja” | Punkt nie robił inwentaryzacji ponad 24 godziny | Skontaktuj się z kierownikiem punktu |
 | „Brak przypisanej lokalizacji” | Panel punktu jest otwarty bez przypisanego punktu | Wróć do panelu administratora |

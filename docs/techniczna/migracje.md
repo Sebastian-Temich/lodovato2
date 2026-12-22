@@ -2,7 +2,7 @@
 
 [Spis treści](README.md)
 
-Lista obejmuje wszystkie 89 plików z `supabase/migrations/`, w kolejności wykonania.
+Lista obejmuje wszystkie 90 plików z `supabase/migrations/`, w kolejności wykonania.
 
 ## Zasady
 
@@ -14,7 +14,7 @@ Lista obejmuje wszystkie 89 plików z `supabase/migrations/`, w kolejności wyko
 - Cofając kilka migracji, idź od najnowszej do najstarszej.
 - Po cofnięciu popraw testy, które opisują stan bazy: `katalog.sql` i `rls_macierz.sql`.
 
-Pełne polecenia cofnięcia dla zleceń N2–N17 są w nagłówku pliku migracji albo w dokumencie wydania
+Pełne polecenia cofnięcia dla zleceń N2–N18 są w nagłówku pliku migracji albo w dokumencie wydania
 ([historia wydań](README.md)). Kolumna „Cofnięcie” podaje ich skrót. N1, N8 i N11 nie miały migracji.
 
 ## Schemat początkowy (Lovable i M1)
@@ -138,6 +138,16 @@ Jedna migracja. Przy produkcji wchodzi po obu migracjach N16. Pełne kroki cofni
 | Plik | Zmiana | Cofnięcie |
 |---|---|---|
 | [20261221120000_n17](../../supabase/migrations/20261221120000_n17_jedna_rola_administratora.sql) | Jedna rola administratora: `private.n17_zamien_prezesa_na_administratora()` zamienia konta `ceo` na `admin` (bez duplikatów), wyzwalacz `straz_roli_bez_prezesa` na `user_roles` blokuje nadanie `ceo` przez API; `app_role`, `is_admin_or_ceo` i pary `ceo` matrycy bez zmian ([ADR-041](../04-plan/adr/ADR-041-jedna-rola-administratora-n17.md)) | `drop trigger straz_roli_bez_prezesa`, `drop function` dwóch funkcji `private`; rolę `ceo` wskazanym kontom przywraca ręcznie właściciel (zamiany nie da się cofnąć automatycznie: baza nie pamięta, które `admin` były `ceo`) |
+
+## Zlecenie N18
+
+Jedna migracja. Przy produkcji wchodzi po migracji N17 i **w jednym kroku z publikacją aplikacji**, bo wszystkie
+istniejące konta dostają hasło tymczasowe, a starsza aplikacja nie ma ekranu, na którym można je zmienić. Pełne
+kroki: [wydanie N18](../wydanie/techniczna/wydanie-N18.md#migracje-i-kolejność-przy-produkcji).
+
+| Plik | Zmiana | Cofnięcie |
+|---|---|---|
+| [20261221230500_n18](../../supabase/migrations/20261221230500_n18_haslo_tymczasowe.sql) | Hasło tymczasowe i blokada sesji: `private.stan_hasla`, `private.zgody_zalozenia`, dwa wyzwalacze na `auth.users`, `private.sesja_zablokowana()`, nowe treści trzech pomocników ról, polityka „Blokada sesji (N18)” na 35 tabelach, 7 RPC; istniejące konta dostają hasło tymczasowe ([ADR-043](../04-plan/adr/ADR-043-hasla-i-konta-n18.md)) | `drop policy "Blokada sesji (N18)"` z każdej tabeli `public`; `has_role` i `is_admin_or_ceo` z 20260206140828, `has_any_role` z 20261205122310; `drop trigger` `straz_zakladania_kont` i `zaloz_stan_hasla`; `drop function` RPC i funkcji `private` N18; na końcu `drop table` obu tabel. Razem z cofnięciem aplikacji i funkcji brzegowych; hasła ustawione przez użytkowników zostają |
 
 ## Cofnięcie w praktyce
 
