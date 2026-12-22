@@ -4,11 +4,11 @@ tryb: M
 cykl: "M19-n18-hasla-i-konta"
 etap_opis: "Realizacja, kamień M28 Hasła i konta"
 postep_etapy: "4/6"
-postep_zadania: "0/5"
+postep_zadania: "1/5"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #260"
-ostatnia_synchronizacja: 2026-12-21T23:00:10Z
+nastepny_krok: "Start #261"
+ostatnia_synchronizacja: 2026-12-22T05:28:26Z
 ---
 
 # lodovato
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-21T23:00:10Z
 
 - **Etap:** Realizacja, kamień M28 Hasła i konta
 - **Cykl:** M19-n18-hasla-i-konta (od 2026-12-21); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md), [M17-n16-dostawy-logistyka](cykle/M17-n16-dostawy-logistyka/cykl.md), [M18-n17-poprawki-przed-produkcja](cykle/M18-n17-poprawki-przed-produkcja/cykl.md)
-- **Postęp:** Etapy 4/6 · Zadania 0/5 w bieżącym zleceniu (łącznie 92)
-- **Co się dzieje:** #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona (worker, od 0 min)
-- **Następny krok:** Dokończenie #260
-- **Szacowany czas:** ok. 3 h 44 min pracy agentów (5 zadań, średnio 1 h 52 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 4/6 · Zadania 1/5 w bieżącym zleceniu (łącznie 92)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #261
+- **Szacowany czas:** ok. 3 h 52 min pracy agentów (4 zadań, średnio 1 h 56 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,24 +30,25 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M28 Hasła i konta | worker | 0 | - | - | 0 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | M28 Hasła i konta | #260 ✓ |
 
-### Zaplanowane (4)
+### Zaplanowane (3)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | M28 Hasła i konta | #260 |
 | #262 Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | M28 Hasła i konta | #261 |
 | #263 „Zmień hasło” obok „Wyloguj” w każdym panelu | M28 Hasła i konta | #262 |
-| #264 Instrukcje, zrzuty i dokumentacja wydania N18 | M28 Hasła i konta | #260, #261, #262, #263 |
+| #264 Instrukcje, zrzuty i dokumentacja wydania N18 | M28 Hasła i konta | #261, #262, #263 |
 
-### Zrobione w bieżącym zleceniu (0)
+### Zrobione w bieżącym zleceniu (1)
 
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M28 Hasła i konta | #265 |
 
 Wcześniejsze zlecenia (87 zadań): [Historia](historia.md).
 

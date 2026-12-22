@@ -405,10 +405,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (87)
+## Wszystkie zadania zrobione (88)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M19-n18-hasla-i-konta | M28 Hasła i konta | #265 | 2026-12-22 |
 | #255 Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #256 | 2026-12-21 |
 | #245 Instrukcje, zrzuty i dokumentacja wydania N17 | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #252 | 2026-12-21 |
 | #250 Tablica logistyki na całą szerokość ekranu | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #251 | 2026-12-21 |

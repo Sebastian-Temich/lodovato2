@@ -91,3 +91,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #250: Tablica logistyki na całą szerokość ekranu (PR #251)
 - #245: Instrukcje, zrzuty i dokumentacja wydania N17 (PR #252)
 - #255: Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie (PR #256)
+- #260: Hasło tymczasowe i blokada w bazie, rejestracja wyłączona (PR #265)
