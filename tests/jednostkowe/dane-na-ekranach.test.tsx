@@ -109,7 +109,7 @@ describe("#179 pkt 2: Administrator › Użytkownicy › „Nowy Użytkownik”,
     const logistyka = screen.getByRole("option", { name: "LOGISTYKA" }) as HTMLOptionElement;
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "logistyk@example.com" } });
     fireEvent.change(screen.getByLabelText("Imię i nazwisko"), { target: { value: "Logistyk Testowy" } });
-    fireEvent.change(screen.getByLabelText("Hasło"), { target: { value: "haslo123" } });
+    fireEvent.change(screen.getByLabelText("Hasło tymczasowe"), { target: { value: "haslo123" } });
     fireEvent.change(rola, { target: { value: logistyka.value } });
     fireEvent.click(screen.getByRole("button", { name: "Dodaj" }));
 

@@ -1,4 +1,5 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetujHaslo, zalozKonto, type KlientKont } from "../../supabase/functions/admin-users/konta";
 import {
   hasloStartowe,
   idKontAuth,
@@ -16,9 +17,12 @@ import {
   czyLoguje,
   HASLO_SEED,
   KLUCZ_ANON,
+  klientAnon,
   klientSerwisowy,
   SEED,
   sesja,
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL,
   wywolajFunkcje,
   zaloguj,
   type Autoryzacja,
@@ -266,6 +270,251 @@ describe("admin-users: akcje F-03 sesją uprawnioną (W-01/K3)", () => {
     });
     expect(odp.status).toBe(400);
     expect(odp.dane?.error).toBe("Nie możesz usunąć swojego konta");
+  });
+});
+
+// N18 (issue #261, T76; W-92/K3, K5, W-93/K5, K7, K8, W-96; ADR-043 pkt 3, 4, 6). Błędu pojedynczego kroku
+// nie da się wywołać żądaniem HTTP, więc te przypadki wołają moduł funkcji (admin-users/konta.ts) na prawdziwej
+// bazie i Supabase Auth, z błędem wymuszonym w jednym kroku.
+const KOMUNIKAT_ZASADY = "Hasło musi mieć co najmniej 8 znaków, literę i cyfrę";
+const SLABE_HASLA = [
+  ["za krótkie", "abcde12"],
+  ["bez cyfry", "abcdefgh"],
+  ["bez litery", "12345678"],
+  ["ponad 72 znaki", `${"a".repeat(72)}1`],
+] as const;
+
+async function stanHasla(s: Sesja): Promise<unknown> {
+  const { data, error } = await s.klient.rpc("stan_mojego_hasla").single();
+  expect(error).toBeNull();
+  return data;
+}
+
+async function liczbaSmakow(s: Sesja): Promise<number> {
+  const { data, error } = await s.klient.from("flavors").select("id");
+  expect(error).toBeNull();
+  return data?.length ?? 0;
+}
+
+const zalozPrzezAdmina = (email: string, password: string, role = "warehouse") =>
+  wywolajFunkcje("admin-users", sesja(admin), { action: "create_user", email, password, name: "Konto N18", role });
+
+describe("admin-users: konto z hasłem tymczasowym i zasada hasła (N18, W-92/K3, K5, W-96)", () => {
+  it("W-92/K3: konto ma wybraną rolę i hasło tymczasowe: loguje się, ale nie czyta danych", async () => {
+    const email = adresDoSprzatania("n18-create");
+    const noweHaslo = hasloStartowe();
+    const odp = await zalozPrzezAdmina(email, noweHaslo);
+    expect(odp.status).toBe(200);
+    expect(JSON.stringify(odp.dane)).not.toContain(noweHaslo);
+    expect(await roleKonta(String(odp.dane?.userId))).toEqual(["warehouse"]);
+
+    const nowe = await zaloguj(email, noweHaslo, "nowe konto");
+    expect(await stanHasla(nowe)).toEqual({ haslo_tymczasowe: true, token_aktualny: true });
+    expect(await liczbaSmakow(nowe)).toBe(0);
+  });
+
+  for (const [opis, slabe] of SLABE_HASLA) {
+    it(`W-96: create_user i reset_password z hasłem ${opis}: 400 z tekstem zasady, bez skutku`, async () => {
+      const email = adresDoSprzatania("n18-slabe");
+      const nowe = await zalozPrzezAdmina(email, slabe);
+      expect(nowe.status).toBe(400);
+      expect(nowe.dane).toEqual({ error: KOMUNIKAT_ZASADY });
+      expect((await znajdzKonta([email])).size).toBe(0);
+
+      const reset = await wywolajFunkcje("admin-users", sesja(admin), {
+        action: "reset_password",
+        userId: konto.userId,
+        newPassword: slabe,
+      });
+      expect(reset.status).toBe(400);
+      expect(reset.dane).toEqual({ error: KOMUNIKAT_ZASADY });
+      const s = await zaloguj(konto.email, haslo, "konto po odrzuconym resecie");
+      expect(await stanHasla(s)).toEqual({ haslo_tymczasowe: false, token_aktualny: true });
+    });
+  }
+
+  it("W-92/K5: adres zajęty: 400, a zgoda nie zostaje (signUp na zwolniony adres odrzucony)", async () => {
+    const odp = await zalozPrzezAdmina(konto.email, hasloStartowe());
+    expect(odp.status).toBe(400);
+    expect(odp.dane).toEqual({ error: "Użytkownik z tym adresem email już istnieje" });
+    expect(await czyLoguje(konto.email, haslo)).toBe(true);
+
+    // Adres trzeba zwolnić: na zajętym signUp nie doszedłby do straży w bazie.
+    await usunKonta([konto.email]);
+    const { data, error } = await klientAnon().auth.signUp({ email: konto.email, password: hasloStartowe() });
+    expect(error).not.toBeNull();
+    expect(data.session).toBeNull();
+    expect((await znajdzKonta([konto.email])).size).toBe(0);
+  });
+
+  it("W-92/K5: baza odrzuca rolę nowego konta: błąd, konto usunięte, log bez adresu i hasła", async () => {
+    const email = adresDoSprzatania("n18-blad-roli");
+    const noweHaslo = hasloStartowe();
+    const kontaPrzed = await idKontAuth();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      // Rola ceo dopuszczona na liście funkcji: zapis zatrzymuje dopiero straz_roli_bez_prezesa.
+      const odp = await zalozKonto(
+        klientSerwisowy(),
+        { email, password: noweHaslo, name: "Konto N18", role: "ceo" },
+        ["ceo"],
+        SEED.admin.id,
+      );
+      expect(odp).toEqual({ status: 500, tresc: { error: "Błąd serwera" } });
+      expect(await idKontAuth()).toEqual(kontaPrzed);
+      const wpisy = log.mock.calls.flat().join(" ");
+      expect(wpisy).toContain("create_user: rola P0001");
+      expect(wpisy).not.toContain("usunięcie konta");
+      expect(wpisy.includes(noweHaslo) || wpisy.includes(email)).toBe(false);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("uszkodzone żądanie: odpowiedź nie cytuje treści z hasłem", async () => {
+    const sekret = hasloStartowe();
+    const odp = await fetch(`${SUPABASE_URL}/functions/v1/admin-users`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${admin.token}`,
+        "Content-Type": "application/json",
+      },
+      body: `"${sekret}" {`,
+    });
+    expect(odp.status).toBe(400);
+    expect((await odp.text()).includes(sekret.slice(0, 8))).toBe(false);
+  });
+});
+
+describe("admin-users: „Resetuj” odcina konto od razu (N18, W-93/K5, K8, R9)", () => {
+  /** Klient service_role, w którym jeden krok „Resetuj” kończy się błędem. */
+  function zBledem(krok: "haslo_oznacz_tymczasowe" | "haslo" | "konto_usun_sesje"): KlientKont {
+    const serwis = klientSerwisowy();
+    const blad = async () => ({ error: { code: "ATRAPA" } });
+    return {
+      rpc: (nazwa, argumenty) => (nazwa === krok ? blad() : serwis.rpc(nazwa, argumenty)),
+      from: (tabela) => serwis.from(tabela),
+      auth: {
+        admin: {
+          createUser: (dane) => serwis.auth.admin.createUser(dane),
+          updateUserById: (id, zmiany) => (krok === "haslo" ? blad() : serwis.auth.admin.updateUserById(id, zmiany)),
+          deleteUser: (id) => serwis.auth.admin.deleteUser(id),
+        },
+      },
+    };
+  }
+
+  async function resetZBledem(krok: Parameters<typeof zBledem>[0], newPassword: string) {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const odp = await resetujHaslo(zBledem(krok), { userId: konto.userId, newPassword });
+      const wpisy = log.mock.calls.flat().join(" ");
+      expect(wpisy).toContain(`ATRAPA ${konto.userId}`);
+      expect(wpisy.includes(newPassword) || wpisy.includes(konto.email)).toBe(false);
+      return odp;
+    } finally {
+      log.mockRestore();
+    }
+  }
+
+  const BLAD_RESETU = { status: 500, tresc: { error: "Nie udało się zresetować hasła. Spróbuj ponownie." } };
+
+  it("W-93/K5: wydany wcześniej token nie czyta i nie zapisuje danych, sesja się nie odświeża, nowe hasło jest tymczasowe", async () => {
+    const drugi = await zaloguj(konto.email, haslo, "drugi klient");
+    expect(await liczbaSmakow(drugi)).toBeGreaterThan(0);
+
+    const noweHaslo = hasloStartowe();
+    const odp = await wywolajFunkcje("admin-users", sesja(admin), {
+      action: "reset_password",
+      userId: konto.userId,
+      newPassword: noweHaslo,
+    });
+    expect(odp.status).toBe(200);
+    expect(odp.dane).toEqual({ success: true });
+
+    expect(await liczbaSmakow(drugi)).toBe(0);
+    const zapis = await drugi.klient.from("transfer_orders").insert({
+      recipient_type: "pos",
+      recipient_name: "Próba N18",
+      created_by: konto.userId,
+    });
+    expect(zapis.error?.code).toBe("42501");
+    const odswiezenie = await drugi.klient.auth.refreshSession();
+    expect(odswiezenie.error).not.toBeNull();
+    expect(odswiezenie.data.session).toBeNull();
+
+    const ponownie = await zaloguj(konto.email, noweHaslo, "logowanie hasłem tymczasowym");
+    expect(await stanHasla(ponownie)).toEqual({ haslo_tymczasowe: true, token_aktualny: true });
+  });
+
+  it("W-93/K8: błąd zmiany hasła: 500, stare hasło zostaje, konto jest tymczasowe", async () => {
+    const drugi = await zaloguj(konto.email, haslo, "drugi klient");
+    const noweHaslo = hasloStartowe();
+    expect(await resetZBledem("haslo", noweHaslo)).toEqual(BLAD_RESETU);
+    expect(await liczbaSmakow(drugi)).toBe(0);
+    expect(await czyLoguje(konto.email, noweHaslo)).toBe(false);
+    const stare = await zaloguj(konto.email, haslo, "stare hasło");
+    expect(await stanHasla(stare)).toMatchObject({ haslo_tymczasowe: true });
+  });
+
+  it("W-93/K8: błąd usunięcia sesji: 200 z czesciowo, nowe hasło działa, konto jest tymczasowe", async () => {
+    const drugi = await zaloguj(konto.email, haslo, "drugi klient");
+    const noweHaslo = hasloStartowe();
+    expect(await resetZBledem("konto_usun_sesje", noweHaslo)).toEqual({
+      status: 200,
+      tresc: { success: true, czesciowo: true },
+    });
+    expect(await liczbaSmakow(drugi)).toBe(0);
+    const nowe = await zaloguj(konto.email, noweHaslo, "nowe hasło");
+    expect(await stanHasla(nowe)).toMatchObject({ haslo_tymczasowe: true });
+  });
+
+  it("R9: błąd oznaczenia konta: 500 bez zmiany hasła i bez utraty dostępu", async () => {
+    const drugi = await zaloguj(konto.email, haslo, "drugi klient");
+    const noweHaslo = hasloStartowe();
+    expect(await resetZBledem("haslo_oznacz_tymczasowe", noweHaslo)).toEqual(BLAD_RESETU);
+    expect(await liczbaSmakow(drugi)).toBeGreaterThan(0);
+    expect(await czyLoguje(konto.email, noweHaslo)).toBe(false);
+    expect(await czyLoguje(konto.email, haslo)).toBe(true);
+  });
+});
+
+describe("admin-users: administrator z hasłem tymczasowym (N18, W-93/K7, R11)", () => {
+  it("każda akcja 403 bez skutku, a po haslo_zakoncz_zmiane każda działa", async () => {
+    const adresAdmina = adresDoSprzatania("n18-admin");
+    const hasloAdmina = hasloStartowe();
+    const [kontoAdmina] = await zalozKonta([adresAdmina], hasloAdmina, "admin", { tymczasowe: true });
+    const adresNowy = adresDoSprzatania("n18-k7-nowe");
+    const noweHaslo = hasloStartowe();
+    // delete_user na końcu: usuwa konto, na którym działają pozostałe akcje.
+    const akcje = [
+      { action: "list_users" },
+      { action: "create_user", email: adresNowy, password: hasloStartowe(), name: "Konto K7", role: "driver" },
+      { action: "update_role", userId: konto.userId, newRole: "logistics" },
+      { action: "reset_password", userId: konto.userId, newPassword: noweHaslo },
+      { action: "delete_user", userId: konto.userId },
+    ];
+
+    const tymczasowy = await zaloguj(adresAdmina, hasloAdmina, "administrator z hasłem tymczasowym");
+    for (const tresc of akcje) {
+      const odp = await wywolajFunkcje("admin-users", sesja(tymczasowy), tresc);
+      expect(odp.status, tresc.action).toBe(403);
+      expect(odp.dane, tresc.action).toEqual({ error: "Brak uprawnień administratora" });
+    }
+    expect((await znajdzKonta([adresNowy])).size).toBe(0);
+    expect(await roleKonta(konto.userId)).toEqual(["warehouse"]);
+    expect(await czyLoguje(konto.email, haslo)).toBe(true);
+
+    const { error } = await klientSerwisowy().rpc("haslo_zakoncz_zmiane", { _user_id: kontoAdmina.userId });
+    expect(error).toBeNull();
+    const wlasne = await zaloguj(adresAdmina, hasloAdmina, "administrator po zmianie hasła");
+    for (const tresc of akcje) {
+      const odp = await wywolajFunkcje("admin-users", sesja(wlasne), tresc);
+      expect(odp.status, tresc.action).toBe(200);
+    }
+    expect((await znajdzKonta([adresNowy])).size).toBe(1);
+    expect((await znajdzKonta([konto.email])).size).toBe(0);
   });
 });
 

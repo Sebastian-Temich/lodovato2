@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { hasloStartowe, nowyAdres, usunKonta, zalozKonta } from "./fikstury/konta";
 import {
   BEZ_NAGLOWKA,
   HASLO_SEED,
@@ -102,6 +103,37 @@ describe("update-b2b-order", () => {
     expect(po[0].quantity).toBe(nowa);
     expect(await rezerwacje()).toEqual([{ quantity: nowa, is_active: true }]);
   });
+});
+
+// N18 (issue #261, T76; W-93/K7, ADR-043 pkt 2): funkcja działa kluczem service_role, który omija blokadę w
+// bazie, więc sama odmawia kontu z hasłem tymczasowym. Klient B2B także przed N18 dostawał 403 (brak roli).
+describe("update-b2b-order: konto z hasłem tymczasowym (N18, W-93/K7)", () => {
+  for (const [rola, kodPoZmianie] of [
+    ["admin", 200],
+    ["b2b_client", 403],
+  ] as const) {
+    it(`${rola}: 403 i pozycje bez zmian, a po haslo_zakoncz_zmiane ${kodPoZmianie} jak przed N18`, async () => {
+      const email = nowyAdres("b2b-order-tymczasowe");
+      const haslo = hasloStartowe();
+      try {
+        const [konto] = await zalozKonta([email], haslo, rola, { tymczasowe: true });
+        const nowa = pierwotne[0].quantity - 1;
+
+        const przed = await zaloguj(email, haslo, `${rola} z hasłem tymczasowym`);
+        const odmowa = await wywolajFunkcje("update-b2b-order", sesja(przed), edycja(nowa));
+        expect(odmowa.status).toBe(403);
+        expect(await pozycje()).toEqual(pierwotne);
+
+        expect((await serwis.rpc("haslo_zakoncz_zmiane", { _user_id: konto.userId })).error).toBeNull();
+        const po = await zaloguj(email, haslo, `${rola} po zmianie hasła`);
+        const odp = await wywolajFunkcje("update-b2b-order", sesja(po), edycja(nowa));
+        expect(odp.status).toBe(kodPoZmianie);
+        expect((await pozycje())[0].quantity).toBe(kodPoZmianie === 200 ? nowa : pierwotne[0].quantity);
+      } finally {
+        await usunKonta([email]);
+      }
+    });
+  }
 });
 
 // N7 (issue #70, T19; W-40/K1, K2, ADR-022 pkt 3, ADR-024 pkt 5): na nowej bazie funkcja serwerowa woła

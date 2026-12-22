@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resetujHaslo, zalozKonto } from "./konta.ts";
 
 // Role do nadania (N17, W-89 R1, R5; ADR-041 pkt 6): bez ceo, które zatrzymuje też straż bazy
 // private.straz_roli_bez_prezesa. Rola spoza listy: 400 „Nieprawidłowa rola”.
@@ -21,8 +22,9 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
-    const body = await req.json();
-    const { action, ...params } = body;
+    // Treść błędu składni JSON cytuje żądanie, w którym może być hasło: nie trafia do logu ani odpowiedzi.
+    const body = await req.json().catch(() => null);
+    const { action, ...params } = body ?? {};
 
     // All actions require auth
     const authHeader = req.headers.get("Authorization");
@@ -43,6 +45,17 @@ serve(async (req) => {
     if (authError || !callingUser) {
       return new Response(JSON.stringify({ error: "Nieprawidłowy token" }), {
         status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Klucz service_role omija blokadę w bazie, więc funkcja sama odmawia wołającemu z hasłem tymczasowym
+    // albo starym tokenem (N18, W-93 R11, K7; ADR-043 pkt 2). Bez jednoznacznego `false`: odmowa.
+    const { data: sesjaZablokowana, error: blokadaError } = await supabaseClient.rpc("czy_sesja_zablokowana");
+    if (blokadaError) throw new Error("Błąd sprawdzenia sesji");
+    if (sesjaZablokowana !== false) {
+      return new Response(JSON.stringify({ error: "Brak uprawnień administratora" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -95,57 +108,9 @@ serve(async (req) => {
       }
 
       case "create_user": {
-        const { email, password, name, role } = params;
-
-        if (!email || !password || !name || !role) {
-          return new Response(JSON.stringify({ error: "Wszystkie pola są wymagane" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-
-        // Rola sprawdzona przed założeniem konta: konto nie powstaje bez dozwolonej roli (W-89/K3).
-        if (!VALID_ROLES.includes(role)) {
-          return new Response(JSON.stringify({ error: "Nieprawidłowa rola" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-
-        // Jednorazowa zgoda na adres: bez niej baza odrzuca konto z Supabase Auth (N18, ADR-043 pkt 3).
-        const adres = email.toLowerCase().trim();
-        const { error: consentError } = await supabaseAdmin.rpc("konto_zgoda_zalozenia", { _email: adres });
-        if (consentError) throw new Error(consentError.message);
-
-        const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
-          email: adres,
-          password,
-          email_confirm: true,
-          user_metadata: { name: name.trim() },
-        });
-
-        if (createError) {
-          if (createError.message.includes("already been registered")) {
-            return new Response(JSON.stringify({ error: "Użytkownik z tym adresem email już istnieje" }), {
-              status: 400,
-              headers: { ...corsHeaders, "Content-Type": "application/json" },
-            });
-          }
-          throw new Error(createError.message);
-        }
-
-        const { error: roleError } = await supabaseAdmin
-          .from("user_roles")
-          .insert({
-            user_id: newUser.user.id,
-            role,
-            assigned_by: callingUser.id,
-          });
-
-        if (roleError) throw new Error(roleError.message);
-
-        return new Response(JSON.stringify({ success: true, userId: newUser.user.id }), {
-          status: 200,
+        const { status, tresc } = await zalozKonto(supabaseAdmin, params, VALID_ROLES, callingUser.id);
+        return new Response(JSON.stringify(tresc), {
+          status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
@@ -177,30 +142,9 @@ serve(async (req) => {
       }
 
       case "reset_password": {
-        const { userId, newPassword } = params;
-
-        if (!userId || !newPassword) {
-          return new Response(JSON.stringify({ error: "Brak wymaganych danych" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-
-        if (newPassword.length < 6) {
-          return new Response(JSON.stringify({ error: "Hasło musi mieć minimum 6 znaków" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-
-        const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-          password: newPassword,
-        });
-
-        if (updateError) throw new Error(updateError.message);
-
-        return new Response(JSON.stringify({ success: true }), {
-          status: 200,
+        const { status, tresc } = await resetujHaslo(supabaseAdmin, params);
+        return new Response(JSON.stringify(tresc), {
+          status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }

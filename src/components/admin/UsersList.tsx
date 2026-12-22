@@ -25,9 +25,12 @@ import { Plus, KeyRound, Trash2, Loader2, RefreshCw, AlertTriangle } from 'lucid
 import { useToast } from '@/hooks/use-toast';
 import { UserRole, ROLE_LABELS } from '@/types/auth';
 import { AddUserModal } from './AddUserModal';
-import { ResetPasswordModal } from './ResetPasswordModal';
+import { BLAD_RESETU, ResetPasswordModal } from './ResetPasswordModal';
 import { supabase } from '@/integrations/supabase/client';
 import { OknoPotwierdzenia } from '@/components/wspolne/OknoPotwierdzenia';
+
+/** Limit czasu „Resetuj” z karty W-93 („Odpowiedzi i błędy”). */
+const LIMIT_RESETU_MS = 10_000;
 
 interface AdminUser {
   email: string;
@@ -54,16 +57,22 @@ async function powodOdmowy(error: unknown): Promise<string | null> {
   }
 }
 
-export async function callAdminApi(action: string, params: Record<string, unknown> = {}) {
+/** `bladOgolny`: komunikat, gdy serwer nie podał powodu; `limitMs`: przerwanie żądania bez odpowiedzi. */
+export async function callAdminApi(
+  action: string,
+  params: Record<string, unknown> = {},
+  { bladOgolny = 'Błąd serwera', limitMs }: { bladOgolny?: string; limitMs?: number } = {},
+) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Brak sesji');
 
   const response = await supabase.functions.invoke('admin-users', {
     body: { action, ...params },
+    ...(limitMs ? { timeout: limitMs } : {}),
   });
 
   if (response.error) {
-    throw new Error((await powodOdmowy(response.error)) ?? 'Błąd serwera');
+    throw new Error((await powodOdmowy(response.error)) ?? bladOgolny);
   }
 
   if (response.data?.error) {
@@ -123,6 +132,7 @@ export function UsersList() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Błąd';
       toast({ title: 'Błąd', description: msg, variant: 'destructive' });
+      throw err; // okno zostawia wypełniony formularz
     }
   };
 
@@ -143,21 +153,14 @@ export function UsersList() {
     setUserToDelete(null);
   };
 
+  /** Wynik i błąd pokazuje samo okno „Resetuj Hasło” (karta W-93). */
   const handleResetPassword = async (newPassword: string) => {
-    if (!selectedUser) return;
-    
-    try {
-      await callAdminApi('reset_password', { userId: selectedUser.userId, newPassword });
-      toast({
-        title: 'Hasło zmienione',
-        description: `Hasło dla ${selectedUser.email} zostało zaktualizowane.`,
-      });
-      setIsResetModalOpen(false);
-      setSelectedUser(null);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Błąd';
-      toast({ title: 'Błąd', description: msg, variant: 'destructive' });
-    }
+    const wynik = await callAdminApi(
+      'reset_password',
+      { userId: selectedUser?.userId, newPassword },
+      { bladOgolny: BLAD_RESETU, limitMs: LIMIT_RESETU_MS },
+    );
+    return { czesciowo: wynik?.czesciowo === true };
   };
 
   const openResetModal = (user: AdminUser) => {
