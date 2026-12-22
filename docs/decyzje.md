@@ -939,3 +939,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-22 | T-264 | Okna na zrzutach bez tła | maski elementów spod okna rysowałyby się na nim. |
 | 2026-12-22 | T-264 | Punkt „przed N18” w „Granicach” | `a391f78`, rodzic pierwszego commita cyklu; koniec `b941c07`, czyli `main` przy starcie T79. |
 | 2026-12-22 | T-264 | Dodatkowo przeczytane źródła | ADR-043, migracja N18, funkcje brzegowe, ekrany i testy e2e haseł, raporty T-245, T-255 i T-260–T-263 oraz dokumenty wydania N17: bez nich opis byłby zgadywaniem. |
+| 2026-12-22 | orkiestrator | QA M28: niestabilny W-90/K2 w webkit (błąd przeglądarki przy page.goto, zielony w powtórce) jako uwaga drobna, nie błąd istotny; pgTAP z joba baza PR #265–#267 | Błąd WebKit przy nawigacji, nie asercja; test z N17 niezmieniany w M28, jedno wystąpienie; job baza nie biegnie na PR QA bez zmian w supabase/. Cofnięcie: Przy kolejnym wystąpieniu zgłoszenie istotne i issue typ:qa |
