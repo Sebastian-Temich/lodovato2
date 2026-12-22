@@ -10,6 +10,19 @@ const SZEROKOSCI = [390, 1280] as const;
 const przycisk = (page: Page) => page.getByRole("button", { name: "Zmień hasło", exact: true });
 const okno = (page: Page) => page.getByRole("dialog", { name: "Zmień hasło" });
 
+/**
+ * Zmienia szerokość okna i czeka na koniec przejść CSS: `transition-all` przycisku animuje wysokość 36 → 44 px,
+ * a pomiar w trakcie widział wartość pośrednią (run 51002114175). Wzór: W-88-przyciski.spec.ts.
+ */
+async function ustawSzerokosc(page: Page, width: number): Promise<void> {
+  await page.setViewportSize({ width, height: 844 });
+  await page.evaluate(async () => {
+    await new Promise<void>((gotowe) => requestAnimationFrame(() => requestAnimationFrame(() => gotowe())));
+    const przejscia = document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished);
+    await Promise.race([Promise.allSettled(przejscia), new Promise((gotowe) => setTimeout(gotowe, 2_000))]);
+  });
+}
+
 async function zmien(page: Page, obecne: string, nowe: string, powtorzone = nowe): Promise<void> {
   await okno(page).getByLabel("Obecne hasło", { exact: true }).fill(obecne);
   await okno(page).getByLabel("Nowe hasło", { exact: true }).fill(nowe);
@@ -21,7 +34,7 @@ for (const nazwa of ["admin", "logistics", "pos_leader", "b2b_client"] as const)
   test(`W-94/K1: ${KONTA[nazwa].etykieta}: dokładnie jeden „Zmień hasło” obok „Wyloguj” w nagłówku na 390 i 1280 px`, async ({ page }) => {
     await zaloguj(page, nazwa);
     for (const width of SZEROKOSCI) {
-      await page.setViewportSize({ width, height: 844 });
+      await ustawSzerokosc(page, width);
       await expect(przycisk(page)).toHaveCount(1);
       const wNaglowku = page.locator("header").getByRole("button", { name: "Zmień hasło", exact: true });
       await expect(wNaglowku).toBeInViewport({ ratio: 1 });
