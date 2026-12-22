@@ -16,12 +16,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
 import { UserRole, ROLE_LABELS } from '@/types/auth';
+import { hasloZgodne, KOMUNIKAT_ZASADY_HASLA, OPIS_ZASADY_HASLA, wygenerujHaslo } from '@/lib/haslo';
 
 interface AddUserModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (email: string, password: string, name: string, role: UserRole) => void | Promise<void>;
+  /** Odrzucenie (reject) zostawia formularz wypełniony; komunikat pokazuje wołający. */
+  onAdd:(email: string, password: string, name: string, role: UserRole) => void | Promise<void>;
 }
 
 // Role do wyboru (W-89 R1, K3): bez dawnej roli prezesa.
@@ -41,6 +44,7 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole | ''>('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [zapisuje, setZapisuje] = useState(false);
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -58,10 +62,8 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
       newErrors.name = 'Minimum 2 znaki';
     }
 
-    if (!password) {
-      newErrors.password = 'Hasło jest wymagane';
-    } else if (password.length < 6) {
-      newErrors.password = 'Minimum 6 znaków';
+    if (!hasloZgodne(password)) {
+      newErrors.password = KOMUNIKAT_ZASADY_HASLA;
     }
 
     if (!role) {
@@ -72,10 +74,16 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
-    if (validate() && role) {
-      onAdd(email.trim().toLowerCase(), password, name.trim(), role);
+  const handleSubmit = async () => {
+    if (zapisuje || !validate() || !role) return;
+    setZapisuje(true);
+    try {
+      await onAdd(email.trim().toLowerCase(), password, name.trim(), role);
       resetForm();
+    } catch {
+      // Komunikat pokazał wołający; dane zostają do poprawy.
+    } finally {
+      setZapisuje(false);
     }
   };
 
@@ -88,6 +96,7 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
   };
 
   const handleOpenChange = (open: boolean) => {
+    if (zapisuje) return;
     if (!open) resetForm();
     onOpenChange(open);
   };
@@ -110,6 +119,7 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="uzytkownik@firma.pl"
+              maxLength={254}
             />
             {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
           </div>
@@ -121,20 +131,43 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Jan Kowalski"
+              maxLength={100}
             />
             {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Hasło</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 znaków"
-            />
-            {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+            <Label htmlFor="password">Hasło tymczasowe</Label>
+            <div className="flex gap-2">
+              {/* Widoczne: administrator przekazuje je pracownikowi (W-92/K4, W-93 R8). */}
+              <Input
+                id="password"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-describedby="password-opis"
+                aria-invalid={!!errors.password}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={zapisuje}
+                onClick={() => {
+                  setPassword(wygenerujHaslo());
+                  setErrors(({ password: _, ...reszta }) => reszta);
+                }}
+              >
+                Wygeneruj
+              </Button>
+            </div>
+            <p
+              id="password-opis"
+              className={errors.password ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}
+            >
+              {errors.password || OPIS_ZASADY_HASLA}
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -156,13 +189,15 @@ export function AddUserModal({ open, onOpenChange, onAdd }: AddUserModalProps) {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => handleOpenChange(false)}>
+          <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={zapisuje}>
             Anuluj
           </Button>
           <Button
             onClick={handleSubmit}
+            disabled={zapisuje}
             className="bg-brand-black text-white hover:bg-brand-black/90"
           >
+            {zapisuje && <Loader2 aria-hidden="true" className="w-4 h-4 mr-2 animate-spin" />}
             Dodaj
           </Button>
         </DialogFooter>

@@ -39,6 +39,17 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Klucz service_role omija blokadę w bazie, więc funkcja sama odmawia wołającemu z hasłem tymczasowym
+    // albo starym tokenem (N18, W-93 R11, K7; ADR-043 pkt 2). Bez jednoznacznego `false`: odmowa.
+    const { data: sesjaZablokowana, error: blokadaErr } = await supabaseUser.rpc("czy_sesja_zablokowana");
+    if (blokadaErr) throw new Error(`czy_sesja_zablokowana: ${blokadaErr.code}`);
+    if (sesjaZablokowana !== false) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Check admin role
     const { data: isAdmin } = await supabaseAdmin.rpc("is_admin_or_ceo", { _user_id: user.id });
     if (!isAdmin) {
