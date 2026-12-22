@@ -36,7 +36,7 @@ otworzysz żadnego widoku.
 
 ### Zmień hasło
 
-1. Kliknij „Zmień hasło” w nagłówku, obok „Wyloguj”.
+1. Kliknij „Zmień hasło” w nagłówku, obok „Wyloguj” (na telefonie sama ikona kłódki).
 2. Wpisz „Obecne hasło”, „Nowe hasło” i „Powtórz nowe hasło”.
 3. Kliknij „Zmień hasło” pod polami. Pojawi się komunikat „Hasło zmienione”.
 
