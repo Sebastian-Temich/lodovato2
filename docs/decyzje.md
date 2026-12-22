@@ -916,3 +916,13 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-22 | T-261 | Co z żądaniem o uszkodzonej składni JSON? | 400 „Nieznana akcja” zamiast 500: treść błędu składni cytowała początek żądania, w którym może być hasło, w logu i w odpowiedzi. |
 | 2026-12-22 | T-261 | Zmieniać `tests/jednostkowe/dane-na-ekranach.test.tsx` spoza „Zakresu”? | tak, tylko etykieta pola z „Hasło” na „Hasło tymczasowe” (nazwa z karty). |
 | 2026-12-22 | T-261 | `e2e/admin/F-03-uzytkownicy.spec.ts` z „Zakresu” | bez zmian, nie używa zmienionych okien. |
+| 2026-12-22 | T-262 | Gdzie umieścić straż tras? | jeden komponent wokół wszystkich tras w `App.tsx`, nie w `ProtectedRoute`: obejmuje też `/login`, `/oczekiwanie`, `/brak-widokow` i nieznane adresy. |
+| 2026-12-22 | T-262 | Gdzie wołać `konto-haslo`? | `zmienHaslo(noweHaslo, obecneHaslo?)` w `AuthContext`, razem z ponownym logowaniem. T78 używa tej samej funkcji; `AuthContext.tsx` zmienia tylko T77. |
+| 2026-12-22 | T-262 | Jak wymusić w teście błąd jednego kroku? | logika jest w `konto-haslo/zmiana.ts` bez importów z sieci (wzór: `admin-users/konta.ts`). |
+| 2026-12-22 | T-262 | Co z polem trybu w żądaniu? | każde pole poza `noweHaslo` i `obecneHaslo` daje 400, także przy poprawnym obecnym haśle. |
+| 2026-12-22 | T-262 | Jak sprawdzić „nowe równe obecnemu” dla konta z własnym hasłem? | porównanie z obecnym hasłem, które przed chwilą potwierdziło logowanie. Druga próba logowania z ADR-043 pkt 5.3 dałaby ten sam wynik i zużyła limit Auth. Dla konta tymczasowego próba logowania zostaje. |
+| 2026-12-22 | T-262 | Zakres wylogowania przy starym tokenie? | tylko to urządzenie (`scope: 'local'`): domyślny zakres skończyłby też sesję z nowym hasłem na innym urządzeniu. |
+| 2026-12-22 | T-262 | Co, gdy odczyt stanu hasła się nie uda? | przy logowaniu błąd i wylogowanie, bo konto tymczasowe wyglądałoby jak konto bez roli. W tle znana blokada zostaje; danych i tak pilnuje baza. |
+| 2026-12-22 | T-262 | Co widzi użytkownik, gdy hasło się zapisało, a konto dalej jest tymczasowe? | „Nie udało się ustawić hasła. Spróbuj ponownie.”: karta W-93 nie przewiduje częściowego sukcesu na tym ekranie. |
+| 2026-12-22 | T-262 | Tytuł `/oczekiwanie`? | zostaje „Oczekiwanie na nadanie roli” (design i fikstury e2e); R5 zmienia tylko tekst pod nim. |
+| 2026-12-22 | T-262 | `F-01/K5` (rejestracja z krótkim hasłem) | zastąpiony testem W-92/K1, bo formularza nie ma. Odmowę serwera dla `signUp` sprawdza `n18-blokada.test.ts`. |

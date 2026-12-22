@@ -455,3 +455,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-22 | review PR #266 | (przyczyna: kod) Brak spacji po dwukropku w typie właściwości `onAdd:(email…`. (`src/components/admin/AddUserModal.tsx:27`) | otwarta |
 | 2026-12-22 | review PR #267 | (przyczyna: wymaganie) Otwarty panel po „Resetuj” pokazuje puste dane do odświeżenia strony, powrotu do karty albo odświeżenia tokenu; W-93 R10 mówi o ekranie logowania albo „Ustaw własne hasło” przy najbliższym żądaniu. Do rozważenia ponowny odczyt stanu hasła po odmowie danych. (`src/contexts/AuthContext.tsx:134`) | otwarta |
 | 2026-12-22 | review PR #267 | (przyczyna: test) Komentarz w `e2e/logowanie/F-01-logowanie.spec.ts:6` i raport T-262 wskazują `n18-blokada.test.ts` jako test odmowy `signUp`; sprawdza to `tests/integracja/rejestracja.test.ts` (W-92/K2). | otwarta |
+| 2026-12-22 | T-262 | `src/pages/BrakWidokow.test.tsx` ma w atrapie kontekstu nieużywane `register` i `resetPassword` (plik T78). | otwarta |
+| 2026-12-22 | T-262 | Przycisk pokazania hasła na `/login` nie ma etykiety dla czytnika ekranu; na `/ustaw-haslo` ma. | otwarta |
+| 2026-12-22 | T-262 | `docs/techniczna/` i `docs/uzytkownik/` opisują jeszcze rejestrację i `/aktywacja`; poprawia je T79. | otwarta |

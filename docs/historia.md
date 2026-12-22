@@ -405,10 +405,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (89)
+## Wszystkie zadania zrobione (90)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #262 Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | M19-n18-hasla-i-konta | M28 Hasła i konta | #267 | 2026-12-22 |
 | #261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | M19-n18-hasla-i-konta | M28 Hasła i konta | #266 | 2026-12-22 |
 | #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M19-n18-hasla-i-konta | M28 Hasła i konta | #265 | 2026-12-22 |
 | #255 Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | M18-n17-poprawki-przed-produkcja | M27 Jedna rola, tablica i menu B2B | #256 | 2026-12-21 |
