@@ -86,12 +86,12 @@ for (const [numer, funkcja] of USUNIETE) {
 describe("B-212: repo bez funkcji testowych i listy kont", () => {
   const korzen = process.cwd();
 
-  it("B-212: supabase/functions/ zawiera tylko admin-users, update-b2b-order i moduły _shared (N18), bez katalogów qa-*", () => {
+  it("B-212: supabase/functions/ zawiera tylko admin-users, konto-haslo, update-b2b-order i moduły _shared (N18), bez katalogów qa-*", () => {
     const katalogi = readdirSync(path.join(korzen, "supabase/functions"), { withFileTypes: true })
       .filter((w) => w.isDirectory())
       .map((w) => w.name)
       .sort();
-    expect(katalogi).toEqual(["_shared", "admin-users", "update-b2b-order"]);
+    expect(katalogi).toEqual(["_shared", "admin-users", "konto-haslo", "update-b2b-order"]);
     // _shared to same moduły: bez index.ts nie jest funkcją dostępną z sieci.
     expect(existsSync(path.join(korzen, "supabase/functions/_shared/index.ts"))).toBe(false);
     expect(katalogi.filter((k) => k.startsWith("qa-"))).toEqual([]);
