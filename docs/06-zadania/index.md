@@ -96,7 +96,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #261 | Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | done | 1 | M28 Hasła i konta | #266 merged | pass |
 | #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | done | 2 | M28 Hasła i konta | #267 merged | pass |
 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | done | 1 | M28 Hasła i konta | #268 merged | pass |
-| #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | todo | 0 | M28 Hasła i konta | - | - |
+| #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | in-progress | 0 | M28 Hasła i konta | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
