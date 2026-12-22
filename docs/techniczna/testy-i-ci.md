@@ -17,19 +17,27 @@
 - `katalog.sql`: lista polityk, funkcji, ich ustawień i grantów. Każda zmiana obiektu bazy wymaga
   świadomej zmiany tego pliku.
 - `rls_*`, `rpc_*`: własność wierszy i zachowanie funkcji.
-- `n7_*`–`n17_*`, `l2_*`: reguły dodane w kolejnych zleceniach. N16: `n16_dostawa_odbiorcy.sql`
+- `n7_*`–`n18_*`, `l2_*`: reguły dodane w kolejnych zleceniach. N16: `n16_dostawa_odbiorcy.sql`
   (potwierdzenie tylko przez odbiorcę, załadunek z kierowcą, straże, naprawa) i
   `n16_kierowca_logistyka.sql` (kierowca z uprawnieniami logistyka, matryca widoków). N17:
   `n17_jedna_rola.sql` (zamiana `ceo` → `admin`, odmowa nadania `ceo`, ten sam dostęp dawnego prezesa i
-  administratora).
+  administratora). N18: `n18_hasla.sql` (konto tymczasowe i stary token bez dostępu dla każdej roli, granty RPC,
+  konta sprzed migracji).
+- Konto wstawione w pgTAP jako `postgres` ma własne hasło, nie tymczasowe, więc testy nie muszą nic ustawiać.
 - Seed od N17 nie ma konta z rolą `ceo`. Testy, które sprawdzają zachowanie bazy dla tej wartości
   (`n12_uprawnienia_widokow`, `n14_widok_mapa_punktow`, `n16_dostawa_odbiorcy`, `rls_macierz`, `rpc_role`),
   nadają ją kontu …02 w swojej transakcji jako `postgres`; wyzwalacz przepuszcza tę rolę.
 
 ### Integracyjne
 
-Sprawdzają to, czego nie widać w jednej sesji bazy: edge functions, dostęp bez logowania, rejestrację
-oraz równoległe zapisy (wydania, zamówienia, numery partii i zamówień).
+Sprawdzają to, czego nie widać w jednej sesji bazy: edge functions, dostęp bez logowania, odrzuconą
+rejestrację oraz równoległe zapisy (wydania, zamówienia, numery partii i zamówień). Od N18 także blokadę sesji
+(`n18-blokada.test.ts`), zmianę hasła (`edge-konto-haslo.test.ts`) i utratę dostępu na drugim urządzeniu
+(`w94-dwa-urzadzenia.test.ts`).
+
+Test, który zakłada konto przez Auth admin API, woła wcześniej RPC `konto_zgoda_zalozenia`, a potem
+`haslo_zakoncz_zmiane`, żeby konto nie zostało z hasłem tymczasowym. Robią to gotowe fikstury w
+`tests/integracja/fikstury/` i `e2e/fikstury/`.
 
 ### End-to-end
 
@@ -110,12 +118,14 @@ zadanie N15 (T59, #206, PR #211); workflow jest na `main`.
 | Projekt Playwright | `zrzuty` (`e2e/zrzuty/`, Chromium), włączany zmienną `ZRZUTY=1`, poza `pnpm test:e2e` |
 | Dane | Lokalny Supabase z seedem, atrapa OpenStreetMap, stała data |
 | Artefakt | `zrzuty-dokumentacji` |
-| Miejsce w repo | `docs/uzytkownik/zrzuty/<panel>/<zakladka>.png`, warianty `-telefon` i `-tablet`; zrzut okna w widoku: `<zakladka>_<opis>.png` (od N16 `logistyka/kompletacja_zaladuj.png`, `OKNO_ZALADUNKU` w `e2e/zrzuty/widoki.ts`) |
+| Miejsce w repo | `docs/uzytkownik/zrzuty/<panel>/<zakladka>.png`, warianty `-telefon` i `-tablet`; zrzut okna w widoku: `<zakladka>_<opis>.png` (od N16 `logistyka/kompletacja_zaladuj.png`, `OKNO_ZALADUNKU` w `e2e/zrzuty/widoki.ts`). Od N18 logowanie i hasła w `konto/` oraz `admin/uzytkownicy_dodaj.png` i `uzytkownicy_resetuj.png` (`ZRZUTY_KONTA`) |
 | Rozmiary okna | Komputer 1280×800, telefon 390×844, tablet 900×1200; cała tablica Kompletacji `logistyka/kompletacja_kolumny.png` w oknie 1920×1000 (`TABLICA_KOMPLETACJI`, od N17), bo tablica przestaje przewijać się w bok dopiero od ok. 1720 px |
 
 Odświeżenie po zmianie wyglądu: uruchom workflow, pobierz artefakt, zamień pliki w
 `docs/uzytkownik/zrzuty/` i otwórz PR. Adresy e-mail, loginy, telefony i PIN-y są na zrzutach zakryte;
-nowy ekran z takimi danymi wymaga dopisania maski w `e2e/zrzuty/maski.ts`.
+nowy ekran z takimi danymi wymaga dopisania maski w `e2e/zrzuty/maski.ts`. Formularze haseł nie mają maski pól,
+żeby było je widać: test wymaga za to, żeby każde pole było puste, i niczego nie zapisuje. Zmiana w nagłówku
+panelu (np. „Zmień hasło” w N18) zmienia wszystkie zrzuty paneli.
 
 ## Próg lintu
 

@@ -1,10 +1,10 @@
 import path from "node:path";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { pobierz } from "../fikstury/dane-admin";
-import { KONTA, zaloguj, type Konto } from "../fikstury/konta";
+import { KONTA, wypelnijLogowanie, zaloguj, type Konto } from "../fikstury/konta";
 import { otworzWidok, type KluczWidoku } from "../wspolne/menu";
-import { MASKI, wymagana } from "./maski";
-import { CHWILA, OKNO_ZALADUNKU, TABLICA_KOMPLETACJI, ZRZUTY } from "./widoki";
+import { MASKA_POL, MASKI, wymagana } from "./maski";
+import { CHWILA, OKNO_ZALADUNKU, TABLICA_KOMPLETACJI, ZRZUTY, ZRZUTY_KONTA } from "./widoki";
 
 // Zrzuty ekranu do dokumentacji użytkowej i „Instrukcji” (issue #206, T59; W-83, ADR-038 pkt 5, 6).
 // Uruchamia je tylko workflow .github/workflows/zrzuty.yml (ZRZUTY=1, projekt `zrzuty`) na lokalnym
@@ -175,6 +175,113 @@ test.describe(() => {
 
     // Cała strona: kolumna „Do przyjęcia” jest dłuższa niż okno, a znacznik może być niżej.
     await zrobZrzut(page, konto, widok.klucz, plik, testInfo, true);
+    expect(obce, "połączenia poza runner").toEqual([]);
+  });
+});
+
+// Logowanie i hasła (N18, W-92–W-95; issue #264). Formularze są puste i nic nie jest wysyłane, więc hasła kont
+// się nie zmieniają.
+
+/** Konto seeda z hasłem tymczasowym (supabase/seed.sql, tylko lokalna baza): prowadzi na „Ustaw własne hasło”. */
+const KONTO_TYMCZASOWE = { email: "haslo-tymczasowe@example.test", haslo: "seed-tymczasowe-haslo-1" };
+
+/**
+ * Zrzut ekranu albo samego okna z pustymi polami. Okno bez tła, bo maska elementu pod oknem (np. kolumna
+ * „Email”) rysuje się nad nim; maski działają wtedy tylko wewnątrz okna.
+ */
+async function zrobZrzutFormularza(page: Page, okno: Locator | null, konto: Konto, plik: string, testInfo: TestInfo): Promise<void> {
+  await czekajNaWidok(page);
+  await page.mouse.move(0, 0);
+  const pola = await (okno ?? page).locator("input").all();
+  for (const pole of pola) await expect(pole).toHaveValue("");
+
+  const maski = MASKI.filter((m) => m.nazwa !== MASKA_POL).map((m) => m.lokator(page, konto));
+  const opcje = {
+    path: path.join(testInfo.project.outputDir, KATALOG_ARTEFAKTU, plik),
+    maskColor: "#a3a3a3",
+    animations: "disabled" as const,
+  };
+  if (!okno) {
+    await page.screenshot({ ...opcje, mask: maski });
+    return;
+  }
+  // Koniec animacji otwarcia: inaczej kadr miałby rozmiar powiększającego się okna.
+  await okno.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => undefined));
+  await okno.screenshot({ ...opcje, mask: maski.map((m) => okno.locator(m)) });
+}
+
+test.describe(() => {
+  const { logowanie, zapomniane } = ZRZUTY_KONTA;
+  test.use({ viewport: logowanie.okno });
+
+  test(`zrzut ${logowanie.plik} i ${zapomniane.plik}`, async ({ page }, testInfo) => {
+    const obce = await zamknijSiec(page);
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "ZALOGUJ SIĘ" })).toBeVisible();
+    await zrobZrzutFormularza(page, null, KONTA.admin, logowanie.plik, testInfo);
+
+    await page.getByRole("button", { name: "Zapomniałeś hasła?" }).click();
+    await expect(page.getByText(/^Hasło ustawi Ci administrator\./)).toBeVisible();
+    await zrobZrzutFormularza(page, null, KONTA.admin, zapomniane.plik, testInfo);
+    expect(obce, "połączenia poza runner").toEqual([]);
+  });
+});
+
+for (const { okno, plik } of ZRZUTY_KONTA.ustawHaslo) {
+  test.describe(() => {
+    test.use({ viewport: okno });
+
+    test(`zrzut ${plik}`, async ({ page }, testInfo) => {
+      const obce = await zamknijSiec(page);
+      await wypelnijLogowanie(page, KONTO_TYMCZASOWE.email, KONTO_TYMCZASOWE.haslo);
+      await page.waitForURL((url) => url.pathname === "/ustaw-haslo");
+      await expect(page.getByRole("heading", { name: "Ustaw własne hasło" })).toBeVisible();
+      await zrobZrzutFormularza(page, null, KONTA.warehouse, plik, testInfo);
+      expect(obce, "połączenia poza runner").toEqual([]);
+    });
+  });
+}
+
+for (const { okno, konto: nazwaKonta, widok, plik } of ZRZUTY_KONTA.zmienHaslo) {
+  test.describe(() => {
+    test.use({ viewport: okno });
+
+    test(`zrzut ${plik}`, async ({ page }, testInfo) => {
+      const konto = KONTA[nazwaKonta];
+      const obce = await zamknijSiec(page);
+      await przygotujWidok(page, konto, widok.klucz, widok.zakladka);
+      await page.locator("header").getByRole("button", { name: "Zmień hasło", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Zmień hasło" });
+      await expect(dialog.getByLabel("Obecne hasło")).toBeVisible();
+      await zrobZrzutFormularza(page, dialog, konto, plik, testInfo);
+      expect(obce, "połączenia poza runner").toEqual([]);
+    });
+  });
+}
+
+test.describe(() => {
+  const { uzytkownicy, dodajUzytkownika, resetujHaslo } = ZRZUTY_KONTA;
+  test.use({ viewport: uzytkownicy.okno });
+
+  test(`zrzut ${dodajUzytkownika} i ${resetujHaslo}`, async ({ page }, testInfo) => {
+    const konto = KONTA[uzytkownicy.konto];
+    const obce = await zamknijSiec(page);
+    await przygotujWidok(page, konto, uzytkownicy.widok.klucz, uzytkownicy.widok.zakladka);
+
+    await page.getByRole("button", { name: "DODAJ UŻYTKOWNIKA" }).click();
+    const dodawanie = page.getByRole("dialog", { name: "Nowy Użytkownik" });
+    await expect(dodawanie.getByRole("button", { name: "Wygeneruj" })).toBeVisible();
+    await zrobZrzutFormularza(page, dodawanie, konto, dodajUzytkownika, testInfo);
+    await dodawanie.getByRole("button", { name: "Anuluj" }).click();
+    await expect(dodawanie).toBeHidden();
+
+    const wiersz = page.getByRole("table").getByRole("row").filter({ hasText: KONTA.warehouse.imie });
+    await wiersz.getByRole("button", { name: "Resetuj" }).click();
+    const reset = page.getByRole("dialog", { name: "Resetuj Hasło" });
+    // Okno pokazuje adres konta: maska adresu musi w nim trafić.
+    const adres = MASKI.find((m) => m.nazwa === "adres e-mail w dowolnym tekście")!;
+    await expect(reset.locator(adres.lokator(page, konto))).toHaveCount(1);
+    await zrobZrzutFormularza(page, reset, konto, resetujHaslo, testInfo);
     expect(obce, "połączenia poza runner").toEqual([]);
   });
 });

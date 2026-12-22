@@ -26,6 +26,12 @@ prezesa tylko na „Brak dostępnych widoków”, bo rejestr widoków nie daje t
 przy produkcji: migracje N16, potem migracja N17 (zamiana `ceo` → `admin`), dopiero potem publikacja
 aplikacji ([wydanie N17](../cykle/M18-n17-poprawki-przed-produkcja/wydanie/techniczna/wydanie-N17.md#migracje-i-kolejność-przy-produkcji)).
 
+Od N18 aplikacja po logowaniu pyta bazę o stan hasła i zmienia hasła przez funkcję `konto-haslo`, więc nie
+zadziała na bazie bez migracji N18. Migracja z kolei nadaje wszystkim istniejącym kontom, także administratorom,
+hasło tymczasowe, a starsza aplikacja nie ma ekranu „Ustaw własne hasło”. Dlatego migracja N18, trzy funkcje
+brzegowe i publikacja aplikacji idą **w jednym kroku**, zanim pracownicy dostaną dostęp
+([wydanie N18](../wydanie/techniczna/wydanie-N18.md#migracje-i-kolejność-przy-produkcji)).
+
 ## Kto co może
 
 - Produkcję wdraża wyłącznie właściciel, ze swojego urządzenia.
@@ -46,12 +52,16 @@ Plan do osobnego zlecenia. Kolejność ma znaczenie.
 4. **Dane**: przenoszone po migracjach, nie przed nimi. Dwie migracje historyczne
    (`20260414222807`, `20260429081307`) kasują dane operacyjne. Przeniesienie najpierw sprawdza się na
    kopii.
-5. **Auth**: adres aplikacji oraz dozwolone przekierowania `/aktywacja` (rejestracja) i `/login` (reset
-   hasła), wysyłka e-maili i decyzja, czy samodzielna rejestracja zostaje włączona.
-6. **Pierwszy administrator**: konto założone w panelu Supabase i wiersz `admin` w `user_roles`. Kolejne
-   konta zakłada się już w aplikacji, bo `admin-users` wymaga roli `admin`. Administratorów może być
-   kilku; roli Prezes (`ceo`) od N17 nie da się nadać.
-7. **Edge functions**: tylko `admin-users` i `update-b2b-order`.
+5. **Auth** (panel Supabase): adres aplikacji, rejestracja wyłączona, hasło co najmniej 8 znaków, wymagane
+   litery i cyfry, bezpieczna zmiana hasła włączona. Przekierowania i wysyłka e-maili nie są potrzebne: od N18
+   aplikacja nie wysyła wiadomości.
+6. **Pierwszy administrator**: wyzwalacz N18 odrzuca konto bez zgody, także zakładane w panelu Supabase. W SQL
+   Editor wykonaj `select public.konto_zgoda_zalozenia('ADRES');` i w ciągu 5 minut załóż w panelu konto na ten
+   adres, z potwierdzonym e-mailem. Potem dodaj wiersz `admin` w `user_roles`. Hasło z panelu jest tymczasowe:
+   administrator ustawi własne przy pierwszym logowaniu. Tej drogi nie sprawdzano w chmurze. Kolejne konta
+   zakłada się już w aplikacji, bo `admin-users` wymaga roli `admin`. Administratorów może być kilku; roli Prezes
+   (`ceo`) od N17 nie da się nadać.
+7. **Edge functions**: tylko `admin-users`, `konto-haslo` i `update-b2b-order`.
 8. **Aplikacja**: trzy zmienne `VITE_SUPABASE_*` wskazujące nowy projekt.
 9. **Kontrola**: lista niżej.
 
@@ -96,7 +106,10 @@ Skrypt nie wdraża edge functions. Gdy wydanie je zmienia, właściciel robi to 
 - [ ] Wszystkie migracje z repo są na docelowej bazie
 - [ ] Kopie zapasowe są włączone, a odtworzenie sprawdzone
 - [ ] Konta techniczne i testowe są usunięte
-- [ ] Na projekcie są tylko dwie edge functions, bez `qa-*`
+- [ ] Na projekcie są tylko trzy edge functions, bez `qa-*`
+- [ ] W panelu Supabase rejestracja jest wyłączona, a zasada hasła ustawiona
+- [ ] Konto z hasłem tymczasowym widzi tylko „Ustaw własne hasło”, a po ustawieniu swój panel
+- [ ] Są co najmniej dwa konta administratora, bo zapomniane hasło administratora resetuje drugi
 - [ ] Każda rola loguje się i widzi swój panel, a konto bez roli stronę oczekiwania
 - [ ] Przeszedł pełny łańcuch: partia, zamówienie, załadunek, dostawa, odbiór
 - [ ] Zmiana w jednym panelu pojawia się w drugim bez odświeżania
@@ -122,6 +135,9 @@ Skrypt nie wdraża edge functions. Gdy wydanie je zmienia, właściciel robi to 
 | Zgłoszenie | Sprawdź |
 |---|---|
 | „Widzę tylko stronę oczekiwania” | Konto nie ma roli |
+| Nie pamięta hasła | Administrator: „Użytkownicy” → „Resetuj” |
+| Dane nagle zniknęły z otwartego panelu | Hasło zresetowano albo zmieniono na innym urządzeniu; odśwież stronę i zaloguj się ponownie |
+| „Za dużo prób” przy ustawianiu hasła | Limit logowań Supabase Auth, np. gdy wiele osób robi to naraz; odczekaj kilka minut |
 | „Brak dostępnych widoków” | Matryca wyłącza wszystkie widoki roli |
 | Punkt albo kierowca ma puste ekrany | Brak przypisania do lokalizacji |
 | „Niewystarczający stan magazynowy” | Próba wydania ponad stan partii; historia w dzienniku ruchów |
@@ -141,7 +157,7 @@ Skrypt nie wdraża edge functions. Gdy wydanie je zmienia, właściciel robi to 
 
 - Repozytorium z historią, dokumentacją i CI.
 - Tę dokumentację i [instrukcje użytkownika](../uzytkownik/README.md).
-- [Decyzje architektoniczne](../04-plan/adr/ADR-001-menedzer-pakietow.md) (`docs/04-plan/adr/`, 42
+- [Decyzje architektoniczne](../04-plan/adr/ADR-001-menedzer-pakietow.md) (`docs/04-plan/adr/`, 43
   pliki) i [rejestr decyzji](../decyzje.md).
 - [Listę drobnych prac](../backlog-drobne.md).
 - Dostępy do Supabase, hostingu, domeny i Lovable: wyłącznie od właściciela, poza repo.

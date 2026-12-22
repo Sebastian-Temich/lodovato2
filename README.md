@@ -57,8 +57,9 @@ pnpm dev --port 55526 --strictPort
 shctl db stop --projekt lodovato
 ```
 
-Aplikacja: <http://localhost:55526>, `/` przekierowuje na `/login`. Maile Auth (rejestracja, reset
-hasła) są w Mailpit: <http://127.0.0.1:55524>.
+Aplikacja: <http://localhost:55526>, `/` przekierowuje na `/login`. Konta testowe opisuje nagłówek
+`supabase/seed.sql`. Od N18 nie ma rejestracji ani e-maili z linkiem: konta zakłada i hasła resetuje administrator
+w „Użytkownicy”.
 
 Testy i sprawdzenia:
 
@@ -74,7 +75,7 @@ Testy i sprawdzenia:
 
 ## Środowiska
 
-Stan po zleceniach N1–N17 (ADR-002). Droga na produkcję i lista kontrolna:
+Stan po zleceniach N1–N18 (ADR-002). Droga na produkcję i lista kontrolna:
 [Wdrożenie i przekazanie](docs/techniczna/wdrozenie-i-przekazanie.md).
 
 | Środowisko | Stan | Opis |
@@ -83,7 +84,7 @@ Stan po zleceniach N1–N17 (ADR-002). Droga na produkcję i lista kontrolna:
 | CI | jest | GitHub Actions na lokalnym Supabase w runnerze, bez chmury i bez GitHub Secrets. `ci.yml`: lint, typy, testy, build, audit, `integracja` (`functions serve`), `e2e` (Playwright) i `baza` (reset od zera, pgTAP) przy zmianie `supabase/` lub zależności. PR z samą dokumentacją nie uruchamia testów, a push na `main` tylko job `zakres`; pełny przebieg daje „Run workflow”. `zrzuty.yml`: zrzuty ekranu do dokumentacji. Szczegóły: [Testy i CI](docs/techniczna/testy-i-ci.md) |
 | PREVIEW | brak | Brak podglądu dla PR. Podgląd edytora Lovable po synchronizacji widzi tylko właściciel |
 | STAGING | brak | Powstanie razem z produkcją (decyzja właściciela 2026-12-14); `staging_url` pusty, brak `STAGING_DB_URL` |
-| PROD | Lovable | Aplikacja publikowana z Lovable, ze starą bazą Supabase Cloud, bez dostępu agentów. Stara baza nie ma migracji z tego repo od M1, więc zmiany N1–N17 w bazie działają tylko w LOCAL i CI; „Instrukcja” (N15) nie potrzebuje bazy. Od N16 „Załaduj” zamówienia hurtowego i potwierdzenie dostawy przez odbiorcę nie mają zapisu zapasowego: publikacja tej wersji wymaga migracji N16 w bazie docelowej (`docs/cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md`). Od N17 aplikacja nie ma roli Prezes: przed publikacją baza docelowa potrzebuje też migracji N17 (zamiana kont `ceo` na `admin`), inaczej konta prezesa nie zobaczą żadnego panelu; kolejność w `docs/cykle/M18-n17-poprawki-przed-produkcja/wydanie/techniczna/wydanie-N17.md`. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Nowa baza i hosting to osobne zlecenie (ADR-002) |
+| PROD | Lovable | Aplikacja publikowana z Lovable, ze starą bazą Supabase Cloud, bez dostępu agentów. Stara baza nie ma migracji z tego repo od M1, więc zmiany N1–N18 w bazie działają tylko w LOCAL i CI; „Instrukcja” (N15) nie potrzebuje bazy. Od N16 „Załaduj” zamówienia hurtowego i potwierdzenie dostawy przez odbiorcę nie mają zapisu zapasowego: publikacja tej wersji wymaga migracji N16 w bazie docelowej (`docs/cykle/M17-n16-dostawy-logistyka/wydanie/techniczna/wydanie-N16.md`). Od N17 aplikacja nie ma roli Prezes: przed publikacją baza docelowa potrzebuje też migracji N17 (zamiana kont `ceo` na `admin`), inaczej konta prezesa nie zobaczą żadnego panelu; kolejność w `docs/cykle/M18-n17-poprawki-przed-produkcja/wydanie/techniczna/wydanie-N17.md`. Od N18 migracja, trzy funkcje brzegowe i publikacja aplikacji idą w jednym kroku, a wszystkie istniejące konta dostają hasło tymczasowe: `docs/wydanie/techniczna/wydanie-N18.md`. Publikuje wyłącznie właściciel (Publish, Share, własna domena), po decyzji w `docs/decyzje.md`. Nowa baza i hosting to osobne zlecenie (ADR-002) |
 
 Agenci nie publikują w Lovable, nie zmieniają ustawień projektu Lovable i nie łączą się z bazą w
 chmurze. Synchronizacja Lovable z GitHubem zostaje włączona.

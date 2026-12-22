@@ -11,6 +11,12 @@ const EMAIL = /[^\s@()]+@[^\s@()]+\.[^\s@()]+/;
 /** Dziewięć cyfr w grupach po trzy, opcjonalnie z +48. */
 const TELEFON = /(\+48[\s-]?)?\b\d{3}[\s-]\d{3}[\s-]\d{3}\b/;
 
+/**
+ * Maska pól formularza. Na zrzutach logowania i haseł (issue #264) jest wyłączona, żeby było widać pola: spec
+ * wymaga tam pustych pól, więc nie ma czego zasłaniać.
+ */
+export const MASKA_POL = "pola e-mail, telefonu, hasła i PIN-u";
+
 export interface Maska {
   nazwa: string;
   lokator: (page: Page, konto: Konto) => Locator;
@@ -51,7 +57,7 @@ export const MASKI: readonly Maska[] = [
     widoki: [],
   },
   {
-    nazwa: "pola e-mail, telefonu, hasła i PIN-u",
+    nazwa: MASKA_POL,
     lokator: (page) =>
       page.locator(
         'input[type="email"], input[type="tel"], input[type="password"], input[id*="pin" i], input[name*="pin" i], input[autocomplete="one-time-code"]',

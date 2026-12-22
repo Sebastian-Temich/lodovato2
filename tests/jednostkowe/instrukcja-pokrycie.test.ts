@@ -191,6 +191,43 @@ describe("W-89/K6: jedna instrukcja administratora", () => {
   });
 });
 
+// Issue #264 (T79), kryterium 1; W-92–W-96: hasło nadaje administrator, a użytkownik ustawia własne.
+describe("N18: hasła w instrukcjach", () => {
+  const HASLA = ["„Zmień hasło”", "„Ustaw własne hasło”", "„Zapomniałeś hasła?”"];
+
+  test.each([...ROLE_INSTRUKCJI])("%s: rozdział o haśle z trzema przebiegami i zrzutami", (rola) => {
+    const rozdzial = rozdzialy(trescPlikuRoli(rola)).find((r) => r.id === "haslo");
+    for (const nazwa of HASLA) expect(rozdzial?.tresc).toContain(nazwa);
+
+    const wariant = WARIANTY[rola].includes("-telefon") ? "-telefon" : "";
+    expect(obrazy(rozdzial?.tresc ?? "").map((o) => o.cel)).toEqual([
+      `zrzuty/konto/ustaw_haslo${wariant}.png`,
+      `zrzuty/konto/zmien_haslo${wariant}.png`,
+    ]);
+  });
+
+  test("README instrukcji: trzy przebiegi i zrzuty logowania", () => {
+    const md = czytaj(path.join(UZYTKOWNIK, "README.md"));
+    for (const nazwa of HASLA) expect(md).toContain(nazwa);
+    expect(obrazy(md).map((o) => o.cel)).toEqual(
+      expect.arrayContaining(["zrzuty/konto/logowanie.png", "zrzuty/konto/logowanie_zapomniane.png"]),
+    );
+  });
+
+  test("administrator: zakładanie konta i „Resetuj” z „Wygeneruj” i zrzutami okien", () => {
+    const rozdzial = rozdzialy(trescPlikuRoli("admin")).find((r) => r.id === "admin-uzytkownicy");
+    expect(rozdzial?.tresc.match(/„Wygeneruj”/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(obrazy(rozdzial?.tresc ?? "").map((o) => o.cel)).toEqual(
+      expect.arrayContaining(["zrzuty/admin/uzytkownicy_dodaj.png", "zrzuty/admin/uzytkownicy_resetuj.png"]),
+    );
+  });
+
+  test.each(plikiMd(UZYTKOWNIK).map((p) => [path.basename(p), p]))("%s: bez samodzielnej rejestracji i dawnych zasad hasła", (_, plik) => {
+    const dawne = /zarejestruj się|wyślij link|aktywacyjn|6 znaków/i;
+    expect(czytaj(plik).split("\n").filter((l) => dawne.test(l))).toEqual([]);
+  });
+});
+
 describe("spójność docs/uzytkownik i docs/techniczna", () => {
   test.each(plikiMd(UZYTKOWNIK).map((p) => [path.basename(p), p]))("%s: każdy obraz istnieje i ma tekst alternatywny", (_, plik) => {
     for (const { alt, cel } of obrazy(czytaj(plik))) {
