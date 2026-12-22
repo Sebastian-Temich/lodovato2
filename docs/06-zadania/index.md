@@ -94,7 +94,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #255 | Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | done | 1 | M27 Jedna rola, tablica i menu B2B | #256 merged | pass |
 | #260 | Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | done | 1 | M28 Hasła i konta | #265 merged | pass |
 | #261 | Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | done | 1 | M28 Hasła i konta | #266 merged | pending |
-| #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | todo | 0 | M28 Hasła i konta | - | - |
+| #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | in-progress | 0 | M28 Hasła i konta | - | - |
 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | todo | 0 | M28 Hasła i konta | - | - |
 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | todo | 0 | M28 Hasła i konta | - | - |
 <!-- sync-status:end -->
