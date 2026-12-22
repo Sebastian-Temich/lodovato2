@@ -932,3 +932,10 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-22 | T-263 | Od jakiej szerokości napis zamiast samej kłódki? | od 640 px, jak imię użytkownika w tym nagłówku. |
 | 2026-12-22 | T-263 | Jak rozumieć „żądania danych kończą się odmową” przy odczycie? | 0 wierszy bez błędu: tak odmawia RLS. Zapis dostaje błąd 42501. |
 | 2026-12-22 | T-263 | - | Dodatkowo przeczytane źródła: ADR-043, raport T-262, `AuthContext.tsx`, `UstawHaslo.tsx`, `ResetPasswordModal.tsx`, fikstury testów i `W-88-przyciski.spec.ts`. W `AdminV2.jsx` nie ma okna `ResetPasswordModal`, więc wzorem jest istniejący komponent. |
+| 2026-12-22 | T-264 | `instrukcja-pokrycie.test.ts` jest poza „Zakresem”, a sprawdza kryterium 1 | dopisuję w nim testy N18, tak jak w T-245. |
+| 2026-12-22 | T-264 | Gdzie opisać hasła, skoro „Instrukcja” w aplikacji pokazuje tylko plik roli | osobny rozdział w każdej instrukcji roli, a pełna tabela komunikatów tylko w `docs/uzytkownik/README.md`. |
+| 2026-12-22 | T-264 | Czy odświeżyć tylko nowe zrzuty | wszystkie 71, bo nagłówek zmienił się w każdym panelu i stare nie pokazywałyby „Zmień hasło”. |
+| 2026-12-22 | T-264 | Maska pól zasłoniłaby formularze haseł | na nowych zrzutach jest wyłączona, a test wymaga, żeby każde pole było puste, i niczego nie zapisuje. Adres w oknie „Resetuj Hasło” ma maskę wymaganą testem. |
+| 2026-12-22 | T-264 | Okna na zrzutach bez tła | maski elementów spod okna rysowałyby się na nim. |
+| 2026-12-22 | T-264 | Punkt „przed N18” w „Granicach” | `a391f78`, rodzic pierwszego commita cyklu; koniec `b941c07`, czyli `main` przy starcie T79. |
+| 2026-12-22 | T-264 | Dodatkowo przeczytane źródła | ADR-043, migracja N18, funkcje brzegowe, ekrany i testy e2e haseł, raporty T-245, T-255 i T-260–T-263 oraz dokumenty wydania N17: bez nich opis byłby zgadywaniem. |
