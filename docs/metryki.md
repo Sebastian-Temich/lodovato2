@@ -92,6 +92,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #245 Instrukcje, zrzuty i dokumentacja wydania N17 | M | 46min | 1 | 1 | 0 | PR #252 |
 | #255 Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie | M | 1h 37min | 1 | 1 | 0 | PR #256 |
 | #260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona | M | 6h 28min | 1 | 1 | 0 | PR #265 |
+| #261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions | M | 36min | 1 | 1 | 0 | PR #266 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -181,3 +182,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M27 | 0 | 0 | 2 | 0 | 0 |
 | review PR #256 (#255 Menu punktu sprzedaży bez „Więcej”: wszystkie pozycje w pasku i w szynie) | 2 | 4 | 0 | 1 | 0 |
 | review PR #265 (#260 Hasło tymczasowe i blokada w bazie, rejestracja wyłączona) | 0 | 2 | 2 | 0 | 0 |
+| review PR #266 (#261 Konta i reset hasła przez administratora: Wygeneruj, zasada hasła, blokada edge functions) | 1 | 3 | 0 | 0 | 0 |

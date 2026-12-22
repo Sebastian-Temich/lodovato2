@@ -907,3 +907,12 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-22 | T-260 | Czy cofać zgodę po błędzie `createUser` w `admin-users`? | nie w tym zadaniu: issue ogranicza zmianę do jednego wywołania zgody, resztę robi T76. |
 | 2026-12-22 | T-260 | Plik spoza „Zakresu”: `supabase/tests/n13_porzadki.sql` | zmieniony, bo jego lista polityk `profiles` jest dokładna i bez wpisu N18 job `baza` byłby czerwony. |
 | 2026-12-22 | T-260 | Pliki z „Zakresu” bez zmian: `edge-admin-users.test.ts`, `e2e/fikstury/konta.ts`, `dane-lancuch.ts` | działają przez zmienione fikstury. |
+| 2026-12-22 | T-261 | Jak wymusić w teście błąd jednego kroku `admin-users`? | logika kont jest w nowym pliku spoza „Zakresu” `supabase/functions/admin-users/konta.ts` (wzór: `update-b2b-order/zamiana-pozycji.ts`). Test woła go na prawdziwej bazie i Auth; przez HTTP takiego błędu nie da się wywołać. Błąd roli jest prawdziwy: odrzuca ją `straz_roli_bez_prezesa`. |
+| 2026-12-22 | T-261 | Co ma dostać klient B2B z `update-b2b-order` po ustawieniu hasła? | 403, bo tak było przed N18: funkcja jest tylko dla administratora. Przypadek „403, potem 200” sprawdza konto administratora (karta W-93/K7). |
+| 2026-12-22 | T-261 | Gdzie pokazać wynik „Resetuj”? | w oknie, nie w powiadomieniu. Okno zostaje otwarte z hasłem i przyciskiem „Zamknij”, żeby administrator zdążył przepisać wygenerowane hasło (karta: „Przekaż je pracownikowi”). |
+| 2026-12-22 | T-261 | Jak liczyć limit 72 znaków? | w bajtach UTF-8, bo tak liczy skrót hasła w Supabase Auth. Hasło z polskimi literami może więc mieć mniej niż 72 znaki; inaczej Auth odrzuciłby je dopiero po oznaczeniu konta. |
+| 2026-12-22 | T-261 | Czy polskie litery liczą się jako „litera”? | tak, każda litera Unicode; cyfra to 0–9. |
+| 2026-12-22 | T-261 | Co widać przy błędzie zapisu konta po stronie serwera? | „Błąd serwera”, dzisiejszy tekst zapasowy, zamiast treści błędu bazy albo Auth. |
+| 2026-12-22 | T-261 | Co z żądaniem o uszkodzonej składni JSON? | 400 „Nieznana akcja” zamiast 500: treść błędu składni cytowała początek żądania, w którym może być hasło, w logu i w odpowiedzi. |
+| 2026-12-22 | T-261 | Zmieniać `tests/jednostkowe/dane-na-ekranach.test.tsx` spoza „Zakresu”? | tak, tylko etykieta pola z „Hasło” na „Hasło tymczasowe” (nazwa z karty). |
+| 2026-12-22 | T-261 | `e2e/admin/F-03-uzytkownicy.spec.ts` z „Zakresu” | bez zmian, nie używa zmienionych okien. |
