@@ -77,6 +77,26 @@ export const OKNO_ZALADUNKU: Zrzut = {
 };
 
 /**
+ * Zrzuty logowania i haseł (N18, W-92–W-95; issue #264). Ekrany spoza rejestru widoków i okno „Zmień hasło”
+ * są w katalogu `konto/`, okna administratora przy widoku „Użytkownicy”.
+ */
+export const ZRZUTY_KONTA = {
+  logowanie: { okno: KOMPUTER.okno, plik: "docs/uzytkownik/zrzuty/konto/logowanie.png" },
+  zapomniane: { okno: KOMPUTER.okno, plik: "docs/uzytkownik/zrzuty/konto/logowanie_zapomniane.png" },
+  ustawHaslo: [
+    { okno: KOMPUTER.okno, plik: "docs/uzytkownik/zrzuty/konto/ustaw_haslo.png" },
+    { okno: TELEFON.okno, plik: "docs/uzytkownik/zrzuty/konto/ustaw_haslo-telefon.png" },
+  ],
+  zmienHaslo: [
+    { okno: KOMPUTER.okno, konto: "warehouse", widok: widokRejestru("magazyn.stan"), plik: "docs/uzytkownik/zrzuty/konto/zmien_haslo.png" },
+    { okno: TELEFON.okno, konto: "pos_leader", widok: widokRejestru("pos.start"), plik: "docs/uzytkownik/zrzuty/konto/zmien_haslo-telefon.png" },
+  ],
+  uzytkownicy: { okno: KOMPUTER.okno, konto: "admin", widok: widokRejestru("admin.uzytkownicy") },
+  dodajUzytkownika: "docs/uzytkownik/zrzuty/admin/uzytkownicy_dodaj.png",
+  resetujHaslo: "docs/uzytkownik/zrzuty/admin/uzytkownicy_resetuj.png",
+} as const;
+
+/**
  * Dodatkowy zrzut całej tablicy Kompletacji (N16, W-87; issue #225): pięć kolumn w jednym rzędzie, w tym
  * „W trasie” ze znacznikiem czekania i „Dostarczone”. Konto logistyka. Okno 1920 px (N17, issue #245):
  * Kompletacja ma treść na całą szerokość (T73, issue #250), a kontener przestaje przewijać się w bok od
