@@ -62,8 +62,7 @@ export default function PendingApproval() {
               Oczekiwanie na nadanie roli
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Administrator został powiadomiony o rejestracji,
-              niezwłocznie zostanie Ci nadana rola.
+              Twoje konto nie ma jeszcze roli. Skontaktuj się z administratorem.
             </p>
             {user?.email && (
               <p className="text-xs text-muted-foreground pt-2">

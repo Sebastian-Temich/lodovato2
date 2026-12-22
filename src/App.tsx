@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -18,7 +18,7 @@ import WarehouseDashboard from "./pages/WarehouseDashboard";
 import POSDashboard from "./pages/POSDashboard";
 import B2BDashboard from "./pages/B2BDashboard";
 import LogisticsDashboard from "./pages/LogisticsDashboard";
-import ActivationSuccess from "./pages/ActivationSuccess";
+import UstawHaslo from "./pages/UstawHaslo";
 import PendingApproval from "./pages/PendingApproval";
 import BrakWidokow from "./pages/BrakWidokow";
 import NotFound from "./pages/NotFound";
@@ -44,6 +44,14 @@ function MatrycaZalogowanego({ children }: { children: ReactNode }) {
   return <MatrycaWidokowProvider rola={user?.role ?? null}>{children}</MatrycaWidokowProvider>;
 }
 
+/** Konto z hasłem tymczasowym widzi pod każdym adresem tylko „Ustaw własne hasło” (W-93 R2, ADR-043 pkt 9). */
+function StrazHasla({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  if (user?.hasloTymczasowe && pathname !== "/ustaw-haslo") return <Navigate to="/ustaw-haslo" replace />;
+  return <>{children}</>;
+}
+
 // Lodowato CraftOS v3 rebuild
 const Aplikacja = () => (
   <QueryClientProvider client={queryClient}>
@@ -53,10 +61,11 @@ const Aplikacja = () => (
       <AuthProvider>
         <MatrycaZalogowanego>
           <BrowserRouter>
+            <StrazHasla>
             <Routes>
               {/* Public Routes */}
               <Route path="/login" element={<Login />} />
-              <Route path="/aktywacja" element={<ActivationSuccess />} />
+              <Route path="/ustaw-haslo" element={<UstawHaslo />} />
               <Route path="/oczekiwanie" element={<PendingApproval />} />
               <Route path="/brak-widokow" element={<BrakWidokow />} />
               <Route path="/" element={<Navigate to="/login" replace />} />
@@ -119,6 +128,7 @@ const Aplikacja = () => (
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </StrazHasla>
           </BrowserRouter>
         </MatrycaZalogowanego>
       </AuthProvider>
