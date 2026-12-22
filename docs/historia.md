@@ -5,6 +5,17 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
+2026-12-22, N18 „Hasła i konta” (cykl `M19-n18-hasla-i-konta`, kamień M28, ADR-043): T75–T79 (#260–#264;
+PR #265–#269), QA M28 PASS (PR #270), wydanie PR #271 (review PASS w iteracji 1), odbiór właściciela
+(„Odbieram”); cykl etapów zamknięty. Wcześniej N17 (M27) odebrane 2026-12-21.
+
+- Stan: brak otwartych zadań i eskalacji; nic nie wdrożono ani nie opublikowano w Lovable, stara baza w
+  chmurze bez zmian; migracje N16–N18 tylko lokalnie i w CI.
+- Następny krok: produkcja razem z właścicielem, zaczynając od stagingu; wdraża i publikuje wyłącznie
+  właściciel (pytanie 2026-12-22 o dostęp do Lovable i Supabase: odpowiedź „nie”, propozycja instrukcji krok
+  po kroku). Kolejność i ustawienia Auth: `docs/wydanie/techniczna/wydanie-N18.md`, „Migracje i kolejność
+  przy produkcji”.
+
 2026-12-18, N16 „Dostawę potwierdza odbiorca, kierowca z uprawnieniami logistyka” (cykl
 `M17-n16-dostawy-logistyka`, kamienie M25–M26): T63–T68 i T66.1 (#220–#225, #230; PR #226, #227, #231,
 #232, #234–#236), QA M25 PASS (PR #233), QA M26 PASS (PR #237), oba kamienie odebrane („odbieram”).
