@@ -157,13 +157,30 @@ describe("W-93/K4: konto z własnym hasłem", () => {
     expect(await screen.findByRole("button", { name: "ZALOGUJ SIĘ" })).toBeInTheDocument();
   });
 
-  test("logowanie bez odczytu stanu hasła: błąd i wylogowanie, nie ekran oczekiwania na rolę", async () => {
-    s.stan = async () => ({ data: null, error: { code: "ATRAPA" } });
-    s.rola = null;
+  test.each([
+    ["konto bez odczytanej roli", null, false],
+    ["konto z rolą", "warehouse", false],
+    ["tylko pierwszy odczyt nieudany", "warehouse", true],
+  ])("logowanie bez odczytu stanu hasła (%s): widoczny błąd na formularzu i wylogowanie", async (_opis, rola, kolejneUdane) => {
+    let odczyty = 0;
+    s.stan = async () => {
+      odczyty += 1;
+      return kolejneUdane && odczyty > 1 ? stan(false)() : { data: null, error: { code: "ATRAPA" } };
+    };
+    s.rola = rola;
+    // Wylogowanie czeka na sieć: w tym czasie formularz nie może zniknąć.
+    s.signOut.mockImplementation(async () => {
+      await new Promise((gotowe) => setTimeout(gotowe, 50));
+      s.sesja = null;
+      s.sluchacz("SIGNED_OUT", null);
+      return { error: null };
+    });
     otworz("/login");
     await zaloguj();
-    await waitFor(() => expect(s.signOut).toHaveBeenCalledWith({ scope: "local" }));
-    expect(await screen.findByRole("button", { name: "ZALOGUJ SIĘ" })).toBeInTheDocument();
+    expect(await screen.findByText("Nie udało się załadować profilu użytkownika")).toBeInTheDocument();
+    expect(s.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(screen.getByRole("button", { name: "ZALOGUJ SIĘ" })).toBeEnabled();
+    expect(screen.getByLabelText("Adres Email")).toHaveValue("jan@example.com");
     expect(window.location.pathname).toBe("/login");
   });
 });

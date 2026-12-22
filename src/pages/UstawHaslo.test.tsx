@@ -144,6 +144,7 @@ describe("zapis", () => {
   test.each([
     ["równe tymczasowemu", () => bladHttp(400, '{"error":"Nowe hasło musi być inne niż tymczasowe"}'), "Nowe hasło musi być inne niż tymczasowe"],
     ["500", () => bladHttp(500, JSON.stringify({ error: BLAD })), BLAD],
+    ["500 z innym tekstem serwera", () => bladHttp(500, '{"error":"Błąd serwera"}'), BLAD],
     ["odpowiedź bramki bez JSON", () => bladHttp(502, "<html>"), BLAD],
     ["brak odpowiedzi albo limit czasu", () => ({ data: null, error: new Error("Failed to send a request") }), BLAD],
   ])("W-93/K3: %s: komunikat z karty, zostaje na ekranie bez logowania", async (_opis, wynik, komunikat) => {

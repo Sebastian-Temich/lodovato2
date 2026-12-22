@@ -17,7 +17,7 @@ interface WynikZmianyHasla {
   success: boolean;
   /** Hasło zmienione, ale serwer nie dokończył unieważnienia innych sesji. */
   czesciowo?: boolean;
-  /** Powód odmowy z serwera; brak przy błędzie sieci, limicie czasu i odpowiedzi bez powodu. */
+  /** Powód odmowy z serwera; brak przy błędzie serwera (5xx), sieci, limicie czasu i odpowiedzi bez powodu. */
   error?: string;
 }
 
@@ -100,6 +100,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Token bieżącej sesji: odpowiedź dla wcześniejszego tokenu (np. sprzed zmiany hasła) nie nadpisze
   // użytkownika i nie wyloguje nowej sesji.
   const biezacyToken = useRef<string | null>(null);
+  // Trwa `login`: użytkownika ustawia tylko jego odczyt i tylko ze znanym stanem hasła. Inaczej ekran logowania
+  // przeszedłby dalej i zniknął, zanim pokaże błąd.
+  const trwaLogowanie = useRef(false);
 
   const przyjmijSesje = useCallback((nowa: Session | null) => {
     biezacyToken.current = nowa?.access_token ?? null;
@@ -120,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (stan && !stan.token_aktualny) {
       await wylogujLokalnie();
-    } else {
+    } else if (stan || !trwaLogowanie.current) {
       // Nieudany odczyt stanu nie zdejmuje znanej blokady; danych i tak pilnuje baza.
       setUser((poprzedni) => ({
         ...dane,
@@ -139,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (newSession?.user) {
           // Defer Supabase calls to avoid deadlock
-          setTimeout(() => void wczytajUzytkownika(newSession), 0);
+          if (!trwaLogowanie.current) setTimeout(() => void wczytajUzytkownika(newSession), 0);
         } else {
           setUser(null);
           setIsLoading(false);
@@ -160,7 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe();
   }, [przyjmijSesje, wczytajUzytkownika]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const zaloguj = useCallback(async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.toLowerCase().trim(),
       password,
@@ -194,6 +197,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: false, error: 'Nie udało się załadować profilu użytkownika' };
   }, [przyjmijSesje, wczytajUzytkownika, wylogujLokalnie]);
 
+  const login = useCallback(async (email: string, password: string) => {
+    trwaLogowanie.current = true;
+    try {
+      return await zaloguj(email, password);
+    } finally {
+      trwaLogowanie.current = false;
+    }
+  }, [zaloguj]);
+
   const zmienHaslo = useCallback(async (noweHaslo: string, obecneHaslo?: string): Promise<WynikZmianyHasla> => {
     const { data: { session: biezaca } } = await supabase.auth.getSession();
     if (!biezaca?.user.email) return { success: false };
@@ -205,7 +217,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) {
       const { status, powod } = await odmowaFunkcji(error);
       if (status === 401) await wylogujLokalnie();
-      return { success: false, error: powod };
+      // Błąd po naszej stronie (5xx): tekst z karty ma ekran, a nie serwer.
+      return { success: false, error: status !== undefined && status >= 500 ? undefined : powod };
     }
 
     // Serwer unieważnił wszystkie sesje konta: to urządzenie loguje się od nowa nowym hasłem.
