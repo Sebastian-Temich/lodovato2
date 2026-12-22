@@ -1,7 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ROLE_LABELS } from '@/types/auth';
-import { LogOut, Loader2 } from 'lucide-react';
+import { LockKeyhole, LogOut, Loader2 } from 'lucide-react';
+import { ZmianaHasla } from '@/components/konto/ZmianaHasla';
 import { Button } from '@/components/ui/button';
 import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { useOdswiezanieNaZywo } from '@/hooks/useOdswiezanieNaZywo';
@@ -55,11 +56,22 @@ export function DashboardLayout({ children, pelnaSzerokosc = false }: DashboardL
               </span>
             </div>
 
-            {/* User & Logout */}
-            <div className="flex items-center gap-4">
+            {/* User, password & Logout */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <span className="text-sm font-medium text-brand-black/70 hidden sm:inline">
                 {user.name}
               </span>
+              {/* Na wąskim ekranie sama kłódka 44 px, nazwa zostaje dla czytnika (W-94, Z4). */}
+              <ZmianaHasla>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-11 w-11 px-0 sm:h-9 sm:w-auto sm:px-3"
+                >
+                  <LockKeyhole className="w-4 h-4" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">Zmień hasło</span>
+                </Button>
+              </ZmianaHasla>
               <Button
                 variant="logout"
                 size="sm"

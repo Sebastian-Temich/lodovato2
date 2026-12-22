@@ -3,15 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { IceCream, LogOut, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { TRASA_BRAK_WIDOKOW, sciezkaStartowa, useMatrycaRoli } from '@/types/auth';
+import { ZmianaHasla } from '@/components/konto/ZmianaHasla';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 const TEKST_BRAK_WIDOKOW = 'Brak dostępnych widoków. Skontaktuj się z administratorem.';
 
 /**
- * Rola bez żadnego włączonego widoku w matrycy (W-69/K9, Z8; ADR-031 pkt 5): komunikat i „Wyloguj”,
- * w stylu ekranów logowania (ADR-032 pkt 10). Gdy administrator przywróci widok, strona prowadzi na
- * pierwszy dostępny widok roli.
+ * Rola bez żadnego włączonego widoku w matrycy (W-69/K9, Z8; ADR-031 pkt 5): komunikat, „Zmień
+ * hasło” (W-94) i „Wyloguj”, w stylu ekranów logowania (ADR-032 pkt 10). Gdy administrator przywróci
+ * widok, strona prowadzi na pierwszy dostępny widok roli.
  */
 export default function BrakWidokow() {
   const { user, logout, isAuthenticated, isLoading } = useAuth();
@@ -61,10 +62,18 @@ export default function BrakWidokow() {
             )}
           </div>
 
-          <Button onClick={wyloguj} variant="outline" size="lg" className="w-full">
-            <LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
-            Wyloguj
-          </Button>
+          <div className="w-full flex flex-col gap-2">
+            <ZmianaHasla>
+              <Button variant="outline" size="lg" className="w-full">
+                <LockKeyhole className="w-4 h-4 mr-2" aria-hidden="true" />
+                Zmień hasło
+              </Button>
+            </ZmianaHasla>
+            <Button onClick={wyloguj} variant="outline" size="lg" className="w-full">
+              <LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
+              Wyloguj
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
