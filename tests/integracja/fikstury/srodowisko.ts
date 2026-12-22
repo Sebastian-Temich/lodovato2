@@ -57,7 +57,10 @@ export async function czyLoguje(email: string, haslo: string): Promise<boolean> 
 
 // Konta i dane z supabase/seed.sql (T2, #8). Dane syntetyczne, domena @example.test.
 export const HASLO_SEED = "seed-lokalne-haslo-testowe";
+/** Hasło tymczasowe konta SEED.hasloTymczasowe (N18, ADR-043 pkt 8). */
+export const HASLO_SEED_TYMCZASOWE = "seed-tymczasowe-haslo-1";
 export const SEED = {
+  hasloTymczasowe: { email: "haslo-tymczasowe@example.test", id: "a0000000-0000-4000-8000-000000000010" },
   admin: { email: "admin@example.test", id: "a0000000-0000-4000-8000-000000000001" },
   // Konto dawnego prezesa: od N17 (ADR-041 pkt 5) drugie konto z rolą admin; klucz i adres bez zmian.
   prezes: { email: "prezes@example.test", id: "a0000000-0000-4000-8000-000000000002" },

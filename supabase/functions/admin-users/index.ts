@@ -112,8 +112,13 @@ serve(async (req) => {
           });
         }
 
+        // Jednorazowa zgoda na adres: bez niej baza odrzuca konto z Supabase Auth (N18, ADR-043 pkt 3).
+        const adres = email.toLowerCase().trim();
+        const { error: consentError } = await supabaseAdmin.rpc("konto_zgoda_zalozenia", { _email: adres });
+        if (consentError) throw new Error(consentError.message);
+
         const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
-          email: email.toLowerCase().trim(),
+          email: adres,
           password,
           email_confirm: true,
           user_metadata: { name: name.trim() },

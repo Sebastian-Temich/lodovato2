@@ -185,6 +185,9 @@ export class DaneOperacji {
   async konto(rola: Rola, opis: string): Promise<KontoTestowe> {
     const imie = this.nazwa(opis);
     const email = `e2e-${rola.replace("_", "-")}-${this.znacznik}-${this.utworzone.konta.length + 1}@example.test`;
+    // N18 (ADR-043 pkt 3 i 8): zgoda na adres przed założeniem i stan „hasło własne” po nim.
+    const zgoda = await this.db.rpc("konto_zgoda_zalozenia", { _email: email });
+    if (zgoda.error) throw new Error(`Fikstura dane-operacje: zgoda ${rola}: ${zgoda.error.message}`);
     const { data, error } = await this.db.auth.admin.createUser({
       email,
       password: HASLO_TESTOWE,
@@ -196,6 +199,8 @@ export class DaneOperacji {
     }
     const id = data.user.id;
     this.utworzone.konta.push(id);
+    const stan = await this.db.rpc("haslo_zakoncz_zmiane", { _user_id: id });
+    if (stan.error) throw new Error(`Fikstura dane-operacje: stan hasła ${rola}: ${stan.error.message}`);
     this.sprawdz(
       await this.db.from("user_roles").insert({ user_id: id, role: rola }).select("id"),
       `rola ${rola}`,

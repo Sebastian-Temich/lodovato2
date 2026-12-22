@@ -1,32 +1,27 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { profilKonta, usunKonta } from "./fikstury/konta";
-import { klientAnon, klientSerwisowy, SEED, type Sesja } from "./fikstury/srodowisko";
+import { hasloStartowe, nowyAdres, profilKonta, usunKonta, zalozKonta, znajdzKonta } from "./fikstury/konta";
+import { klientAnon, klientSerwisowy, SEED, zaloguj, type Sesja } from "./fikstury/srodowisko";
 
-// O-6 (issue #11, Z-05, ADR-003 pkt 1–2): obca osoba zakłada konto przez signUp na lokalnym Auth i
-// sprawdzamy, do czego ma dostęp. Oczekiwane (zasada najmniejszych uprawnień): konto bez roli nie
-// czyta alertów, stanów, ruchów ani adresów punktów i nie składa zamówień B2B. B-201..B-204
-// naprawione w N2 (issue #37, ADR-007): zwykłe testy regresji (W-08). W-07/K3 (ADR-008): e-mail w
-// profilu po rejestracji równy adresowi konta Auth, porównany bez wypisywania adresów.
+// O-6 (issue #11, Z-05, ADR-003 pkt 1–2): do N18 obca osoba zakładała konto przez signUp i sprawdzaliśmy, do
+// czego ma dostęp. Od N18 (issue #260, W-92/K2, ADR-043 pkt 3) signUp jest odrzucony, a dostęp konta bez
+// roli sprawdzamy na koncie fikstury z własnym hasłem (nie tymczasowym, żeby odmowa wynikała z braku roli).
+// Oczekiwane (zasada najmniejszych uprawnień): konto bez roli nie czyta alertów, stanów, ruchów ani adresów
+// punktów i nie składa zamówień B2B. B-201..B-204 naprawione w N2 (issue #37, ADR-007): zwykłe testy
+// regresji (W-08). W-07/K3 (ADR-008): e-mail w profilu nowego konta równy adresowi konta Auth, porównany
+// bez wypisywania adresów.
 
 const serwis = klientSerwisowy();
-const email = `rejestracja-${randomUUID()}@example.test`;
-const haslo = `rejestracja-${randomUUID()}`;
+const email = nowyAdres("bez-roli");
+const adresObcy = nowyAdres("rejestracja");
+const haslo = hasloStartowe();
 let nowe: Sesja;
 let stanTestowy: string | null = null;
 const zamowieniaDoUsuniecia: string[] = [];
 
 beforeAll(async () => {
-  const klient = klientAnon();
-  const { data, error } = await klient.auth.signUp({
-    email,
-    password: haslo,
-    options: { data: { name: "Rejestracja Testowa" } },
-  });
-  if (error || !data.session || !data.user) {
-    throw new Error(`signUp nie dał sesji (${error?.status ?? "brak sesji"})`);
-  }
-  nowe = { klient, token: data.session.access_token, userId: data.user.id };
+  await zalozKonta([email], haslo);
+  nowe = await zaloguj(email, haslo, "konto fikstury bez roli");
 
   // Seed nie ma wierszy location_stocks (migracja 20260429081307 czyści tabelę): jeden wiersz
   // testowy, żeby odczyt „0 wierszy” znaczył brak dostępu, a nie pustą tabelę.
@@ -42,7 +37,7 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const id of zamowieniaDoUsuniecia) await serwis.from("b2b_orders").delete().eq("id", id);
   if (stanTestowy) await serwis.from("location_stocks").delete().eq("id", stanTestowy);
-  await usunKonta([email]);
+  await usunKonta([email, adresObcy]);
 });
 
 async function smak(slug: string): Promise<string> {
@@ -57,8 +52,26 @@ async function liczbaWierszy(tabela: string): Promise<number> {
   return count ?? 0;
 }
 
-describe("O-6: rejestracja obcej osoby (signUp na lokalnym Auth)", () => {
-  it("signUp daje od razu sesję, profil i konto bez roli", async () => {
+describe("O-6, W-92/K2: rejestracja obcej osoby i dostęp konta bez roli", () => {
+  it("W-92/K2: signUp kluczem publicznym odrzucony, konto, profil i alert nie powstają", async () => {
+    const { data, error } = await klientAnon().auth.signUp({
+      email: adresObcy,
+      password: hasloStartowe(),
+      options: { data: { name: "Rejestracja Testowa" } },
+    });
+    expect(error).not.toBeNull();
+    expect(data.session).toBeNull();
+    expect((await znajdzKonta([adresObcy])).size).toBe(0);
+    const profile = await serwis.from("profiles").select("id", { count: "exact", head: true }).eq("email", adresObcy);
+    expect(profile.count).toBe(0);
+    const alerty = await serwis
+      .from("alerts")
+      .select("id", { count: "exact", head: true })
+      .like("message", `%(${adresObcy})%`);
+    expect(alerty.count).toBe(0);
+  });
+
+  it("konto bez roli loguje się i ma profil", async () => {
     expect(nowe.token).not.toBe("");
     const { data: role, error } = await nowe.klient.from("user_roles").select("role").eq("user_id", nowe.userId);
     expect(error).toBeNull();

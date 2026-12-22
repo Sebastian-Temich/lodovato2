@@ -54,17 +54,21 @@ export async function idKontAuth(): Promise<string[]> {
 
 /**
  * Zakłada potwierdzone konta Auth na adresach @example.test z hasłem startowym. Profil tworzy trigger
- * on_auth_user_created; `rola` (syntetyczna) trafia do user_roles, gdy podana.
+ * on_auth_user_created; `rola` (syntetyczna) trafia do user_roles, gdy podana. Każde konto dostaje przed
+ * założeniem zgodę, a po nim stan „hasło własne” (N18, ADR-043 pkt 3 i 8), chyba że `tymczasowe`.
  */
 export async function zalozKonta(
   adresy: readonly string[],
   haslo: string,
   rola?: string,
+  opcje: { tymczasowe?: boolean } = {},
 ): Promise<KontoFikstury[]> {
   sprawdzAdresy(adresy);
   const serwis = klientSerwisowy();
   const konta: KontoFikstury[] = [];
   for (const [indeks, email] of adresy.entries()) {
+    const { error: bladZgody } = await serwis.rpc("konto_zgoda_zalozenia", { _email: email });
+    if (bladZgody) throw new Error(`Fikstura kont: zgoda dla konta o indeksie ${indeks} (${bladZgody.code})`);
     const { data, error } = await serwis.auth.admin.createUser({
       email,
       password: haslo,
@@ -73,6 +77,10 @@ export async function zalozKonta(
     });
     if (error || !data.user) {
       throw new Error(`Fikstura kont: nie założono konta o indeksie ${indeks} (${error?.status ?? "?"})`);
+    }
+    if (!opcje.tymczasowe) {
+      const { error: bladHasla } = await serwis.rpc("haslo_zakoncz_zmiane", { _user_id: data.user.id });
+      if (bladHasla) throw new Error(`Fikstura kont: stan hasła konta o indeksie ${indeks} (${bladHasla.code})`);
     }
     if (rola) {
       const { error: bladRoli } = await serwis.from("user_roles").insert({ user_id: data.user.id, role: rola });
