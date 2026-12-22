@@ -190,3 +190,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #268 (#263 „Zmień hasło” obok „Wyloguj” w każdym panelu) | 0 | 2 | 0 | 1 | 0 |
 | review PR #269 (#264 Instrukcje, zrzuty i dokumentacja wydania N18) | 1 | 1 | 0 | 0 | 0 |
 | QA M28 | 0 | 0 | 2 | 0 | 0 |
+| review PR #271 (wydanie N18) | 2 | 0 | 0 | 0 | 0 |
