@@ -945,3 +945,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-23 | T-272 | Co pokazuje licznik, gdy odświeżenie w tle się nie uda po wcześniejszym udanym odczycie? | Ostatnią znaną liczbę, tak jak lista „W drodze” i licznik punktu sprzedaży; bez żadnego udanego odczytu licznika nie ma. |
 | 2026-12-23 | T-272 | Gdzie testy e2e licznika? | Nowy plik w `e2e/pos-b2b/` (zakres issue), z własnym kontem i punktem klienta, żeby liczby nie zależały od seeda i innych testów. |
 | 2026-12-23 | T-272 | Źródła przeczytane poza „Zakresem” | `POSDashboard.tsx`, `useIncomingDeliveries.ts`, `DostawyOdbiorcy.tsx`, `e2e/fikstury/dane-pos-b2b.ts`, `e2e/wspolne/menu.ts`, `playwright.config.ts`: wzór licznika i fikstury, bez zmian w nich. |
+| 2026-12-23 | wlasciciel | Właściciel sprawdził lokalnie N18 i #272 na main (4dc8f2d): działa | Odpowiedź właściciela 2026-12-23: sprawdziłem, jest ok. Cofnięcie: Nowe zgłoszenie poprawek przed produkcją |
