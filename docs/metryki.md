@@ -96,6 +96,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #262 Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | M | 1h 21min | 1 | 2 | 0 | PR #267 |
 | #263 „Zmień hasło” obok „Wyloguj” w każdym panelu | M | 1h 3min | 1 | 1 | 0 | PR #268 |
 | #264 Instrukcje, zrzuty i dokumentacja wydania N18 | M | 42min | 1 | 1 | 0 | PR #269 |
+| #272 Licznik dostaw w drodze na „Dostawy” klienta B2B | S | 3h 39min | 1 | 1 | 0 | PR #273 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -191,3 +192,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #269 (#264 Instrukcje, zrzuty i dokumentacja wydania N18) | 1 | 1 | 0 | 0 | 0 |
 | QA M28 | 0 | 0 | 2 | 0 | 0 |
 | review PR #271 (wydanie N18) | 2 | 0 | 0 | 0 | 0 |
+| review PR #273 (#272 Licznik dostaw w drodze na „Dostawy” klienta B2B) | 0 | 1 | 0 | 0 | 0 |

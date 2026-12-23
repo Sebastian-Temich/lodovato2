@@ -96,3 +96,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #262: Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila (PR #267)
 - #263: „Zmień hasło” obok „Wyloguj” w każdym panelu (PR #268)
 - #264: Instrukcje, zrzuty i dokumentacja wydania N18 (PR #269)
+- #272: Licznik dostaw w drodze na „Dostawy” klienta B2B (PR #273)
