@@ -11,7 +11,12 @@ import type { ReactNode } from "react";
 import type { B2BOrder, CartItem } from "@/types/admin";
 
 const zlozZamowienie = vi.fn();
-let dane: { zamowienia: B2BOrder[]; lokalizacja: { id: string; name: string } | null };
+let dane: {
+  zamowienia: B2BOrder[];
+  lokalizacja: { id: string; name: string } | null;
+  /** Dostawy „W drodze” według lokalizacji; brak wpisu to brak danych (ładowanie albo błąd odczytu). */
+  dostawy: Record<string, { id: string }[]>;
+};
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
@@ -31,7 +36,13 @@ vi.mock("@/hooks/useB2B", () => ({
   useSubmitB2BOrder: () => ({ mutateAsync: zlozZamowienie, isPending: false }),
   useCancelB2BOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock("@/hooks/useRipeningFlavors", () => ({ useRipeningFlavors: () => ({ data: {} }) }));
+// #272: dostawy „W drodze” lokalizacji klienta; bez lokalizacji zapytanie jest wyłączone (jak w hooku).
+vi.mock("@/hooks/useIncomingDeliveries", () => ({
+  useIncomingDeliveries: (locationId: string | undefined) => ({
+    data: locationId ? dane.dostawy[locationId] : undefined,
+  }),
+}));
+vi.mock("@/hooks/useRipeningFlavors",() => ({ useRipeningFlavors: () => ({ data: {} }) }));
 vi.mock("@/integrations/supabase/client", () => {
   const zapytanie: Record<string, unknown> = {};
   for (const metoda of ["select", "in", "eq", "order", "limit"]) zapytanie[metoda] = () => zapytanie;
@@ -91,7 +102,7 @@ function ustawSzerokosc(szerokosc: number) {
 
 beforeEach(() => {
   zlozZamowienie.mockReset();
-  dane = { zamowienia: [], lokalizacja: { id: "punkt-1", name: "Kawiarnia Testowa" } };
+  dane = { zamowienia: [], lokalizacja: { id: "punkt-1", name: "Kawiarnia Testowa" }, dostawy: { "punkt-1": [] } };
   ustawSzerokosc(390);
 });
 
@@ -181,6 +192,45 @@ describe("W-68/K1: panel klienta hurtowego w układzie dotykowym", () => {
     renderuj("/b2b?widok=dostawy");
 
     await waitFor(() => expect(screen.getByText("Brak przypisanej lokalizacji B2B")).toBeInTheDocument());
+  });
+});
+
+describe("#272: licznik dostaw w drodze na „Dostawy”", () => {
+  /** Czeka na odczyt lokalizacji (widok Dostaw), żeby brak licznika nie był tylko stanem ładowania. */
+  async function renderujDostawy(tekst: string) {
+    renderuj("/b2b?widok=dostawy");
+    await screen.findByText(tekst);
+  }
+
+  test.each([390, 1280])("2 dostawy do lokalizacji klienta na %i px → „Dostawy, 2”, Koszyk bez licznika", async (px) => {
+    ustawSzerokosc(px);
+    dane.dostawy = { "punkt-1": [{ id: "d1" }, { id: "d2" }], "punkt-obcy": [{ id: "d3" }] };
+    renderuj();
+
+    expect(await within(pasek()).findByRole("button", { name: "Dostawy, 2" })).toHaveAttribute("data-widok", "b2b.dostawy");
+    expect(within(pasek()).getByRole("button", { name: "Koszyk" })).toBeInTheDocument();
+    expect(within(pasek()).getAllByRole("button")).toHaveLength(6);
+  });
+
+  test("bez dostaw w drodze „Dostawy” nie ma licznika", async () => {
+    await renderujDostawy("atrapa: dostawy");
+
+    expect(within(pasek()).getByRole("button", { name: "Dostawy" })).toBeInTheDocument();
+  });
+
+  test("bez przypisanej lokalizacji „Dostawy” nie ma licznika", async () => {
+    dane.lokalizacja = null;
+    dane.dostawy = { "punkt-1": [{ id: "d1" }] };
+    await renderujDostawy("Brak przypisanej lokalizacji B2B");
+
+    expect(within(pasek()).getByRole("button", { name: "Dostawy" })).toBeInTheDocument();
+  });
+
+  test("brak danych po błędzie odczytu dostaw: „Dostawy” bez licznika", async () => {
+    dane.dostawy = {};
+    await renderujDostawy("atrapa: dostawy");
+
+    expect(within(pasek()).getByRole("button", { name: "Dostawy" })).toBeInTheDocument();
   });
 });
 

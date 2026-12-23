@@ -14,6 +14,7 @@ import {
   useB2BProducts, useB2BOrders, useSubmitB2BOrder,
   useB2BAllocations, useB2BAvailability, useCancelB2BOrder
 } from '@/hooks/useB2B';
+import { useIncomingDeliveries } from '@/hooks/useIncomingDeliveries';
 import { WidokInstrukcji } from '@/components/instrukcja/WidokInstrukcji';
 import { useAktywnyWidok } from '@/hooks/useWidokiRoli';
 import { ZAKLADKA_INSTRUKCJI } from '@/lib/widoki';
@@ -75,6 +76,8 @@ export default function B2BDashboard() {
   const { data: allocations = [], isError: bladLimitow } = useB2BAllocations();
   const { data: availability = {} } = useB2BAvailability();
   const { data: b2bLocation, isError: bladPunktu } = useB2BLocation();
+  // #272: licznik na „Dostawy” to długość listy „W drodze” (to samo zapytanie co w DostawyOdbiorcy).
+  const { data: dostawyWDrodze = [] } = useIncomingDeliveries(b2bLocation?.id);
   const submitOrder = useSubmitB2BOrder();
   const cancelOrder = useCancelB2BOrder();
   const { toast } = useToast();
@@ -244,6 +247,7 @@ export default function B2BDashboard() {
       widoki={widoki}
       aktywny={aktywny?.klucz}
       onWybierz={wybierzWidok}
+      liczniki={{ 'b2b.dostawy': dostawyWDrodze.length }}
       // W-91, ADR-042 pkt 1: sześć pozycji (z Koszykiem i „Instrukcją”) w pasku i szynie, bez „Więcej”.
       limitPozycji={LIMIT_POZYCJI_B2B}
       pozycjePomocnicze={[

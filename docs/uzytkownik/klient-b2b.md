@@ -22,7 +22,8 @@ paskiem z boku.
 
 Wszystkie sześć pozycji jest zawsze na pasku, także na małym telefonie: nie ma przycisku „Więcej”, więc każdy widok
 otwierasz jednym dotknięciem. Na wąskim ekranie dłuższa nazwa pozycji zawija się do drugiej linii. Liczba przy
-pozycji „Koszyk” pokazuje, ile kuwet jest w koszyku.
+pozycji „Koszyk” pokazuje, ile kuwet jest w koszyku, a czerwona liczba przy pozycji „Dostawy”, ile dostaw czeka na
+twoje potwierdzenie. Gdy nie ma żadnej, liczby nie widać.
 
 ## Hasło i pierwsze logowanie {#haslo}
 
@@ -160,7 +161,8 @@ złożysz w widoku [Katalog](#b2b-katalog).
 Tu widzisz zamówienia w drodze i potwierdzasz, że towar do ciebie dotarł. Dostawa pojawia się w sekcji „W drodze”
 od chwili, gdy Logistyka załaduje zamówienie na auto kierowcy.
 
-**Jak wejść:** „Dostawy” na pasku.
+**Jak wejść:** „Dostawy” na pasku. Czerwona liczba przy tej pozycji to liczba dostaw w sekcji „W drodze”. Maleje, gdy
+potwierdzisz dostawę, a po ostatniej znika.
 
 ![Widok Dostawy na telefonie: sekcja W drodze z kartą Dostawa od i przyciskiem Potwierdzam dostawę, pod nią Historia](zrzuty/b2b/dostawy-telefon.png)
 
@@ -196,7 +198,8 @@ Bez odświeżania strony, po kilku sekundach:
 
 - nowa partia z Produkcji zwiększa dostępność w katalogu;
 - przyjęcie, spakowanie i załadunek przez Logistykę zmieniają etap zamówienia;
-- zamówienie załadowane na auto pojawia się w sekcji „W drodze” widoku „Dostawy”;
+- zamówienie załadowane na auto pojawia się w sekcji „W drodze” widoku „Dostawy”, a liczba przy pozycji
+  „Dostawy” rośnie;
 - dostawa potwierdzona na innym urządzeniu twojego konta przechodzi do sekcji „Historia”.
 
 Koszyk nie znika przy odświeżeniu na żywo.
