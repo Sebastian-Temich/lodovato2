@@ -97,6 +97,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | done | 2 | M28 Hasła i konta | #267 merged | pass |
 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | done | 1 | M28 Hasła i konta | #268 merged | pass |
 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | done | 1 | M28 Hasła i konta | #269 merged | pass |
+| #272 | Licznik dostaw w drodze na „Dostawy” klienta B2B | todo | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -198,4 +199,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T77 | #262 | Logowanie bez rejestracji, „Ustaw własne hasło” i „Zapomniałeś hasła?” bez e-maila | #261 |
 | T78 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | #262 |
 | T79 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | #260, #261, #262, #263 |
+| S-20261223-licznik-dostaw-b2b | #272 | Licznik dostaw w drodze na „Dostawy” klienta B2B | - |
 <!-- shctl:mapa:end -->
