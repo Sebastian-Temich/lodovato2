@@ -98,7 +98,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #263 | „Zmień hasło” obok „Wyloguj” w każdym panelu | done | 1 | M28 Hasła i konta | #268 merged | pass |
 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | done | 1 | M28 Hasła i konta | #269 merged | pass |
 | #272 | Licznik dostaw w drodze na „Dostawy” klienta B2B | done | 1 | - | #273 merged | pass |
-| #274 | Adres bazy produkcyjnej w kodzie dla buildów Lovable | done | 1 | - | #276 open | pass |
+| #274 | Adres bazy produkcyjnej w kodzie dla buildów Lovable | done | 1 | - | #276 merged | pass |
+| #277 | Instrukcja: do czego służą klasyki w Konfig. POS | todo | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -202,4 +203,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T79 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | #260, #261, #262, #263 |
 | S-20261223-licznik-dostaw-b2b | #272 | Licznik dostaw w drodze na „Dostawy” klienta B2B | - |
 | S-20261226-baza-produkcyjna | #274 | Adres bazy produkcyjnej w kodzie dla buildów Lovable | - |
+| S-20261226-instrukcja-klasyki | #277 | Instrukcja: do czego służą klasyki w Konfig. POS | - |
 <!-- shctl:mapa:end -->

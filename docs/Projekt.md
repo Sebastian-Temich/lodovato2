@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M19-n18-hasla-i-konta"
-etap_opis: "Zakończony"
+etap_opis: "Realizacja"
 postep_etapy: "6/6"
-postep_zadania: "1/1"
+postep_zadania: "1/2"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-26T19:35:08Z
+nastepny_krok: "Start #277"
+ostatnia_synchronizacja: 2026-12-26T19:50:24Z
 ---
 
 # lodovato
@@ -17,19 +17,24 @@ ostatnia_synchronizacja: 2026-12-26T19:35:08Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
+- **Etap:** Realizacja
 - **Cykl:** M19-n18-hasla-i-konta (od 2026-12-21); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md), [M17-n16-dostawy-logistyka](cykle/M17-n16-dostawy-logistyka/cykl.md), [M18-n17-poprawki-przed-produkcja](cykle/M18-n17-poprawki-przed-produkcja/cykl.md)
-- **Postęp:** Etapy 6/6 · Zadania 1/1 w bieżącym zleceniu (łącznie 94)
+- **Postęp:** Etapy 6/6 · Zadania 1/2 w bieżącym zleceniu (łącznie 95)
 - **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Następny krok:** Start #277
+- **Szacowany czas:** ok. 1 h 53 min pracy agentów (1 zadań, średnio 1 h 53 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #277 Instrukcja: do czego służą klasyki w Konfig. POS | - | brak |
 
 ### Zrobione w bieżącym zleceniu (1)
 
