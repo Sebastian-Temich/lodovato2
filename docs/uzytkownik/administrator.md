@@ -572,6 +572,28 @@ ustawisz w widoku [Uprawnienia](#admin-uprawnienia).
 
 ![Widok Konfig. POS: wybór punktu i zakładki Pojemność, Klasyki, Kategorie, Opt. klasyków i Opt. suche](zrzuty/admin/konfiguracja_pos.png)
 
+### Do czego służą klasyki
+
+„Śmietanka”, „Czekolada” i „Truskawka” to trzy grupy smaków, czyli klasyki. Punkt rozlicza je zbiorczo: liczy się
+suma kuwet całej grupy w szafie, a nie to, który to dokładnie smak.
+
+Przykład: smaki „Czekolada belgijska” i „Czekolada gorzka” są w grupie „Czekolada”, a stan optymalny tej grupy to 4.
+W szafie są 2 kuwety belgijskiej i 1 gorzkiej, razem 3, więc punktowi brakuje 1 kuwety z grupy „Czekolada”.
+Logistyka może dowieźć jeden albo drugi smak.
+
+Które smaki należą do grupy, ustawiasz w zakładce „Klasyki”. Grupy działają w trzech miejscach:
+
+- Stany optymalne: w zakładce „Opt. klasyków” wpisujesz, ile kuwet całej grupy ma mieć punkt, osobno dla każdego
+  punktu.
+- Inwentaryzacja punktu: aplikacja sumuje kuwety smaków z grupy, porównuje je ze stanem optymalnym i pokazuje braki
+  pod nagłówkiem „Klasyki”. Opis: rozdział [Inwentaryzacja](punkt-sprzedazy.md#pos-inwentaryzacja) w instrukcji
+  punktu sprzedaży.
+- Kompletacja w Logistyce: brak grupy można uzupełnić tylko smakami, które są do niej przypisane i są w mroźni.
+  Opis: rozdział [Kompletacja](logistyka.md#logistyka-kompletacja) w instrukcji Logistyki.
+
+Gdy grupa nie ma żadnego smaku, a ma stan optymalny większy od zera, każda inwentaryzacja pokaże brak całej grupy.
+Logistyka nie ma czym go uzupełnić: przy kompletacji zobaczy „Brak dostępnych smaków w mroźni”.
+
 ### Ustaw pojemność punktu
 
 1. Wybierz punkt z listy „Wybierz punkt POS”.
@@ -588,10 +610,11 @@ Przełączenie punktu albo wyjście z pola pojemności bez zmiany niczego nie za
 
 ### Przypisz smaki do klasyków
 
-Przypisanie jest wspólne dla wszystkich punktów.
+Przypisanie jest wspólne dla wszystkich punktów, więc lista punktów u góry ekranu nie ma tu znaczenia.
 
 1. Otwórz zakładkę „Klasyki”.
-2. W grupie „Śmietanka”, „Czekolada” albo „Truskawka” wybierz smak z listy „Dodaj smak...”.
+2. W grupie „Śmietanka”, „Czekolada” albo „Truskawka” wybierz smak z listy „Dodaj smak...”. Lista pokazuje tylko
+   aktywne smaki z katalogu (widok [Produkty](#admin-produkty)), które nie są jeszcze w żadnej grupie.
 3. Żeby usunąć smak z grupy, kliknij ikonę kosza przy jego nazwie.
 
 **Przejścia:** zajętość i braki punktu zobaczysz w widoku [Stan POS](#admin-stan_pos). Produkty suche dodajesz w widoku
