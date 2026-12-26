@@ -475,3 +475,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-23 | T-272 | Zrzuty panelu klienta w `docs/uzytkownik/zrzuty/b2b/` są sprzed tej zmiany, więc mogą nie pokazywać licznika na „Dostawy”; odświeża je workflow `zrzuty.yml`. | otwarta |
 | 2026-12-23 | T-272 | Próg w `scripts/lint-prog.mjs` (143) można obniżyć do 134. | otwarta |
 | 2026-12-23 | review PR #273 | Przypadkowa zmiana formatowania w istniejącej linii: brak spacji po przecinku w vi.mock("@/hooks/useRipeningFlavors",() => …); przywróć spację, żeby linia nie była w diffie. (`src/components/b2b/PanelKlienta.test.tsx:45`) | otwarta |
+| 2026-12-26 | T-274 | `scripts/lint-prog.mjs` ma próg 143 przy 134 błędach; skrypt sam podpowiada obniżenie. | otwarta |

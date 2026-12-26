@@ -2,13 +2,13 @@
 projekt: lodovato
 tryb: M
 cykl: "M19-n18-hasla-i-konta"
-etap_opis: "Realizacja"
+etap_opis: "Zakończony"
 postep_etapy: "6/6"
-postep_zadania: "1/2"
+postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #274"
-ostatnia_synchronizacja: 2026-12-26T18:17:50Z
+nastepny_krok: "Brak, zlecenie zakończone"
+ostatnia_synchronizacja: 2026-12-26T18:56:44Z
 ---
 
 # lodovato
@@ -17,32 +17,27 @@ ostatnia_synchronizacja: 2026-12-26T18:17:50Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja
+- **Etap:** Zakończony
 - **Cykl:** M19-n18-hasla-i-konta (od 2026-12-21); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-n1-funkcje-bez-autoryzacji](cykle/M2-n1-funkcje-bez-autoryzacji/cykl.md), [M3-n2-dane-dla-kont-bez-roli](cykle/M3-n2-dane-dla-kont-bez-roli/cykl.md), [M4-n3-polityki-zapisu](cykle/M4-n3-polityki-zapisu/cykl.md), [M5-n4-rpc-i-granty](cykle/M5-n4-rpc-i-granty/cykl.md), [M6-n5-logistyka-b2b](cykle/M6-n5-logistyka-b2b/cykl.md), [M7-n6-dostawy](cykle/M7-n6-dostawy/cykl.md), [M8-n7-operacje-wieloetapowe](cykle/M8-n7-operacje-wieloetapowe/cykl.md), [M9-n8-data-lokalna](cykle/M9-n8-data-lokalna/cykl.md), [M10-n9-inwentaryzacja-punktu](cykle/M10-n9-inwentaryzacja-punktu/cykl.md), [M11-n10-interfejs-admin-magazyn-b2b](cykle/M11-n10-interfejs-admin-magazyn-b2b/cykl.md), [M12-n11-zaleznosci-i-lint](cykle/M12-n11-zaleznosci-i-lint/cykl.md), [M13-n12-id-design-uprawnienia](cykle/M13-n12-id-design-uprawnienia/cykl.md), [M14-porzadki-e2e](cykle/M14-porzadki-e2e/cykl.md), [M15-n14-mapa](cykle/M15-n14-mapa/cykl.md), [M16-n15-dokumentacja](cykle/M16-n15-dokumentacja/cykl.md), [M17-n16-dostawy-logistyka](cykle/M17-n16-dostawy-logistyka/cykl.md), [M18-n17-poprawki-przed-produkcja](cykle/M18-n17-poprawki-przed-produkcja/cykl.md)
-- **Postęp:** Etapy 6/6 · Zadania 1/2 w bieżącym zleceniu (łącznie 94)
+- **Postęp:** Etapy 6/6 · Zadania 1/1 w bieżącym zleceniu (łącznie 94)
 - **Co się dzieje:** nic w toku
-- **Następny krok:** Start #274
-- **Szacowany czas:** ok. 1 h 54 min pracy agentów (1 zadań, średnio 1 h 54 min na zadanie, 3 równolegle; orientacyjnie)
+- **Następny krok:** Brak, zlecenie zakończone
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+Nic. Projekt zakończony.
 
 ## Zadania
 
-### Gotowe do startu (1)
-
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | - | brak |
+Nic w toku.
 
 ### Zrobione w bieżącym zleceniu (1)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
-| #272 Licznik dostaw w drodze na „Dostawy” klienta B2B | - | #273 |
+| #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | - | #275 |
 
-Wcześniejsze zlecenia (92 zadań): [Historia](historia.md).
+Wcześniejsze zlecenia (93 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
