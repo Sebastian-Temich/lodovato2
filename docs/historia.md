@@ -5,6 +5,23 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
+2026-12-26, produkcja: aplikacja opublikowana przez właściciela w Lovable (`lodovato2.lovable.app`) na nowym
+projekcie Supabase właściciela (Frankfurt, plan Free). Lovable Cloud zostaje podpięte i nieużywane (nie da
+się go przełączyć na własny Supabase); buildy Lovable biorą adres i klucz publiczny z
+`src/integrations/supabase/bazaProdukcyjna.ts` (#274, PR #275 i #276). Właściciel wykonał: 90 migracji
+(`supabase db push` z Session poolera), usunięcie 8 kont technicznych, Auth (bez rejestracji, 8 znaków,
+litery i cyfry, bezpieczna zmiana hasła), 3 edge functions, pierwszy administrator przez
+`konto_zgoda_zalozenia`, konta testowe i łańcuch sprawdzone lokalnie, potem podgląd i Publish. Aplikacja
+przekazana klientowi do testów.
+
+- Stan: brak otwartych zadań i eskalacji; stara baza Lovable Cloud nietknięta (cofnięcie: pusty klucz i
+  ponowna publikacja).
+- Przed oddaniem pracownikom (lista w `docs/techniczna/wdrozenie-i-przekazanie.md`): plan Pro i kopie
+  zapasowe, usunięcie kont i rekordów „TEST”, co najmniej dwa konta administratora, przypisania i pinezki,
+  matryca uprawnień, doradcy bezpieczeństwa Supabase; decyzja o Lovable Cloud (wstrzymanie) po okresie
+  spokojnej pracy.
+- Następny krok: uwagi klienta z testów jako zlecenia S albo M.
+
 2026-12-22, N18 „Hasła i konta” (cykl `M19-n18-hasla-i-konta`, kamień M28, ADR-043): T75–T79 (#260–#264;
 PR #265–#269), QA M28 PASS (PR #270), wydanie PR #271 (review PASS w iteracji 1), odbiór właściciela
 („Odbieram”); cykl etapów zamknięty. Wcześniej N17 (M27) odebrane 2026-12-21.
