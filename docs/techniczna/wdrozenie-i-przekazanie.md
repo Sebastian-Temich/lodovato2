@@ -9,8 +9,25 @@
 | Lokalne | Supabase w Dockerze, dane syntetyczne ([Uruchomienie](uruchomienie.md)) |
 | CI | Lokalny Supabase w runnerze GitHuba ([Testy i CI](testy-i-ci.md)) |
 | Staging | Nie istnieje; właściciel planuje go razem z produkcją |
-| Produkcja obecna | Aplikacja publikowana z Lovable, stara baza w Supabase Cloud |
-| Produkcja docelowa | Nowy projekt Supabase Cloud w UE, osobne zlecenie |
+| Produkcja obecna | Aplikacja publikowana z Lovable, stara baza (Lovable Cloud) |
+| Produkcja docelowa | Ta sama aplikacja w Lovable, baza w nowym projekcie Supabase na koncie właściciela |
+
+Lovable sam podaje aplikacji zmienne `VITE_SUPABASE_*` bazy Lovable Cloud, a sekrety ustawione w Lovable nie
+trafiają do frontendu. Dlatego adres i klucz publiczny bazy docelowej są w kodzie, w
+`src/integrations/supabase/bazaProdukcyjna.ts`, a `client.ts` wybiera bazę przy starcie aplikacji:
+
+| Klucz w module | Host | Baza |
+|---|---|---|
+| Pusty (stan początkowy) | Dowolny | Z `VITE_SUPABASE_*` |
+| Wpisany | `lovable.app`, `lovableproject.com` i ich subdomeny, domeny z `DOMENY_WLASNE` | Docelowa, z modułu |
+| Wpisany | Każdy inny, np. `localhost`, `127.0.0.1`, CI | Z `VITE_SUPABASE_*` |
+
+Podgląd Lovable też działa na domenie Lovable, więc po wpisaniu klucza łączy się z bazą docelową jeszcze
+przed publikacją. Zapisy zrobione w podglądzie trafiają wtedy do tej bazy. Lovable Cloud zostaje podpięte
+do projektu i nieużywane.
+
+`client.ts` to plik generowany przez Lovable. Gdy Lovable wygeneruje go od nowa i zgubi wybór bazy, test
+`bazaProdukcyjna.test.ts` jest czerwony: przed publikacją trzeba przywrócić wywołanie `wybierzBaze`.
 
 **Stara baza w chmurze nie ma migracji z tego repo od początku prac (M1).** Poprawki uprawnień,
 matryca widoków, zmiany na żywo i współrzędne działają w pełni dopiero na nowej bazie. Z tego powodu
@@ -62,7 +79,14 @@ Plan do osobnego zlecenia. Kolejność ma znaczenie.
    zakłada się już w aplikacji, bo `admin-users` wymaga roli `admin`. Administratorów może być kilku; roli Prezes
    (`ceo`) od N17 nie da się nadać.
 7. **Edge functions**: tylko `admin-users`, `konto-haslo` i `update-b2b-order`.
-8. **Aplikacja**: trzy zmienne `VITE_SUPABASE_*` wskazujące nowy projekt.
+8. **Aplikacja**: przełączenie przez `src/integrations/supabase/bazaProdukcyjna.ts`, bez zmiennych w Lovable.
+   1. Sprawdź, że `URL_BAZY` to adres nowego projektu. Aplikacja na własnej domenie wymaga też wpisania jej do
+      `DOMENY_WLASNE` (dokładna nazwa hosta).
+   2. Wpisz klucz publiczny (publishable albo `anon`) do `KLUCZ_PUBLICZNY` i wprowadź zmianę na `main`. Klucz
+      `service_role` i hasło bazy nigdy nie trafiają do repo.
+   3. Otwórz podgląd w Lovable i zaloguj się kontem z nowej bazy. W narzędziach przeglądarki (zakładka
+      „Sieć”) zapytania mają iść na adres z `URL_BAZY`.
+   4. Właściciel publikuje aplikację w Lovable. Powtórz tę samą kontrolę na opublikowanym adresie.
 9. **Kontrola**: lista niżej.
 
 ## Skrypt wdrożenia
@@ -97,9 +121,15 @@ Skrypt nie wdraża edge functions. Gdy wydanie je zmienia, właściciel robi to 
 | Co | Jak |
 |---|---|
 | Aplikacja | Poprzednia wersja na hostingu; migracje są zgodne wstecz, więc działa na nowej bazie |
+| Połączenie z bazą docelową | Pusty `KLUCZ_PUBLICZNY` w `bazaProdukcyjna.ts` na `main` i ponowna publikacja w Lovable; aplikacja wraca do `VITE_SUPABASE_*`, czyli Lovable Cloud |
 | Migracja | Nowa migracja odwracająca, plan w [Migracjach](migracje.md) |
 | Dane | Kopia sprzed wdrożenia; zapisy zrobione po niej przepadają |
 | Edge function | Ponowne wdrożenie z poprzedniego tagu |
+
+Powrót do Lovable Cloud nie przenosi danych: zapisy zrobione w bazie docelowej zostają w niej. Użytkownicy
+logują się ponownie, kontami ze starej bazy. Aplikacja od N18 nie działa na bazie bez migracji N18
+([Środowiska](#środowiska)), więc gdy stara baza ich nie ma, razem z pustym kluczem trzeba opublikować
+wersję aplikacji sprzed N16.
 
 ## Lista kontrolna przed oddaniem użytkownikom
 

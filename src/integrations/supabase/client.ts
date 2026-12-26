@@ -2,9 +2,13 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
+import { wybierzBaze } from './bazaProdukcyjna';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Zmiana ręczna (#274): adres i klucz wybiera bazaProdukcyjna.ts, pilnuje tego bazaProdukcyjna.test.ts.
+const { url: SUPABASE_URL, klucz: SUPABASE_PUBLISHABLE_KEY } = wybierzBaze(
+  typeof window === 'undefined' ? '' : window.location.hostname,
+  { url: import.meta.env.VITE_SUPABASE_URL, klucz: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+);
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
