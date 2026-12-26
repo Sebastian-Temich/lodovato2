@@ -5,7 +5,7 @@
 const URL_BAZY = "https://kkbwwpmlfpbfcozshria.supabase.co";
 
 /** Wyłącznie klucz publiczny (publishable/anon), nigdy `service_role`. Pusty = zostają wartości VITE_. */
-const KLUCZ_PUBLICZNY = "";
+const KLUCZ_PUBLICZNY = "sb_publishable_snDbVZCVLXdTIeBXO1wqfw_GCp1i8fv";
 
 /** Własne domeny aplikacji, dokładne nazwy hostów (bez subdomen). */
 const DOMENY_WLASNE: string[] = [];
