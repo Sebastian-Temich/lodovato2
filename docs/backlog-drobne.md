@@ -476,3 +476,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-23 | T-272 | Próg w `scripts/lint-prog.mjs` (143) można obniżyć do 134. | otwarta |
 | 2026-12-23 | review PR #273 | Przypadkowa zmiana formatowania w istniejącej linii: brak spacji po przecinku w vi.mock("@/hooks/useRipeningFlavors",() => …); przywróć spację, żeby linia nie była w diffie. (`src/components/b2b/PanelKlienta.test.tsx:45`) | otwarta |
 | 2026-12-26 | T-274 | `scripts/lint-prog.mjs` ma próg 143 przy 134 błędach; skrypt sam podpowiada obniżenie. | otwarta |
+| 2026-12-26 | review PR #276 | Raport T-274 opisuje pusty klucz publiczny i tylko PR #275; dopisać PR #276 (klucz wpisany, gitleaks czysty). (`docs/07-realizacja/T-274.md:8`) | otwarta |

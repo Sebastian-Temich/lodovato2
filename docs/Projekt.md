@@ -8,7 +8,7 @@ postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-26T18:56:44Z
+ostatnia_synchronizacja: 2026-12-26T19:35:08Z
 ---
 
 # lodovato
@@ -35,7 +35,7 @@ Nic w toku.
 
 | Zadanie | Kamień | PR |
 |---|---|---|
-| #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | - | #275 |
+| #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | - | #276 |
 
 Wcześniejsze zlecenia (93 zadań): [Historia](historia.md).
 
