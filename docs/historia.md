@@ -439,10 +439,11 @@ Poprzedni punkt: 2026-12-08, po odbiorze N11 (PR #111). Wszystkie zlecenia napra
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (94)
+## Wszystkie zadania zrobione (95)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #277 Instrukcja: do czego służą klasyki w Konfig. POS | M19-n18-hasla-i-konta · S | - | #278 | 2026-12-26 |
 | #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | M19-n18-hasla-i-konta · S | - | #276 | 2026-12-26 |
 | #272 Licznik dostaw w drodze na „Dostawy” klienta B2B | M19-n18-hasla-i-konta · S | - | #273 | 2026-12-23 |
 | #264 Instrukcje, zrzuty i dokumentacja wydania N18 | M19-n18-hasla-i-konta | M28 Hasła i konta | #269 | 2026-12-22 |

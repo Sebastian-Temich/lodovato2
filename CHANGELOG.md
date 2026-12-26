@@ -98,3 +98,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #264: Instrukcje, zrzuty i dokumentacja wydania N18 (PR #269)
 - #272: Licznik dostaw w drodze na „Dostawy” klienta B2B (PR #273)
 - #274: Adres bazy produkcyjnej w kodzie dla buildów Lovable (PR #275)
+- #277: Instrukcja: do czego służą klasyki w Konfig. POS (PR #278)

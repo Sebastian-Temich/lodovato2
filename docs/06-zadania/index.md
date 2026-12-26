@@ -99,7 +99,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #264 | Instrukcje, zrzuty i dokumentacja wydania N18 | done | 1 | M28 Hasła i konta | #269 merged | pass |
 | #272 | Licznik dostaw w drodze na „Dostawy” klienta B2B | done | 1 | - | #273 merged | pass |
 | #274 | Adres bazy produkcyjnej w kodzie dla buildów Lovable | done | 1 | - | #276 merged | pass |
-| #277 | Instrukcja: do czego służą klasyki w Konfig. POS | todo | 0 | - | - | - |
+| #277 | Instrukcja: do czego służą klasyki w Konfig. POS | done | 1 | - | #278 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

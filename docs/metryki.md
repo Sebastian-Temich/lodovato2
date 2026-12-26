@@ -98,6 +98,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #264 Instrukcje, zrzuty i dokumentacja wydania N18 | M | 42min | 1 | 1 | 0 | PR #269 |
 | #272 Licznik dostaw w drodze na „Dostawy” klienta B2B | S | 3h 39min | 1 | 1 | 0 | PR #273 |
 | #274 Adres bazy produkcyjnej w kodzie dla buildów Lovable | S | 37min | 1 | 1 | 0 | PR #275 |
+| #277 Instrukcja: do czego służą klasyki w Konfig. POS | S | 17min | 1 | 1 | 0 | PR #278 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
